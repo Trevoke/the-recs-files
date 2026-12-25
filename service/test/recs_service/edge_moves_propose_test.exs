@@ -85,18 +85,36 @@ defmodule RecsService.EdgeMovesProposeTest do
     assert [%{"record" => "UC-2", "from" => nil, "to" => "UC-1"}] = held(c, "TRF-2")
   end
 
-  # IO-167: A proposal as sent to the service
-  test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
-    _ = standing!(w, [
+  defp return_citing_two_steps!(w) do
+    standing!(w, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "3. x\n4. y\n",
                               "sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}, %{"kind" => "Step", "key" => "4", "text" => "y"}]}),
       draft("UC", "?return", %{"title" => "Return a book", "text" => "2. z\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "z"}],
                                "cites" => [%{"to" => "?renew", "sections" => ["3", "4"], "from" => "2"}]})
     ])
+  end
 
-    move = return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4", "3"], "from" => "2"}, "sections" => ["5"]})
-    assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move])
+  defp move_of_steps(sections),
+    do: return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => sections, "from" => "2"}})
+
+  # BR-262 §8: A file or object is read in any case or order only where this rule says
+  test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
+    _ = return_citing_two_steps!(w)
+    assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move_of_steps(["4", "3"])])
     assert [%{"edge_sections" => ["4", "3"]}] = held(c, "TRF-2")
+  end
+
+  # BR-262 §9: A file or object is read in any case or order only where this rule says
+  # DD-62 §v7: Proposal
+  # IO-159: The service's answer to a proposal
+  test "two moves of one edge that name its sections in two orders are malformed, and nothing is written", %{writer: w, conn: c} do
+    _ = return_citing_two_steps!(w)
+
+    assert propose(w, renew_successor(), moves: [move_of_steps(["3", "4"]), move_of_steps(["4", "3"])]) ==
+             {:malformed, [%{at: "change.moves[1]", problem: "no edge is moved twice"}]}
+
+    assert rows!(c, "MATCH (p:Proposal {id: 'TRF-2'}) RETURN p.id AS id", %{}) == []
+    assert Reads.show(c, "UC-3") == :not_found
   end
 
   # DD-62: Proposal

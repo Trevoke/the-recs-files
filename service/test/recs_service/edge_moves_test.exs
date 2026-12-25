@@ -46,6 +46,7 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == text
   end
 
+  # BR-262: A file or object is read in any case or order only where this rule says
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # IO-164: An edge in a record's text
   test "the edge is matched by its sections, in any order, and only by them" do
@@ -378,7 +379,7 @@ defmodule RecsService.EdgeMovesTest do
     assert ["UL-36", "UC-84"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
-  # BR-212: A file or object is read in any case or order only where this rule says
+  # BR-262: A file or object is read in any case or order only where this rule says
   # IO-157: A handle or an identifier in a file
   test "brackets gives the record a bracket names by a handle in the form a file gives it or by either form of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"

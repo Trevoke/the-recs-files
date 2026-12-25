@@ -114,7 +114,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # BR-212 §6: A file or object is read in any case or order only where this rule says
+  # BR-262 §6: A file or object is read in any case or order only where this rule says
   test "a section written twice is refused at the second" do
     assert {:error, 4, "Scope is written twice"} =
              form(

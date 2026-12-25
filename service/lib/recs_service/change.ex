@@ -288,6 +288,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
+  # BR-262 §9: A file or object is read in any case or order only where this rule says
   # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-62 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
@@ -296,7 +297,7 @@ defmodule RecsService.Change do
     moves
     |> Enum.reduce({[], MapSet.new()}, fn {i, m}, {errors, seen} ->
       at = "change.moves[#{i}]"
-      key = {m["record"], m["edge"]}
+      key = {m["record"], Map.update!(m["edge"], "sections", &Enum.sort/1)}
 
       cond do
         MapSet.member?(seen, key) ->
