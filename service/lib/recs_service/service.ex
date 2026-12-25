@@ -1,7 +1,7 @@
 defmodule RecsService.Service do
   alias RecsService.Config
 
-  # UC-239 §2, §2f, §2f1, §3: Start the records service
+  # UC-242 §2, §2f, §2f1, §3: Start the records service
   def children do
     store = Config.store()
     place = Config.place()
@@ -31,7 +31,7 @@ defmodule RecsService.Service do
     end
   end
 
-  # UC-239 §2f, §2f1: Start the records service
+  # UC-242 §2f, §2f1: Start the records service
   def hold!(place, ip) do
     case :gen_tcp.listen(place.port, ip: ip, reuseaddr: true) do
       {:ok, held} -> held
@@ -39,7 +39,7 @@ defmodule RecsService.Service do
     end
   end
 
-  # UC-239 §2f, §2f1: Start the records service
+  # UC-242 §2f, §2f1: Start the records service
   # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
   def start_bandit(place, ip, held) do
     beside = with :ok <- :inet.setopts(held, reuseport: true), do: bandit(place, ip, reuseport: true)
@@ -47,7 +47,7 @@ defmodule RecsService.Service do
 
     with {:error, refused} when is_atom(refused) <- beside,
          {:error, cause} when is_atom(cause) <- bandit(place, ip, []) do
-      {:error, refusal(place, cause)}
+      {:error, {:refused, place, cause}}
     end
   end
 

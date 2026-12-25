@@ -49,7 +49,7 @@ defmodule RecsService.RelateProcessTest do
     File.write!(script, "#!/bin/sh\necho $$ > #{pid_file}\nexec sleep 300\n")
     File.chmod!(script, 0o755)
 
-    # UC-239 §4a: Start the records service
+    # UC-242 §4a: Start the records service
     assert {:error, {:relate_serve_did_not_start, ""}} =
              RecsService.RelateProcess.start_link(
                bin: script,
@@ -74,7 +74,7 @@ defmodule RecsService.RelateProcessTest do
     dir = make_folder!(name)
     assert File.dir?(dir), "the folder is there while the test runs"
 
-    # UC-239 §4a: Start the records service
+    # UC-242 §4a: Start the records service
     assert {:error, {%ArgumentError{}, _}} =
              RecsService.RelateProcess.start_link(
                bin: Path.join(dir, "no-relate"),
