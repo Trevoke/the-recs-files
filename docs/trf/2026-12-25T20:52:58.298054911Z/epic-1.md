@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 915d2375298625a8257ed39b5a585e00200c95b2
 ---
 The user story of epic 1 of epics.md. What a running service does where it cannot come back changes, so the live service must be restarted after the merge, at the record keeper's direction, by no task and no subagent; until then it does as before.
 
