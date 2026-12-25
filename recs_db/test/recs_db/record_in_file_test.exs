@@ -324,7 +324,7 @@ defmodule RecsDb.RecordInFileTest do
       "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:\n" <>
         "- due [[EX-3 §2]] [[EX-37][ ]]: the day.\n- due]: the day.\n\nExample:\n\n    z\n\nz.\n"
 
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-125 §1: The reply recs-db gives when it refuses a file
     # IO-181: The text of an I/O record
     # BR-229: A file or object not wholly in its form is refused whole
     assert refused(text) ==
