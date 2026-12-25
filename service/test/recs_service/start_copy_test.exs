@@ -1409,7 +1409,7 @@ defmodule RecsService.StartCopyTest do
     take_names!(place!(store, base))
     aside = aside!(store, base, @chars)
     {place_before, aside_before} = {kept(store), kept(aside)}
-    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(store), "the records store at its place holds data files no manifest.json names"
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(store), "the start is refused in one line, that the records store at its place holds data files that no manifest.json names"
     assert {kept(store), kept(aside)} == {place_before, aside_before}, "both are as they were, place unnamed"
     assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, place unnamed"
 
@@ -1417,7 +1417,7 @@ defmodule RecsService.StartCopyTest do
     place!(store, base)
     aside = take_names!(aside!(store, base, @chars))
     {place_before, aside_before} = {snapshot(store), kept(aside)}
-    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(aside), "the records store set aside holds data files no manifest.json names"
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == unnamed_line(aside), "the start is refused in one line, that the records store set aside holds data files that no manifest.json names"
     assert {snapshot(store), kept(aside)} == {place_before, aside_before}, "both are as they were, aside unnamed"
     assert Enum.sort(File.ls!(parent)) == ["store", Path.basename(aside)], "both are there, aside unnamed"
 
@@ -1429,7 +1429,7 @@ defmodule RecsService.StartCopyTest do
       {place_before, aside_before} = {snapshot(store), kept(aside)}
 
       assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> aside <> ": storage error: expected value at line 1 column 1"],
-             "Relate's line for the records store set aside, place #{place?}"
+             "the start is refused in one line, what Relate says of the records store set aside, place #{place?}"
 
       assert {snapshot(store), kept(aside)} == {place_before, aside_before}, "both are as they were, place #{place?}"
       assert Enum.sort(File.ls!(parent)) == Enum.sort(if(place?, do: ["store"], else: []) ++ [Path.basename(aside)]), "only what was there is there, place #{place?}"
@@ -1450,7 +1450,7 @@ defmodule RecsService.StartCopyTest do
     aside_before = kept(aside)
 
     assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": io error: Not a directory (os error 20)"],
-           "Relate's line for the file"
+           "the start is refused in one line, what Relate says of the file at the records store's place"
 
     assert kept(aside) == aside_before, "the records store set aside is as it was"
     assert File.read!(store) == "a file", "the file is as it was"
@@ -1491,7 +1491,7 @@ defmodule RecsService.StartCopyTest do
     aside_before = kept(aside)
     closed!(parent)
 
-    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": permission denied"], "the path and the system's words"
+    assert refused_lines(run_service(%{"RECS_STORE" => store}, folder)) == [@did_not_start <> store <> ": permission denied"], "the start is refused in one line, the path of the records store's place and permission denied"
     assert kept(aside) == aside_before, "the records store set aside is as it was"
 
     {folder, _} = worktree!()

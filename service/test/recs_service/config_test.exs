@@ -196,15 +196,15 @@ defmodule RecsService.ConfigTest do
   test "with no other place named the service's place is the usual one" do
     folder = checkout!("recs-test-checkout", nil)
 
-    assert place_in(folder) == @usual_place, "a worktree with no such file"
+    assert place_in(folder) == @usual_place, "the place is the usual one in a worktree with no docs/records-service.place"
 
     File.rmdir!(Path.join(folder, "docs"))
 
-    assert place_in(folder) == @usual_place, "a worktree with no docs"
+    assert place_in(folder) == @usual_place, "the place is the usual one in a worktree with no docs"
 
     File.write!(Path.join(folder, "docs"), "")
 
-    assert place_in(folder) == @usual_place, "a worktree whose docs is a file"
+    assert place_in(folder) == @usual_place, "the place is the usual one in a worktree whose docs is a file"
   end
 
   # BR-259: A committed file names another place for a system's service
@@ -222,8 +222,8 @@ defmodule RecsService.ConfigTest do
     File.mkdir_p!(start)
     named = %{place: "http://127.0.0.1:4800", host: "127.0.0.1", port: 4800, named_by: @place_file}
 
-    assert place_in(folder) == named, "from the root"
-    assert place_in(start) == named, "from a folder under it"
+    assert place_in(folder) == named, "from the root of the worktree the place is the one its file holds"
+    assert place_in(start) == named, "from a folder under the root the place is the one the worktree's file holds"
   end
 
   # BR-259 §1, §2: A committed file names another place for a system's service
@@ -348,7 +348,7 @@ defmodule RecsService.ConfigTest do
       file = Path.join(folder, @place_file)
       before = File.read(file)
 
-      assert place_in(folder, "http://127.0.0.1:4900") == named, "whatever the file holds, #{inspect(content)}"
+      assert place_in(folder, "http://127.0.0.1:4900") == named, "the place is the one RECS_PLACE names, #{if content, do: "the file holding #{inspect(content)}", else: "with no file"}"
       assert File.read(file) == before, "the file is left as it was"
     end
   end

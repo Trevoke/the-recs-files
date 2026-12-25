@@ -389,12 +389,18 @@ defmodule RecsService.StartTest do
   # UI-143 §2: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a records store that is a relative path is refused as RECS_STORE is not an absolute path, and no folder is made" do
-    folder = make_folder!("recs-test-relative-store")
+    checkout = make_folder!("recs-test-relative-store")
+    folder = checkout!(checkout, "lending-library-7k3m9x2q\n")
+    home = make_folder!("recs-test-home")
+    held = fn -> for path <- Path.wildcard(Path.join(checkout, "**"), match_dot: true), do: Path.relative_to(path, checkout) end
+    before = held.()
 
-    assert assert_refused(run_service(%{"RECS_STORE" => "library/store"}, folder)) ==
+    assert assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => "library/store"}, folder)) ==
              @did_not_start <> "RECS_STORE is not an absolute path: library/store"
 
     assert File.ls!(folder) == [], "the folder the service was started in is still empty"
+    assert held.() == before, "the worktree holds the files and folders it held, and not #{inspect(held.())}"
+    assert File.ls!(home) == [], "HOME holds nothing, and not #{inspect(File.ls!(home))}"
   end
 
   # BR-254 §1: RECS_STORE names another folder for the records store

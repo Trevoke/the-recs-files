@@ -168,7 +168,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show"], 1)
 
-      # UI-126: The reply recs-db gives when it is called wrongly
+      # UI-126 §3: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"2\n", "", "show was given the wrong arguments.\n" <> RecsDb.CLI.usage()},
              "show with no identifier ends 2, 'show was given the wrong arguments.' then the list on standard error and nothing on standard output"
@@ -253,7 +253,7 @@ defmodule RecsDb.MainTest do
             {["é"], "é is no command recs-db reads.\n" <> RecsDb.CLI.usage()},
             {["propose", "é.org"], "cannot read é.org: no such file or directory\n"}
           ] do
-        # UI-126: The reply recs-db gives when it is called wrongly
+        # UI-126 §1, §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert ended(args, 1) == {"2\n", "", said},
                "#{Enum.join(args, " ")} ends 2, #{inspect(said)} on standard error and nothing on standard output"
@@ -268,7 +268,7 @@ defmodule RecsDb.MainTest do
       named = "TRF-7: Print a loan slip when a book is lent"
       made = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{"?lend" => "UC-40", "?slip" => "UI-41"}}
 
-      # UI-123: The reply recs-db gives when a proposal is made
+      # UI-123 §1: The reply recs-db gives when a proposal is made
       # IO-182 §0: Exit statuses and streams of recs-db
       assert ended(["propose", path], serve(JSON.encode!(made))) == {"0\n", "#{named} proposed at V\n#{named} was proposed, and #{path} was left as it was\n", ""},
              "propose of a file recs-db cannot write into ends 0, the line naming TRF-7 and its version then the line naming the file left as it was on standard output and nothing on standard error"
@@ -278,7 +278,7 @@ defmodule RecsDb.MainTest do
       path = given("lend-a-book")
 
       for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
-        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # UC-236 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
@@ -305,7 +305,7 @@ defmodule RecsDb.MainTest do
           flags <- [[], ["--json"]] do
         service = service.()
 
-        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
@@ -317,7 +317,7 @@ defmodule RecsDb.MainTest do
       dir = RecsDb.TestTmp.dir()
       run = Task.async(fn -> ended(["proposals"], service, dir) end)
 
-      # UI-144: The reply recs-db gives when the service cannot be reached or fails
+      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert (Task.yield(run, 30_000) || Task.shutdown(run, :brutal_kill)) == {:ok, {"3\n", "", "cannot reach the service at #{service}: invalid argument\n"}},
              "proposals on #{service} ends 3 before the two minutes a request is given run out, the one line 'cannot reach the service at #{service}: invalid argument' on standard error and nothing on standard output"
@@ -328,7 +328,7 @@ defmodule RecsDb.MainTest do
         unsecured = serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")
         service = "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: https://127.0.0.1:#{unsecured}/proposals\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}"
 
-        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: protocol error\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on a server redirecting to an https address ends 3, the one line 'cannot reach the service at #{service}: protocol error' on standard error and nothing on standard output"
@@ -368,7 +368,7 @@ defmodule RecsDb.MainTest do
         # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended == expected, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
-        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # BR-260 §1: --service names the service's place for one call of recs-db
         assert_received {:request, ^named}, "#{said} reaches the service at port #{named}"
 
         for other <- others do
@@ -553,7 +553,7 @@ defmodule RecsDb.MainTest do
                "show with no identifier ends 2 with its own sentence, the file holding #{inspect(place)}"
 
         # UC-236 §1a1: Send a proposal
-        # UI-125: The reply recs-db gives when it refuses a file
+        # BR-229: A file or object not wholly in its form is refused whole
         assert ended(["propose", path], {:place, place}) == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
                "propose of a file out of its form ends 1 with the line it refuses, the file for the place holding #{inspect(place)}"
       end
@@ -644,7 +644,7 @@ defmodule RecsDb.MainTest do
       ]
 
       for {{args, said}, ended} <- Enum.zip(calls, each_ended(for({args, _} <- calls, do: {args, 1}), @lc_all_c)) do
-        # UI-126: The reply recs-db gives when it is called wrongly
+        # UI-126 §1, §2, §5, §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert ended == {"2\n", "", warned <> said},
                "#{Enum.join(args, " ")} under LC_ALL=C ends 2, #{inspect(said)} on standard error after Elixir's own warning, and nothing on standard output"

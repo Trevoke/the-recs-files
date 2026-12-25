@@ -1,6 +1,7 @@
 defmodule RecsService.Rules.OneStatusChangePerChangeTest do
   use RecsService.RelateCase, async: false
 
+  # BR-196 §2: One status change per record per record change
   test "refuses a record given two status changes in one change", %{conn: c} do
     seed_record(c, "UL-1", "UL", 1)
     seed_status(c, "UL-1", "Proposed", 1)

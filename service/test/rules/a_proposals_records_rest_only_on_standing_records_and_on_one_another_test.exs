@@ -13,12 +13,14 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
                          "cites" => [%{"to" => id, "from" => key, "rel" => rel}]})
   end
 
+  # BR-220 §1: A proposal's records rest only on standing ones and one another
   test "the one where the cited record stands", %{writer: w} do
     standing = draft("BR", "?standing")
     _ = standing!(w, [standing | use_case_leading_to([standing])])
     assert {:ok, _} = propose(w, uc_citing("BR-1"))
   end
 
+  # BR-220 §2: A proposal's records rest only on standing ones and one another
   test "the one where the cited record is in another proposal", %{writer: w} do
     quote = draft("BR", "?quote")
     {:ok, _} = propose(w, [quote | use_case_leading_to([quote])], title: "Ola's")
@@ -26,12 +28,14 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
              rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
+  # BR-220 §7: A proposal's records rest only on standing ones and one another
   test "the one where the called use case is in another proposal", %{writer: w} do
     {:ok, _} = propose(w, draft("UC", "?pay"), title: "Ola's")
     assert [%{"record" => "?uc", "section" => "3", "rel" => "CALLS", "cited" => "UC-1", "status" => "Proposed", "proposal" => "TRF-1"}] =
              rule_rows_of(propose(w, uc_citing("UC-1", "CALLS")))
   end
 
+  # BR-220 §3: A proposal's records rest only on standing ones and one another
   test "the one where the cited record was superseded before Mara proposed", %{writer: w} do
     standing = draft("BR", "?standing")
     _ = standing!(w, [standing | use_case_leading_to([standing])])
@@ -39,6 +43,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     assert [%{"cited" => "BR-1", "status" => "Superseded", "successors" => ["BR-2"]}] = rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
+  # BR-220 §4: A proposal's records rest only on standing ones and one another
   test "the one where Ola's successor is agreed to before Mara's use case", %{writer: w} do
     standing = draft("BR", "?standing")
     _ = standing!(w, [standing | use_case_leading_to([standing])])
@@ -47,6 +52,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     assert [%{"record" => "UC-2", "section" => "3", "cited" => "BR-1", "successors" => ["BR-2"]}] = rule_rows_of(agree(w, mara))
   end
 
+  # BR-220 §5: A proposal's records rest only on standing ones and one another
   test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
     proposal = term("?proposal")
     _ = standing!(w, [proposal | use_case_leading_to([proposal])])
@@ -55,6 +61,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     assert [%{"section" => "2", "rel" => "USES", "cited" => "UL-1", "successors" => ["UL-2"]}] = rule_rows_of(agree(w, mara))
   end
 
+  # BR-220 §6: A proposal's records rest only on standing ones and one another
   test "the one where the cited record is retired first", %{writer: w} do
     standing = draft("BR", "?standing")
     _ = standing!(w, [standing | use_case_leading_to([standing])])
@@ -64,6 +71,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
              rule_rows_of(agree(w, mara))
   end
 
+  # BR-220: A proposal's records rest only on standing ones and one another
   test "the one where the successor is itself superseded since", %{writer: w} do
     first = draft("BR", "?first")
     _ = standing!(w, [first | use_case_leading_to([first])])
@@ -72,6 +80,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
     assert [%{"cited" => "BR-1", "status" => "Superseded", "successors" => ["BR-2"]}] = rule_rows_of(propose(w, uc_citing("BR-1")))
   end
 
+  # BR-220: A proposal's records rest only on standing ones and one another
   test "the one where a record cites another record of its own proposal", %{writer: w} do
     assert {:ok, _} = propose(w, [draft("BR", "?rule"), draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "3", "text" => "x"}], "cites" => [%{"to" => "?rule", "from" => "3", "rel" => "CITES"}]})])
   end

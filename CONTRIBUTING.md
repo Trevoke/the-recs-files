@@ -1,6 +1,6 @@
 # Contributing
 
-This project keeps its own records under `docs/`, and `AGENTS.md` says how to
+This project's own records are in its records store; `AGENTS.md` says how to
 work with them. The skills under `skills/` stay generic: no project
 vocabulary, branch name, file name or tool command is baked into one, and
 project facts live in each project's AGENTS.md. A language may appear in an
@@ -21,7 +21,7 @@ report of its own run is not evidence.
 
 Each case's question is kept in `the-recs-files-evals`, checked out beside
 this repository, and read from the directory `RECS_EVALS_QUESTIONS` names
-(`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`);
+(`ADR-177 §Decision, §Consequences: Keep the evals' questions in a repository of their own`);
 a run fails without it.
 
 ```sh

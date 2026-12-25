@@ -1,6 +1,7 @@
 defmodule RecsService.Rules.ReferencedRecordExistsTest do
   use RecsService.RelateCase, async: false
 
+  # BR-223 §3: No citation joins a missing record or section
   test "refuses a citation of a record not in the store", %{writer: w} do
     assert {:refused,
             [
@@ -12,17 +13,20 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
              propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-404"}]}))
   end
 
+  # BR-209: A successor replaces only a standing record
   test "refuses superseding a record not in the store", %{writer: w} do
     br = draft("BR", "?br", %{"supersedes" => ["F-404"]})
 
     assert "referenced_record_exists" in broken_rules(propose(w, [br | use_case_leading_to([br])]))
   end
 
+  # BR-210: A proposal retires only a standing record
   test "refuses retiring a record not in the store", %{writer: w} do
     assert ["referenced_record_exists"] ==
              broken_rules(propose(w, [], retires: [%{"id" => "UL-404", "reason" => "Gone."}]))
   end
 
+  # BR-220: A proposal's records rest only on standing ones and one another
   test "takes a citation of a record proposed in the same change", %{writer: w} do
     assert {:ok, _} =
              propose(w, [

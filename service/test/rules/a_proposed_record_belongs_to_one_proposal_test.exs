@@ -5,11 +5,13 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
 
   @rule "a_proposed_record_belongs_to_one_proposal"
 
+  # BR-205 §1: A proposed record belongs to one proposal
   test "Ola's own record is proposed by her proposal", %{writer: w, conn: c} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
     assert [%{"p" => "TRF-1"}] = rows!(c, "MATCH (p:Proposal)-[:PROPOSES]->(:Record {id: 'UL-1'}) RETURN p.id AS p")
   end
 
+  # BR-205 §2: A proposed record belongs to one proposal
   test "revising Mara's proposed record from Ola's proposal is refused, naming Mara's proposal", %{writer: w} do
     {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])], title: "Mara's")
     {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])], title: "Ola's")
@@ -20,13 +22,17 @@ defmodule RecsService.Rules.AProposedRecordBelongsToOneProposalTest do
     assert %{rows: [%{"record" => "UL-1", "proposal" => "TRF-1", "title" => "Mara's"}]} = Enum.find(refusals, &(&1.rule == @rule))
   end
 
+  # BR-205: A proposed record belongs to one proposal
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "removing a record of another proposal is refused", %{writer: w} do
     {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
     {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
     assert @rule in broken_rules(revise(w, "TRF-2", %{"remove" => ["UL-1"]}))
   end
 
-  test "removing a record no proposal proposes, and this one does not retire, is refused", %{writer: w} do
+  # BR-205: A proposed record belongs to one proposal
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  test "removing a record an abandoned proposal proposes, and this one does not retire, is refused", %{writer: w} do
     {:ok, _} = propose(w, [term("?quote") | use_case_leading_to([term("?quote")])])
     {:ok, _} = propose(w, [draft("BR", "?rule") | use_case_leading_to([draft("BR", "?rule")])])
     {:ok, _} = abandon(w, "TRF-1")

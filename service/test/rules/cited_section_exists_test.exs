@@ -16,11 +16,13 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
     :ok
   end
 
+  # BR-223 §1: No citation joins a missing record or section
   test "takes a citation of a section the cited record has", %{writer: w} do
     assert {:ok, _} =
              propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"]}]}))
   end
 
+  # BR-223 §2: No citation joins a missing record or section
   test "refuses a citation of a section the cited record lacks", %{writer: w} do
     assert {:refused,
             [
@@ -35,6 +37,7 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
              )
   end
 
+  # BR-223 §4: No citation joins a missing record or section
   test "refuses a citation from a section the citing record lacks", %{writer: w} do
     assert ["citing_section_exists"] ==
              broken_rules(
@@ -42,6 +45,8 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
              )
   end
 
+  # BR-223: No citation joins a missing record or section
+  # IO-159: The service's answer to a proposal
   test "a revision refused for a record it adds names that record by its handle", %{writer: w} do
     {:ok, %{proposal: trf}} = propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"]}]}))
 

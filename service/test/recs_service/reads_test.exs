@@ -345,7 +345,7 @@ defmodule RecsService.ReadsTest do
              "since names each record as it stood at the later version given"
   end
 
-  # UI-130: The reply that names each record standing at one version and not the other
+  # UI-130 §1: The reply that names each record standing at one version and not the other
   test "since names no record where none stands at one version and not the other", %{writer: w, conn: c} do
     {_v1, v2, v3} = since_seed(w)
     assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2), "since names no record where none differs"
@@ -358,14 +358,14 @@ defmodule RecsService.ReadsTest do
              "since gives both versions with nine digits of fraction"
   end
 
-  # UI-130: The reply that names each record standing at one version and not the other
+  # UI-130 §2: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
     assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1),
            "since names both versions where the later is earlier than the other"
   end
 
-  # UI-130: The reply that names each record standing at one version and not the other
+  # UI-130 §1: The reply that names each record standing at one version and not the other
   test "since against the same version names no record", %{writer: w, conn: c} do
     {v1, _v2, _v3} = since_seed(w)
     assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1),

@@ -10,6 +10,7 @@ defmodule RecsService.ReviseTest do
     Map.merge(%{"id" => id, "kind" => kind, "title" => "Title of #{id}", "text" => "Text of #{id}"}, extra)
   end
 
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a revision replaces title, text, fields, sections, citations and supersedes wholesale", %{
     writer: w,
     conn: c
@@ -38,6 +39,7 @@ defmodule RecsService.ReviseTest do
       })
 
     assert {:ok, %{version: s2}} = revise(w, "TRF-2", %{"records" => [second]})
+    # ADR-204 §Consequences: Write each record change under a version of its own
     assert s2 > s1
 
     assert {:ok, shown} = Reads.show(c, "UC-2", [])
@@ -45,13 +47,17 @@ defmodule RecsService.ReviseTest do
     assert shown.record["text"] == "New text"
     assert shown.record["summary"] == "new"
     refute Map.has_key?(shown.record, "goal")
+    # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
     assert shown.record["recorded_at"] == s2
     assert [%{"key" => "step9"}] = shown.sections
     assert shown.cites == []
+    # BR-214 §2: A record a revision removes from its proposal is abandoned
     assert shown.status == "Proposed"
+    # ADR-196 §Decision: Keep the history of the records as times and status-change nodes
     assert [%{"status" => "Proposed"}] = shown.history
   end
 
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a revision can cite and supersede anew", %{writer: w, conn: c} do
     records = [draft("ADR", "?adr", %{"sections" => [section("s1", "One")]}), draft("ADR", "?old")]
     %{"?adr" => "ADR-1", "?old" => "ADR-2"} = standing!(w, records ++ use_case_leading_to(records))
@@ -76,24 +82,29 @@ defmodule RecsService.ReviseTest do
              rows!(c, "MATCH (:Record {id: 'ADR-3'})-[e]->(:Record) RETURN count(e) AS n")
   end
 
+  # ADR-169 §Decision, §Consequences: Hold the write rules in the records service
   test "a revision is held to the rules a proposal is", %{writer: w} do
     old = draft("ADR", "?old")
     %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
     adr = draft("ADR", "?adr")
     {:ok, %{proposal: "TRF-2"}} = propose(w, [adr | use_case_leading_to([adr])])
 
+    # BR-223: No citation joins a missing record or section
     assert ["cited_section_exists"] ==
              broken_rules(
                revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-1", "sections" => ["s1"]}]})]})
              )
 
+    # BR-223: No citation joins a missing record or section
     assert ["referenced_record_exists"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-404"}]})]}))
 
+    # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
     assert ["identifier_form"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"kind" => "BR"})]}))
   end
 
+  # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
   test "a refused revision leaves the proposal as it was", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
@@ -106,6 +117,8 @@ defmodule RecsService.ReviseTest do
     assert {:ok, %{record: %{"title" => "Title of " <> _}}} = Reads.show(c, "ADR-1", [])
   end
 
+  # BR-214 §2: A record a revision removes from its proposal is abandoned
+  # ADR-196 §Decision: Keep the history of the records as times and status-change nodes
   test "a revision adds no status change", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
@@ -115,6 +128,7 @@ defmodule RecsService.ReviseTest do
              rows!(c, "MATCH (:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
   end
 
+  # UC-194 §3a, §5: Agree to a proposal
   test "a revised proposal can be accepted", %{writer: w} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
@@ -122,10 +136,12 @@ defmodule RecsService.ReviseTest do
     assert {:ok, _} = agree(w, "TRF-1")
   end
 
+  # UC-236 §var 2: Send a proposal
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
 
+    # IO-159: The service's answer to a proposal
     assert {:ok, %{dry_run: true}} =
              revise(w, "TRF-1", %{"records" => [replacement("ADR-1", %{"title" => "Dry"})]}, dry_run: true)
 

@@ -28,7 +28,7 @@ CALL (standing, superseded, retired) {
     AND NOT (o)-[:SUPERSEDES]->(t)
   RETURN [y IN collect(DISTINCT t.id) WHERE y IS NOT NULL] AS cut
 }
-// A reduce whose stages each match a pattern walks a chain of as many edges as it has stages in Relate, and one walk from the use cases costs less than one from each record
+// docs/knowledge-base/a-reduce-whose-stages-each-match-a-pattern-walks-a-chain-of-as-many-edges-as-it-has-stages-in-relate-and-one-walk-from-the-use-cases-costs-less-than-one-from-each-record.org: A reduce whose stages each match a pattern walks a chain of as many edges as it has stages in Relate, and one walk from the use cases costs less than one from each record
 WITH p, would, retired, proposed + [y IN cut WHERE NOT y IN proposed] AS targets,
      reduce(walk = {seen: starts, frontier: starts, led: roots}, i IN range(1, size(would)) |
        CASE WHEN size(walk.frontier) = 0 THEN walk

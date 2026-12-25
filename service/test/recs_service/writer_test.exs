@@ -37,6 +37,8 @@ defmodule RecsService.WriterTest do
     version
   end
 
+  # ADR-196 §Decision: Keep the history of the records as times and status-change nodes
+  # ADR-204 §Decision: Write each record change under a version of its own
   test "a proposed record is recorded with its stamp and a Proposed status change", %{
     writer: w,
     conn: c
@@ -61,11 +63,14 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # ADR-151 §Decision: Pass each version as a string, to the nanosecond
+  # IO-159: The service's answer to a proposal
   test "the stamp carries nanoseconds as a string", %{writer: w} do
     {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert stamp =~ ~r/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/
   end
 
+  # ADR-204 §Decision: Write each record change under a version of its own
   test "every record and status change in one change shares one stamp", %{writer: w, conn: c} do
     {:ok, %{version: stamp}} = propose(w, [term("?a"), term("?b") | use_case_leading_to([term("?a"), term("?b")])])
 
@@ -80,6 +85,7 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # ADR-205 §Consequences: Take each record change's version from Relate's clock
   test "stamps strictly increase from change to change", %{writer: w} do
     stamps =
       for n <- 1..5 do
@@ -136,6 +142,7 @@ defmodule RecsService.WriterTest do
     assert last_version(c) == version, "the clock node holds the version"
   end
 
+  # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
   test "changes sent at once are applied one at a time, each with its own stamp", %{writer: w} do
     results =
       1..8
@@ -144,16 +151,21 @@ defmodule RecsService.WriterTest do
 
     stamps = for {:ok, %{version: s}} <- results, do: s
     assert length(stamps) == 8
+    # ADR-204 §Consequences: Write each record change under a version of its own
     assert length(Enum.uniq(stamps)) == 8
   end
 
+  # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
   test "a change that breaks a write rule leaves the store unchanged", %{writer: w, conn: c} do
     [%{"last" => before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
+    # BR-223 §3: No citation joins a missing record or section
     assert {:refused, _} = propose(w, [term("?a"), term("?b", %{"cites" => [%{"to" => "BR-404"}]}) | use_case_leading_to([term("?a"), term("?b")])])
     assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert [%{"last" => ^before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
 
+  # IO-159: The service's answer to a proposal
+  # BR-223 §3: No citation joins a missing record or section
   test "a refusal names each broken rule and what broke it", %{writer: w} do
     assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "BR-404"}]}]} =
              propose(w, [term("?a", %{"cites" => [%{"to" => "BR-404"}]}) | use_case_leading_to([term("?a")])])
@@ -167,12 +179,16 @@ defmodule RecsService.WriterTest do
     assert last_version(c) == before, "a dry run leaves the clock node as it was"
   end
 
-  test "a malformed change is refused before it reaches the store", %{writer: w} do
+  # ADR-185 §Consequences: Send each record change as its smallest unique representation
+  test "a malformed change is refused", %{writer: w} do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, %{"op" => "frobnicate"})
+    # BR-229: A file or object not wholly in its form is refused whole
     assert {:malformed, [_ | _]} = propose(w, term("?term", %{"kind" => "Nope"}))
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end
 
+  # ADR-180 §Decision: Store the graph of the records in a Relate database
+  # IO-167: A proposal as sent to the service
   test "a record's sections are written with it, under their kind", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
@@ -200,6 +216,8 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # ADR-180 §Decision: Store the graph of the records in a Relate database
+  # IO-167: A proposal as sent to the service
   test "an interest is linked to a stakeholder shared across records", %{writer: w, conn: c} do
     sections = fn text ->
       [
@@ -225,6 +243,8 @@ defmodule RecsService.WriterTest do
              """)
   end
 
+  # ADR-180 §Decision: Store the graph of the records in a Relate database
+  # DD-61: Edge
   test "a citation names the sections it cites, from the section that cites them", %{
     writer: w,
     conn: c
@@ -248,6 +268,7 @@ defmodule RecsService.WriterTest do
              """)
   end
 
+  # IO-167: A proposal as sent to the service
   test "a citation may be a use of a term, a call or an import", %{writer: w, conn: c} do
     %{"?ul" => "UL-1", "?uc" => "UC-1", "?dd" => "DD-1"} =
       standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd") | use_case_leading_to([term("?ul"), draft("DD", "?dd")])])
@@ -271,6 +292,7 @@ defmodule RecsService.WriterTest do
                "MATCH (:Record {id: 'UC-3'})-[e]->(:Record) WITH type(e) AS t ORDER BY t RETURN collect(t) AS t"
              )
 
+    # BR-229: A file or object not wholly in its form is refused whole
     assert {:malformed, _} =
              propose(
                w,
@@ -278,6 +300,8 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # BR-209 §1: A successor replaces only a standing record
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing to a successor supersedes what it supersedes, under the same stamp", %{
     writer: w,
     conn: c
@@ -298,6 +322,7 @@ defmodule RecsService.WriterTest do
              )
   end
 
+  # ADR-192 §Decision, §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a retirement carries its reason", %{writer: w, conn: c} do
     term = term("?term")
     %{"?term" => "UL-1"} = standing!(w, [term | use_case_leading_to([term, "BC-99"])])

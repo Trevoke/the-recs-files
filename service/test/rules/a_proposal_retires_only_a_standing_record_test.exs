@@ -4,11 +4,14 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
   @rule "a_proposal_retires_only_a_standing_record"
   defp retiring(id, reason \\ "No longer holds."), do: [retires: [%{"id" => id, "reason" => reason}], title: "Retire it"]
 
+  # BR-210 §4: A proposal retires only a standing record
   test "retiring a proposed record is refused at proposing", %{writer: w} do
     {:ok, _} = propose(w, [draft("ADR", "?mcp") | use_case_leading_to([draft("ADR", "?mcp")])])
     assert {:refused, [%{rule: @rule, rows: [%{"retired" => "ADR-1", "status" => "Proposed"}]}]} = propose(w, [], retiring("ADR-1"))
   end
 
+  # BR-210 §2: A proposal retires only a standing record
+  # IO-159: The service's answer to a proposal
   test "Mara's retirement agreed first: Ola's agreement is refused, naming it", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     {:ok, %{proposal: ola}} = propose(w, [], retiring("ADR-1", "Ola's reason."))
@@ -19,6 +22,7 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
              agree(w, ola)
   end
 
+  # BR-210 §3: A proposal retires only a standing record
   test "Mara's successor accepted first: Ola's retirement is refused, naming the successor", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     {:ok, %{proposal: ola}} = propose(w, [], retiring("ADR-1"))
@@ -28,6 +32,7 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
     assert {:refused, [%{rule: @rule, rows: [%{"status" => "Superseded", "version" => ^v, "successors" => ["ADR-2"]}]}]} = agree(w, ola)
   end
 
+  # BR-210: A proposal retires only a standing record
   test "a successor itself superseded since still counts as the successor", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     _ = standing!(w, draft("ADR", "?mara", %{"supersedes" => ["ADR-1"]}), moves: [leading_move("UC-1", "ADR-1", "?mara")])

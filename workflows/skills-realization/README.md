@@ -1,6 +1,6 @@
 # Skills realization
 
-The flow for a change to this project's own realization: the `recs-*` skills
+The flow for a change to this project's own reification: the `recs-*` skills
 under `skills/`, checked by the evals under `evals/`. It realizes
 `UW-20261015-nkb5: Realize a change to the system` with skill text as the
 realization modality, one skill to a step:
@@ -21,7 +21,7 @@ record sections, and never the eval's questions, replies or runs; it runs
 under leash with `leash/write-skill-text.sh`, never as a subagent, so that
 leash refuses it every read of `the-recs-files-evals` and of the history of
 `evals/cases/`
-(`ADR-20261029-cfj8: Keep the evals' questions in a repository of their own, beside the project`);
+(`ADR-177 §Decision: Keep the evals' questions in a repository of their own`);
 the eval case or check changes first and is seen to fail on the current
 text; a decision no record holds is raised as a record change and never
 written on the agent's own.
