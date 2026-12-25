@@ -6,7 +6,7 @@ The places that cite a withdrawn record; none says a superseded term, and no row
 - An entry of docs/knowledge-base/, on recs-db search, line 92, gives the title of BR-212 in the output of a run. It stays, from inference 224.
 
 1. An edge is the same edge whatever the order its sections are named in, for `BR-262 §8, §9: A file or object is read in any case or order only where this rule says` and `DD-62 §v7: Proposal`: a proposal that moves one edge twice, its sections named in two orders, is refused when it is made, and not held until its agreement fails. The two citations of BR-212 move to BR-262, and the citations the reification checks of the change before found are put right.
-   Files: service/lib/recs_service/change.ex; service/test/recs_service/edge_moves_propose_test.exs and edge_moves_test.exs; recs_db/test/recs_db/record_text_test.exs; and, for citations alone, service/test/rules/belongs_to_runs_from_term_to_bounded_context_test.exs, six files of service/priv/rules/, and recs_db/lib/recs_db/cli.ex and http.ex.
+   Files: service/lib/recs_service/change.ex; service/test/recs_service/edge_moves_propose_test.exs and edge_moves_test.exs; recs_db/test/recs_db/record_text_test.exs; and, for citations alone, service/test/rules/belongs_to_runs_from_term_to_bounded_context_test.exs, twelve files of service/priv/rules/, and recs_db/lib/recs_db/cli.ex and http.ex.
    The live service runs the old code until it is restarted once this epic is merged, at the record keeper's direction, by no task and no subagent. recs-db changes in comments alone.
 
 Epic 1 is broken into its user story in epic-1.md.
