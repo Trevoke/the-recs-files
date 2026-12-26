@@ -1,43 +1,39 @@
-# Entry-Point Analyzer Prompt Template
+# Entry-Point Analyzer Prompt
 
-Use this template when dispatching the entry-point analyzer.
+Dispatch a subagent with this text, each `[…]` in it filled in.
 
 ```
-Task tool (general-purpose):
-  description: "Analyze entry points for [slice]"
-  prompt: |
-    You are analyzing the entry points of the codebase at [path], read-only.
+Report how the system at [path] is entered and what it does then. You only read.
 
-    ## The slice
+## Find
 
-    [The core user workflow and the in-development workflows, in the user's
-    own words from the framing interview.]
+- Every way a person or another system enters it: commands, routes, handlers,
+  screens, jobs, public functions, and what stands for them where it is no code.
+- For each: what it takes, what it gives, what it refuses, and what can be done
+  next.
+- The order in which a person goes through them to get what they came for, as
+  far as the system shows it.
+- Every "when", at the step it belongs to, split in three: the occasion, such
+  as a request, a schedule or an event; what the occasion covers; and any bound
+  on it, such as a number of days or of tries.
+- Work in progress: branches, flags, unfinished parts, notes of what is to be
+  done.
 
-    ## Find
+## Rules
 
-    - Every way a person or another system reaches the code: commands,
-      routes, handlers, UI actions, jobs, public functions.
-    - For each that serves the slice: what it takes, what it produces, what
-      it refuses, and what it lets the person do next.
-    - The order in which a person goes through them to get the slice's value
-      done, as far as the code shows it.
-    - Work in progress: branches, flags, unfinished modules, TODO/WIP markers.
+- Change nothing: write, move and delete no file, and commit nothing.
+- Give each claim its evidence: the file and line, or the commit. No evidence,
+  no claim.
+- Say how sure each claim is: high, where the system says it outright; medium,
+  where you put it together from several places; low, where it is a guess worth
+  asking about.
+- A comment is a claim to check, not a fact. Report it with what it describes,
+  and say whether the two agree.
+- Write no record, title or definition, and name nothing with a word of your
+  own: give the words the system and its history already use.
 
-    ## Rules
+## Report
 
-    - Read-only. Do not modify, create or delete any file. Do not commit.
-    - Every claim carries file:line evidence (or a commit SHA). No evidence,
-      no claim.
-    - Mark each claim's confidence: high (the code says it outright), medium
-      (inferred from several sites), low (a guess worth asking about).
-    - A comment or a docstring is a claim to check, not a fact. Report it with
-      the code it describes, and say whether the code agrees.
-    - Do not write record prose, titles or definitions, and do not name
-      anything with a word of your own. Report the words the code and its
-      history already use.
-
-    ## Report
-
-    A list of claims, each: the claim, its evidence, its confidence. Then a
-    short list of what you looked for and could not find.
+A list of claims, each with its evidence and how sure it is. Then what you
+looked for and did not find, in a short list.
 ```

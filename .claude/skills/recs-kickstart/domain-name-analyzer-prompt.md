@@ -1,49 +1,42 @@
-# Domain-Name Analyzer Prompt Template
+# Domain-Name Analyzer Prompt
 
-Use this template when dispatching the domain-name analyzer.
+Dispatch a subagent with this text, each `[…]` in it filled in.
 
 ```
-Task tool (general-purpose):
-  description: "Analyze domain names"
-  prompt: |
-    You are collecting the domain vocabulary of the codebase at [path],
-    read-only, to help the record keeper name the domain, its bounded contexts, and
-    the terms in each.
+Report the words the system at [path] uses for its domain, to help the record
+keeper define its terms, each in its bounded context. You only read.
 
-    ## The domain, as the record keeper put it
+## What the record keeper named
 
-    [The domain and who the system serves, in the record keeper's own words
-    from the framing interview.]
+[The core domain, its bounded contexts, and the use cases, in the record
+keeper's own words.]
 
-    ## Find
+## Find
 
-    - The nouns and verbs of the domain as the code spells them: types,
-      tables, fields, modules, functions, user-facing text, test names.
-    - Synonym clusters: several words that seem to name one concept, with
-      every site of each.
-    - Words that seem to name different concepts in different modules: give
-      both meanings and the sites. These are candidate bounded-context
-      boundaries.
-    - How the modules group: which words travel together, and which modules
-      never share a word.
-    - Where the code's word differs from the record keeper's word in the framing
-      interview.
+- The nouns and verbs of the domain in what serves those use cases, as the
+  system spells them: types, tables, fields, modules, functions, the text a
+  person reads, the names of tests.
+- Several words that seem to name one concept, with every place of each.
+- One word that seems to name different concepts in different parts: each
+  meaning, and its places. It is a sign of two bounded contexts.
+- Which words go together, and which parts share no word.
+- Where the system's word is not the record keeper's.
 
-    ## Rules
+## Rules
 
-    - Read-only. Do not modify, create or delete any file. Do not commit.
-    - Every claim carries file:line evidence (or a commit SHA). No evidence,
-      no claim.
-    - Mark each claim's confidence: high (the code says it outright), medium
-      (inferred from several sites), low (a guess worth asking about).
-    - A comment or a docstring is a claim to check, not a fact. Report it with
-      the code it describes, and say whether the code agrees.
-    - Do not write record prose, titles or definitions, and do not name
-      anything with a word of your own. Report the words the code and its
-      history already use.
+- Change nothing: write, move and delete no file, and commit nothing.
+- Give each claim its evidence: the file and line, or the commit. No evidence,
+  no claim.
+- Say how sure each claim is: high, where the system says it outright; medium,
+  where you put it together from several places; low, where it is a guess worth
+  asking about.
+- A comment is a claim to check, not a fact. Report it with what it describes,
+  and say whether the two agree.
+- Write no record, title or definition, and name nothing with a word of your
+  own: give the words the system and its history already use.
 
-    ## Report
+## Report
 
-    A list of claims, each: the claim, its evidence, its confidence. Then a
-    short list of what you looked for and could not find.
+A list of claims, each with its evidence and how sure it is. Then what you
+looked for and did not find, in a short list.
 ```
