@@ -1,14 +1,15 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{Reads, Writer}
+  alias RecsService.{Copy, Reads, Writer}
 
   @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
 
   def init(opts) do
     %{
       writer: Keyword.get(opts, :writer, RecsService.Writer),
-      relate: Keyword.get(opts, :relate, RecsService.Relate)
+      relate: Keyword.get(opts, :relate, RecsService.Relate),
+      store: Keyword.get(opts, :store)
     }
   end
 
@@ -157,6 +158,15 @@ defmodule RecsService.Web do
 
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
+
+  # UC-257 §8, §8b, §8c: Agree to a proposal
+  # UI-150: The reply that says whether the copy holds a record change the records store lacks
+  defp route(conn, "GET", ["checks", "copy"], o) do
+    case conn.query_params["copy"] do
+      copy when is_binary(copy) and copy != "" -> reply(conn, 200, Copy.check(o.relate, o.store, copy))
+      _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
+    end
+  end
 
   defp route(conn, "POST", ["read"], o) do
     case conn.body_params do

@@ -1,5 +1,5 @@
 defmodule RecsService.Copy do
-  alias RecsService.{Config, Relate, RelateProcess, Stamp, StoreCheck}
+  alias RecsService.{Config, Relate, RelateProcess, Stamp, Start, StoreCheck}
 
   @latest "MATCH (k:Clock {id: 'recs'}) WHERE k.last > datetime('1970-01-01T00:00:00Z') RETURN toString(k.last) AS last"
 
@@ -20,6 +20,28 @@ defmodule RecsService.Copy do
   rescue
     error -> {:error, {error, __STACKTRACE__}}
   end
+
+  # UC-257 §8, §8b, §8c: Agree to a proposal
+  # UI-150 §1, §2, §3: The reply that says whether the copy holds a record change the records store lacks
+  # BR-249 §1, §2, §3: Starting the records service loses no record change
+  def check(held, store, copy) do
+    if same_folder?(store, copy) do
+      %{"copy" => false}
+    else
+      case ask_clone(held, store, copy, fn outcome, _clone -> outcome end) do
+        :ignore -> %{"copy" => true, "holds" => false}
+        :take -> %{"copy" => true, "holds" => true}
+        {:error, {:each_lacks, _, _}} -> %{"copy" => true, "holds" => true}
+        {:error, reason} -> cannot_be_read(copy, reason)
+      end
+    end
+  rescue
+    error -> cannot_be_read(copy, error)
+  end
+
+  # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
+  defp cannot_be_read(copy, reason),
+    do: %{"copy" => true, "cannot_be_read" => String.replace_prefix(Start.reason(reason), copy <> ": ", "")}
 
   @rounds 3
 
@@ -212,7 +234,10 @@ defmodule RecsService.Copy do
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   defp remove_left_over(store), do: Enum.each(beside(store, ".copy-"), &File.rm_rf/1)
 
-  defp clone_and_ask(held, store, copy, rounds) do
+  defp clone_and_ask(held, store, copy, rounds),
+    do: ask_clone(held, store, copy, fn outcome, clone -> take(outcome, held, clone, store, rounds) end)
+
+  defp ask_clone(held, store, copy, answer) do
     RelateProcess.check_bin!(Config.relate_bin(), Config.relate_bin_as_given())
     # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
     write_lock_file!(Path.join(copy, ".cypherlite.lock"), "CYPHERLITE-LOCK-v1 root\n")
@@ -233,7 +258,7 @@ defmodule RecsService.Copy do
       if status != 0, do: raise(clone_failed(copy, output, status))
       refuse_unnamed_files!(copy)
 
-      unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy, clock))) |> take(held, clone, store, rounds)
+      unwrap(RelateProcess.while_held(clone, &outcome(held, &1, store, copy, clock))) |> answer.(clone)
     after
       File.rm_rf(clone)
     end
