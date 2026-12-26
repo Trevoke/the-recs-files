@@ -6,20 +6,36 @@ set -eu
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "$0: builds for linux-amd64 alone, on x86-64 Linux" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"
-binary=$(cd "$1" && pwd)/recs-db-linux-amd64
+folder=$(cd "$1" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-(cd "$here/../recs_db" && MIX_ENV=prod mix release recs_db --quiet --path "$work/release")
-rm "$work/release/releases/COOKIE"
-read -r erts version <"$work/release/releases/start_erl.data" || [ -n "$version" ]
-otp=$(cd "$here/../recs_db" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
-find "$work/release" -type f \( -path '*/erts-*/bin/*' -o -name '*.so' \) -exec sh -c 'for f; do case $(head -c4 "$f" | tail -c3) in ELF) strip "$f" ;; esac; done' sh {} +
-tar -C "$work/release" --sort=name --mode=u=rwX,go=rX --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . | gzip -9n >"$work/packed"
+# ADR-209 §Decision, §Consequences: Carry Relate inside the service's binary
+carry_relate() {
+  mkdir "$1"
+  cp "${RECS_RELATE_BIN:-$here/../.relate/bin/relate}" "$1/relate-linux-amd64"
+  (cd "$1" && sha256sum --check --quiet --ignore-missing "$here/relate/SHA256SUMS") >&2
+  mv "$1/relate-linux-amd64" "$1/relate"
+  chmod 755 "$1/relate"
+  cp "$here/relate/LICENSE" "$here/relate/THIRDPARTY-NOTICES.md" "$1/"
+}
 
-checksum=$(sha256sum "$work/packed" | cut -d' ' -f1)
-lines=$(($(wc -l <"$here/binary-start.sh") + 1))
-sed -e "s/@checksum@/$checksum/" -e "s/@lines@/$lines/" -e "s/@erts@/$erts/" -e "s/@otp@/$otp/" -e "s/@version@/$version/" "$here/binary-start.sh" >"$work/binary"
-cat "$work/packed" >>"$work/binary"
-chmod 755 "$work/binary"
-mv "$work/binary" "$binary"
+build() {
+  program=$1 source=$here/../$2 made=$work/$1
+  (cd "$source" && MIX_ENV=prod mix release --quiet --path "$made/release")
+  rm "$made/release/releases/COOKIE"
+  read -r erts version <"$made/release/releases/start_erl.data" || [ -n "$version" ]
+  otp=$(cd "$source" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
+  find "$made/release" -type f \( -path '*/erts-*/bin/*' -o -name '*.so' \) -exec sh -c 'for f; do case $(head -c4 "$f" | tail -c3) in ELF) strip "$f" ;; esac; done' sh {} +
+  [ "$program" = recs-db ] || carry_relate "$made/release/relate"
+  tar -C "$made/release" --sort=name --mode=u=rwX,go=rX --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . | gzip -9n >"$made/packed"
+  checksum=$(sha256sum "$made/packed" | cut -d' ' -f1)
+  lines=$(($(wc -l <"$here/binary-start.sh") + 1))
+  sed -e "s/@program@/$program/" -e "s/@checksum@/$checksum/" -e "s/@lines@/$lines/" -e "s/@erts@/$erts/" -e "s/@otp@/$otp/" -e "s/@version@/$version/" "$here/binary-start.sh" >"$made/binary"
+  cat "$made/packed" >>"$made/binary"
+  chmod 755 "$made/binary"
+  mv "$made/binary" "$folder/$program-linux-amd64"
+}
+
+build recs-db recs_db
+build recs-service service

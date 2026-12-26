@@ -45,12 +45,14 @@ defmodule RecsService.RelateCase do
   def begin_service(env \\ %{}, folder \\ nil, opts \\ []) do
     dir = make_folder!("recs-test-service")
     free_port = free_port()
+    binary = if opts[:starting], do: nil, else: RecsService.TestBinary.path()
 
     env =
       Map.merge(
         %{
           "RECS_STORE" => Path.join(dir, "store"),
-          "RECS_RELATE_BIN" => RecsService.Config.relate_bin(),
+          "RECS_RELATE_BIN" => if(binary, do: nil, else: RecsService.Config.relate_bin()),
+          "PATH" => if(binary, do: RecsService.TestBinary.tools(), else: System.get_env("PATH")),
           "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
           "HOME" => Path.join(dir, "home")
         },
@@ -58,7 +60,7 @@ defmodule RecsService.RelateCase do
       )
 
     http_port = port_to_answer_at!(env["RECS_PLACE"], folder || dir) || free_port
-    File.mkdir_p!(env["HOME"])
+    if env["HOME"], do: File.mkdir_p!(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
     started = Path.join(dir, "started")
@@ -76,20 +78,17 @@ defmodule RecsService.RelateCase do
         do: "{ok, _} = application:ensure_all_started(logger), 'Elixir.Code':eval_file(<<\"#{starting}\">>).",
         else: "{ok, _} = application:ensure_all_started(recs_service)."
 
-    command =
-      Enum.join(
-        exported ++
-          [
-            "exec",
-            quoted(Path.join([root, "bin", "erl"])),
-            "-noshell",
-            if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
-            Enum.intersperse(paths, " "),
-            "-eval #{quoted(eval)}",
-            ">#{quoted(out)} 2>#{quoted(err)}"
-          ],
-        " "
-      )
+    from_source = [
+      quoted(Path.join([root, "bin", "erl"])),
+      "-noshell",
+      if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
+      Enum.intersperse(paths, " "),
+      "-eval #{quoted(eval)}"
+    ]
+
+    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    started_by = if binary, do: [quoted(binary)], else: from_source
+    command = Enum.join(exported ++ ["exec"] ++ started_by ++ [">#{quoted(out)} 2>#{quoted(err)}"], " ")
 
     unset =
       for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS XDG_DATA_HOME), not Map.has_key?(env, name),
