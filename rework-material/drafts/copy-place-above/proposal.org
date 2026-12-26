@@ -1,0 +1,84 @@
+#+TITLE: Where the record keeper names a folder that holds records/store for the records store, the agent says that the copy is kept apart, and asks again
+#+SOURCE_RECORD: ?start-records
+#+PROPOSAL: TRF-247
+
+* ?start-records Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-256
+:CITES: BR-250 from 4; BR-257 from 4; UI-142 from 4; BR-251 from 5; IO-186 from 5; BR-254 from 8; BR-258 from 9; IO-171 from 9; IO-196 from 9; ADR-171 §Decision from 9; ADR-201 §Decision from 9; BR-249 from 12; ADR-203 §Decision from 12; BR-254 from 4a; BR-259 from 7a1; IO-187 from 7a1; BR-259 from 8a2; IO-187 from 8a2; BR-258 from 10a; BR-259 from 10b1; IO-187 from 10b1
+:USES: UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-141 from i4; UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 3; UL-120 from 3; UL-144 from 3; UL-118 from 4; UL-121 from 4; UL-144 from 4; UL-110 from 5; UL-110 from 6; UL-118 from 6; UL-144 from 6; UL-110 from 7; UL-144 from 7; UL-110 from 8; UL-118 from 8; UL-121 from 8; UL-137 from 8; UL-144 from 8; UL-71 from 9; UL-103 from 9; UL-110 from 9; UL-118 from 9; UL-120 from 9; UL-121 from 9; UL-137 from 9; UL-141 from 9; UL-144 from 9; UL-144 from 10; UL-110 from 11; UL-133 from 11; UL-137 from 11; UL-110 from 12; UL-118 from 12; UL-121 from 12; UL-144 from 1a; UL-144 from 1a1; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-144 from 4a; UL-118 from 4b; UL-144 from 4b; UL-110 from 4b1; UL-144 from 6a; UL-110 from 6a1; UL-144 from 6a2; UL-144 from 6a2a; UL-118 from 7a; UL-144 from 7a; UL-110 from 7a1; UL-118 from 8a1; UL-144 from 8a1; UL-110 from 8a2; UL-144 from 10a; UL-110 from 10a1; UL-118 from 10b; UL-144 from 10b; UL-110 from 10b1; UL-144 from 10b2; UL-144 from 10b3; UL-121 from 4b1
+:CALLS: UC-188 from 8; UC-251 from 8; UC-252 from 1a1; UC-189 from 2a1; UC-189 from 6a1; UC-251 from 10b3
+:IDENTIFIER: UC-258
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; the folder of its records store is named; its AGENTS.md names where its service is and its reification modalities; its docs/reification-[modality].version of each reification modality keeps the version the reification last followed; and a copy of its records store is committed in its repository.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up, and shared with whoever clones the repository, from the first day.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-144][record keeper]] chooses the folder of the [[UL-118][system's]] [[UL-121][records store]], asked as [[UI-142]] gives.
+5. The [[UL-110][agent]] writes the file that names that folder, once, as [[IO-186]] gives.
+6. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+7. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+8. The [[UL-144][record keeper]] [[UC-251][starts the service]], with =RECS_STORE= set to the folder of the [[UL-121][records store]] where they named one of their own at 4a, and [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+9. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, with the recs files' text in it as [[IO-196]] gives, naming where its service is and its [[UL-120][reification modalities]], and giving the command that starts its service, which sets =RECS_STORE= to the folder of the [[UL-121][records store]] where the [[UL-144][record keeper]] named one of their own at 4a, as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[ADR-201 §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 8 as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+10. The [[UL-144][record keeper]] agrees.
+11. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+12. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, as [[ADR-203 §Decision]] gives, and commits the copy.
+
+** Extensions
+1a. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1a1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; continue at 2.
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] names a folder of their own, other than the copy's, one inside it or one that holds it: continue at 6.
+4b. The [[UL-144][record keeper]] names =records/store= in the [[UL-118][system's]] repository, the folder of the copy at 12, a folder inside it or one that holds it:
+    4b1. The [[UL-110][agent]] says that =records/store= is for the copy, and that the [[UL-121][records store]] is kept in a folder apart from it; back to 4.
+6a. The [[UL-144][record keeper]] does not agree to the vision:
+    6a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    6a2. The [[UL-144][record keeper]] rewords the draft; back to 6.
+        6a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+7a. The [[UL-144][record keeper]] has named another place for the [[UL-118][system's]] service:
+    7a1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; continue at 8.
+8a. The place the service answers at is taken:
+    8a1. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service.
+    8a2. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; back to 8.
+10a. The [[UL-144][record keeper]] rewords a line:
+    10a1. The [[UL-110][agent]] redrafts; back to 9.
+10b. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service:
+    10b1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives.
+    10b2. The [[UL-144][record keeper]] stops the service.
+    10b3. The [[UL-144][record keeper]] [[UC-251][starts the service]] again; back to 9.
+
+** Business rules
+- 4: [[BR-250]]; [[BR-257]]
+- 4a, 8: [[BR-254]]
+- 5: [[BR-251]]
+- 9, 10a: [[BR-258]]
+- 7a1, 8a2, 10b1: [[BR-259]]
+- 12: [[BR-249]]

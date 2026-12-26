@@ -1145,7 +1145,8 @@ Not matters of records: improvements to how the work is done.
         - [X] The record that says so: TRF-245 accepted (2026-12-26), a successor of UC-254 with 4b, which covers a folder inside records/store too. Told: a start with RECS_STORE set to that folder still works, as BR-254 gives; the copy command refuses there.
         - [X] The text of recs-kickstart that carries it out: task 3 of kickstart's user story 5, not merged yet.
         - Ruled (record keeper, 2026-12-26, (a)): nor in a folder that holds records/store, such as records/, the repository's root or one above it; the agent says that the copy goes inside that folder, and asks for another. Relate refuses to make the copy there, so kickstart failed at its last step.
-          - [ ] The record that says so: being drafted, in rework-material/drafts/copy-place-above/.
+          - [X] The record that says so: TRF-247 accepted (2026-12-26), a successor of UC-256.
+          - [ ] Open: where the service does not start at kickstart's step 8 because of the folder named (it holds other files, is inside another store, is a file), no record says what follows; the drafter would go back to 4.
           - [ ] The text of recs-kickstart that carries it out, with two map rows left out so far (UC-256 §i2 on SKILL.md line 32, §i4 on the copy).
       - [ ] Open: what an agent does where a pull conflicts in records/store.
     - [ ] Open: no record says what happens where records/store already holds a copy at that step, or the commit is not wanted.
