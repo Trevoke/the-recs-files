@@ -1,0 +1,27 @@
+#+TITLE: GitHub never gives a release whose prerelease setting is on as the latest
+
+*What it establishes.* GitHub gives one release of a repository as the latest, and leaves out each whose =prerelease= setting is on. A release whose setting is off is made the latest as it is published, unless GitHub is told otherwise. A repository whose every release has the setting on has no latest release.
+
+*From GitHub's documentation.* [[https://docs.github.com/en/rest/releases/releases][REST API endpoints for releases]] says:
+- "The latest release is the most recent non-prerelease, non-draft release, sorted by the created_at attribute."
+- of =make_latest=: "Drafts and prereleases cannot be set as latest." and "Defaults to =true= for newly published releases."
+
+*From runs.* The one release of the repository the-recs-files-claude is v1.0.0-beta, and its =prerelease= setting is on.
+
+#+begin_src sh
+R=Trevoke/the-recs-files-claude
+curl -s https://api.github.com/repos/$R/releases | grep -E '"(tag_name|prerelease)"'
+curl -s https://api.github.com/repos/$R/releases/latest | grep '"message"'
+curl -sI https://github.com/$R/releases/latest | grep -i '^location'
+#+end_src
+
+#+begin_example
+    "tag_name": "v1.0.0-beta",
+    "prerelease": true,
+  "message": "Not Found",
+location: https://github.com/Trevoke/the-recs-files-claude/releases
+#+end_example
+
+The address that asks for the latest release leads to the list of releases instead.
+
+*When and where.* Read and run on 2026-12-26.
