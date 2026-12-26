@@ -22,7 +22,8 @@ carry_relate() {
 
 build() {
   program=$1 source=$here/../$2 made=$work/$1
-  (cd "$source" && MIX_ENV=prod mix release --quiet --path "$made/release")
+  # docs/knowledge-base/boltx-0-0-6s-packer-any-holds-a-number-elixir-draws-as-it-compiles-so-its-bytes-differ-from-one-compile-to-the-next-unless-the-vm-has-one-scheduler.org: boltx 0.0.6's Packer.Any holds a number Elixir draws as it compiles, so its bytes differ from one compile to the next unless the VM has one scheduler
+  (cd "$source" && MIX_ENV=prod MIX_BUILD_PATH="$made/build" ERL_FLAGS='+S 1:1' mix release --quiet --path "$made/release")
   rm "$made/release/releases/COOKIE"
   read -r erts version <"$made/release/releases/start_erl.data" || [ -n "$version" ]
   otp=$(cd "$source" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
