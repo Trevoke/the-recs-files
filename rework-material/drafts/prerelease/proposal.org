@@ -1,0 +1,35 @@
+#+TITLE: A release whose tag has a "-" is made with GitHub's prerelease setting on, and a release once made stays as it is when its tag is pushed again
+#+SOURCE_RECORD: ?release-by-tag
+#+PROPOSAL: TRF-240
+
+* ?release-by-tag Have GitHub build and make each release when its tag is pushed
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-210
+:CITES: ADR-207 §Decision from Context; ADR-211 §Decision from Consequences; ADR-208 §Consequences from Consequences
+:USES: UL-144 from Context; UL-122 from Context; UL-144 from Decision; UL-144 from Consequences
+:IDENTIFIER: ADR-212
+:END:
+** Context
+Each release of the recs files on GitHub holds the binaries and their checksums, as [[ADR-207 §Decision]] gives, and one command, run in this repository, makes those files. The [[UL-144][record keeper]] marks what a release is made from with a git tag.
+
+The record keeper could run the command on their own machine and upload the files: the files can then be built from something other than what the tag marks, and an upload can be forgotten, which leaves a release with nothing to download. Or GitHub could run it when the tag is pushed, with a workflow to keep for it.
+
+GitHub shows one release as the latest, never one whose =prerelease= setting is on, as the [[UL-122][knowledge base]] gives under "GitHub never gives a release whose prerelease setting is on as the latest". A release whose tag has a =-=, such as =v1.1.0-beta=, could be made like any other, and be shown as the latest in place of =v1.0.0=. Or it could be made with that setting on, as the release of each harness's package already is.
+
+A tag can be moved and pushed again once its release is made and its files are downloaded. The release could be made anew from what the tag marks now, and one tag then names different files on different days. Or it could stay as it was made, and a fix go out under a new tag.
+** Decision
+We will have GitHub, when the [[UL-144][record keeper]] pushes a release's tag, run the command that makes the binaries and their checksums from what the tag marks, and make the release with them, its =prerelease= setting on where the tag has a =-=; where any of it fails, the run fails and says what failed. Where the tag already has its release, that release stays as it was made, nothing is published, no harness's package either, and the run fails and says that the release is already there.
+** Consequences
+The binaries of a release are built from what its tag marked when the release was made, and no release waits for an upload by hand. Nothing is released before the [[UL-144][record keeper]] pushes a tag. A run that fails before it makes the release leaves a tag without one, and holds back each harness's package, as [[ADR-211 §Decision]] gives; that tag can be pushed again.
+
+A tag whose release is made gives the same files whenever it is pushed again, and a fix goes out under a new tag. A harness's package that failed to publish after the release was made is not published by pushing the tag again.
+
+A release whose tag has a =-= is never shown as the latest, and an address that asks GitHub for the latest release does not lead to it. Until a release is made whose tag has none, GitHub has no latest release to show.
+
+The workflow is one more thing we keep up. Each platform's binaries are built on that platform, as [[ADR-208 §Consequences]] gives, so a release serves only platforms GitHub can run the command on.
+
+* Move IO-195 The files of a release of the recs files
+:PROPERTIES:
+:CITES: ADR-210 §Decision from program to ?release-by-tag §Decision
+:END:
