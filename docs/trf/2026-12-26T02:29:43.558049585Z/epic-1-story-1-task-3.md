@@ -17,10 +17,10 @@ Before any run of tests, `own_network curl -s -m 2 http://127.0.0.1:4790/; echo 
 
        diff --git a/recs_db/test/recs_db/binary_test.exs b/recs_db/test/recs_db/binary_test.exs
        new file mode 100644
-       index 0000000..4b779ec
+       index 0000000..5780bdb
        --- /dev/null
        +++ b/recs_db/test/recs_db/binary_test.exs
-       @@ -0,0 +1,84 @@
+       @@ -0,0 +1,87 @@
        +defmodule RecsDb.BinaryTest do
        +  use ExUnit.Case, async: true
        +
@@ -73,9 +73,12 @@ Before any run of tests, `own_network curl -s -m 2 http://127.0.0.1:4790/; echo 
        +
        +  test "an answer that cannot be written leaves no crash dump in the folder recs-db is run in" do
        +    dir = RecsDb.TestTmp.dir()
-       +    {_, status} = System.cmd("sh", ["-c", ~s(exec "$0" >/dev/full), RecsDb.TestBinary.path()], cd: dir, env: [{"HOME", RecsDb.TestBinary.home()}], stderr_to_stdout: true)
+       +    refused = RecsDb.TestTmp.path("proposal")
+       +    File.write!(refused, "no proposal\n")
+       +    refusing = [~s(exec "$0" --service http://127.0.0.1:1 propose "$1" >/dev/full), RecsDb.TestBinary.path(), refused]
+       +    {said, status} = System.cmd("sh", ["-c" | refusing], cd: dir, env: [{"HOME", RecsDb.TestBinary.home()}], stderr_to_stdout: true)
        +
-       +    assert status != 0
+       +    assert {said =~ "no space left on device", status} == {true, 1}, "recs-db ends 1, having said why"
        +    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
        +    assert File.ls!(dir) == [], "the folder holds nothing it did not"
        +  end
