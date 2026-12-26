@@ -1,6 +1,6 @@
 #+TITLE: The start command of a mix release loses a SIGTERM for longer than an expression that starts the application
 
-*What it establishes.* =bin/NAME start=, which =mix release= writes, boots the VM on a script that starts the application as part of the boot. A SIGTERM sent early in that start does not end it. Either the application comes up and runs on until a second one, or, seen on a busier machine, the VM stays with the application often not up, and a second one does not end it either; SIGKILL does. Where the VM boots without the application, on =start_clean=, and an expression then starts it, as =bin/NAME eval= does, a SIGTERM sent at the same moments ended it in the runs below. The first moments of the boot lose it either way, as "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM" gives.
+*What it establishes.* =bin/NAME start=, which =mix release= writes, boots the VM on a script that starts the application as part of the boot. A SIGTERM sent early in that start does not end it. Either the application comes up and runs on until a second one, or, seen on a busier machine, the VM stays with the application often not up, and a second one does not end it either; SIGKILL does. Where the VM boots without the application, on =start_clean=, and an expression then starts it, as =bin/NAME eval= does, a SIGTERM sent at the same moments ended it in the first runs below. On the busier machine of the second runs it was lost there too, up to the last moment tried, 320 ms, and a second one then ended all but one start. The first moments of the boot lose it either way, as "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM" gives.
 
 *From runs.* =probe= was made with =mix new --sup probe= and =MIX_ENV=prod mix release=, with this application:
 
@@ -57,12 +57,58 @@ eval, SIGTERM after 1500 ms: ends with 0 after "started"; ends with 0 after "sta
 
 The same was seen of the records service, one run each, at d7c8f4a (=rework-material/drafts/binaries/study.org=, section 1): lost from 0.08 to 0.30 s by =start=, and at 0.08 s alone by =eval=, and later ones by =eval= too with the machine loaded.
 
-At a load of 36 to 64 on 16 threads, the starts of =probe= still alive 10 s after a second SIGTERM:
+A second set of runs watched for longer, on a busier machine: load 36 as it began and 64 as it ended, on 16 threads. The text of =one.sh=, which makes one start and sends a second SIGTERM where it is still alive 4 s after the first:
+
+#+begin_src sh
+P=$1/bin/probe; way=$2; ms=$3; o=o.$2.$3.$4; export RELEASE_DISTRIBUTION=none ERL_CRASH_DUMP_SECONDS=0
+boot='{:ok, _} = Application.ensure_all_started(:probe, :permanent); Process.sleep(:infinity)'
+if [ $way = start ]; then $P start >$o 2>&1 & else $P eval "$boot" >$o 2>&1 & fi; vm=$!
+sleep 0.$ms; kill -TERM $vm; sleep 4
+if kill -0 $vm 2>/dev/null; then kill -TERM $vm; sleep 10
+ if kill -0 $vm 2>/dev/null; then r="alive 10 s after the second"; kill -KILL $vm; else r="ended by the second"; fi
+else r="ended by the first"; fi; wait $vm 2>/dev/null; s=$?
+echo "$way $ms: $r, status $s, started=$(grep -c '^started' $o), notices=$(grep -c 'SIGTERM received' $o)"; rm $o
+#+end_src
+
+Six starts for each moment, eight at a time, with =rel= naming the release's folder, and the lines that are alike counted:
+
+#+begin_src sh
+timeout 170 sh -c "for w in start eval; do for ms in 120 150 180 210 240 280 320; do for r in 1 2 3 4 5 6; do echo \$w \$ms \$r; done; done; done | xargs -P 8 -L1 bash one.sh $rel" | sort | uniq -c
+#+end_src
+
+#+begin_example
+      5 eval 120: ended by the first, status 143, started=0, notices=0
+      1 eval 120: ended by the second, status 0, started=1, notices=1
+      1 eval 150: ended by the second, status 0, started=0, notices=1
+      5 eval 150: ended by the second, status 0, started=1, notices=1
+      6 eval 180: ended by the second, status 0, started=1, notices=1
+      6 eval 210: ended by the second, status 0, started=1, notices=1
+      1 eval 240: alive 10 s after the second, status 137, started=1, notices=0
+      5 eval 240: ended by the second, status 0, started=1, notices=1
+      1 eval 280: ended by the second, status 0, started=0, notices=1
+      5 eval 280: ended by the second, status 0, started=1, notices=1
+      6 eval 320: ended by the second, status 0, started=1, notices=1
+      6 start 120: ended by the second, status 0, started=1, notices=1
+      6 start 150: ended by the second, status 0, started=1, notices=1
+      2 start 180: alive 10 s after the second, status 137, started=0, notices=0
+      4 start 180: ended by the second, status 0, started=1, notices=1
+      5 start 210: alive 10 s after the second, status 137, started=0, notices=0
+      1 start 210: alive 10 s after the second, status 137, started=1, notices=0
+      5 start 240: alive 10 s after the second, status 137, started=0, notices=0
+      1 start 240: alive 10 s after the second, status 137, started=1, notices=0
+      5 start 280: alive 10 s after the second, status 137, started=0, notices=0
+      1 start 280: alive 10 s after the second, status 137, started=1, notices=0
+      4 start 320: alive 10 s after the second, status 137, started=0, notices=0
+      1 start 320: alive 10 s after the second, status 137, started=1, notices=0
+      1 start 320: ended by the second, status 0, started=1, notices=1
+#+end_example
+
+Of the 42 starts by =eval=, the first SIGTERM ended 5, all at 120 ms and with exit status 143, the second ended 36, and 1 outlived both. These runs do not show =start= losing it for longer, as =start= and =eval= each still lost it at 320 ms; they show how much more often =start= outlives a second one. The starts still alive 10 s after the second:
 
 | way     | first SIGTERM after  | still alive | of those, never printed "started" |
 |---------+----------------------+-------------+-----------------------------------|
 | =start= | 120 and 150 ms       | 0 of 12     |                                   |
-| =start= | 180 ms               | 2 of 6      | not noted                         |
+| =start= | 180 ms               | 2 of 6      | 2                                 |
 | =start= | 210, 240 and 280 ms  | 18 of 18    | 15                                |
 | =start= | 320 ms               | 5 of 6      | 4                                 |
 | =eval=  | 120 to 320 ms        | 1 of 42     | 0: at 240 ms, "started" printed   |
