@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: e63caccbeda476210f0c9c4b09999ef5b42118a6
 ---
 The tasks of user story 2 of epic-1.md, in order: 4 rests on 2 and 3, and 5 and 6 on 4. Relate's license, its notices and the checksums of its v1.2.0 release came into packaging/relate/ before them.
 
