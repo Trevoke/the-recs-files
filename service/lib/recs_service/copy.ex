@@ -1,4 +1,8 @@
 defmodule RecsService.Copy do
+  defmodule StoreFailed do
+    defexception [:message]
+  end
+
   alias RecsService.{Config, Relate, RelateProcess, Stamp, Start, StoreCheck}
 
   @latest "MATCH (k:Clock {id: 'recs'}) WHERE k.last > datetime('1970-01-01T00:00:00Z') RETURN toString(k.last) AS last"
@@ -36,6 +40,9 @@ defmodule RecsService.Copy do
       end
     end
   rescue
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    error in StoreFailed -> reraise error, __STACKTRACE__
+    # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
     error -> cannot_be_read(copy, error)
   end
 
@@ -294,15 +301,21 @@ defmodule RecsService.Copy do
 
   defp outcome(held, cloned, store, copy, clock) do
     copy_latest = latest(cloned)
-    store_latest = latest(held)
+    store_latest = of_store(fn -> latest(held) end)
 
     cond do
       copy_latest == nil -> :ignore
-      holds?(held, copy_latest) -> :ignore
+      of_store(fn -> holds?(held, copy_latest) end) -> :ignore
       store_latest == nil and unnamed_files(folder_of(store)) != [] -> raise_unnamed(store)
       store_latest == nil or holds?(cloned, store_latest) -> check_clone!(cloned, copy, version_of_copy(copy, clock))
       true -> {:error, {:each_lacks, store, copy}}
     end
+  end
+
+  defp of_store(ask) do
+    ask.()
+  rescue
+    error in RuntimeError -> reraise StoreFailed, [message: error.message], __STACKTRACE__
   end
 
   defp version_of_copy(copy, clock) do

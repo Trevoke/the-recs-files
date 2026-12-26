@@ -59,7 +59,7 @@ defmodule RecsService.CheckCopyTest do
 
   # UC-257 §8: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
-  # BR-249 §2, §4: Starting the records service loses no record change
+  # BR-249 §2: Starting the records service loses no record change
   test "a copy of the records store holds no record change it lacks, as made and once the records store has gone on, and one that holds no record change neither", ctx do
     empty = copy_of!(ctx.store)
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})
@@ -131,6 +131,26 @@ defmodule RecsService.CheckCopyTest do
              {200, %{"copy" => true, "cannot_be_read" => Path.join(not_there, ".cypherlite.lock") <> ": no such file or directory"}},
            "a copy the service does not find cannot be read"
 
+    assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # IO-182 §3: Exit statuses and streams of recs-db
+  # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
+  @tag :capture_log
+  test "where the records store does not answer the check fails as any other read does, and does not say that the copy cannot be read", ctx do
+    late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})
+    copy = copy_of!(ctx.store)
+    {_, 0} = System.cmd("kill", ["-STOP" | relate_serves(ctx.store)])
+
+    failed =
+      try do
+        checked(ctx, copy)
+      rescue
+        error -> Plug.Exception.status(error)
+      end
+
+    assert failed == 500, "the check fails with status 500, and does not answer #{inspect(failed)}"
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
   end
 
