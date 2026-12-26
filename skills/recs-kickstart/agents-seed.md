@@ -57,14 +57,17 @@ Where `recs-db` or `recs-service` is not on this machine, offer the record keepe
 the download of both, as `references/the-binaries.md`, in the directory of the
 `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
-`records/store` holds a copy of the records store, so whoever clones the
+Where `records/store` holds a copy of the records store, whoever clones the
 repository has the records: the service takes them up as it starts. The copy
-holds the records as they were when it was made. Another is made, while the
-service runs, from the root of a git worktree of the repository, with:
+holds the records as they were when it was made. One is made, in the place of the
+one before, while the service runs, from the root of a git worktree of the
+repository, with:
 
 ```
 (
-store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} &&
+store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
+case "$(realpath -m "$store")/" in "$(realpath -m records/store)"/*) echo "the records store itself is in records/store: nothing was changed"; exit 1 ;; esac
+[ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
 rm -rf records/store.new &&
 mkdir -p records &&
 ~/.local/share/the-recs-files/bin/relate clone "$store" records/store.new &&
@@ -77,9 +80,13 @@ git commit -m "records/store: a copy of the records store" -- records/store
 
 Where the command that starts the service sets `RECS_STORE`, put that setting, as
 it stands there, on a line of its own after the `(`. The command stops at the
-first line that fails: say what it said. Where the copy in the worktree has
-changed since the service started, as after a pull, have the record keeper stop
-the service and start it again first, so that it takes up what that copy holds.
+first line that fails: say what it said.
+
+Where a pull, a merge or a checkout has changed the copy in the worktree since the
+service started, have the record keeper stop the service and start it again at
+once, before you read a record and before a proposal is accepted: only as it
+starts does the service take up what the copy holds, and where each holds a
+record change the other lacks, it refuses to start.
 
 ## Records are read through recs-db
 
