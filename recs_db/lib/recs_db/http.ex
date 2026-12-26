@@ -8,7 +8,7 @@ defmodule RecsDb.HTTP do
     # docs/knowledge-base/otps-ssl-writes-a-tls-alert-to-standard-output-as-a-notice-unless-its-log-level-is-none.org: OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
     :ok = :logger.set_application_level(:ssl, :none)
     url = String.to_charlist(service <> path)
-    opts = [timeout: 120_000, connect_timeout: 5_000]
+    opts = [timeout: 120_000, connect_timeout: 5_000, ssl: ssl()]
 
     request =
       case body do
@@ -26,5 +26,12 @@ defmodule RecsDb.HTTP do
       {:error, reason} ->
         {:error, {service, reason}}
     end
+  end
+
+  # docs/knowledge-base/httpc-looks-for-the-systems-certificates-at-each-request-http-too-and-raises-where-there-are-none-unless-it-is-given-ssl-options.org: httpc looks for the system's certificates at each request, http too, and raises where there are none, unless it is given ssl options
+  defp ssl do
+    :httpc.ssl_verify_host_options(true)
+  rescue
+    _ -> [verify: :verify_peer, cacerts: []]
   end
 end

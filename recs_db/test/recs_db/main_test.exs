@@ -322,6 +322,13 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    test "on a machine that holds no certificates of authorities, recs-db asks the service as it does anywhere else" do
+      none = [{"ERL_FLAGS", "-public_key cacerts_path nowhere"}]
+
+      # ADR-170 §Context: Write the records service in Elixir
+      assert ended(["proposals"], serve_proposals(), RecsDb.TestTmp.dir(), none) == proposals_ended([]), "proposals ends 0, its answer on standard output alone"
+    end
+
     test "a service redirecting to an https address that answers with no TLS ends 3, the address as given and why on standard error alone" do
       for flags <- [[], ["--json"]] do
         unsecured = serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")
