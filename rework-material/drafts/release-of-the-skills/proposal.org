@@ -1,0 +1,75 @@
+#+TITLE: The agent downloads the binaries of the release its skills are of
+#+SOURCE_RECORD: ?release-of-the-skills
+#+PROPOSAL: TRF-241
+
+* ?release-of-the-skills The agent downloads the binaries of the release its skills are of
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-207 §Decision
+:USES: UL-110
+:IDENTIFIER: BR-268
+:END:
+Rule: Whenever the [[UL-110][agent]] downloads the binaries of recs-db and the service, which each release of the recs files holds, as [[ADR-207 §Decision]] gives, it downloads those of the release its skills are of, since the commands those skills give are the ones that release's recs-db takes.
+
+1. The one where a newer release is out
+Given the skills on Ola's machine are of the release v1.1.0-beta, and recs-db is not on it
+  And the release v1.2.0-beta is out, with binaries of its own
+When Ola's agent downloads the binaries
+Then it downloads those of v1.1.0-beta, and does not ask Ola which release to take
+
+2. The one where the agent takes the newest release's
+Given the skills on Ola's machine are of the release v1.1.0-beta, and recs-db is not on it
+  And the release v1.2.0-beta is out, with binaries of its own
+When Ola's agent downloads those of v1.2.0-beta
+Then the agent breaks the rule, as the skills Ola's agent follows were made with the recs-db of v1.1.0-beta
+
+3. The one where a teammate joins later
+Given Ola started the lending library's records with the binaries of v1.1.0-beta
+  And the skills on Mara's machine are of v1.2.0-beta, and recs-db is not on it
+When Mara's agent downloads the binaries
+Then it downloads those of v1.2.0-beta, the release the skills on Mara's machine are of
+
+* ?download Download the binaries of recs-db and the service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-248
+:CITES: ADR-207 §Decision from 1; IO-195 from 1; ?release-of-the-skills from 1; IO-195 §platform from 1a1
+:USES: UL-110 from 1; UL-144 from 1; UL-144 from 2; UL-110 from 3; UL-110 from 1a1; UL-144 from 2a; UL-110 from 3a1; UL-144 from var 3
+:IDENTIFIER: UC-252
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the command that downloads both binaries, as [[ADR-207 §Decision]] gives, and validates the checksum of each, as [[IO-195]] gives.
+2. The [[UL-144][record keeper]] agrees to it.
+3. The [[UL-110][agent]] runs the command.
+
+** Extensions
+1a. The release holds no binary for a machine such as the one they are to run on:
+    1a1. The [[UL-110][agent]] says which machines it holds binaries for, as [[IO-195 §platform]] gives; the use case fails.
+2a. The [[UL-144][record keeper]] does not agree: the use case fails.
+3a. The download fails, or a checksum is not the one the release gives:
+    3a1. The [[UL-110][agent]] says which, and puts neither binary in place; back to 1.
+
+** Technology and data variations
+var 3. With no agent, the [[UL-144][record keeper]] downloads both binaries and validates the checksum of each by hand.
+
+** Business rules
+- 1: [[?release-of-the-skills]]
+
+* Move UC-250 Start a system's records from its reification
+:PROPERTIES:
+:CALLS: UC-248 from 1a1 to ?download
+:END:
+
+* Move UC-251 Start the records service
+:PROPERTIES:
+:CALLS: UC-248 from 1b1 to ?download
+:END:
