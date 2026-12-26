@@ -23,9 +23,9 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
     until recs-db proposals >said 2>&1 || [ $tries = 60 ] || ! kill -0 $service; do tries=$((tries + 1)); sleep 1; done
     is "recs-db is answered by the service" recs-db proposals
     is "the relate at bin/relate copies the records store" $ours/bin/relate clone $RECS_STORE copy
-    kill -TERM $service
+    kill -TERM $service; sent=$?
     wait $service
-    is "a SIGTERM stops the service, with 0" [ $? = 0 ]
+    is "a SIGTERM stops the service, with 0" [ $sent$? = 00 ]
     cat said service.said
 
     find $ours/binaries -type f >files
@@ -38,13 +38,14 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
       grep -v "/relate/relate asks for libgcc_s.so.1$" >other
     sed -n "s|.*file=\([^ ]*\) .*dynamically loaded by $ours/binaries/\([^ ]*\) .*|\2 loads \1|p" loaded.* | grep -v " loads $ours/" >>other
     cat other
-    is "what they unpack asks for no library but those of glibc" [ -s asked -a ! -s other ]
+    is "what they unpack asks for no library but those of glibc" [ "$(cut -d- -f1,2 asked | uniq | wc -l)" = 2 -a ! -s other ]
 
     lacks=
-    for name in erlang-otp openssl gcc unicode elixir; do
+    for name in erlang-otp openssl gcc unicode elixir the-recs-files; do
       for folder in $ours/binaries/*; do [ -n "$(ls $folder/licenses/$name)" ] || lacks="$lacks $name"; done
     done
-    for name; do [ -n "$(ls $ours/binaries/recs-service-*/licenses/$name)" ] || lacks="$lacks $name"; done
+    for name in "$@" plug/LICENSE-plug_multipart; do [ -n "$(ls $ours/binaries/recs-service-*/licenses/$name)" ] || lacks="$lacks $name"; done
+    for name in LICENSE THIRDPARTY-NOTICES.md; do [ -s $ours/binaries/recs-service-*/relate/$name ] || lacks="$lacks relate/$name"; done
     is "each carries the license of all it holds, and not the one of:$lacks" [ -z "$lacks" ]
     exit $failed
   ' sh $(sed -n 's/^  "\([a-z_]*\)": .*/\1/p' "$here/../service/mix.lock")

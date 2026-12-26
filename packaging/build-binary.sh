@@ -29,8 +29,9 @@ carry_relate() {
 # ADR-209 §Consequences: Carry Relate inside the service's binary
 carry_licenses() {
   cp -r "$erlang/licenses" "$1/licenses"
-  mkdir "$1/licenses/elixir" "$1/licenses/unicode"
-  cp "$(elixir -e 'IO.write(:code.lib_dir(:elixir))')/../../LICENSE" "$1/licenses/elixir/"
+  mkdir "$1/licenses/elixir" "$1/licenses/unicode" "$1/licenses/the-recs-files"
+  cp "$(cd "$2" && elixir -e 'IO.write(:code.lib_dir(:elixir))')/../../LICENSE" "$1/licenses/elixir/"
+  cp "$here/../LICENSE" "$1/licenses/the-recs-files/"
   sed -n '/^UNICODE LICENSE V3$/,/^```$/{/^```$/!p}' "$here/relate/THIRDPARTY-NOTICES.md" >"$1/licenses/unicode/LICENSE"
   for library in "$1"/lib/*; do
     name=${library##*/} name=${name%-*}
@@ -39,6 +40,7 @@ carry_licenses() {
     find "$2/deps/$name" -maxdepth 1 \( -name 'LICENSE*' -o -name 'NOTICE*' \) -exec cp {} "$1/licenses/$name/" \;
     [ -n "$(command ls "$1/licenses/$name")" ] || cp "$2/deps/$name/README.md" "$1/licenses/$name/"
   done
+  [ ! -d "$1/licenses/plug" ] || sed -n '/^%%/!q;p' "$2/deps/plug/src/plug_multipart.erl" >"$1/licenses/plug/LICENSE-plug_multipart"
 }
 
 build() {
