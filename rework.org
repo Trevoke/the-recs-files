@@ -1141,7 +1141,7 @@ Not matters of records: improvements to how the work is done.
 - Done (record keeper's agreement, 2026-12-25): TRF-235, the gaps in the records, accepted. Kickstart's first two user stories (the AGENTS.md it gives; up to the first use cases and the architectural decisions) and recs-writing-records' text for TRF-235 are merged, pushed and installed; "project" is "system" in AGENTS.md. 16 of 17 checks and, after the fix of the last, all passed with fresh agents.
   - [X] TRF-235's code, and the two faults of output (a file shared through >; the reason that broke off): merged (bfadc5e, 2026-12-25), both suites whole (846 and 415, 0 failures), every check passed. The live service runs it since 21:55 on 2026-12-25 (record keeper's agreement; 3.5 s, every projection the same before and after).
   - [X] Kickstart's user story 3 (get and start the service): merged (e9193064, 2026-12-26), both suites whole (416 and 850, 0 failures), its eight checks passed, its reviews' findings mended. The agent offers the download of the release its skills are of; a pushed tag is refused where the skills name another. Plans: docs/trf/2026-12-26T16:04:07.290241907Z/.
-    - [ ] The text installed in .claude/skills/ here: asked of the record keeper.
+    - [X] The text installed in .claude/skills/ here (record keeper's agreement, 2026-12-26).
     - Before a release: its tag is written after tag= in skills/recs-kickstart/references/the-binaries.md and committed, then pushed (CONTRIBUTING.md, Releasing).
     - Told to the record keeper: skills used from a checkout keep the last release's tag, and download that release's binaries (inference 403).
   - [ ] Kickstart's user stories 4 (AGENTS.md's lines and the version files), 5 (a first copy), 6 (the whole walked through).
