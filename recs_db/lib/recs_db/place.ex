@@ -27,7 +27,7 @@ defmodule RecsDb.Place do
   def named(""), do: {:error, "--service does not name a place: it is empty"}
   def named(place), do: if(place?(place), do: {:ok, place}, else: {:error, "--service does not name a place: " <> place})
 
-  defp worktree(folder) do
+  def worktree(folder) do
     cond do
       File.exists?(Path.join(folder, ".git")) -> folder
       Path.dirname(folder) == folder -> nil

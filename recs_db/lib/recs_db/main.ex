@@ -14,7 +14,7 @@ defmodule RecsDb.Main do
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
   def main(argv) do
     {service, argv} = argv |> Enum.map(&as_given/1) |> service()
-    {code, out} = RecsDb.CLI.run(argv, &ask(service, &1, &2, &3))
+    {code, out} = RecsDb.CLI.run(argv, &ask(service, &1, &2, &3), &folder/0)
     write(if(code in [0, 1], do: :stdio, else: :stderr), out)
     System.halt(code)
   end

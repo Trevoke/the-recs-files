@@ -484,6 +484,26 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    # UC-257 §8a, §8b: Agree to a proposal
+    # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+    # IO-182 §0, §1: Exit statuses and streams of recs-db
+    test "check copy finds the copy of the worktree it is run in, from the root and from a folder under it, and writes its answer to standard output alone" do
+      for before <- ["", "mkdir under; cd under; "] do
+        dir = RecsDb.TestTmp.dir()
+
+        assert ended(["check", "copy"], @nowhere, dir, [], before) == {"0\n", "There is no copy at records/store.\n", ""},
+               "#{before}check copy ends 0 where there is no copy, with no service to ask"
+
+        dir = RecsDb.TestTmp.dir()
+        File.mkdir_p!(Path.join(dir, "records/store"))
+        File.write!(Path.join(dir, "records/store/manifest.json"), "")
+        port = serve(JSON.encode!(%{"copy" => true, "holds" => true}))
+
+        assert ended(["check", "copy"], port, dir, [], before) == {"1\n", "The copy at records/store holds a record change the records store lacks.\n", ""},
+               "#{before}check copy ends 1 where the service finds one"
+      end
+    end
+
     test "--service names the place for its own call alone, the file, whatever it holds, left as it was" do
       dir = RecsDb.TestTmp.dir()
       file = Path.join(dir, "docs/records-service.place")

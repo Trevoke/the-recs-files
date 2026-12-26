@@ -1469,6 +1469,61 @@ defmodule RecsDb.CLITest do
            "check citations ends 0 with the one line that says so"
   end
 
+  defp worktree!(files \\ []) do
+    worktree = RecsDb.TestTmp.path("prêts de livres")
+    for path <- [".git/" | files], do: File.mkdir_p!(Path.join(worktree, Path.dirname(path)))
+    for path <- files, do: File.write!(Path.join(worktree, path), "")
+    File.mkdir_p!(Path.join(worktree, "under"))
+    worktree
+  end
+
+  # UC-257 §8, §8b, §8c: Agree to a proposal
+  test "check copy asks the service of the copy at records/store of the worktree, from its root or a folder under it, and says what it finds" do
+    why = "Failed to clone database: storage error: key must be a string at line 1 column 1"
+
+    calls = [
+      # UI-150: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "holds" => true}, 1, "The copy at records/store holds a record change the records store lacks."},
+      # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "holds" => false}, 0, "The copy at records/store holds no record change the records store lacks."},
+      # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => false}, 0, "There is no copy at records/store."},
+      # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "cannot_be_read" => why}, 1, "The copy at records/store cannot be read: " <> why}
+    ]
+
+    for {answer, status, said} <- calls, under <- ["", "under"] do
+      worktree = worktree!(["records/store/manifest.json"])
+      folder = fn -> Path.join(worktree, under) end
+      asked = "/checks/copy?" <> URI.encode_query(copy: Path.join(worktree, "records/store"))
+      service = fake([{{:get, asked}, {200, answer}}])
+
+      # IO-182 §0, §1: Exit statuses and streams of recs-db
+      assert CLI.run(["check", "copy"], service, folder) == {status, said <> "\n"}, "check copy ends #{status} with '#{said}'"
+      # IO-179: recs-db's answer under --json
+      assert {^status, json} = CLI.run(["--json", "check", "copy"], service, folder)
+      # IO-179: recs-db's answer under --json
+      assert JSON.decode!(json) == answer and json =~ ~r/\A[^\n]*\n\z/, "under --json check copy gives the service's answer on one line"
+    end
+  end
+
+  # UC-257 §8a: Agree to a proposal
+  # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0: Exit statuses and streams of recs-db
+  test "check copy says that there is no copy, asking no service, where records/store holds none or the folder is in no worktree" do
+    outside = Path.dirname(worktree!())
+    File.mkdir_p!(Path.join(outside, "records/store"))
+    File.write!(Path.join(outside, "records/store/manifest.json"), "")
+
+    for folder <- [worktree!(), worktree!(["records/note"]), worktree!(["records/store"]), worktree!(["records/store/note"]), outside], flags <- [[], ["--json"]] do
+      assert CLI.run(flags ++ ["check", "copy"], fake([]), fn -> folder end) == {0, "There is no copy at records/store.\n"},
+             "check copy ends 0 in #{folder}"
+
+      refute_received {:request, _, _, _}, "check copy asks no service in #{folder}"
+    end
+  end
+
   test "--json prints the service's answer as it came" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn", "--json"], fake([]) |> always(200, @term))
     assert JSON.decode!(out) == @term
@@ -2562,6 +2617,8 @@ defmodule RecsDb.CLITest do
         {["show", "EX-4", "EX-5"], "show was given the wrong arguments.\n"},
         {["proposals", "TRF-14"], "proposals was given the wrong arguments.\n"},
         {["check", "frob"], "check was given the wrong arguments.\n"},
+        {["check", "copy", "records/store"], "check was given the wrong arguments.\n"},
+        {["check", "copy", "--as-of", "2026-12-03"], "check was given the wrong arguments.\n"},
         {["retire", "ADR-4"], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--reason", "No longer holds."], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--title", "Stop serving over HTTP"], "retire was given the wrong arguments.\n"},

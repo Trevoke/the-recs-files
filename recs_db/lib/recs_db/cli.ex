@@ -34,6 +34,8 @@ defmodule RecsDb.CLI do
     check form FILE     the proposal file propose would send, as a dry run
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
+    check copy          whether the copy at records/store holds a record
+                        change the records store lacks
 
   The service is at --service, else at the place docs/records-service.place holds, else at http://127.0.0.1:4790.
   """
@@ -73,7 +75,8 @@ defmodule RecsDb.CLI do
     "abandon" => [],
     "retire" => [:reason, :title],
     "check form" => [],
-    "check citations" => [:as_of]
+    "check citations" => [:as_of],
+    "check copy" => []
   }
   @commands for {command, _} <- @options, do: hd(String.split(command))
 
@@ -83,9 +86,12 @@ defmodule RecsDb.CLI do
   @option_types [as_of: :string, all: :count, proposed: :count, dry_run: :count, limit: :integer, reason: :string, title: :string, json: :count, service: :string, file: :string]
   @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
 
+  # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+  @no_copy "There is no copy at records/store."
+
   def usage, do: @usage
 
-  def run(argv, http) do
+  def run(argv, http, folder \\ &File.cwd!/0) do
     {flags, args, invalid} = OptionParser.parse(argv, strict: @option_types)
     unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
@@ -95,7 +101,7 @@ defmodule RecsDb.CLI do
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
       not of_their_kind?(args, flags) -> called_wrongly(args)
-      true -> command(args, Map.new(flags, &given/1), answering(args, http))
+      true -> command(args, flags |> Map.new(&given/1) |> Map.put(:folder, folder), answering(args, http))
     end
   end
 
@@ -325,6 +331,21 @@ defmodule RecsDb.CLI do
     end
   end
 
+  # UC-257 §8, §8a: Agree to a proposal
+  # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  defp command(["check", "copy"], f, http) do
+    with copy when copy != nil <- RecsDb.Copy.find(f.folder.()),
+         {:ok, 200, answer} <- http.(:get, path("/checks/copy", [{"copy", copy}]), nil) do
+      {status, said} = copy_checked(answer)
+      {status, if(is_map_key(f, :json), do: JSON.encode!(answer), else: said) <> "\n"}
+    else
+      nil -> {0, @no_copy <> "\n"}
+      other -> failed(other, f)
+    end
+  end
+
   # UC-219 §3: Bring the reification up to the standing records
   defp command(["since", version], f, http) do
     q = [{"since", version}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
@@ -346,6 +367,13 @@ defmodule RecsDb.CLI do
   end
 
   defp command(args, _f, _http), do: called_wrongly(args)
+
+  # UI-150 §1, §2, §3: The reply that says whether the copy holds a record change the records store lacks
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  defp copy_checked(%{"copy" => false}), do: {0, @no_copy}
+  defp copy_checked(%{"cannot_be_read" => why}), do: {1, "The copy at records/store cannot be read: #{why}"}
+  defp copy_checked(%{"holds" => true}), do: {1, "The copy at records/store holds a record change the records store lacks."}
+  defp copy_checked(%{"holds" => false}), do: {0, "The copy at records/store holds no record change the records store lacks."}
 
   # UI-126 §1, §3, §7: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
