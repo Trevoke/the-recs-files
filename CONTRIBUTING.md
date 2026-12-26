@@ -69,6 +69,16 @@ and their situation files. How it is used to improve the skills' wording is in
 
 ## Releasing
 
+Before you make a tag, write it after `tag=` in
+`skills/recs-kickstart/references/the-binaries.md`, as `tag=v1.1.0-beta`, and
+commit that: the agent downloads the binaries of the release named there, and
+each package carries the line as it is. The tag marks that commit, or a later
+one. It stays there until the next tag is written.
+
+Where what the tag marks names another tag there, or none, the run fails before
+anything is built, and no release is made: write the tag, commit it, and push the
+tag anew.
+
 Pushing a `v*` tag runs `.github/workflows/package.yml`, as the tag marks it. It
 makes the tag's release in this repository, with the binaries of recs-db and the
 service. Once that is made, and only then, it builds each package with

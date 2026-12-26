@@ -40,6 +40,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      # BR-268: The agent downloads the binaries of the release its skills are of
+      - name: Validate that the skills name this tag
+        run: |
+          file=skills/recs-kickstart/references/the-binaries.md
+          names=$(sed -n 's/^ *tag=//p' "$file")
+          [ "$names" = "$TAG" ] || {
+            echo "::error::$file names ${names:-no tag} after tag=, and the tag pushed is $TAG, so no release is made"
+            exit 1
+          }
       - name: Build Erlang
         run: sh packaging/build-erlang.sh .erlang
       - name: Download Elixir

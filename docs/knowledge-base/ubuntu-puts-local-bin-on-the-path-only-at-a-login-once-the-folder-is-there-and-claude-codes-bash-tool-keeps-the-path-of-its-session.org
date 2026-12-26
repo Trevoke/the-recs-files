@@ -1,0 +1,23 @@
+#+TITLE: Ubuntu puts ~/.local/bin on the PATH only at a login once the folder is there, and Claude Code's Bash tool keeps the PATH of its session
+
+*What it establishes.* On Ubuntu 24.04 =~/.profile=, which a login shell reads, puts =~/.local/bin= on the =PATH= where that folder is there. A session in which the folder is made does not get it; the next login does. Claude Code's Bash tool gives each command the =PATH= written down in a file as the session began, so no command in that session sees a later change to it.
+
+*From a run.* In a container of Ubuntu 24.04, with a new user of its own:
+
+#+begin_src sh
+useradd -m -s /bin/bash ola
+su - ola -c 'echo "before: $PATH"; mkdir -p ~/.local/bin; echo "same: $PATH"'
+su - ola -c 'echo "next login: $PATH"'
+#+end_src
+
+The first two lines it prints are without =/home/ola/.local/bin=, and the third begins with it. The lines of =/etc/skel/.profile= that do so:
+
+#+begin_src sh
+if [ -d "$HOME/.local/bin" ] ; then
+    PATH="$HOME/.local/bin:$PATH"
+fi
+#+end_src
+
+In Claude Code, =tr '\0' ' ' </proc/$$/cmdline= shows that each command begins with =source ~/.claude/shell-snapshots/snapshot-zsh-….sh=, and that file holds a line that opens =export PATH==. A =PATH= exported in one command is gone in the next.
+
+*When and where.* Run on 2026-12-26, with podman 6.2.1 and Claude Code 2.1.358. Other distributions were not looked at.
