@@ -1,0 +1,42 @@
+#+TITLE: A release of the recs files says that a machine it serves has libgcc_s.so.1
+#+SOURCE_RECORD: ?release-files
+#+PROPOSAL: TRF-238
+
+* ?release-files The files of a release of the recs files
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-193
+:CITES: ADR-208 from program; ADR-209 from program
+:IDENTIFIER: IO-194
+:END:
+Each release of the recs files holds, for each platform it serves, one binary of recs-db and one of the service, each named for its program and its platform, and one file that gives the checksum of each binary.
+
+Format: ABNF (RFC 5234), for the names of the files a release holds, and the text of the one that gives the checksums, which =sha256sum --check= reads.
+
+    binary-name    = program "-" platform
+    program        = "recs-db" / "recs-service"
+    platform       = "linux-amd64"
+    checksums-name = "SHA256SUMS"
+    checksums      = 1*(checksum SP SP binary-name LF)
+    checksum       = 64(DIGIT / %x61-66)
+
+Each rule:
+- program: the program the binary is: recs-db, or recs-service, the service, with Relate inside it, as [[ADR-209]] gives. Both are built as [[ADR-208]] gives. It has no default.
+- platform: the machines the binary runs on: linux-amd64, x86-64 Linux with glibc 2.39 or later and libgcc_s.so.1. It has no default.
+- checksum: the SHA-256 of the binary's bytes, in hexadecimal. It has no default.
+
+On the machine it is downloaded to, a binary goes by its program alone, =recs-db= or =recs-service=.
+
+The writer says, where the release offers the files, which machines each platform names.
+
+Example, the text of SHA256SUMS:
+
+    9f2c4be07a6d15e83b90c7f1d2a4586e0b7c39d8f61e25a4c0739be8d514f6a2  recs-db-linux-amd64
+    41d7e60b92fa38c5075ec1ab64f3d8290ce7b15f8a2d6943be01f7c5a89e3d60  recs-service-linux-amd64
+
+The release serves one platform, linux-amd64, and the two lines give the checksum of the binary of recs-db and of the service's.
+
+* Move UC-248 Download the binaries of recs-db and the service
+:PROPERTIES:
+:CITES: IO-193 from 1 to ?release-files; IO-193 §platform from 1a1 to ?release-files §platform
+:END:
