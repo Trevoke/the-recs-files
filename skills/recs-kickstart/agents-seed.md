@@ -1,27 +1,27 @@
-# How to work with this project
+# How to work with this system
 
-This project keeps records as the source of truth for its reification, and uses strict taxonomy and
+This system keeps records as the source of truth for its reification, and uses strict taxonomy and
 terminology. Speak using this language, refer to these concepts. Where a concept
 or a word is missing, first attempt to combine existing concepts, or build on
 top of it (e.g. if there is a "refund policy" and we must make sure this refund
 policy is followed, before saying "checker" try "refund policy validator").
 
 The records are the source of truth for the reification. The people working on the
-project, and their context, are the source of truth for the records; a record
+system, and their context, are the source of truth for the records; a record
 goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
 record keeper's direction, through `recs-writing-records`.
 
 ## The reification modalities
 
-This project's reification modalities: <each one the record keeper chose, such as
-code or skills, with where it lives and the command that runs its checks>.
+This system's reification modalities: <each one the record keeper chose, such as
+code or skills, with where it lives and how it is checked>.
 
 ## The records store (`recs-db`)
 
 The records are kept in the records store, behind the service on
 <`http://127.0.0.1:4790`, or the place the record keeper named for this
-project's service>, and read with `recs-db`; run with no arguments it prints
+system's service>, and read with `recs-db`; run with no arguments it prints
 its usage. Its read commands:
 
 - `show ID`: a record, its text and its status.
@@ -153,7 +153,7 @@ Question: are a hold and a reservation one concept?
 One situation at a time: the one the record keeper's question is about, or,
 where it is about none, the one the work stops on; each other is listed as
 open, with no example. Then wait: act on nothing the question leaves to the
-record keeper before they answer.
+record keeper before they answer, and go on with the work it does not touch.
 
 A question about the vision gives the vision and the situation, then the
 question, with no question card.
@@ -170,7 +170,7 @@ Where they pick a situation listed as open, frame it.
 Never write a new term into any file — a record, a design document, a sketch, a
 comment — before the record keeper has agreed to that specific word. Propose
 candidates built from terms the ubiquitous language already defines, none
-spelled like a term of its bounded context, and wait.
+spelled like a term of its bounded context, each marked "(candidate)", and wait.
 
 # How to work on the reification
 
@@ -184,25 +184,25 @@ message says what the check asserts; the record it rests on is a citation line
 above the check. Any other comment is replaced by the citation a record
 supports, or removed.
 
-`docs/knowledge-base/` holds what this project has established about its
+`docs/knowledge-base/` holds, in org, what this system has established about its
 subject and its tools; an entry says what it establishes and where that came
 from, with the code that shows it and its output where it can be run. Read it
 before explaining a mechanism, and add to it when a fact costs you a run to
 establish.
 
 <Where the record keeper wants git worktrees: the folder they are made in, the
-setup and the baseline checks to run in each, and how its checks run its own
-files. Left out where they want none.>
+setup and the baseline checks to run in each, and how a worktree's checks run
+that worktree's files. Left out where they want none.>
 
 <How the work is recorded and a change is merged in version control.>
 
 # Which skills to use
 
-This project's development flow lives in the `recs-*` skills. Where a `recs-*`
+This system's development flow lives in the `recs-*` skills. Where a `recs-*`
 skill and a `superpowers:*` skill share a purpose — brainstorming, writing
 plans, executing plans, subagent-driven development, TDD, systematic debugging,
 reviewing code and receiving code review, finishing a development branch, git
 worktrees — use the `recs-*` one.
-`superpowers:dispatching-parallel-agents` and `superpowers:writing-skills` have
-no `recs-*` counterpart and are used as-is. A new record, a successor, a
-retirement and a rename go through `recs-writing-records`.
+Where the system has a `superpowers:*` skill with no `recs-*` counterpart, it is
+used as-is. A new record, a successor, a retirement and a rename go through
+`recs-writing-records`.
