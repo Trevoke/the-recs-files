@@ -169,7 +169,7 @@ this project's own skill text; its README says how to set it up.
 ## Installing
 
 `packaging/build.mjs` builds a package for each harness, and pushing a `v*`
-tag publishes them:
+tag publishes them, once the release of that tag is made:
 
 | Harness | Install |
 |---|---|

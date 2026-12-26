@@ -1,0 +1,13 @@
+#+TITLE: A workflow a pushed tag starts is as the tag marks it, and a release made with its own token starts no other workflow
+
+*What it establishes.* On GitHub:
+
+- A pushed tag starts the workflow as the commit it marks holds it, and =actions/checkout= with no =ref= checks out that commit. A re-run uses the same commit, up to 30 days after the first run, so it does not see what was mended since. Started by hand, a workflow and that checkout are those of the branch or tag it is started on.
+- What a workflow does with its own token, =GITHUB_TOKEN=, starts no other workflow, but for =workflow_dispatch=, =repository_dispatch= and some pull requests. A workflow that waits for a release another one makes so is never started by it. A job that waits for another in one workflow needs no other token.
+- A job is skipped where one it =needs= failed or was skipped, unless its =if= calls a status function: with =!failure() && !cancelled()= it runs after a job that was skipped, and not after one that failed.
+- Where =permissions= names one permission, each it does not name is =none=. =contents: write= is what makes a release.
+- More than three tags pushed at once start no workflow.
+
+*From the documentation*, https://docs.github.com/en/actions, its pages "Workflows", "Events that trigger workflows", "Triggering a workflow", "Re-running workflows and jobs", "Expressions" and "Workflow syntax", and the README of =actions/checkout= at v7.
+
+*When and where.* Read on 2026-12-26. It was not run on GitHub.
