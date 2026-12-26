@@ -103,7 +103,9 @@ binaries that run on any x86-64 Linux with glibc 2.39 or later:
 1. `sh packaging/build-erlang.sh .erlang` builds Erlang/OTP 28.3 in the folder
    `.erlang`, which git ignores. It needs podman and the network, takes a minute
    or two and 171 MB, and is run once: the folder may be of another worktree.
-2. `sh packaging/build-binary.sh FOLDER .erlang` builds the binaries with it.
+2. `sh packaging/build-binary.sh FOLDER .erlang` builds the binaries with it, and
+   puts in each, in the folder `licenses/` it unpacks, the licenses of what it
+   holds.
 3. `sh packaging/test-binary.sh FOLDER` runs both in a container of Ubuntu 24.04
    with no Erlang and no network, and says what it found.
 

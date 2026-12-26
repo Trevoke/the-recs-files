@@ -1,6 +1,7 @@
 #!/bin/sh
 # IO-193 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
+# ADR-209 §Consequences: Carry Relate inside the service's binary
 set -eu
 [ $# = 1 ] || { echo "usage: sh packaging/test-binary.sh FOLDER" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -38,5 +39,12 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
     sed -n "s|.*file=\([^ ]*\) .*dynamically loaded by $ours/binaries/\([^ ]*\) .*|\2 loads \1|p" loaded.* | grep -v " loads $ours/" >>other
     cat other
     is "what they unpack asks for no library but those of glibc" [ -s asked -a ! -s other ]
+
+    lacks=
+    for name in erlang-otp openssl gcc unicode elixir; do
+      for folder in $ours/binaries/*; do [ -n "$(ls $folder/licenses/$name)" ] || lacks="$lacks $name"; done
+    done
+    for name; do [ -n "$(ls $ours/binaries/recs-service-*/licenses/$name)" ] || lacks="$lacks $name"; done
+    is "each carries the license of all it holds, and not the one of:$lacks" [ -z "$lacks" ]
     exit $failed
-  '
+  ' sh $(sed -n 's/^  "\([a-z_]*\)": .*/\1/p' "$here/../service/mix.lock")

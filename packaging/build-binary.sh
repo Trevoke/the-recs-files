@@ -5,9 +5,11 @@ set -eu
 [ $# = 1 ] || [ $# = 2 ] || { echo "usage: sh packaging/build-binary.sh FOLDER [ERLANG]" >&2; exit 2; }
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "$0: builds for linux-amd64 alone, on x86-64 Linux" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
+erlang=
 if [ $# = 2 ]; then
   [ -x "$2/bin/erl" ] || { echo "$0: $2 holds no Erlang: sh packaging/build-erlang.sh $2 builds it" >&2; exit 1; }
-  PATH=$(cd "$2" && pwd)/bin:$PATH
+  erlang=$(cd "$2" && pwd)
+  PATH=$erlang/bin:$PATH
 fi
 mkdir -p "$1"
 folder=$(cd "$1" && pwd)
@@ -24,6 +26,21 @@ carry_relate() {
   cp "$here/relate/LICENSE" "$here/relate/THIRDPARTY-NOTICES.md" "$1/"
 }
 
+# ADR-209 §Consequences: Carry Relate inside the service's binary
+carry_licenses() {
+  cp -r "$erlang/licenses" "$1/licenses"
+  mkdir "$1/licenses/elixir" "$1/licenses/unicode"
+  cp "$(elixir -e 'IO.write(:code.lib_dir(:elixir))')/../../LICENSE" "$1/licenses/elixir/"
+  sed -n '/^UNICODE LICENSE V3$/,/^```$/{/^```$/!p}' "$here/relate/THIRDPARTY-NOTICES.md" >"$1/licenses/unicode/LICENSE"
+  for library in "$1"/lib/*; do
+    name=${library##*/} name=${name%-*}
+    [ -d "$2/deps/$name" ] || continue
+    mkdir "$1/licenses/$name"
+    find "$2/deps/$name" -maxdepth 1 \( -name 'LICENSE*' -o -name 'NOTICE*' \) -exec cp {} "$1/licenses/$name/" \;
+    [ -n "$(command ls "$1/licenses/$name")" ] || cp "$2/deps/$name/README.md" "$1/licenses/$name/"
+  done
+}
+
 build() {
   program=$1 source=$here/../$2 made=$work/$1
   # docs/knowledge-base/boltx-0-0-6s-packer-any-holds-a-number-elixir-draws-as-it-compiles-so-its-bytes-differ-from-one-compile-to-the-next-unless-the-vm-has-one-scheduler.org: boltx 0.0.6's Packer.Any holds a number Elixir draws as it compiles, so its bytes differ from one compile to the next unless the VM has one scheduler
@@ -33,6 +50,7 @@ build() {
   otp=$(cd "$source" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
   find "$made/release" -type f \( -path '*/erts-*/bin/*' -o -name '*.so' \) -exec sh -c 'for f; do case $(head -c4 "$f" | tail -c3) in ELF) strip "$f" ;; esac; done' sh {} +
   [ "$program" = recs-db ] || carry_relate "$made/release/relate"
+  [ -z "$erlang" ] || carry_licenses "$made/release" "$source"
   tar -C "$made/release" --sort=name --mode=u=rwX,go=rX --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . | gzip -9n >"$made/packed"
   checksum=$(sha256sum "$made/packed" | cut -d' ' -f1)
   lines=$(($(wc -l <"$here/binary-start.sh") + 1))
