@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 57e4be947d5cdbe98d76167a95bb4420d9fa1bcb
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-26-binaries-epic-2-story-3, all but the commit in one shell. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. Never start, stop or restart the live service on port 4790; no step needs it. No program changes in this task, only what is said, so it has no test of code, from `BR-242 §2: Code is written only after a failing test of it`. The commands are
 
