@@ -324,7 +324,7 @@ Before any run of tests, `own_network curl -s -m 2 http://127.0.0.1:4790/; echo 
             case conn.body_params do
               %{"cypher" => cypher} when is_binary(cypher) ->
 
-3. For `BR-241: Work is reported done only on checks run after its last change`: `(cd service && own_network mix test)` gives 857 tests, 0 failures (6 excluded), in some ten minutes.
+3. For `BR-241: Work is reported done only on checks run after its last change`: `(cd service && own_network mix test)` gives 857 tests, 0 failures (6 excluded), in ten to fifteen minutes.
 4. `git status --short` names service/lib/recs_service/copy.ex, service.ex and web.ex and service/test/recs_service/check_copy_test.exs, and nothing else. Delete P, by its name, in a command of its own. Commit the four files from a shell with your own HOME, each staged by its name, with this message above the attribution lines your session gives you:
 
        service: it says whether a copy holds a record change the records store lacks (UC-257, UI-150)
