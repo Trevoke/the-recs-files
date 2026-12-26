@@ -1,0 +1,36 @@
+#+TITLE: init:get_plain_arguments gives an argument that is not UTF-8 as a tuple where the VM reads names as UTF-8, and Elixir's command line ends on it
+
+*What it establishes.* Where the VM's native name encoding is =utf8=, by the
+locale or by =+fnu=, =init:get_plain_arguments/0= gives an argument that is not
+UTF-8 as the tuple =unicode:characters_to_list/2= gives:
+={incomplete, READ, REST}= or ={error, READ, REST}=, =READ= the characters up
+to the first byte that is no part of one, and =REST= every byte from there on.
+The bytes as they were given are those of =READ= in UTF-8, then =REST=.
+Elixir's own command line, which =elixir= and the =eval= of a =mix release= go
+through, gives each argument to =IO.chardata_to_string/1=, which has no clause
+for the tuple, so the VM ends before any code of the caller's runs.
+
+*From the source.* =b2s/1= of =erts/preloaded/src/init.erl= in OTP 28.3, and
+=Kernel.CLI.main/1= of =lib/elixir/lib/kernel/cli.ex= in Elixir 1.19.5.
+
+*From runs.* On 2026-12-25, Elixir 1.19.5 on Erlang/OTP 28.3, Linux x86-64.
+
+#+begin_src sh
+for l in C C.UTF-8; do for f in "" "+fnu"; do
+  echo "LC_ALL=$l erl $f:"
+  LC_ALL=$l erl $f -noshell -eval 'io:format("~w~n", [init:get_plain_arguments()]), halt().' -extra x "$(printf 'x\351')" "$(printf 'x\351 y')"
+done; done
+LC_ALL=C.UTF-8 elixir -e ':ok' -- "$(printf 'x\351')" 2>&1 | head -c 95
+#+end_src
+
+#+begin_example
+LC_ALL=C erl :
+[[120],[120,233],[120,233,32,121]]
+LC_ALL=C erl +fnu:
+[[120],{incomplete,[120],<<233>>},{error,[120],<<233,32,121>>}]
+LC_ALL=C.UTF-8 erl :
+[[120],{incomplete,[120],<<233>>},{error,[120],<<233,32,121>>}]
+LC_ALL=C.UTF-8 erl +fnu:
+[[120],{incomplete,[120],<<233>>},{error,[120],<<233,32,121>>}]
+{error,function_clause,[{'Elixir.IO',chardata_to_string,[{incomplete,"x",<<233>>}],[{file,"lib/i
+#+end_example

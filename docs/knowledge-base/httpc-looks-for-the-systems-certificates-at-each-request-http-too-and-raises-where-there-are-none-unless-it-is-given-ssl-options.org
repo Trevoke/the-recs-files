@@ -1,0 +1,56 @@
+#+TITLE: httpc looks for the system's certificates at each request, http too, and raises where there are none, unless it is given ssl options
+
+*What it establishes.* =httpc:request= builds its default =ssl= option for a
+request to an =http= address as for one to an =https= address, and to build it
+loads the certificates of authorities the system keeps, from paths it knows,
+such as =/etc/ssl/certs/ca-certificates.crt=. Where the system keeps none, as a
+Linux with no package of them does not, it raises, and nothing is asked. Given
+an =ssl= option of the caller's own, it looks for none.
+
+*From the source.* =http_options_default/0= and =ssl_verify_host_options/1= of
+=httpc.erl= in inets 9.5, and =get/0= of =pubkey_os_cacerts.erl= in public_key
+1.20, both of OTP 28.3. Where no path it knows is there, =get/0= itself ends in
+a =FunctionClauseError=, as =conv_error_reason/1= has no clause for
+=no_cacerts_found=; =ERL_FLAGS= below names one path in their place, that is
+not there either, and the error is the one meant.
+
+*From runs.* On 2026-12-25, Elixir 1.19.5 on Erlang/OTP 28.3, Linux x86-64.
+=ask.exs=:
+
+#+begin_src elixir
+{:ok, _} = Application.ensure_all_started([:inets, :ssl])
+
+for {name, options} <- ["no options": [], "ssl given": [ssl: [verify: :verify_peer, cacerts: []]]] do
+  answer = try do :httpc.request(:get, {~c"http://127.0.0.1:1/", []}, options, []) rescue raised -> raised end
+  IO.puts("#{name}: #{inspect(answer)}")
+end
+#+end_src
+
+#+begin_src sh
+elixir ask.exs
+#+end_src
+
+#+begin_example
+no options: {:error, {:failed_connect, [{:to_address, {~c"127.0.0.1", 1}}, {:inet, [:inet], :econnrefused}]}}
+ssl given: {:error, {:failed_connect, [{:to_address, {~c"127.0.0.1", 1}}, {:inet, [:inet], :econnrefused}]}}
+#+end_example
+
+#+begin_src sh
+ERL_FLAGS='-public_key cacerts_path nowhere' elixir ask.exs
+#+end_src
+
+#+begin_example
+no options: %ErlangError{original: {:failed_load_cacerts, :enoent}, reason: nil}
+ssl given: {:error, {:failed_connect, [{:to_address, {~c"127.0.0.1", 1}}, {:inet, [:inet], :econnrefused}]}}
+#+end_example
+
+In a bubblewrap that shows it =/usr= and the installs of Erlang and Elixir, and
+no =/etc=, =elixir ask.exs= gives:
+
+#+begin_example
+no options: %FunctionClauseError{module: :pubkey_os_cacerts, function: :conv_error_reason, arity: 1, kind: nil, args: nil, clauses: nil}
+ssl given: {:error, {:failed_connect, [{:to_address, {~c"127.0.0.1", 1}}, {:inet, [:inet], :econnrefused}]}}
+#+end_example
+
+With =[verify: :verify_peer, cacerts: []]=, a request to an =https= address
+still fails, with the TLS alert =bad_certificate=, as no certificate is trusted.
