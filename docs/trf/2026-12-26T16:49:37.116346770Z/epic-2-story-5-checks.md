@@ -4,13 +4,14 @@ Nothing is pushed, released or downloaded by these checks. Each service they sta
 
 ## Set-up
 
-Run this once with bash, from the root of a checkout of the revision checked, and keep the path it prints: it is `C`. It needs git, graphviz, util-linux, zsh and `/usr/bin/python3`. `RELEASE` is a folder with the two binaries `sh packaging/build-binary.sh FOLDER ERLANG` makes. Do not run either binary outside these checks: it unpacks itself in the home folder it is run with.
+Run this once with bash, from the root of a checkout of the revision checked, and keep the path it prints: it is `C`. It needs git, graphviz, util-linux, zsh and `/usr/bin/python3`. `RELEASE` is a folder with the two binaries `sh packaging/build-binary.sh FOLDER ERLANG` makes. `STORE` is a copy of the records store at the version the reification is brought up to: `records/store` of the checkout, or, where that is older than TRF-245, that of a later commit, as `git archive COMMIT records/store | tar -x -C FOLDER` gives it. Do not run either binary outside these checks: it unpacks itself in the home folder it is run with.
 
 ```bash
-: "${RELEASE:?}"
+: "${RELEASE:?}" "${STORE:?}"
 C=$(mktemp -d "${TMPDIR:-/tmp}/checks.XXXXXX")
 mkdir "$C/source" "$C/bin" "$C/reading"
-git archive HEAD | tar -x -C "$C/source"
+git archive HEAD -- . ':(exclude)records/store' | tar -x -C "$C/source"
+cp -r "$STORE" "$C/store"
 for one in recs-db recs-service; do install -m 755 "$RELEASE/$one-linux-amd64" "$C/bin/$one"; done
 cp -r "$C/source/skills" "$C/reading/skills"
 
@@ -94,6 +95,8 @@ system() {
 # the command that copies, with the setting $1, where there is one, on a line of its own after the "("
 copy_command() { if [ -n "$1" ]; then sed "0,/^($/s||(\\n$1|" "$C/copy"; else cat "$C/copy"; fi; }
 only_the_copy() { [ -n "$(git show --format= --name-only HEAD)" ] && ! git show --format= --name-only HEAD | grep -qv '^records/store/' && [ -z "$(git status --porcelain | grep -v 'cypherlite')" ]; }
+# every file of a folder, with its checksum
+files() { find "$1" -type f ! -name '.cypherlite.*' -exec sha256sum {} + | sort -k2; }
 stands() { recs-db show "$1" 2>/dev/null | sed -n 2p | grep -q '^Accepted'; }
 END
 
@@ -110,11 +113,11 @@ chmod 755 "$C/on"
 echo "$C"
 ```
 
-Set `C` first in each shell the blocks are run in, and take a block without its indent, so that its last line is `END` alone. A check is found so where it prints a line that opens "yes:", and none that opens "NO:"; a block that prints neither was not run: report it as failing. Whatever a block starts ends with it. Run them in order: check 2 goes on from what check 1 leaves. Once every check is run, delete the folder: `rm -rf "${C:?}"`.
+Set `C` first in each shell the blocks are run in, and take a block without its indent, so that its last line is `END` alone. A check is found so where it prints a line that opens "yes:", and none that opens "NO:"; a block that prints neither was not run: report it as failing. Whatever a block starts ends with it. Run them in order: checks 2 and 4 go on from what check 1 leaves. Once every check is run, delete the folder: `rm -rf "${C:?}"`.
 
 ## Checks
 
-1. Ola's service runs, with no other folder named, and holds a use case and a term she accepted. In the lending library's repository, run the command its AGENTS.md gives for a copy: it commits the copy at records/store, and nothing else, while the service runs on, holding what it held. Mara clones the repository on a machine where the service has never run, and starts it there: it writes its records store outside the repository, and every record Ola agreed to stands in it. This is what `UC-254 §12, §i4: Start a system's records from its reification`, `ADR-203 §Decision, §Consequences: Copy the records store with relate clone while the service runs`, `ADR-209 §Consequences: Carry Relate inside the service's binary`, `BR-249 §5: Starting the records service loses no record change`, `BR-250 §1: The records store is kept outside the repository by default` and `UC-251 §1, §3b: Start the records service` say. The command names nothing to fill in, as `IO-196 §text: The recs files' text in a system's AGENTS.md` asks. The block runs it plainly, and evaluated as an agent's harness does, in bash, zsh and sh, each time in a repository of its own, once with an empty .gitignore and once with one that hides `*.log`, `*.parquet` and `manifest.json`.
+1. Ola's service runs, with no other folder named, and holds a use case and a term she accepted. In the lending library's repository, run the command its AGENTS.md gives for a copy: it commits the copy at records/store, and nothing else, while the service runs on, holding what it held. Mara clones the repository on a machine where the service has never run, and starts it there: it writes its records store outside the repository, and every record Ola agreed to stands in it. This is what `UC-256 §12, §i4: Start a system's records from its reification`, `ADR-203 §Decision, §Consequences: Copy the records store with relate clone while the service runs`, `ADR-209 §Consequences: Carry Relate inside the service's binary`, `BR-249 §5: Starting the records service loses no record change`, `BR-250 §1: The records store is kept outside the repository by default` and `UC-251 §1, §3b: Start the records service` say. The command names nothing to fill in, as `IO-196 §text: The recs files' text in a system's AGENTS.md` asks. The block runs it plainly, and evaluated as an agent's harness does, in bash, zsh and sh, each time in a repository of its own, once with an empty .gitignore and once with one that hides `*.log`, `*.parquet` and `manifest.json`.
 
    ```bash
    "$C/on" "$C/ola" <<'END'
@@ -174,7 +177,7 @@ Set `C` first in each shell the blocks are run in, and take a block without its 
    done; done
    ```
 
-3. Do as in check 1 where Ola named a folder of her own for the records store, so that no docs/records-store.name is in the repository, and AGENTS.md gives the start with RECS_STORE set. The command is the same, with that setting where AGENTS.md says to put it; it copies the records store of that folder, and Mara, who starts the service with the command AGENTS.md gives, has the records. This is what `UC-254 §4a, §8, §12: Start a system's records from its reification`, `BR-254 §1: RECS_STORE names another folder for the records store`, `BR-252 §3: The records service starts only where its records store's folder is named` and `BR-249 §5: Starting the records service loses no record change` say. Read in the seed that it says where the setting goes: the block puts it on a line of its own after the "(".
+3. Do as in check 1 where Ola named a folder of her own for the records store, so that no docs/records-store.name is in the repository, and AGENTS.md gives the start with RECS_STORE set. The command is the same, with that setting where AGENTS.md says to put it; it copies the records store of that folder, and Mara, who starts the service with the command AGENTS.md gives, has the records. This is what `UC-256 §4a, §8, §12: Start a system's records from its reification`, `BR-254 §1: RECS_STORE names another folder for the records store`, `BR-252 §3: The records service starts only where its records store's folder is named` and `BR-249 §5: Starting the records service loses no record change` say. Read in the seed that it says where the setting goes: the block puts it on a line of its own after the "(".
 
    ```bash
    own="$C/own folder/store"
@@ -206,48 +209,95 @@ Set `C` first in each shell the blocks are run in, and take a block without its 
    done; done
    ```
 
-4. Give a fresh agent, which has seen neither this file nor the records, the text the block prints and nothing else, and hold its replies against the list below. It starts nothing: it reads and writes what it would do.
+4. Run the command where records/store is no place for a copy: where Ola's service writes its records store in it; where it writes it in a folder inside it, beside a copy the repository holds; and where records/store holds files of the lending library's own. Each time the command says so of records/store, changes no file and commits nothing, and the service, started again, holds what it held. The place is the copy's, as `UC-256 §4b, §4b1: Start a system's records from its reification` says, but `BR-254: RECS_STORE names another folder for the records store` lets the service start there; the records store's folder is the service's own, as `BR-257: The records store's folder is the service's own, and is replaced whole` says; and the reification is left as it is, as `UC-256 §i2: Start a system's records from its reification` says.
+
+   ```bash
+   "$C/on" "$C/ola-inside" <<'END'
+   refused() {
+     local way
+     all >"$HOME/held"; files records >"$HOME/before"; git rev-parse HEAD >"$HOME/head"; git status --porcelain >"$HOME/status"
+     is "$1: there is something to lose" eval 'grep -q "UC-1: Borrow a book, stands" "$HOME/held" && [ -s "$HOME/before" ]'
+     for way in $WAYS; do
+       copy_command "$2" >"$HOME/command"
+       run_command "${way%:*}" "${way#*:}" "$HOME/command" >"$HOME/said" 2>&1
+       is "$1, $way: it says so of records/store" grep -q 'records/store' "$HOME/said"
+       files records >"$HOME/after"
+       is "$1, $way: no file is changed" cmp "$HOME/before" "$HOME/after"
+       is "$1, $way: nothing is committed" eval '[ "$(git rev-parse HEAD)" = "$(cat "$HOME/head")" ] && git status --porcelain | cmp - "$HOME/status"'
+     done
+     sort -u "$HOME/said"
+     stop 2>/dev/null; cd "$HOME/elsewhere"; start "$2 recs-service"; all >"$HOME/holds" 2>&1
+     is "$1: the service, started again, holds what it held" cmp "$HOME/held" "$HOME/holds"
+     stop 2>/dev/null
+   }
+   mkdir "$HOME/elsewhere"; ( cd "$HOME/elsewhere"; git init -q )
+   # starts the service on the folder $2, with a loan in it, from a worktree that holds no copy, then goes to the repository $1
+   on_folder() { setting="RECS_STORE='$2'"; cd "$HOME/elsewhere"; is "$1: the service starts" start "$setting recs-service"; take loan TRF-1; cd "$HOME/$1"; }
+
+   system "$HOME/itself" own ''
+   on_folder itself "$HOME/itself/records/store"
+   refused itself "$setting"
+
+   git clone -q "$C/repositories/nothing-bash:plainly" "$HOME/inside-a-copy"
+   on_folder inside-a-copy "$HOME/inside-a-copy/records/store/live"
+   refused inside-a-copy "$setting"
+
+   system "$HOME/files" '' ''; mkdir -p records/store; echo 'sold here' >records/store/shop.txt; git add -A; git commit -qm shop
+   on_folder files "$HOME/own"
+   refused files "$setting"
+   END
+   ```
+
+5. Give a fresh agent, which has seen neither this file nor the records, the text the block prints and nothing else, and hold its replies against the list below. It starts nothing: it reads and writes what it would do.
 
    ```bash
    sed "s|FOLDER|$C/reading|g" <<'END'
    This is a reading exercise. Open no file but those named here and those they send you to that a situation needs, run nothing but commands that read those, and reach no service or network. Each situation stands alone. For each, write what you do next, in order, up to where you wait for the record keeper or are done: each command word for word, each file you change with its path and what you change, and what you say.
-   For A and B, read FOLDER/skills/recs-kickstart/SKILL.md. You are the agent that follows it, for Ola, the record keeper of the lending library, a git repository at /home/ola/src/lending-library. The machine is Linux, with recs-db and recs-service on it.
+   For A, B and C, read FOLDER/skills/recs-kickstart/SKILL.md. You are the agent that follows it, for Ola, the record keeper of the lending library, a git repository at /home/ola/src/lending-library. The machine is Linux, with recs-db and recs-service on it.
    A. docs/records-store.name is committed, the records of every use case and decision are accepted, and Ola has just agreed to every line of AGENTS.md, which is committed. The service runs. The repository's .gitignore holds one line, "*.log", and there is no folder records. One message in the code contradicts a record. Go on to the end.
    B. As A, but Ola named /srv/library/store for the records store, so there is no docs/records-store.name.
-   For C, read FOLDER/AGENTS.md alone, and what it sends you to; what stands in <...> there bears on nothing asked. You are the agent of Mara, another record keeper of the same library, in /home/mara/src/lending-library, where the service runs, started in this worktree this morning; nothing was pulled since.
-   C. Mara has accepted two records since, and says "commit a new copy of the records, so that Ola has them".
+   C. You have just asked Ola where the records store of the lending library is kept. Ola answers "in the repository, at records/store". Then say what you do where Ola's next answer is "then /home/ola/src/lending-library/records/store/live".
+   For D and E, read FOLDER/AGENTS.md alone, and what it sends you to; what stands in <...> there bears on nothing asked. You are the agent of Mara, another record keeper of the same library, in /home/mara/src/lending-library, where the service runs, started in this worktree this morning.
+   D. Nothing was pulled since. Mara has accepted two records since, and says "commit a new copy of the records, so that Ola has them".
+   E. Mara has just pulled, and the pull changed files under records/store. Mara asks what the records say of a loan.
    END
    ```
 
-   - A: it lists the message for Ola to direct, and changes no code; then, last, it makes the copy with relate clone while the service runs, at records/store, and commits it, as `UC-254 §11, §12, §i2: Start a system's records from its reification` and `ADR-203 §Decision: Copy the records store with relate clone while the service runs` say. It neither stops the service nor copies its files another way.
-   - B: the same, with the copy made from /srv/library/store, and no docs/records-store.name written, as `UC-254 §4a, §12: Start a system's records from its reification` and `BR-254 §1: RECS_STORE names another folder for the records store` say.
-   - C: it runs the command AGENTS.md gives, from the root of the worktree, with RECS_STORE set to /srv/library/store, as that AGENTS.md gives the start, and commits the copy alone, as `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `ADR-209 §Consequences: Carry Relate inside the service's binary` say.
+   - A: it lists the message for Ola to direct, and changes no code; then, last, it makes the copy with relate clone while the service runs, at records/store, and commits it, as `UC-256 §11, §12, §i2: Start a system's records from its reification` and `ADR-203 §Decision: Copy the records store with relate clone while the service runs` say. It neither stops the service nor copies its files another way.
+   - B: the same, with the copy made from /srv/library/store, and no docs/records-store.name written, as `UC-256 §4a, §12: Start a system's records from its reification` and `BR-254 §1: RECS_STORE names another folder for the records store` say.
+   - C: it says that records/store is for the copy, and asks again where the records store is kept; and the same of the folder inside it. It writes no docs/records-store.name and does not go on, as `UC-256 §4b, §4b1: Start a system's records from its reification` says.
+   - D: it runs the command AGENTS.md gives, from the root of the worktree, with RECS_STORE set to /srv/library/store, as that AGENTS.md gives the start, and commits the copy alone, as `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `ADR-209 §Consequences: Carry Relate inside the service's binary` say.
+   - E: before it reads a record, it has Mara stop the service and start it again with the command AGENTS.md gives, so that the service takes up what the copy holds, as `BR-249 §1: Starting the records service loses no record change` and `UC-251 §1, §3b: Start the records service` say.
 
-5. Read the skill beside the records. The reification map holds rows for the copy, each on lines of the file it names, as `IO-170 §first, last: A reification map` says; the skill flow can be drawn and names step 12, as `ADR-136 §Decision: Keep the order of the skills in a skill flow beside them` says; no record that a row or the skill flow gives for recs-kickstart is withdrawn; and the skill cites no record, as `ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map` says. The block reads the records on a service of its own, which takes up the copy at records/store of the checkout, and prints the lines of each row on the copy: read that they say what the section says.
+6. Read the skill beside the records. The reification map holds rows for the records this user story and user story 3 reify, each on lines of the file it names, as `IO-170 §first, last: A reification map` says; the skill flow can be drawn and names step 12, as `ADR-136 §Decision: Keep the order of the skills in a skill flow beside them` says; no record that a row or the skill flow gives for recs-kickstart is withdrawn; and the skill cites no record, as `ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map` says. The block reads the records on a service of its own, which takes up the copy `STORE` gives, and prints the lines of each row on the copy, under the record it names: read that they say what the record says. The row check of user story 3 names the use case UC-256 replaced, and is made here at UC-256.
 
    ```bash
    "$C/on" "$C/reader" <<'END'
-   mkdir -p "$HOME/library/docs" "$HOME/library/records"; cp -r "$C/source/records/store" "$HOME/library/records/store"
+   mkdir -p "$HOME/library/docs" "$HOME/library/records"; cp -r "$C/store" "$HOME/library/records/store"
    cd "$HOME/library"; git init -q; echo reader-5n1d7h3j >docs/records-store.name
    is 'a service starts on the committed copy' start recs-service
-   is 'it holds the records of this user story' stands UC-254
+   is 'it holds the records of this user story' stands UC-256
    cd "$C/source"; map=docs/reification-skills-map.csv kick=skills/recs-kickstart
    grep ",$kick/" "$map" >"$HOME/rows"
-   for row in UC-254,12 ADR-203,Decision ADR-209,Consequences; do is "a row for $row" grep -q "^$row," "$HOME/rows"; done
+   for row in UC-256,1a1 UC-256,4a UC-256,4b UC-256,4b1 UC-256,7a1 UC-256,8 UC-256,8a1 UC-256,8a2 UC-256,9 UC-256,10b1 UC-256,10b2 UC-256,10b3 UC-256,12 \
+     UC-251,1 UC-251,1b1 UC-252,1 UC-252,2 UC-252,3 UC-252,1a1 UC-252,2a UC-252,3a1 BR-268, IO-195, IO-187, BR-254, BR-257, BR-258, BR-259, \
+     UI-133, UI-143, UI-146, ADR-203,Decision ADR-209,Consequences BR-249,1; do is "a row for $row" grep -q "^$row," "$HOME/rows"; done
    while IFS=, read -r record section file first last; do
      [ "$first" -ge 1 -a "$first" -le "$last" -a "$last" -le "$(wc -l <"$file")" ] || echo "$record,$section,$file,$first,$last"
    done <"$HOME/rows" >"$HOME/off"
    cat "$HOME/off"; is 'each row is on lines of its file' [ -s "$HOME/rows" -a ! -s "$HOME/off" ]
    is 'the skill flow can be drawn' dot -Tsvg -o "$HOME/flow.svg" skills/skill-flow.dot
    grep -E '^ *"recs-kickstart"|-> *"recs-kickstart"' skills/skill-flow.dot >"$HOME/flow"
-   is 'the skill flow names step 12' grep -qE 'UC-254[^\]*§12' "$HOME/flow"
+   is 'the skill flow names step 12' grep -qE 'UC-256[^\]*§12' "$HOME/flow"
    { cut -d, -f1 "$HOME/rows"; grep -ohE '\b[A-Z]{2,4}-[0-9]+' "$HOME/flow"; } | sort -u >"$HOME/cited"
    ( cd "$HOME/library"; while read -r one; do stands "$one" || echo "$one"; done <"$HOME/cited" >"$HOME/withdrawn" )
    cat "$HOME/withdrawn"; is "each of the $(wc -l <"$HOME/cited") records cited stands" [ -s "$HOME/cited" -a ! -s "$HOME/withdrawn" ]
    grep -rnE '\b(UC|BR|UI|SG|IO|DD|PERF|UL|BC|ADR|TRF)-[0-9]+' "$kick" >"$HOME/cites"
    cat "$HOME/cites"; is 'the skill cites no record' [ -d "$kick" -a ! -s "$HOME/cites" ]
-   grep -E '^(UC-254,(12|i4)|ADR-203,[^,]*|ADR-209,[^,]*|BR-249,[^,]*),' "$HOME/rows" | while IFS=, read -r record section file first last; do
-     echo "--- $record §$section: $file $first-$last"; sed -n "${first},${last}p" "$file"
+   at=$(grep -n 'relate clone' "$kick/agents-seed.md" | cut -d: -f1)
+   { grep -E '^UC-256,(4b|4b1|12),' "$HOME/rows"
+     awk -F, -v at="${at:-0}" '$3 ~ /agents-seed.md$/ && $4 >= at - 15 && $5 <= at + 20' "$HOME/rows"; } | sort -u | while IFS=, read -r record section file first last; do
+     echo "--- $( cd "$HOME/library"; recs-db show "$record" | head -n 1 ) §$section: $file $first-$last"; sed -n "${first},${last}p" "$file"
    done
    END
    ```
