@@ -30,7 +30,7 @@ defmodule RecsService.BinaryTest do
     held
   end
 
-  # UC-251 §4: Start the records service
+  # UC-265 §4: Start the records service
   test "with nothing but a shell and what unpacks it, the service answers, on the Relate it carries" do
     home = make_folder!("recs-test-home")
     store = Path.join(make_folder!("recs-test-store-parent"), "store")
@@ -94,7 +94,7 @@ defmodule RecsService.BinaryTest do
     assert File.ls!(Path.dirname(TestBinary.relate(home))) == ["relate"], "bin/ holds relate alone"
   end
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "with no HOME, or no place for Relate, it ends 1, saying why in one line" do
     home = make_folder!("recs-test-home")
@@ -110,8 +110,8 @@ defmodule RecsService.BinaryTest do
     assert ended!(begin_service(%{"HOME" => nil})) == {1, "", @did_not_start <> "HOME names no folder to unpack into\n"}
   end
 
-  # UC-251 §1a, §1a1: Start the records service
-  # UI-143 §4: The reply the service gives when a start fails
+  # UC-265 §1a, §1a1: Start the records service
+  # UI-152 §4: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start stopped as it unpacks, or as it puts Relate in its place, ends 1, says that it was stopped first and leaves no part of what it wrote" do
     for tool <- ["mktemp", "tar", "cp"], name <- ["HUP", "INT", "TERM"] do

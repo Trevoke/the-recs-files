@@ -98,12 +98,10 @@ od -c records/store/wal/.cypherlite.lock
 
 * With the two lock files written, a records service serves the copy
 
-Run from =service/= of a worktree that holds no copy at =records/store=. This
-repository's worktrees hold one, and a start in a worktree whose copy holds
-every record change =$C= holds, and one more, puts that copy in the place of
-=$C= (=BR-249 §1: Starting the records service loses no record change=): the
-service then answers the same, and it is not the copy taken with =git archive=
-that it opened.
+Run from =service/= of a worktree. Whatever copy that worktree holds at
+=records/store=, the service opens =$C=, the copy taken with =git archive=, as a
+start reads the worktree's own only where the records store is missing
+(=BR-270 §2: A start reads the copy only where the records store is missing=).
 
 #+begin_src sh
 printf 'CYPHERLITE-LOCK-v1 root\n' > $C/.cypherlite.lock

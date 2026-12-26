@@ -3,7 +3,7 @@
 program=@program@
 case $program in
   recs-db) says=recs-db main=Elixir.RecsDb.Main ;;
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   recs-service) says='the service did not start' main=Elixir.RecsService.Start ;;
 esac
 newline='
@@ -15,8 +15,8 @@ not_started() {
   exit 1
 }
 stopped() {
-  # UC-251 §1a, §1a1: Start the records service
-  # UI-143 §4: The reply the service gives when a start fails
+  # UC-265 §1a, §1a1: Start the records service
+  # UI-152 §4: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   [ $program = recs-db ] || not_started 'it was stopped first'
   exit "$1"
