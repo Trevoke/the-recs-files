@@ -1,11 +1,13 @@
 #+TITLE: Pushing a release's tag has GitHub build the binaries and make the release with them, and each harness's package is published only once the release is made
 #+SOURCE_RECORD: ?release-by-tag
+#+PROPOSAL: TRF-239
 
 * ?release-by-tag Have GitHub build and make each release when its tag is pushed
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-207 §Decision from Context; ?packages-after-release §Decision from Consequences; ADR-208 §Consequences from Consequences
 :USES: UL-144 from Context; UL-144 from Decision; UL-144 from Consequences
+:IDENTIFIER: ADR-210
 :END:
 ** Context
 Each release of the recs files on GitHub holds the binaries and their checksums, as [[ADR-207 §Decision]] gives, and one command, run in this repository, makes those files. The [[UL-144][record keeper]] marks what a release is made from with a git tag.
@@ -22,6 +24,7 @@ The workflow is one more thing we keep up. Each platform's binaries are built on
 :PROPERTIES:
 :KIND: ADR
 :CITES: ADR-135 §Decision from Context; ADR-207 §Decision from Context; ADR-207 §Consequences from Context
+:IDENTIFIER: ADR-211
 :END:
 ** Context
 Each harness's package carries the skills, as [[ADR-135 §Decision]] gives, and no binary, as [[ADR-207 §Consequences]] gives. A tag has its packages and its release, which holds the binaries, as [[ADR-207 §Decision]] gives, and building the binaries can fail.
@@ -37,6 +40,7 @@ Skills that offer the download are not out before the release that holds the bin
 :KIND: IO
 :SUPERSEDES: IO-194
 :CITES: ADR-208 from program; ADR-209 from program; ?release-by-tag §Decision from program
+:IDENTIFIER: IO-195
 :END:
 Each release of the recs files holds, for each platform it serves, one binary of recs-db and one of the service, each named for its program and its platform, and one file that gives the checksum of each binary.
 
