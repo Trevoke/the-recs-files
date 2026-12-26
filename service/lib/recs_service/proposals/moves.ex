@@ -94,7 +94,7 @@ defmodule RecsService.Proposals.Moves do
   end
 
   # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v6: Proposal
+  # DD-64 §v6: Proposal
   defp check_held(tx, id, sent) do
     case held(tx, id) do
       [] ->

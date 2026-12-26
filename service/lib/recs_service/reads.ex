@@ -130,11 +130,11 @@ defmodule RecsService.Reads do
     {for(e <- edges, e["visible"], do: Map.delete(e, "visible")), record}
   end
 
-  # UI-131: The reply that lists a record's edges
+  # UI-147: The reply that lists a record's edges
   defp edge_order(edges),
     do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
-  # UI-131: The reply that lists a record's edges
+  # UI-147: The reply that lists a record's edges
   defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
 
   defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
@@ -342,7 +342,7 @@ defmodule RecsService.Reads do
 
   def uses(conn, id, opts \\ []), do: citing(conn, id, ["USES"], opts)
 
-  # UI-132: The reply that lists the records with an edge to a record
+  # UI-148: The reply that lists the records with an edge to a record
   defp citing(conn, id, rels, opts) do
     moved = touching(conn, id, opts)
 
@@ -577,7 +577,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-194 §6, §6a: Agree to a proposal
+  # UC-246 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(

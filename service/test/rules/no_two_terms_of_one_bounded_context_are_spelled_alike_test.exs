@@ -309,7 +309,7 @@ defmodule RecsService.Rules.NoTwoTermsOfOneBoundedContextAreSpelledAlikeTest do
   end
 
   # BR-202: A proposal is accepted or abandoned once
-  # UC-198 §2: Abandon a proposal
+  # UC-247 §2: Abandon a proposal
   test "abandons a proposal refused at acceptance", %{writer: w} do
     {:ok, %{proposal: "TRF-2"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Ola's")
     {:ok, %{proposal: "TRF-3"}} = propose(w, [term_in("?offer", "Offer", "BC-1") | use_case_leading_to([term_in("?offer", "Offer", "BC-1")])], title: "Mara's")

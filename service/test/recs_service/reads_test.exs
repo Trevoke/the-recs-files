@@ -372,6 +372,7 @@ defmodule RecsService.ReadsTest do
            "since names no record where the two versions are one"
   end
 
+  # UI-149: The reply that lists each edge to a record that no longer stands
   test "check_citations finds standing records that cite a record no longer standing", %{
     writer: w,
     conn: c
@@ -386,6 +387,7 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
+  # UI-149: The reply that lists each edge to a record that no longer stands
   test "check_citations gives the section that cites a record no longer standing", %{writer: w, conn: c} do
     old = draft("UI", "?old")
     standing!(w, [old | use_case_leading_to([old])])

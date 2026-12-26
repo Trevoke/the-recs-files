@@ -84,7 +84,7 @@ defmodule RecsService.Migration do
 
   # ADR-193 §Decision: Migrate the records once, in place
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # DD-62 §v6, §v7: Proposal
+  # DD-64 §v6, §v7: Proposal
   def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
     by_record = Enum.group_by(rows.statuses, & &1["id"])

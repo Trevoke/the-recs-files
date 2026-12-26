@@ -117,7 +117,7 @@ defmodule RecsDb.PlaceTest do
     assert Place.place(folder) == {:error, Path.join(folder, @place_file) <> " does not name a place: " <> why}
   end
 
-  # UI-144 §2: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §2: The reply recs-db gives when the service cannot be reached or fails
   # IO-187 §host, §port: The file that names the service's place
   test "a file out of the form of a place is refused with its path and the line it holds" do
     for line <- @out_of_form ++ ["http://biblioth\xE8que.example:4800"], ends <- ["\n", "\r\n\r\n"] do
@@ -127,7 +127,7 @@ defmodule RecsDb.PlaceTest do
     for line <- ["127.0.0.1:4800", "http://127.0.0.1:4800\r"], do: refused_in_file(line, line)
   end
 
-  # UI-144 §3: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §3: The reply recs-db gives when the service cannot be reached or fails
   # IO-187: The file that names the service's place
   test "a file with a line after the first that is not empty is refused as holding more than one line" do
     for content <- [
@@ -142,7 +142,7 @@ defmodule RecsDb.PlaceTest do
     end
   end
 
-  # UI-144 §4: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §4: The reply recs-db gives when the service cannot be reached or fails
   test "a file for the place that is empty, or holds only empty lines, is refused as empty" do
     for content <- ["", "\n", "\r\n", "\n\n", "\r\n\n"], do: refused_in_file(content, "it is empty")
   end
@@ -164,7 +164,7 @@ defmodule RecsDb.PlaceTest do
     assert Place.named("") == {:error, "--service does not name a place: it is empty"}
   end
 
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §5: The reply recs-db gives when the service cannot be reached or fails
   # BR-259: A committed file names another place for a system's service
   test "a file for the place that cannot be read is refused with its path and the system's words for the cause" do
     folder = checkout!("http://127.0.0.1:4800\n")
@@ -180,7 +180,7 @@ defmodule RecsDb.PlaceTest do
   end
 
   # BR-259 §1: A committed file names another place for a system's service
-  # UI-144 §2: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §2: The reply recs-db gives when the service cannot be reached or fails
   test "in a folder whose name is outside ASCII the file is found, and its path said in the bytes the name has on disk" do
     folder = checkout!("http://127.0.0.1:4800\n", "bibliothèque")
 

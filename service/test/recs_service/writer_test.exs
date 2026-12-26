@@ -64,7 +64,7 @@ defmodule RecsService.WriterTest do
   end
 
   # ADR-151 §Decision: Pass each version as a string, to the nanosecond
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "the stamp carries nanoseconds as a string", %{writer: w} do
     {:ok, %{version: stamp}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert stamp =~ ~r/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{9}Z$/
@@ -164,7 +164,7 @@ defmodule RecsService.WriterTest do
     assert [%{"last" => ^before}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
 
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   # BR-223 §3: No citation joins a missing record or section
   test "a refusal names each broken rule and what broke it", %{writer: w} do
     assert {:refused, [%{rule: "referenced_record_exists", rows: [%{"referenced" => "BR-404"}]}]} =

@@ -2,7 +2,7 @@ defmodule RecsService.Rules.RetirementGivesReasonTest do
   use RecsService.RelateCase, async: false
 
   # BR-229: A file or object not wholly in its form is refused whole
-  # DD-56 §v1: Retirement
+  # DD-65 §v1: Retirement
   test "refuses a retirement whose reason is blank", %{writer: w} do
     http = draft("ADR", "?http")
     _ = standing!(w, [http | use_case_leading_to([http])])

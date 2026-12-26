@@ -12,6 +12,8 @@ defmodule RecsService.Change do
   def rels, do: @rels
 
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
+  # IO-191: A revision as sent to the service
+  # IO-192: An agreement or an abandonment as sent to the service
   def parse_op(%{"op" => "propose"} = op), do: proposal_op(op, :propose)
   def parse_op(%{"op" => "revise"} = op), do: proposal_op(op, :revise)
   def parse_op(%{"op" => "agree"} = op), do: close_op(op, :agree)
@@ -118,7 +120,7 @@ defmodule RecsService.Change do
   defp each(_, _at, _fun), do: []
 
   # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v5: Proposal
+  # DD-64 §v5: Proposal
   defp unheaded_handles(op) do
     records = if is_list(op["records"]), do: Enum.filter(op["records"], &is_map/1), else: []
     headed = for r <- records, do: r["handle"]
@@ -135,7 +137,7 @@ defmodule RecsService.Change do
   end
 
   # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v8: Proposal
+  # DD-64 §v8: Proposal
   defp source_errors(source, records, retires, listed?) do
     cond do
       not (is_binary(source) and source != "") ->
@@ -290,7 +292,7 @@ defmodule RecsService.Change do
 
   # BR-262 §9: A file or object is read in any case or order only where this rule says
   # BR-229 §8: A file or object not wholly in its form is refused whole
-  # DD-62 §v6, §v7: Proposal
+  # DD-64 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)
 

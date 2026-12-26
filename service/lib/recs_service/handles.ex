@@ -4,6 +4,7 @@ defmodule RecsService.Handles do
   # IO-157: A handle or an identifier in a file
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
+  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
   # IO-126: A record in a file
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-107: A block in a record's text
