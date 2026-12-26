@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: c9a9349193a380467ffb9213a9cf1cd24a0e0bd6
 ---
 The user stories of epic 1 of epics.md. What check citations answers, and what the service says of a relate serve that does not answer, change, so the live service must be restarted after the merge, at the record keeper's direction, by no task and no subagent; until then it does as before.
 
