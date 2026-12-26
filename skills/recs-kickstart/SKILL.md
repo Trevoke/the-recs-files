@@ -1,22 +1,22 @@
 ---
 name: recs-kickstart
-description: Use when an existing project is adopting records as its source of truth and has no records yet, or only scattered docs — before any other recs-* skill can be used there.
+description: Use when the record keeper wants to start the records of a system that has a reification, such as code, and keeps no records yet, or only scattered docs — before any other recs-* skill can be used there.
 ---
 
-# Kickstarting Records in an Existing Project
+# Kickstarting a System's Records
 
 ## Overview
 
-An existing codebase already holds what its records would say, spread across code, history, comments and people's heads. Code says *what* the system does; only people say *why*, and what its words mean. Kickstart draws the what from the code, the why and the words from the record keeper, and writes nothing the record keeper has not agreed to.
+Start the records of a system that already does its work: its vision, the use case at the heart of its core domain, the use cases in active development, and the records they touch. What the system does is drawn from what it holds; why it does it, and what its words mean, come from the record keeper. No record stands before the record keeper agrees to it, and nothing in the reification changes. The rest of the records come later, each with the change that needs it.
 
-**Core principle:** a thin first slice, agreed one batch at a time. Not the whole codebase: the vision, the domain, the core user workflow, one or two workflows in active development, and the records those touch.
+**Announce at start:** "I'm using the recs-kickstart skill to start the system's records."
 
-**REQUIRED SUB-SKILL:** recs-writing-records writes every agreed record. **REQUIRED:** read `interviewing.md` before the first question.
+Until the system's own AGENTS.md is drafted, talk to the record keeper as `agents-seed.md`, in this skill's directory, says under "How to talk to the record keeper", as far as there is a vision and there are records to cite.
 
 ## The Flow
 
-1. **Read what exists.** AGENTS.md, README, docs, ADRs, and `git log` *with bodies*. A monorepo: ask which parts this run covers.
-2. **Reification modalities.** Before any other question, ask the record keeper to choose the system's reification modalities: the forms its reification takes, such as code or skill text. Where AGENTS.md already names them, show them to confirm. Files already in the system are not a choice.
+1. **Read what the system holds,** before you ask anything of it: its AGENTS.md, README and docs, any record of a decision among them, its history, the bodies of the commits included, and its reification. Where the repository holds more than one system, ask the record keeper which one's records to start.
+2. **The reification modalities.** Before any other question about the system, ask the record keeper to choose its reification modalities, one or several: the forms its reification takes, such as code or skills. Where its AGENTS.md already names them, ask the record keeper to confirm them instead, and to choose where they do not. Files already in the system are not a choice.
 3. **Framing interview** (`interviewing.md`). Domain, who the user is, the core user workflow — the most baseline value the system delivers — and the one or two workflows in active development.
 4. **Analyze.** Dispatch the four analyzers in parallel, read-only, each with its prompt template filled in: `entry-point-analyzer-prompt.md`, `failure-text-analyzer-prompt.md`, `history-analyzer-prompt.md`, `domain-name-analyzer-prompt.md`. Open every cited file:line yourself before a claim reaches the record keeper; an analyzer's report is not evidence.
 5. **Domain pass.** Name the domain and its bounded contexts with the record keeper, from the analyzers' evidence — a word that changes meaning between modules is a context boundary. The domain goes in `docs/vision.org`; each bounded context is a ubiquitous language term, and every domain term is grouped under its context. The record keeper picks each word and says what it means; you draft the sentence, they agree to it.
