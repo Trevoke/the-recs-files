@@ -16,8 +16,8 @@ echo "went on"
 
 #+begin_src sh
 for sh in bash zsh sh; do
-  $sh -c '. "$1"; echo "plain: status $?"' x e.sh
-  $sh -c 'eval "$(cat "$1")" </dev/null && echo "in a list: status $?"' x e.sh
+  $sh -c '. "$1"; echo "plain: status $?"' x ./e.sh
+  $sh -c 'eval "$(cat "$1")" </dev/null && echo "in a list: status $?"' x ./e.sh
 done
 #+end_src
 
