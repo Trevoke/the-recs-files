@@ -166,7 +166,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "a record not in the store is said to be missing, by its identifier" do
-    assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([]))
+    assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([], {404, %{"error" => "no record UC-20261128-zzzz"}}))
     assert out =~ "UC-20261128-zzzz"
   end
 
@@ -1062,13 +1062,13 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote")
     # IO-182 §1: Exit statuses and streams of recs-db
     # BR-229: A file or object not wholly in its form is refused whole
-    assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no record EX-4"}}}]))
     refute_received {:request, :post, _, _}
   end
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # UI-146: The reply recs-db gives when the service cannot be reached or fails
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
            "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
@@ -1536,7 +1536,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that does not answer is named with its address" do
     down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
-    # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
+    # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
            "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
@@ -1553,7 +1553,7 @@ defmodule RecsDb.CLITest do
           {:no_posix_error, "protocol error"}
         ],
         flags <- [[], ["--json"]] do
-      # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
+      # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
                {3, "cannot reach the service at http://library.example: #{why}\n"},
@@ -1819,7 +1819,7 @@ defmodule RecsDb.CLITest do
       no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-146: The reply recs-db gives when the service cannot be reached or fails
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
                "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -1832,15 +1832,36 @@ defmodule RecsDb.CLITest do
       path = copy("define-a-quote")
 
       for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        # UI-146: The reply recs-db gives when the service cannot be reached or fails
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
                "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # UI-146: The reply recs-db gives when the service cannot be reached or fails
+      # UI-151: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
+    end
+  end
+
+  describe "a service that does not know what recs-db asks" do
+    test "each command that asks it ends with status 3, giving the status and what the service answered, with and without --json" do
+      worktree = worktree!(["records/store/manifest.json"])
+      review = RecsDb.TestTmp.path("review")
+
+      calls =
+        [["check", "copy"], ["check", "citations"], ["check", "form", copy("lend-a-book")], ["since", "2026-12-03"], ["proposals"], ["search", "loan"], ["read", "RETURN 1"]] ++
+          for(read <- ~w(show uses cites cited-by lineage context), do: [read, "EX-5"]) ++
+          [["proposal", "TRF-7"], ["proposal", "TRF-7", "--file", review], ["propose", copy("define-a-quote")], ["revise", copy("revision-replace")], ["accept", "TRF-7"], ["abandon", "TRF-7"]]
+
+      for args <- calls, flags <- [[], ["--json"]], answer <- [~s({"error":"nothing at /a/path"}), "nothing here"] do
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([], {404, answer}), fn -> worktree end) == {3, "the service answered 404: #{answer}\n"},
+               "#{Enum.join(flags ++ args, " ")} ends 3 with the one line giving the status and what the service answered, as it sent it"
+      end
+
+      refute File.exists?(review), "no review file is written"
     end
   end
 
