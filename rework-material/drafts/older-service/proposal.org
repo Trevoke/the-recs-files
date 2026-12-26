@@ -1,0 +1,88 @@
+#+TITLE: A service that does not know what recs-db asks has failed
+#+SOURCE_RECORD: ?service-fails
+#+PROPOSAL: TRF-248
+
+* ?service-fails The reply recs-db gives when the service cannot be reached or fails
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-146
+:CITES: IO-182; IO-187; DD-54; ADR-103 §Decision
+:USES: UL-100; UL-107
+:IDENTIFIER: UI-151
+:END:
+The reply recs-db gives when the service, which it reaches as [[ADR-103 §Decision]] gives, fails says in one line how the service answered: an HTTP status of 500 or more, or an answer that it does not know what recs-db asks, such as that it holds no [[UL-100][projection]] of a [[UL-107][category]] [[DD-54]] gives. Say 'the service answered [HTTP status]: [the service's answer, as it gave it]'.
+
+1. Where the service cannot be reached, say 'cannot reach the service at [address]: [why, as the system says it]'.
+2. Where the file that names the service's place, as [[IO-187]] gives, is out of its form, say 'cannot reach the service: [path of the file] does not name a place: [the line it holds]'.
+3. Where a line after the first in that file is not empty, a line of spaces included, say, in place of the words of 2 and whatever the first line holds, 'cannot reach the service: [path of the file] does not name a place: it holds more than one line'.
+4. Where that file is empty, or holds only empty lines, say, in place of the words of 2, 'cannot reach the service: [path of the file] does not name a place: it is empty'.
+5. Where that file cannot be read, say 'cannot reach the service: [path of the file]: [why, as the system says it]'.
+6. Where the option =--service= is given a value out of the form of a place [[IO-187]] gives, say 'cannot reach the service: --service does not name a place: [its value]'; where the value is empty, say 'it is empty' in place of it.
+
+The reply's exit status and stream are as [[IO-182]] gives. Under --json, the reply is the same.
+
+Example:
+
+    the service answered 503: {"error":"timeout"}
+
+Example, where the service does not know what recs-db asks:
+
+    the service answered 404: {"error":"nothing at /checks/copy"}
+
+Example, where the service cannot be reached:
+
+    cannot reach the service at http://127.0.0.1:1: connection refused
+
+Example, where the file that names the service's place is out of its form:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: 127.0.0.1:4800
+
+Example, where a line after the first in that file is not empty:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: it holds more than one line
+
+Example, where that file is empty:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: it is empty
+
+Example, where that file cannot be read:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place: permission denied
+
+Example, where --service is given a value out of the form of a place:
+
+    cannot reach the service: --service does not name a place: 127.0.0.1:4900
+
+Example, where that value is empty:
+
+    cannot reach the service: --service does not name a place: it is empty
+
+* Move UC-243 Send a proposal
+:PROPERTIES:
+:CITES: UI-146 from 2c1 to ?service-fails
+:END:
+
+* Move UC-244 Find what a proposal changes
+:PROPERTIES:
+:CITES: UI-146 from 1b1 to ?service-fails
+:END:
+
+* Move UC-245 Validate that a record still stands
+:PROPERTIES:
+:CITES: UI-146 from 1c1 to ?service-fails
+:END:
+
+* Move UC-247 Abandon a proposal
+:PROPERTIES:
+:CITES: UI-146 from 2d1 to ?service-fails
+:END:
+
+* Move UC-257 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-146 from 5e1 to ?service-fails
+:END:
+
+* Move BR-266 --service names the service's place for one call of recs-db
+:PROPERTIES:
+:CITES: UI-146 to ?service-fails; UI-146 from 3 to ?service-fails
+:END:
