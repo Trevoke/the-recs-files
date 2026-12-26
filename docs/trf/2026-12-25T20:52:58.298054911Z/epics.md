@@ -18,3 +18,10 @@ No place in recs_db/, skills/, README.md, AGENTS.md or docs/knowledge-base/ cite
    The live service runs the old code until it is restarted once this epic is merged, at the record keeper's direction, by no task and no subagent.
 
 Epic 1 is broken into its user story in epic-1.md.
+
+The version has not moved, and the change goes on in this folder with a second epic: skills/recs-kickstart/ is brought up to `UC-241: Start a system's records from its reification` and `UI-142: The question that asks the record keeper where the records store is kept`, which docs/trf/2026-12-23T19:06:21.417218014Z/epics.md left out, with what only the agent starting a system's records does under them, and to every record the skill's text fell behind. It is carried out through the recs-skills-* flow, from inference 239.
+
+2. The record keeper of a system that keeps no records starts them with recs-kickstart, and an agent in that system then reads its records and brings a question as the standing records have it, for `UC-241: Start a system's records from its reification`, `UI-142: The question that asks the record keeper where the records store is kept`, `IO-186: The file that names the records store's folder`, `IO-187: The file that names the service's place`, `IO-171: A version file`, `BR-250: The records store is kept outside the repository by default`, `BR-251: A committed file names the records store's folder, once`, `BR-254: RECS_STORE names another folder for the records store`, `BR-257: The records store's folder is the service's own, and is replaced whole`, `BR-258: Every system's service is at one usual place by default`, `BR-259: A committed file names another place for a system's service` and `ADR-171 §Decision, §Consequences: The recs files live apart from any system that uses them`.
+   Files: skills/recs-kickstart/, skills/skill-flow.dot, docs/reification-skills-map.csv; README.md at the end.
+
+Epic 2 is broken into its user stories in epic-2.md.
