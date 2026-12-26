@@ -111,12 +111,12 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate binary not found: " <> path
   end
 
-  # UI-143: The reply the service gives when a start fails
-  # IO-185 §1: Exit status and stream of a start that fails
   test "a relate serve that says it listens and answers no connection is refused as one that did not answer" do
     relate = relate_away_at!(Path.join(make_folder!("recs-test-listens"), "away"), listens_and_answers_nothing())
 
-    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => relate})) == @did_not_start <> "relate serve did not answer"
+    # UI-143: The reply the service gives when a start fails
+    # IO-185 §1: Exit status and stream of a start that fails
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => relate})) == @did_not_start <> "relate serve did not answer", "the one line says that relate serve did not answer"
   end
 
   # UI-143: The reply the service gives when a start fails
@@ -1032,9 +1032,6 @@ defmodule RecsService.StartTest do
     assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: a cause of its own"
   end
 
-  # BR-263: A running service that cannot come back ends, and says why
-  # UI-145: The reply a running service gives when it cannot come back
-  # IO-189 §1: Exit status and stream of a running service that cannot come back
   test "a service whose relate serve is killed, and answers no connection each time it is started again, ends and says that it did not answer", %{store: store, writer: writer} do
     store_with_rule!(store, writer)
     folder = make_folder!("recs-test-relate")
@@ -1046,7 +1043,10 @@ defmodule RecsService.StartTest do
     loses_its_relate_serve!(begun, store, away)
     File.rm!(away)
 
-    assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: relate serve did not answer"
+    # BR-263: A running service that cannot come back ends, and says why
+    # UI-145: The reply a running service gives when it cannot come back
+    # IO-189 §1: Exit status and stream of a running service that cannot come back
+    assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: relate serve did not answer", "the one line says that the service ended, as relate serve did not answer"
   end
 
   # UI-145: The reply a running service gives when it cannot come back
