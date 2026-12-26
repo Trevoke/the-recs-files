@@ -1,0 +1,35 @@
+#+TITLE: bash runs a script's EXIT trap when a signal ends it, and zsh run as sh does not on a SIGINT or a SIGTERM, so a script that must clean up traps each signal too
+
+*What it establishes.* Where a signal a script does not trap ends it, bash runs
+the script's =EXIT= trap first. zsh, run as =sh=, runs it on a SIGHUP, and not
+on a SIGINT or a SIGTERM, so what the trap would have removed stays. With each
+signal trapped by an =exit=, both run it on all three.
+
+*From runs.* In bash, as the lines a shell writes of a signal go elsewhere:
+
+#+begin_src sh
+for shell in 'bash --posix' 'zsh --emulate sh'; do for signal in HUP INT TERM; do for traps in '' "trap 'exit 9' $signal; "; do
+  said=$($shell -c "trap 'echo cleaned up' EXIT; ${traps}kill -$signal \$\$; echo went on" 2>/dev/null); status=$?
+  echo "$shell, SIG$signal, ${traps:+trapped too, }ends with $status: ${said:-nothing}"
+done; done; done
+#+end_src
+
+#+begin_example
+bash --posix, SIGHUP, ends with 129: cleaned up
+bash --posix, SIGHUP, trapped too, ends with 9: cleaned up
+bash --posix, SIGINT, ends with 130: cleaned up
+bash --posix, SIGINT, trapped too, ends with 9: cleaned up
+bash --posix, SIGTERM, ends with 143: cleaned up
+bash --posix, SIGTERM, trapped too, ends with 9: cleaned up
+zsh --emulate sh, SIGHUP, ends with 1: cleaned up
+zsh --emulate sh, SIGHUP, trapped too, ends with 9: cleaned up
+zsh --emulate sh, SIGINT, ends with 130: nothing
+zsh --emulate sh, SIGINT, trapped too, ends with 9: cleaned up
+zsh --emulate sh, SIGTERM, ends with 143: nothing
+zsh --emulate sh, SIGTERM, trapped too, ends with 9: cleaned up
+#+end_example
+
+*Not established.* What dash does, which is =sh= on Debian and Ubuntu: it is not
+on this machine.
+
+*When and where.* Run on 2026-12-25, on Linux x86-64, bash 5.3.20 and zsh 5.9.2.
