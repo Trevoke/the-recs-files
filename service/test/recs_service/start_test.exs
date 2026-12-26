@@ -113,6 +113,14 @@ defmodule RecsService.StartTest do
 
   # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
+  test "a relate serve that says it listens and answers no connection is refused as one that did not answer" do
+    relate = relate_away_at!(Path.join(make_folder!("recs-test-listens"), "away"), listens_and_answers_nothing())
+
+    assert assert_refused(run_service(%{"RECS_RELATE_BIN" => relate})) == @did_not_start <> "relate serve did not answer"
+  end
+
+  # UI-143: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
   test "a relate binary that says nothing is refused as one that did not answer, and its process is gone" do
     dir = make_folder!("recs-test-silent")
     pid_file = Path.join(dir, "silent.pid")
@@ -945,6 +953,9 @@ defmodule RecsService.StartTest do
     relate
   end
 
+  defp listens_and_answers_nothing,
+    do: "echo 'serve: Bolt listening on bolt://127.0.0.1:#{free_port()} (auth: none)' && exec cat"
+
   defp loses_its_relate_serve!(%{http_port: port}, store, away) do
     File.write!(away, "")
     assert [serve] = relate_serves(store), "one relate serve runs on the service's records store"
@@ -1019,6 +1030,23 @@ defmodule RecsService.StartTest do
     File.rm!(away)
 
     assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: a cause of its own"
+  end
+
+  # BR-263: A running service that cannot come back ends, and says why
+  # UI-145: The reply a running service gives when it cannot come back
+  # IO-189 §1: Exit status and stream of a running service that cannot come back
+  test "a service whose relate serve is killed, and answers no connection each time it is started again, ends and says that it did not answer", %{store: store, writer: writer} do
+    store_with_rule!(store, writer)
+    folder = make_folder!("recs-test-relate")
+    {away, silent} = {Path.join(folder, "away"), Path.join(folder, "silent")}
+    begun = begin_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate_away_at!(away, "[ -e '#{silent}' ] && #{listens_and_answers_nothing()}")})
+    assert {:answering, _} = await_started(begun)
+
+    File.write!(silent, "")
+    loses_its_relate_serve!(begun, store, away)
+    File.rm!(away)
+
+    assert assert_ended_as_it_cannot_come_back(begun) == "the service ended: relate serve did not answer"
   end
 
   # UI-145: The reply a running service gives when it cannot come back
