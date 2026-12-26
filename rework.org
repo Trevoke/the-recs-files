@@ -1155,7 +1155,8 @@ Not matters of records: improvements to how the work is done.
     - [X] What follows it: the citations of IO-193 in packaging/, README.md, the knowledge base (merged with the command below).
   - [X] One command makes the three files of a release, packaging/build-release.sh, and packaging/release.md holds the text that says which machines are served: merged (fa6595c, 2026-12-26), both suites whole (416 and 850, 0 failures), its five checks passed, its review found nothing. Plans: docs/trf/2026-12-26T13:45:58.265138456Z/, where what remained of epic 2 is epic 1.
   - Ruled (record keeper, 2026-12-26, (a)): pushing a version tag makes the release: GitHub runs the command that makes the three files and makes the release with them, or the run fails and says so; over the record keeper building and uploading them. Nothing is published before the record keeper pushes a tag.
-    - [ ] The record that says so: being drafted, in rework-material/drafts/release-by-tag/.
+    - Ruled (record keeper, 2026-12-26, (a)): the skills packages of a tag are published only once its release is made; where the release run fails, no package goes out. Its cost, accepted: a failure in building the binaries also holds back a release that only changes skill text.
+    - [ ] The records that say both: being drafted, in rework-material/drafts/release-by-tag/.
     - [ ] The workflow that does it.
   - [ ] Its last user story: a person with no agent downloads and validates the binaries from README.md. Publishing waits for the record keeper's word.
   - [ ] Owed by the skills: UC-248 (the download offered) and UC-250 §1a, §8, §9 in recs-kickstart; docs/reification-skills-map.csv rows of UC-241 and UC-242, now UC-250 and UC-251; skills/skill-flow.dot.
