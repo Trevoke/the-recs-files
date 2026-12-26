@@ -73,11 +73,9 @@ defmodule RecsDb.MainTest do
 
     errors = Path.join(dir, "stderr")
     status = Path.join(dir, "status")
-    ebin = Mix.Project.compile_path()
-    given = "[#{Enum.map_join(argv, ", ", &~s("#{&1}"))}]"
-    elixir = ~s[elixir -pa "#{ebin}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e 'argv = #{given}; #{@guard}' -e 'RecsDb.Main.main(#{given})' 2>"#{errors}"; echo $? >"#{status}"]
+    command = if binary = RecsDb.TestBinary.path(), do: binary(binary, argv, dir), else: elixir(argv)
 
-    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", elixir)], cd: dir, env: env)
+    System.cmd("sh", ["-c", String.replace(shell, "ELIXIR", ~s[#{command} 2>"#{errors}"; echo $? >"#{status}"])], cd: dir, env: env)
 
     ended = File.read!(status)
 
@@ -85,6 +83,18 @@ defmodule RecsDb.MainTest do
       do: flunk("recs-db was not run, as a place it is given, or finds from its folder, has port 4790, where the system's own service is: #{inspect(argv)}, its file given #{inspect(place)}")
 
     {File.read!(errors), ended}
+  end
+
+  defp elixir(argv) do
+    given = "[#{Enum.map_join(argv, ", ", &~s("#{&1}"))}]"
+    ~s[elixir -pa "#{Mix.Project.compile_path()}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e 'argv = #{given}; #{@guard}' -e 'RecsDb.Main.main(#{given})']
+  end
+
+  # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+  defp binary(binary, argv, dir) do
+    # BR-258: Every system's service is at one usual place by default
+    refute Enum.any?([inspect(RecsDb.Place.place(dir)) | argv], &String.contains?(&1, ":4790")), "no place the binary is given, or finds, is the usual one"
+    Enum.map_join(["env", "PATH=" <> RecsDb.TestBinary.tools(), "HOME=" <> RecsDb.TestBinary.home(), binary | argv], " ", &"'#{&1}'")
   end
 
   test "an output closed early ends recs-db quietly, the read having succeeded" do
@@ -672,6 +682,10 @@ defmodule RecsDb.MainTest do
     @lc_all_c [{"LC_ALL", "C"}]
 
     defp warned do
+      if RecsDb.TestBinary.path(), do: "", else: elixirs_warning()
+    end
+
+    defp elixirs_warning do
       {warned, 0} = System.cmd("elixir", ["-e", ":ok"], env: @lc_all_c, stderr_to_stdout: true)
       warned
     end

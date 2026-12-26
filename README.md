@@ -86,6 +86,11 @@ neither, where each holds a record change the other lacks.
   as in `./recs-db --service http://127.0.0.1:4900 proposals`, and the file is
   then not read. `recs-db` does not read `RECS_PLACE`: where the service was
   started with it, give each call `--service`.
+  `sh packaging/build-binary.sh FOLDER` puts in FOLDER its binary for x86-64
+  Linux, `recs-db-linux-amd64`, which runs with no Erlang installed: put it on
+  the PATH as `recs-db`. Its first run unpacks it into a folder under
+  `~/.local/share/the-recs-files/binaries/`. For now it needs the libraries of
+  the machine it was built on.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
