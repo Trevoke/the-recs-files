@@ -24,7 +24,8 @@ Adapted from the elicitation-interviewer agent of the professor-synapse skill.
 5. **Say what was left out:** the step they skipped, what an answer takes for
    granted, where it goes against an earlier answer or against the system.
 6. **Show what changed.** Show a draft whole once, and after that only what
-   changed in it. Do not raise again what they have agreed to.
+   changed in it. Do not raise again what they have agreed to. Where they do
+   not agree to the vision, ask as 4 of `SKILL.md` says.
 
 Four ways to put a question: "this or that, and why?"; "when would you not do
 this?"; "Ola comes to the desk with an overdue book: what happens next?"; and

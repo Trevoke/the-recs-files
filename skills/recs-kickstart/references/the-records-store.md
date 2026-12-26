@@ -2,7 +2,7 @@
 
 ## The question
 
-Asked of the record keeper of the lending library:
+Asked of the record keeper of the lending library; for another system, its own name stands in place of the lending library's:
 
     Where is the records store of the lending library kept? We recommend a folder outside its repository. Name one, or it is kept under ~/.local/share/the-recs-files/stores/. Either way, the folder is the service's own: keep no file of yours in it.
 
@@ -16,7 +16,7 @@ Written only where the record keeper names no folder. It holds one line, the nam
 - Then a hyphen, and eight characters drawn at random, each a lowercase letter a to z or a digit.
 - Then one line end, and nothing after it.
 
-Have a command draw the eight characters, as characters you think of yourself repeat from one system to another. From the root of the repository:
+Have a command draw the eight characters, as characters you think of yourself repeat from one system to another. From the root of the repository, with the system's own readable name in place of lending-library:
 
     mkdir -p docs
     printf 'lending-library-%s\n' "$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 8)" >docs/records-store.name
