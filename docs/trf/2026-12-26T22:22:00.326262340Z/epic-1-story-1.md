@@ -1,0 +1,7 @@
+---
+reviewed: false
+---
+The tasks of user story 1 of epic-1.md. Its reification checks are in epic-1-story-1-checks.md. Tasks 1 and 2 are those of docs/trf/2026-12-26T20:01:16.897916045Z/epic-1-story-1.md, carried out at 19125d6b and fff5e780; the count goes on from them.
+
+3. A start refuses a folder that holds no records store and holds anything else, with a copy and with none, before it writes or runs anything, and puts the copy only where the folder is not there or is empty; what it deletes is what a start left there itself, known file by file, for `BR-273: A start takes only a folder not there or empty`, `UC-265 §3a, §3a1, §3b, §3b1, §3d, §3d1: Start the records service` and `UI-152 §12, §13: The reply the service gives when a start fails`. From inferences 460 to 469. Files: service/lib/recs_service/copy.ex and config.ex, the tests start_copy_test.exs and copy_test.exs, and two new entries of docs/knowledge-base/.
+4. `recs-db check copy` asks the service about a folder at records/store that holds data files or a write-ahead log and no manifest.json, where it now says that no copy is there; the service, which has it right already, then says that it cannot be read, for `UI-150 §2, §3: The reply that says whether the copy holds a record change the records store lacks` and `UC-262 §8, §8a: Agree to a proposal`. From inference 452. Files: recs_db/lib/recs_db/copy.ex and recs_db/test/recs_db/cli_test.exs.
