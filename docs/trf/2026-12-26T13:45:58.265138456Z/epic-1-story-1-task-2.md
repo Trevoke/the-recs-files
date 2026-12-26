@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 3d1581dbb2a9f66e4d3e5aa9a413c57875a21e7f
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-26-binaries-epic-2-story-3, all but the commit in one shell. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. Never start, stop or restart the live service on port 4790; no step needs it. Publish nothing: no tag, no push, no release and no upload. The command under test runs podman, so it runs with your own HOME, and touches no container but its own; no binary runs outside one. The commands are
 
