@@ -44,9 +44,9 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
     move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
 
-    # UC-236 §2: Send a proposal
+    # UC-243 §2: Send a proposal
     assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
-    # UC-194 §5: Agree to a proposal
+    # UC-246 §5: Agree to a proposal
     assert {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
@@ -87,7 +87,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = Reads.check_citations(c)
   end
 
-  # UC-194 §6: Agree to a proposal
+  # UC-246 §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
@@ -188,13 +188,13 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert text == "The last day on which a [[#{quote}][quote]] can be accepted.\n"
   end
 
-  # UC-198: Abandon a proposal
+  # UC-247: Abandon a proposal
   test "abandoning the proposal moves nothing", %{writer: w, conn: c} do
     {:ok, _} = abandon(w, "TRF-2")
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-194 §i1, §5: Agree to a proposal
+  # UC-246 §i1, §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")

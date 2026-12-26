@@ -119,6 +119,10 @@ defmodule RecsService.Start do
 
   defp relate_reason(output), do: RecsService.RelateProcess.cause(output) || "relate serve did not answer"
 
+  # UI-143: The reply the service gives when a start fails
+  # UI-145: The reply a running service gives when it cannot come back
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  defp first_line("connection not available and request was dropped from queue" <> _), do: "relate serve did not answer"
   defp first_line(text), do: text |> String.split("\n") |> Enum.find(&(String.trim(&1) != ""))
 
   defp inspected(term), do: term |> inspect(width: :infinity) |> String.replace(~r/\s*\n\s*/, " ")

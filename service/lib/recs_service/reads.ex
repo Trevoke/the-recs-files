@@ -130,11 +130,11 @@ defmodule RecsService.Reads do
     {for(e <- edges, e["visible"], do: Map.delete(e, "visible")), record}
   end
 
-  # UI-131: The reply that lists a record's edges
+  # UI-147: The reply that lists a record's edges
   defp edge_order(edges),
     do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
-  # UI-131: The reply that lists a record's edges
+  # UI-147: The reply that lists a record's edges
   defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
 
   defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
@@ -342,7 +342,7 @@ defmodule RecsService.Reads do
 
   def uses(conn, id, opts \\ []), do: citing(conn, id, ["USES"], opts)
 
-  # UI-132: The reply that lists the records with an edge to a record
+  # UI-148: The reply that lists the records with an edge to a record
   defp citing(conn, id, rels, opts) do
     moved = touching(conn, id, opts)
 
@@ -484,7 +484,7 @@ defmodule RecsService.Reads do
   end
 
   # DD-63: Identifier
-  # UI-131: The reply that lists a record's edges
+  # UI-149: The reply that lists each edge to a record that no longer stands
   def check_citations(conn, opts \\ []) do
     moves = moves_after(conn, opts, :all)
 
@@ -510,13 +510,17 @@ defmodule RecsService.Reads do
         "to" => e["to"],
         "to_title" => e["title"],
         "status" => e["status"],
-        "successors" => successors(conn, e["to"])
+        "successors" => successors(conn, e["to"], opts)
       }
     end
   end
 
-  defp successors(conn, id) do
-    rows(conn, "MATCH (n:Record)-[:SUPERSEDES]->(:Record {id: $id}) RETURN n.id AS id", %{id: id})
+  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UL-136: Superseded
+  @has_superseded "EXISTS { MATCH (n)-[:STATUS_CHANGE]->(a:StatusChange {status: 'Accepted'}) WHERE a.at <= datetime($p) }"
+
+  defp successors(conn, id, opts) do
+    rows(conn, "MATCH (n:Record)-[:SUPERSEDES]->(:Record {id: $id}) WHERE #{@has_superseded} RETURN n.id AS id", %{id: id, p: p(opts)})
     |> Enum.map(& &1["id"])
     |> Enum.sort_by(&Ordering.key/1)
   end
@@ -531,7 +535,7 @@ defmodule RecsService.Reads do
       WITH r, src, e, t, citing_status WHERE citing_status = 'Accepted'
       #{status_of("t", "status")}
       WITH r, src, e, t, status WHERE status <> 'Accepted'
-      OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t)
+      OPTIONAL MATCH (n:Record)-[:SUPERSEDES]->(t) WHERE #{@has_superseded}
       WITH r, src, e, t, status, n ORDER BY #{Ordering.cypher("n.id")}
       RETURN r.id AS from, r.title AS title, CASE WHEN src:Section THEN src.key ELSE null END AS section,
              src.order AS ord, type(e) AS rel, e.sections AS sections, t.id AS to, t.title AS to_title, status,
@@ -573,7 +577,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-194 §6, §6a: Agree to a proposal
+  # UC-246 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(

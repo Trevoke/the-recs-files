@@ -128,7 +128,7 @@ defmodule RecsService.ReviseTest do
              rows!(c, "MATCH (:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
   end
 
-  # UC-194 §3a, §5: Agree to a proposal
+  # UC-246 §3a, §5: Agree to a proposal
   test "a revised proposal can be accepted", %{writer: w} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
@@ -136,12 +136,12 @@ defmodule RecsService.ReviseTest do
     assert {:ok, _} = agree(w, "TRF-1")
   end
 
-  # UC-236 §var 2: Send a proposal
+  # UC-243 §var 2: Send a proposal
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
 
-    # IO-159: The service's answer to a proposal
+    # IO-190: The service's answer to a record change
     assert {:ok, %{dry_run: true}} =
              revise(w, "TRF-1", %{"records" => [replacement("ADR-1", %{"title" => "Dry"})]}, dry_run: true)
 

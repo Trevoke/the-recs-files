@@ -56,7 +56,7 @@ no raise
 
 The write raises `:terminated` for a closed pipe and for a full device alike, and the cause (`:epipe`, `:enospc`) reaches only the logger line, which is printed or not depending on whether the escript halts first. A rescue of `:terminated` therefore cannot tell the two apart, and leaves the logger line on stderr in some runs.
 
-A raw file opened on `/dev/stdout` with `[:append, :raw, :binary]` gives the cause itself from `:file.write/2`, and no logger line: `{:error, :epipe}` for the closed pipe, `{:error, :enospc}` for `/dev/full`, `:ok` to a pipe that is read. `:append` leaves what a file redirect already holds (`t4.exs` below, run as `(printf 'abc\n'; elixir t4.exs) > out`, leaves `abc` then `def`); `:write` truncates it. `{:fd, 0, 1}` is refused with `{:error, :badarg}`.
+A raw file opened on `/dev/stdout` with `[:append, :raw, :binary]` gives the cause itself from `:file.write/2`, and no logger line: `{:error, :epipe}` for the closed pipe, `{:error, :enospc}` for `/dev/full`, `:ok` to a pipe that is read. `:append` leaves what a file redirect already holds (`t4.exs` below, run as `(printf 'abc\n'; elixir t4.exs) > out`, leaves `abc` then `def`), but what another command writes into the file after it is written over it, as "Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in" establishes; `:write` truncates it. `{:fd, 0, 1}` is refused with `{:error, :badarg}`.
 
 `t4.exs`, which prints the result of the write to stderr:
 
@@ -84,10 +84,14 @@ Reading the mode, then matching the cause, in `recs_db/lib/recs_db/main.ex`, its
 defp write(:stdio, out) do
   if reading_alone?(), do: not_written(:ebadf)
 
-  case :file.open(~c"/dev/stdout", [:append, :raw, :binary]) do
+  case standard_output([:append, :raw, :binary]) do
     {:ok, device} -> raw_write(device, out)
     {:error, _} -> IO.write(:stdio, out)
   end
+end
+
+defp standard_output(modes) do
+  if File.regular?("/dev/stdout"), do: :prim_file.file_desc_to_ref(1, modes), else: :file.open(~c"/dev/stdout", modes)
 end
 
 defp reading_alone? do

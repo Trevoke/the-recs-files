@@ -59,14 +59,14 @@ defmodule RecsService.EdgeMovesReviseTest do
   end
 
   # BR-229: A file or object not wholly in its form is refused whole
-  # DD-62 §v6: Proposal
+  # DD-64 §v6: Proposal
   test "removing the successor a held move goes to is malformed", %{writer: w} do
     assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
   end
 
   # BR-229: A file or object not wholly in its form is refused whole
   # DD-58: Edge move
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a fault in a move the revision sends is reported at its place in the revision", %{writer: w} do
     lend = fn h -> draft("UC", h, %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "1"}]}) end
     _ = standing!(w, [lend.("?lend"), lend.("?lend2")])
@@ -82,7 +82,7 @@ defmodule RecsService.EdgeMovesReviseTest do
     {:ok, _} = revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-2"]})]})
     assert {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-4"], "moves" => [return_move(%{"successor" => "UC-3"})]})
     # BR-229: A file or object not wholly in its form is refused whole
-    # DD-62 §v6: Proposal
+    # DD-64 §v6: Proposal
     assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
   end
 

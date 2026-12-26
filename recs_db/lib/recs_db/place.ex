@@ -9,18 +9,23 @@ defmodule RecsDb.Place do
 
     case file && File.read(file) do
       {:ok, text} ->
-        # UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
+        # UI-146 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
         with {:error, why} <- held_place(text),
              do: {:error, file <> " does not name a place: " <> why}
 
       {:error, cause} when cause not in [:enoent, :enotdir] ->
-        # UI-144: The reply recs-db gives when the service cannot be reached or fails
+        # UI-146 §5: The reply recs-db gives when the service cannot be reached or fails
         {:error, file <> ": " <> to_string(:file.format_error(cause))}
 
       _ ->
         {:ok, @usual_place}
     end
   end
+
+  # BR-266 §3: --service names the service's place for one call of recs-db
+  # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
+  def named(""), do: {:error, "--service does not name a place: it is empty"}
+  def named(place), do: if(place?(place), do: {:ok, place}, else: {:error, "--service does not name a place: " <> place})
 
   defp worktree(folder) do
     cond do
@@ -31,7 +36,7 @@ defmodule RecsDb.Place do
   end
 
   # IO-187: The file that names the service's place
-  # UI-144 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §2, §3, §4: The reply recs-db gives when the service cannot be reached or fails
   defp held_place(text) do
     [first | others] = lines = String.split(text, ["\r\n", "\n"])
 

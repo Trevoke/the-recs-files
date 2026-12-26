@@ -148,13 +148,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused for BR-1 alone, to which no use case would lead"
 
-    # UC-194 §i1: Agree to a proposal
+    # UC-246 §i1: Agree to a proposal
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
                           "records" => [%{"id" => "UC-3", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
 
-    # UC-194 §i1: Agree to a proposal
+    # UC-246 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
            "UC-1, which the proposal supersedes, still stands"
   end
@@ -172,13 +172,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused for BR-1 alone, to which no use case would lead"
 
-    # UC-194 §i1: Agree to a proposal
+    # UC-246 §i1: Agree to a proposal
     assert match?({:ok, %{"history" => [], "records" => [], "moves" => [],
                           "retires" => [%{"id" => "UC-1"}, %{"id" => "BR-1"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, retiring UC-1 and BR-1 alone, with no record and no move"
 
-    # UC-194 §i1: Agree to a proposal
+    # UC-246 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")) and match?({:ok, %{status: "Accepted"}}, Reads.show(c, "BR-1")),
            "UC-1 and BR-1, which the proposal retires, still stand"
   end
@@ -194,7 +194,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert match?({:ok, %{proposal: "TRF-2"}}, agree(w, "TRF-2")),
            "the proposal is accepted"
 
-    # UC-194 §5: Agree to a proposal
+    # UC-246 §5: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
            "UC-3, the successor the proposal proposes, stands"
   end

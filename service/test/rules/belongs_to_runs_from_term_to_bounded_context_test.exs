@@ -17,7 +17,7 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
       standing!(w, [draft("BC", "?bc"), draft("UL", "?ul", belongs("?bc")) | use_case_leading_to([draft("UL", "?ul")])])
 
     assert {:ok, %{cites: [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]}} = Reads.show(c, "UL-1")
-    # UI-132: The reply that lists the records with an edge to a record
+    # UI-148: The reply that lists the records with an edge to a record
     assert [%{"from" => "UL-1", "rel" => "BELONGS_TO"}] = Reads.cited_by(c, "BC-1")
   end
 

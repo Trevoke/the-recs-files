@@ -32,6 +32,7 @@ defmodule RecsDb.ProposalFile do
   end
 
   # IO-160: A revision file
+  # IO-191: A revision as sent to the service
   # BR-229: A file or object not wholly in its form is refused whole
   def read_revision(path) do
     with {:ok, lines} <- lines(path),

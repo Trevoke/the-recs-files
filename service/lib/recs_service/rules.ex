@@ -22,7 +22,7 @@ defmodule RecsService.Rules do
         do: %{rule: name, rows: Enum.map(rows, &spell(&1, handles))}
   end
 
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
   defp spell(row, handles) do
     Map.new(row, fn
