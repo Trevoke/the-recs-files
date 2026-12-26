@@ -23,7 +23,7 @@ digraph skill_flow {
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
     "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-240 §11a1"];
-    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
+    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-246)\nUC-156 §2d1 (UC-151)"];
   }
 
   subgraph cluster_step2 {
