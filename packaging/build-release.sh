@@ -1,5 +1,5 @@
 #!/bin/sh
-# IO-194 §program, §platform, §checksum: The files of a release of the recs files
+# IO-195 §program, §platform, §checksum: The files of a release of the recs files
 # ADR-207 §Decision: Ship the binaries as files of a release on GitHub
 set -eu
 [ $# = 2 ] || { echo "usage: sh packaging/build-release.sh FOLDER ERLANG" >&2; exit 2; }
