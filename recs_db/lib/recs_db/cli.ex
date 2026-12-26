@@ -112,7 +112,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp fails?(["projection", _], 404), do: true
   defp fails?(_args, status), do: status >= 500
@@ -197,7 +197,7 @@ defmodule RecsDb.CLI do
   defp command(["cites", id], f, http) do
     held(http, id, f, fn held ->
       render = fn
-        # UI-131 §3: The reply that lists a record's edges
+        # UI-147 §3: The reply that lists a record's edges
         [] -> held_name(held) <> " has no edges.\n"
         rows -> lines(rows, fn r -> cited(r) end)
       end
@@ -236,12 +236,13 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-236 §var 2: Send a proposal
+  # UC-243 §var 2: Send a proposal
   # BR-221 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
 
   # IO-160: A revision file
+  # IO-191: A revision as sent to the service
   # UC-199 §4, §4c: Revise a proposal
   # BR-214: A record a revision removes from its proposal is abandoned
   # BR-229: A file or object not wholly in its form is refused whole
@@ -266,8 +267,9 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-194 §5, §6: Agree to a proposal
-  # UC-198 §2: Abandon a proposal
+  # UC-246 §5, §6: Agree to a proposal
+  # UC-247 §2: Abandon a proposal
+  # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
     op = if move == "accept", do: "agree", else: "abandon"
@@ -313,6 +315,7 @@ defmodule RecsDb.CLI do
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
+  # UI-149 §3: The reply that lists each edge to a record that no longer stands
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
       {:ok, 200, rows} when is_map_key(f, :json) -> {if(rows == [], do: 0, else: 1), JSON.encode!(rows) <> "\n"}
@@ -351,7 +354,7 @@ defmodule RecsDb.CLI do
   defp called_wrongly([]), do: {2, @usage}
 
   # IO-158: A proposal file
-  # UC-236 §1: Send a proposal
+  # UC-243 §1: Send a proposal
   # BR-206: recs-db sends a file's records as the file holds them
   # BR-229: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
@@ -456,8 +459,8 @@ defmodule RecsDb.CLI do
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
   # IO-182 §1: Exit statuses and streams of recs-db
-  # UI-131 §4: The reply that lists a record's edges
-  # UI-132 §6: The reply that lists the records with an edge to a record
+  # UI-147 §4: The reply that lists a record's edges
+  # UI-148 §6: The reply that lists the records with an edge to a record
   # UI-117 §3: The reply that lists the records a record supersedes and its successors
   defp held(http, id, f, list) do
     case http.(:get, path("/records/#{seg(id)}", if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])), nil) do
@@ -468,7 +471,7 @@ defmodule RecsDb.CLI do
 
   defp held_name(%{"record" => r}), do: name(r["id"], r["title"])
 
-  # UI-132 §3, §4, §5: The reply that lists the records with an edge to a record
+  # UI-148 §3, §4, §5: The reply that lists the records with an edge to a record
   defp no_edge_to(read, f, held) do
     who = if f[:all], do: "No record", else: "No standing record"
     edge = if read == "uses", do: "uses", else: "has an edge to"
@@ -498,22 +501,22 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
-  # UI-144: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
-  # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)
-  defp why(reason) when reason in [{:no_scheme}, :invalid_uri, :invalid_percent_encoding] or (is_tuple(reason) and elem(reason, 0) == :bad_scheme), do: why(:einval)
+  defp why(:invalid_uri), do: why(:einval)
 
   defp why(reason) when is_atom(reason) do
     case List.to_string(:inet.format_error(reason)) do
@@ -562,6 +565,7 @@ defmodule RecsDb.CLI do
     from <> rel <> " " <> r["to"] <> sections(r["sections"]) <> ": " <> r["title"] <> status_note(r["status"])
   end
 
+  # UI-149 §1, §2: The reply that lists each edge to a record that no longer stands
   defp stale(r) do
     at = if r["section"], do: ", at #{r["section"]}", else: ""
     succ = if r["successors"] == [], do: "", else: "; superseded by " <> Enum.join(r["successors"], ", ")
@@ -685,7 +689,7 @@ defmodule RecsDb.CLI do
   end
 
   # BR-217: recs-db points the service's refusal at the named record's heading
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   defp refused(refusals, file, headings, titles) do
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->

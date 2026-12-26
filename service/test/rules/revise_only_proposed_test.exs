@@ -44,7 +44,8 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
-  # IO-159: The service's answer to a proposal
+  # BR-264 §3: A record change names only what the records store holds
+  # IO-190: The service's answer to a record change
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
@@ -68,7 +69,8 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   test "refuses revising a record that does not exist whose number is past 64 bits", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
-    # IO-159: The service's answer to a proposal
+    # BR-264 §3: A record change names only what the records store holds
+    # IO-190: The service's answer to a record change
     assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
              {:refused,
               [

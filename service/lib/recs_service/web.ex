@@ -27,8 +27,8 @@ defmodule RecsService.Web do
   end
 
   # UI-119: The reply that shows a record
-  # UI-131: The reply that lists a record's edges
-  # UI-132: The reply that lists the records with an edge to a record
+  # UI-147: The reply that lists a record's edges
+  # UI-148: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
   defp decoded(segment) do
     decoded = URI.decode(segment)
@@ -38,7 +38,7 @@ defmodule RecsService.Web do
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
       # ADR-185 §Consequences: Send each record change as its smallest unique representation
-      # IO-159: The service's answer to a proposal
+      # IO-190: The service's answer to a record change
       # ADR-151 §Decision: Pass each version as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")

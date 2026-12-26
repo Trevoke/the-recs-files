@@ -10,11 +10,11 @@ defmodule RecsService.EdgeMovesProposeTest do
                m.successor AS successor, m.sections AS sections ORDER BY h.order
         """, %{p: p})
 
-  # DD-62: Proposal
+  # DD-64: Proposal
   # DD-58: Edge move
   test "the proposal holds each move, its successor by the identifier drawn", %{writer: w, conn: c} do
     _ = library!(w)
-    # IO-159: The service's answer to a proposal
+    # IO-190: The service's answer to a record change
     assert {:ok, %{proposal: "TRF-2", ids: %{"?renew2" => "UC-3"}}} = propose(w, renew_successor(), moves: [return_move()])
     # DD-55: Handle
     assert [%{"record" => "UC-2", "rel" => "CITES", "from" => "2", "to" => "UC-1", "edge_sections" => ["4"],
@@ -31,7 +31,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   # BR-229: A file or object not wholly in its form is refused whole
   # DD-58: Edge move
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a move of an edge the record does not hold is malformed", %{writer: w} do
     _ = library!(w)
     assert {:malformed, [%{at: "change.moves[0].edge"}]} =
@@ -39,7 +39,7 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-225: A proposal moves each standing record's edge to what it supersedes
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a move of an edge of a record that does not stand is malformed", %{writer: w} do
     _ = library!(w)
     {:ok, _} = propose(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
@@ -50,7 +50,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   # BR-225: A proposal moves each standing record's edge to what it supersedes
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a move of an edge of a record the same proposal supersedes is malformed", %{writer: w} do
     _ = library!(w)
     assert {:malformed, [%{at: "change.moves[0].record"}]} =
@@ -58,18 +58,18 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-223: No citation joins a missing record or section
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a move to a section its successor lacks is refused", %{writer: w} do
     _ = library!(w)
     assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "referenced" => "?renew2", "section" => "9"}]}]} =
              propose(w, renew_successor(), moves: [return_move(%{"sections" => ["9"]})])
   end
 
-  # UC-236 §var 2: Send a proposal
+  # UC-243 §var 2: Send a proposal
   test "a dry run holds no move", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, %{dry_run: true}} = propose(w, renew_successor(), moves: [return_move()], dry_run: true)
-    # IO-159: The service's answer to a proposal
+    # IO-190: The service's answer to a record change
     assert [] = rows!(c, "MATCH (m:EdgeMove) RETURN m", %{})
   end
 
@@ -105,8 +105,8 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-262 §9: A file or object is read in any case or order only where this rule says
-  # DD-62 §v7: Proposal
-  # IO-159: The service's answer to a proposal
+  # DD-64 §v7: Proposal
+  # IO-190: The service's answer to a record change
   test "two moves of one edge that name its sections in two orders are malformed, and nothing is written", %{writer: w, conn: c} do
     _ = return_citing_two_steps!(w)
 
@@ -117,7 +117,7 @@ defmodule RecsService.EdgeMovesProposeTest do
     assert Reads.show(c, "UC-3") == :not_found
   end
 
-  # DD-62: Proposal
+  # DD-64: Proposal
   test "two moves in one proposal are held in order", %{writer: w, conn: c} do
     _ = standing!(w, [
       draft("UC", "?renew", %{"title" => "Renew a loan", "text" => "4. x\n", "sections" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]}),

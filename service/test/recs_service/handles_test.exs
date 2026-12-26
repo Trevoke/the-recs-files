@@ -3,6 +3,7 @@ defmodule RecsService.HandlesTest do
 
   alias RecsService.Handles
 
+  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
@@ -14,6 +15,7 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
+  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   # IO-126: A record in a file

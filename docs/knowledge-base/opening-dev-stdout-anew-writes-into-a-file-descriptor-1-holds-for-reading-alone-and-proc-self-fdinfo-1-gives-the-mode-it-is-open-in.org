@@ -116,3 +116,28 @@ elixir prim.exs big | head -c0
 {:error, :eagain}
 65536
 #+end_example
+
+A file opened anew has an offset of its own. Where descriptor 1 is a plain file that several commands write into by one `>`, they share the offset of the descriptor (`open(2)`, `dup(2)`), and a write through the file opened anew does not move it: the next command writes where the one before that write ended, over what it wrote. A write by `:prim_file.file_desc_to_ref/2` goes through the descriptor and moves the offset the others share. Run on 2026-12-26, Elixir 1.19.5 on Erlang/OTP 28.3:
+
+#+begin_src sh
+(echo before; elixir raw.exs; echo after) >out.txt; cat out.txt
+#+end_src
+
+#+begin_example
+:ok
+before
+after
+#+end_example
+
+#+begin_src sh
+(echo before; elixir prim.exs; echo after) >out.txt; cat out.txt
+#+end_src
+
+#+begin_example
+:ok
+before
+def
+after
+#+end_example
+
+`file_desc_to_ref/2` is internal to OTP, with no documentation, and may change in any release; OTP 28.3 calls it itself, in `application_controller.erl`, to read a configuration from a descriptor. `recs_db/lib/recs_db/main.ex` calls it where descriptor 1 is a plain file, which does not stop at `:eagain`, and opens `/dev/stdout` anew for a pipe or a device.

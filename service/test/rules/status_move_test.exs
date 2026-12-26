@@ -13,7 +13,7 @@ defmodule RecsService.Rules.StatusMoveTest do
     assert {:ok, _} = abandon(w, "TRF-2")
   end
 
-  # UC-198 §2: Abandon a proposal
+  # UC-247 §2: Abandon a proposal
   test "abandon moves a proposed record to Abandoned", %{writer: w, conn: conn} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     {:ok, _} = abandon(w, "TRF-1")

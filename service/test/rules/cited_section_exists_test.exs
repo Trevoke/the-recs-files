@@ -46,7 +46,7 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
   end
 
   # BR-223: No citation joins a missing record or section
-  # IO-159: The service's answer to a proposal
+  # IO-190: The service's answer to a record change
   test "a revision refused for a record it adds names that record by its handle", %{writer: w} do
     {:ok, %{proposal: trf}} = propose(w, draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"]}]}))
 

@@ -1,0 +1,42 @@
+#+TITLE: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+
+*What it establishes.* A statement sent through a pool of db_connection's whose
+server takes no connection is given up after some seconds, with a
+=DBConnection.ConnectionError= whose reason is =:queue_timeout=. Its message
+begins =connection not available and request was dropped from queue=, runs over
+several lines, and gives no cause: its first line ends in =You can address this
+by:=. A statement that waits too long for a connection of a pool that is busy
+is given up by the same function, with the same words, so neither the reason nor
+the message tells the two apart; what tells them apart is that, as the service
+starts, nothing else uses the pool.
+
+*On the sources.* =drop/2= of =lib/db_connection/connection_pool.ex= in
+db_connection 2.6.0, the version =service/mix.lock= names, makes the message;
+=lib/db_connection/ownership/proxy.ex= makes one that begins the same, for a
+pool of =DBConnection.Ownership=, which the service does not use. A run on 2026-12-26, with boltx 0.0.6, Elixir 1.19.5
+on Erlang/OTP 28.3, from =service/= by =mix run --no-start silent.exs=:
+
+#+begin_src elixir
+{:ok, _} = Application.ensure_all_started(:boltx)
+Logger.configure(level: :none)
+{:ok, socket} = :gen_tcp.listen(0, ip: {127, 0, 0, 1})
+{:ok, port} = :inet.port(socket)
+:ok = :gen_tcp.close(socket)
+{:ok, conn} = DBConnection.start_link(Boltx.Connection, uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"], pool_size: 2)
+{:error, error} = Boltx.query(conn, "RETURN 1")
+IO.inspect({error.__struct__, error.reason})
+IO.puts(error.message)
+#+end_src
+
+#+begin_example
+{DBConnection.ConnectionError, :queue_timeout}
+connection not available and request was dropped from queue after 2997ms. This means requests are coming in and your connection pool cannot serve them fast enough. You can address this by:
+
+  1. Ensuring your database is available and that you can connect to it
+  2. Tracking down slow queries and making sure they are running fast enough
+  3. Increasing the pool_size (although this increases resource consumption)
+  4. Allowing requests to wait longer by increasing :queue_target and :queue_interval
+
+See DBConnection.start_link/2 for more information
+
+#+end_example

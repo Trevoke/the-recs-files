@@ -51,14 +51,14 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   end
 
   test "refuses superseding a record not in the store whose number is past 64 bits", %{writer: w} do
-    # IO-159: The service's answer to a proposal
+    # IO-190: The service's answer to a record change
     assert propose(w, draft("UC", "?uc", %{"supersedes" => ["UL-9223372036854775808"]})) ==
              {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "?uc", "referenced" => "UL-9223372036854775808"}]}]},
            "the proposal is refused, naming ?uc and UL-9223372036854775808"
   end
 
   test "refuses retiring a record not in the store whose number is past 64 bits", %{writer: w} do
-    # IO-159: The service's answer to a proposal
+    # IO-190: The service's answer to a record change
     assert propose(w, [], retires: [%{"id" => "UL-9223372036854775808", "reason" => "Gone."}]) ==
              {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]}]},
            "the proposal is refused, naming TRF-1 and UL-9223372036854775808"
@@ -67,7 +67,8 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   test "refuses a revision removing a record not in the store whose number is past 64 bits", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?uc"))
 
-    # IO-159: The service's answer to a proposal
+    # BR-264 §4: A record change names only what the records store holds
+    # IO-190: The service's answer to a record change
     assert revise(w, "TRF-1", %{"remove" => ["UL-9223372036854775808"]}) ==
              {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]}]},
            "the revision is refused, naming TRF-1 and UL-9223372036854775808"
