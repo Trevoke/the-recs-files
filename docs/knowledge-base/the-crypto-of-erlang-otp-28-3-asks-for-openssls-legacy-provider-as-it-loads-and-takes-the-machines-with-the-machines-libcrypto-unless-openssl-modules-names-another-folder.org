@@ -1,0 +1,25 @@
+#+TITLE: The crypto of Erlang/OTP 28.3 asks for OpenSSL's legacy provider as it loads, and takes the machine's, with the machine's libcrypto, unless OPENSSL_MODULES names another folder
+
+*What it establishes.* As =crypto.so= loads, =lib/crypto/c_src/crypto.c= asks OpenSSL for its legacy provider, and goes on without it where there is none. OpenSSL looks for =legacy.so= in the folder it was built for, which for Ubuntu's =libcrypto.a= is =/usr/lib/x86_64-linux-gnu/ossl-modules=, even where that =libcrypto.a= is linked into =crypto.so=. The image ubuntu:24.04 holds that file, and it brings the machine's =libcrypto.so.3= with it. =OPENSSL_MODULES= names the folder to look in instead. Without the legacy provider =crypto= has every algorithm but the old ones it holds, such as MD4.
+
+*From runs.* In the image ubuntu:24.04, with the Erlang VM of a binary =packaging/build-binary.sh= built with the Erlang of =packaging/build-erlang.sh=. =U= is the folder that binary unpacked, and =OPENSSL_MODULES= is unset in the first run and =/nonexist= in the second.
+
+#+begin_src sh
+export ROOTDIR=$U BINDIR=$U/erts-16.2/bin EMU=beam PROGNAME=erl LD_DEBUG=files LD_DEBUG_OUTPUT=/root/ld
+$BINDIR/erlexec -noshell -boot $U/releases/0.1.0/start_clean -boot_var RELEASE_LIB $U/lib \
+  -eval 'io:format("~p~n", [byte_size(crypto:strong_rand_bytes(4))]), halt().'
+grep -hE 'legacy.so .*dynamically loaded|libcrypto.so.3 .*needed' /root/ld.* | sed "s/.*file=//; s| by .*/| by |"
+#+end_src
+
+#+begin_example
+4
+/usr/lib/x86_64-linux-gnu/ossl-modules/legacy.so [0];  dynamically loaded by crypto.so [0]
+libcrypto.so.3 [0];  needed by legacy.so [0]
+#+end_example
+
+#+begin_example
+4
+/nonexist/legacy.so [0];  dynamically loaded by crypto.so [0]
+#+end_example
+
+*When and where.* Run on 2026-12-26 in the image ubuntu:24.04 that =packaging/ubuntu-24.04.image= names, with OpenSSL 3.0.13 linked in.

@@ -95,8 +95,20 @@ the libraries `mix deps.get` puts in `service/deps`, and Relate 1.2.0,
 `relate-linux-amd64` of the v1.2.0 release at
 https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
 `RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
-`~/.local/share/the-recs-files/binaries/`. For now they need the libraries of the
-machine they were built on.
+`~/.local/share/the-recs-files/binaries/`.
+
+Built so, they carry the Erlang of your machine, and need its libraries. For
+binaries that run on any x86-64 Linux with glibc 2.39 or later:
+
+1. `sh packaging/build-erlang.sh .erlang` builds Erlang/OTP 28.3 in the folder
+   `.erlang`, which git ignores. It needs podman and the network, takes a minute
+   or two and 171 MB, and is run once: the folder may be of another worktree.
+2. `sh packaging/build-binary.sh FOLDER .erlang` builds the binaries with it.
+3. `sh packaging/test-binary.sh FOLDER` runs both in a container of Ubuntu 24.04
+   with no Erlang and no network, and says what it found.
+
+Relate, in the service's, also asks for `libgcc_s.so.1`, which Debian and Ubuntu
+install with glibc.
 
 `recs-service`, run in a git worktree of a system's repository, is that system's
 records service. It carries Relate, with its license and notices, which are in

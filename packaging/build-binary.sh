@@ -2,9 +2,13 @@
 # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
 # IO-193 §program, §platform: The files of a release of the recs files
 set -eu
-[ $# = 1 ] || { echo "usage: sh packaging/build-binary.sh FOLDER" >&2; exit 2; }
+[ $# = 1 ] || [ $# = 2 ] || { echo "usage: sh packaging/build-binary.sh FOLDER [ERLANG]" >&2; exit 2; }
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "$0: builds for linux-amd64 alone, on x86-64 Linux" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
+if [ $# = 2 ]; then
+  [ -x "$2/bin/erl" ] || { echo "$0: $2 holds no Erlang: sh packaging/build-erlang.sh $2 builds it" >&2; exit 1; }
+  PATH=$(cd "$2" && pwd)/bin:$PATH
+fi
 mkdir -p "$1"
 folder=$(cd "$1" && pwd)
 work=$(mktemp -d)
