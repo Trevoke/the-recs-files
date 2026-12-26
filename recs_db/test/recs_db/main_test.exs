@@ -336,6 +336,8 @@ defmodule RecsDb.MainTest do
       none = [{"ERL_FLAGS", "-public_key cacerts_path nowhere"}]
 
       # ADR-170 §Context: Write the records service in Elixir
+      # UI-93: The reply that lists the open proposals
+      # IO-182 §0: Exit statuses and streams of recs-db
       assert ended(["proposals"], serve_proposals(), RecsDb.TestTmp.dir(), none) == proposals_ended([]), "proposals ends 0, its answer on standard output alone"
     end
 
