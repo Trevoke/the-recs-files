@@ -1,0 +1,24 @@
+#+TITLE: A mix release names its node unless told not to, and the epmd it starts outlives it
+
+*What it establishes.* =bin/NAME start= gives the VM a node name unless =RELEASE_DISTRIBUTION= is =none=. A VM with a name starts epmd where none runs, and epmd is still there once the VM has ended.
+
+*From runs.* The =probe= release of "The start command of a mix release loses a SIGTERM for longer than an expression that starts the application", with no epmd running before.
+
+#+begin_src sh
+P=$1/bin/probe; export ERL_EPMD_PORT=45369 ERL_CRASH_DUMP_SECONDS=0
+for dist in sname none; do
+  RELEASE_DISTRIBUTION=$dist $P start >/dev/null 2>&1 & vm=$!; sleep 4
+  echo "$dist, while it runs: $(pgrep -xc epmd) epmd"
+  kill -TERM $vm; wait $vm 2>/dev/null; echo "$dist, exit $?, once it has ended: $(pgrep -xc epmd) epmd"
+  pkill -x epmd; sleep 1
+done
+#+end_src
+
+#+begin_example
+sname, while it runs: 1 epmd
+sname, exit 0, once it has ended: 1 epmd
+none, while it runs: 0 epmd
+none, exit 0, once it has ended: 0 epmd
+#+end_example
+
+*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads).

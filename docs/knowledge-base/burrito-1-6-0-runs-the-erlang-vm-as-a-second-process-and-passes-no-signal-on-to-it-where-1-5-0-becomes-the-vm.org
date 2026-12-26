@@ -1,0 +1,46 @@
+#+TITLE: Burrito 1.6.0 runs the Erlang VM as a second process and passes no signal on to it, where 1.5.0 becomes the VM
+
+*What it establishes.* The program that Burrito 1.6.0 puts in front of a release starts the VM with =std.process.spawn=, copies its standard output and waits for it. It sets no handler for any signal, so a SIGTERM sent to the process one started ends that program alone. Burrito 1.5.0's calls =std.process.execve= on Linux and macOS, and so becomes the VM. Both boot the release's =start= script, the one that starts the application as part of the boot.
+
+*From the sources.* =src/erlang_launcher.zig= in the packages https://repo.hex.pm/tarballs/burrito-1.6.0.tar and burrito-1.5.0.tar, read on 2026-12-25. In 1.6.0:
+
+#+begin_example
+        child = try std.process.spawn(io, .{
+            .argv = final_args,
+            .environ_map = env_map,
+            .stdout = .pipe,
+        });
+        copy_thread = try std.Thread.spawn(.{}, stdoutCopyThread, .{io, &child});
+#+end_example
+
+In 1.5.0:
+
+#+begin_example
+        return std.process.execve(allocator, final_args, &erl_env_map);
+#+end_example
+
+In 1.5.0, and in 1.6.0 with =std.fs= for =fs=:
+
+#+begin_example
+    const boot_path = try fs.path.join(allocator, &[_][]const u8{ rel_vsn_dir, "start" });
+#+end_example
+
+*From runs.* Burrito itself was not run, as it needs Zig. Two shell commands of the two shapes were, in front of the =probe= release of "The start command of a mix release loses a SIGTERM for longer than an expression that starts the application":
+
+#+begin_src sh
+P=$1/bin/probe; export RELEASE_DISTRIBUTION=none ERL_CRASH_DUMP_SECONDS=0
+for way in "wait for it" "become it"; do
+  if [ "$way" = "become it" ]; then sh -c "exec $P start" >/dev/null 2>&1 &
+  else sh -c "$P start & wait" >/dev/null 2>&1 & fi; first=$!
+  sleep 4; vm=$(pgrep -f "^$(cd $1; pwd)/erts.*beam.smp.*releases/0.1.0/start"); kill -TERM $first; wait $first 2>/dev/null; status=$?; sleep 1
+  if kill -0 $vm 2>/dev/null; then echo "$way: the first process ends with $status, the VM runs on"; kill -TERM $vm
+  else echo "$way: ends with $status, and the VM with it"; fi
+done
+#+end_src
+
+#+begin_example
+wait for it: the first process ends with 143, the VM runs on
+become it: ends with 0, and the VM with it
+#+end_example
+
+*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads).

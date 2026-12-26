@@ -1,0 +1,62 @@
+#+TITLE: The start command of a mix release loses a SIGTERM for longer than an expression that starts the application
+
+*What it establishes.* =bin/NAME start=, which =mix release= writes, boots the VM on a script that starts the application as part of the boot. A SIGTERM sent early in that start is lost: the application comes up and runs on until a second one. Where the VM boots without the application, on =start_clean=, and an expression then starts it, as =bin/NAME eval= does, a SIGTERM sent at the same moments ends it. The first moments of the boot lose it either way, as "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM" gives.
+
+*From runs.* =probe= was made with =mix new --sup probe= and =MIX_ENV=prod mix release=, with this application:
+
+#+begin_src elixir
+defmodule Probe.Application do
+  use Application
+
+  def start(_, _) do
+    Process.sleep(500)
+    IO.puts("started")
+    Supervisor.start_link([], strategy: :one_for_one)
+  end
+end
+#+end_src
+
+The text below, given the release's folder, sends SIGTERM at each moment, three starts each.
+
+#+begin_src sh
+P=$1/bin/probe; export RELEASE_DISTRIBUTION=none ERL_CRASH_DUMP_SECONDS=0
+boot='{:ok, _} = Application.ensure_all_started(:probe, :permanent); Process.sleep(:infinity)'
+for way in start eval; do for ms in 100 200 300 400 500 600 800 1000 1500; do
+  line="$way, SIGTERM after $ms ms:"
+  for run in 1 2 3; do
+    if [ $way = start ]; then $P start >out 2>&1 & else $P eval "$boot" >out 2>&1 & fi; vm=$!
+    sleep $(printf '%d.%03d' $((ms/1000)) $((ms%1000))); kill -TERM $vm; sleep 3
+    if kill -0 $vm 2>/dev/null; then kill -TERM $vm; sleep 2
+      if kill -0 $vm 2>/dev/null; then line="$line runs on, after a second too;"; kill -KILL $vm
+      else line="$line runs on until a second;"; fi; wait $vm 2>/dev/null
+    else wait $vm 2>/dev/null; line="$line ends with $?$(grep -q started out && echo ' after "started"');"; fi
+  done; echo "$line"
+done; done
+#+end_src
+
+#+begin_example
+start, SIGTERM after 100 ms: runs on until a second; runs on until a second; runs on until a second;
+start, SIGTERM after 200 ms: runs on until a second; runs on until a second; ends with 0 after "started";
+start, SIGTERM after 300 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 400 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 500 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 600 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 800 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 1000 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+start, SIGTERM after 1500 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 100 ms: ends with 0 after "started"; ends with 0; ends with 0;
+eval, SIGTERM after 200 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 300 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 400 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 500 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 600 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 800 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 1000 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+eval, SIGTERM after 1500 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
+#+end_example
+
+The same was seen of the records service, one run each, at d7c8f4a (=rework-material/drafts/binaries/study.org=, section 1): lost from 0.08 to 0.30 s by =start=, and at 0.08 s alone by =eval=.
+
+*Not established.* Why the first is longer. How long either lasts follows the machine and its load.
+
+*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads).
