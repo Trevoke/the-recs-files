@@ -1154,7 +1154,9 @@ Not matters of records: improvements to how the work is done.
     - [X] The record that says so: IO-194 in place of IO-193; TRF-238 accepted (2026-12-26). recs-db is not offered either on a machine without the library.
     - [X] What follows it: the citations of IO-193 in packaging/, README.md, the knowledge base (merged with the command below).
   - [X] One command makes the three files of a release, packaging/build-release.sh, and packaging/release.md holds the text that says which machines are served: merged (fa6595c, 2026-12-26), both suites whole (416 and 850, 0 failures), its five checks passed, its review found nothing. Plans: docs/trf/2026-12-26T13:45:58.265138456Z/, where what remained of epic 2 is epic 1.
-  - [ ] For the record keeper: how the release of this repository on GitHub comes to be; a pushed v* tag today publishes the harness packages to their own repositories alone.
+  - Ruled (record keeper, 2026-12-26, (a)): pushing a version tag makes the release: GitHub runs the command that makes the three files and makes the release with them, or the run fails and says so; over the record keeper building and uploading them. Nothing is published before the record keeper pushes a tag.
+    - [ ] The record that says so: being drafted, in rework-material/drafts/release-by-tag/.
+    - [ ] The workflow that does it.
   - [ ] Its last user story: a person with no agent downloads and validates the binaries from README.md. Publishing waits for the record keeper's word.
   - [ ] Owed by the skills: UC-248 (the download offered) and UC-250 §1a, §8, §9 in recs-kickstart; docs/reification-skills-map.csv rows of UC-241 and UC-242, now UC-250 and UC-251; skills/skill-flow.dot.
   - [ ] Small, for the record keeper: Ctrl-C in the last moments of a start of recs-service says nothing, where UI-143 §4 has "it was stopped first" (Erlang gives no way to take it); closing the terminal leaves the service running, and it keeps its place.
