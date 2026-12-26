@@ -72,8 +72,10 @@ gives the place and says where to name another.
 
 This project commits a copy of its records store at `records/store`, made with
 `relate clone` while the service runs; `AGENTS.md` gives the command. A start
-compares the two: it takes the copy where that is ahead, and refuses, changing
-neither, where each holds a record change the other lacks.
+reads the copy only where the folder of the records store holds none: the copy
+then takes the place of that folder, whole. Where a records store is there, the
+service starts on it, as it is, and leaves the copy as it was, whatever each
+holds.
 
 - `service/` is the records service, in Elixir. It supervises `relate serve`
   from `.relate/bin/relate` as the one writer of the store, holds the write

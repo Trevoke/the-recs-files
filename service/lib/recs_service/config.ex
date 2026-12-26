@@ -1,5 +1,5 @@
 defmodule RecsService.Config do
-  # UC-251 §3, §4: Start the records service
+  # UC-261 §3, §4: Start the records service
   def relate_bin do
     case relate_bin_as_given() do
       "" -> ""
@@ -62,7 +62,7 @@ defmodule RecsService.Config do
     end
   end
 
-  # UC-251 §1, §3a: Start the records service
+  # UC-261 §1, §3a, §3b, §3c: Start the records service
   def copy do
     case worktree(File.cwd!()) do
       nil ->
@@ -70,11 +70,7 @@ defmodule RecsService.Config do
 
       worktree ->
         copy = Path.join(worktree, "records/store")
-
-        case File.stat(Path.join(copy, "manifest.json")) do
-          {:error, cause} when cause in [:enoent, :enotdir] -> nil
-          _ -> copy
-        end
+        if RecsService.Copy.there?(copy), do: copy
     end
   end
 

@@ -1,0 +1,43 @@
+#+TITLE: A writer refuses a folder that holds files of a person's alone, and opens it as an empty store beside them once its two lock files name each directory's role
+
+*What it establishes.* A writable =relate serve= (Relate 1.2.0) refuses a
+folder that holds other files and nothing of Relate's, "ambiguous legacy
+storage role", and changes nothing in it. Where =.cypherlite.lock= in the
+folder and in its =wal/= name each directory's role, it opens the same folder
+as an empty store, and leaves the other files as they are.
+
+*On the sources.* Run on Linux on 2026-12-26 with =.relate/bin/relate=
+(v1.2.0), named by =R=, in a scratch folder, with =bash= and
+=RELATE_TELEMETRY=0=. The two lines written are those of
+[[./a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org][A committed copy of records/store opens only once its lock files name each directory's role]].
+
+#+begin_src sh
+serve() { sleep 3 | timeout 2 $R serve --database $1 --bolt 0 --mcp stdio --auth none 2>&1 | grep -E 'Failed|Bolt listening' | cut -c1-120; }
+mkdir -p a b/wal; echo 'a note' >a/notes.txt; cp a/notes.txt b
+printf 'CYPHERLITE-LOCK-v1 root\n' >b/.cypherlite.lock; printf 'CYPHERLITE-LOCK-v1 wal\n' >b/wal/.cypherlite.lock
+echo "a:"; serve a; ls -A a
+echo "b:"; serve b; ls -A b b/wal; cat b/notes.txt
+$R -d b --json "MATCH (n) RETURN count(n) AS n" 2>/dev/null | grep -o '"data":[^]]*]'
+#+end_src
+
+The path of the scratch folder, cut short by the =cut=, is left out:
+
+#+begin_example
+a:
+Error: Failed to open Relate: storage error: ambiguous legacy storage role at ...
+notes.txt
+b:
+serve: Bolt listening on bolt://127.0.0.1:33873 (auth: none)
+b:
+.cypherlite.lock
+.cypherlite.writer
+notes.txt
+wal
+
+b/wal:
+00000001.log
+.cypherlite.lock
+.cypherlite.writer
+a note
+"data":[{"n":0}]
+#+end_example
