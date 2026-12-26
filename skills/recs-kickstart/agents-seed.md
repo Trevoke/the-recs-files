@@ -66,7 +66,9 @@ repository, with:
 ```
 (
 store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
-case "$(realpath -m "$store")/" in "$(realpath -m records/store)"/*) echo "the records store itself is in records/store: nothing was changed"; exit 1 ;; esac
+copy=$(realpath -m records/store) kept=$(realpath -m "$store")
+within() { case "$1/" in "${2%/}"/*) ;; *) return 1 ;; esac; }
+! { within "$kept" "$copy" || within "$kept" "$copy.new" || within "$copy" "$kept"; } || { echo "the records store is not kept in a folder apart from records/store and records/store.new, which are for the copy: nothing was changed"; exit 1; }
 [ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
 rm -rf records/store.new &&
 mkdir -p records &&
@@ -83,10 +85,10 @@ it stands there, on a line of its own after the `(`. The command stops at the
 first line that fails: say what it said.
 
 Where a pull, a merge or a checkout has changed the copy in the worktree since the
-service started, have the record keeper stop the service and start it again at
-once, before you read a record and before a proposal is accepted: only as it
-starts does the service take up what the copy holds, and where each holds a
-record change the other lacks, it refuses to start.
+service started, have the record keeper stop the service and start it again, from
+the root of that git worktree, at once, before you read a record and before a
+proposal is accepted: only as it starts does the service take up what the copy
+holds, and where each holds a record change the other lacks, it refuses to start.
 
 ## Records are read through recs-db
 
