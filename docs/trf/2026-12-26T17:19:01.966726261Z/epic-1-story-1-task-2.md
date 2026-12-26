@@ -125,7 +125,7 @@ Before any run of tests, `own_network curl -s -m 2 http://127.0.0.1:4790/; echo 
               dir = RecsDb.TestTmp.dir()
               file = Path.join(dir, "docs/records-service.place")
 
-2. The command, for the same records and `UI-126 §3: The reply recs-db gives when it is called wrongly`, whose list of commands gains it. From inferences 423, 427 and 428. `difference 2 | git apply`: copy.ex finds the copy at records/store of the git worktree, which place.ex already finds; main.ex hands cli.ex the folder recs-db is run in, read only where a command asks for it; cli.ex says itself that there is no copy, or asks the service for the answer task 1 gave it. A service that does not know the check answers 404, and the reply is what recs-db gives any such answer; no step changes that.
+2. The command, for the same records and `UI-126 §3: The reply recs-db gives when it is called wrongly`, whose list of commands gains it. From inferences 426, 430 and 431. `difference 2 | git apply`: copy.ex finds the copy at records/store of the git worktree, which place.ex already finds; main.ex hands cli.ex the folder recs-db is run in, read only where a command asks for it; cli.ex says itself that there is no copy, or asks the service for the answer task 1 gave it. A service that does not know the check answers 404, and the reply is what recs-db gives any such answer; no step changes that.
 
        diff --git a/recs_db/lib/recs_db/cli.ex b/recs_db/lib/recs_db/cli.ex
        index b8382ed47cf29007b62c47da465647d8c9bb13e3..b6269446700045e4d7bad62459015cb969c30520 100644
