@@ -349,6 +349,12 @@ UC-241,2a2a,skills/recs-kickstart/SKILL.md,19,19
 UC-241,9,skills/recs-kickstart/SKILL.md,27,27
 ADR-171,Decision,skills/recs-kickstart/SKILL.md,27,27
 BR-258,,skills/recs-kickstart/SKILL.md,27,27
+UC-241,7,skills/recs-kickstart/domain-name-analyzer-prompt.md,1,42
+UC-241,8,skills/recs-kickstart/domain-name-analyzer-prompt.md,1,42
+UC-241,2,skills/recs-kickstart/entry-point-analyzer-prompt.md,1,39
+UC-241,8,skills/recs-kickstart/failure-text-analyzer-prompt.md,1,42
+UC-241,2,skills/recs-kickstart/history-analyzer-prompt.md,1,37
+UC-241,8,skills/recs-kickstart/history-analyzer-prompt.md,1,37
 ADR-171,Decision,skills/recs-kickstart/agents-seed.md,1,208
 UC-241,9,skills/recs-kickstart/agents-seed.md,17,18
 UC-241,9,skills/recs-kickstart/agents-seed.md,22,24

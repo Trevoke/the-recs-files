@@ -1,45 +1,42 @@
-# Failure-Text Analyzer Prompt Template
+# Failure-Text Analyzer Prompt
 
-Use this template when dispatching the failure-text analyzer.
+Dispatch a subagent with this text, each `[…]` in it filled in.
 
 ```
-Task tool (general-purpose):
-  description: "Analyze failure text for [slice]"
-  prompt: |
-    You are analyzing the text the codebase at [path] gives when it refuses
-    something or something goes wrong, read-only.
+Report the text the system at [path] gives a person when it refuses something or
+something goes wrong. You only read.
 
-    ## The slice
+## What the record keeper named
 
-    [The core user workflow and the in-development workflows, in the user's
-    own words from the framing interview.]
+[The use cases, in the record keeper's own words.]
 
-    ## Find
+## Find
 
-    - Every string shown to a person on a refusal or a failure: thrown
-      errors, validation messages, exit messages, HTTP error bodies.
-    - For each: the exact text, verbatim, character for character; where it
-      is raised; what condition raises it; which tests assert it, and whether
-      they assert the full text.
-    - Text that is built at run time: the template and its parts.
-    - Text that addresses different readers (an operator, an end user) —
-      report who each seems to address and why you think so.
+- Every text a person is shown on a refusal or a failure in those use cases,
+  character for character: errors, messages of a check, what a command prints as
+  it ends, the body of an error reply.
+- For each: where it is given, what condition gives it, and at which step of
+  which use case; which tests assert it, and whether they assert all of it.
+- Text put together as the system runs: its fixed words, and what fills the
+  rest.
+- Who each text seems to speak to, such as a borrower or whoever runs the
+  system, and why you think so.
 
-    ## Rules
+## Rules
 
-    - Read-only. Do not modify, create or delete any file. Do not commit.
-    - Every claim carries file:line evidence (or a commit SHA). No evidence,
-      no claim.
-    - Mark each claim's confidence: high (the code says it outright), medium
-      (inferred from several sites), low (a guess worth asking about).
-    - A comment or a docstring is a claim to check, not a fact. Report it with
-      the code it describes, and say whether the code agrees.
-    - Do not write record prose, titles or definitions, and do not name
-      anything with a word of your own. Report the words the code and its
-      history already use.
+- Change nothing: write, move and delete no file, and commit nothing.
+- Give each claim its evidence: the file and line, or the commit. No evidence,
+  no claim.
+- Say how sure each claim is: high, where the system says it outright; medium,
+  where you put it together from several places; low, where it is a guess worth
+  asking about.
+- A comment is a claim to check, not a fact. Report it with what it describes,
+  and say whether the two agree.
+- Write no record, title or definition, and name nothing with a word of your
+  own: give the words the system and its history already use.
 
-    ## Report
+## Report
 
-    A list of claims, each: the claim, its evidence, its confidence. Then a
-    short list of what you looked for and could not find.
+A list of claims, each with its evidence and how sure it is. Then what you
+looked for and did not find, in a short list.
 ```
