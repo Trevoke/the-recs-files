@@ -1,0 +1,34 @@
+#+TITLE: set -e does not stop a command that an && list follows, and Claude Code's Bash tool puts each command in one
+
+*What it establishes.* bash, zsh and dash ignore =set -e= in every command of an =&&= or =||= list but the last, and inside a subshell or an =eval= that stands there too, though =set -e= is given inside it. Claude Code's Bash tool runs a command as ='eval' 'COMMAND' && pwd -P >| FILE=, so a =set -e= in that command stops nothing: the lines after one that fails are run, and the status is that of the last. A command an agent is given to run therefore joins its lines with =&&=, or ends the ones that can fail with =|| exit 1= in a subshell. A script that is a file of its own, run by its name, is a process of its own and is not reached by this.
+
+*From the Bash Reference Manual, edition 5.3*, under The Set Builtin, =-e=: "The shell does not exit if the command that fails is" "part of any command executed in a =&&= or =||= list except the command following the final =&&= or =||=", and "If a compound command or shell function executes in a context where =-e= is being ignored, none of the commands executed within the compound command or function body will be affected by the =-e= setting, even if =-e= is set and a command returns a failure status."
+
+*From a run.* What the tool runs is seen from inside it, with =tr '\0' ' ' </proc/$$/cmdline=. The text of =e.sh=:
+
+#+begin_src sh
+(
+set -e
+false
+echo "went on"
+)
+#+end_src
+
+#+begin_src sh
+for sh in bash zsh sh; do
+  $sh -c '. "$1"; echo "plain: status $?"' x e.sh
+  $sh -c 'eval "$(cat "$1")" </dev/null && echo "in a list: status $?"' x e.sh
+done
+#+end_src
+
+For each of the three it prints:
+
+#+begin_example
+plain: status 1
+went on
+in a list: status 0
+#+end_example
+
+In a container of Ubuntu 24.04, whose =sh= is dash, the second form prints the same.
+
+*When and where.* Run on 2026-12-26, on Linux x86-64 with bash 5.3.20, also as =sh=, zsh 5.9.2, dash 0.5.12 and Claude Code 2.1.358.

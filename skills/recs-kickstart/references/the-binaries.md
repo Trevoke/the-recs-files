@@ -10,19 +10,18 @@ The records are read and changed with two programs, `recs-db` and `recs-service`
 2. Show the record keeper the command, say that it puts both programs in `~/.local/bin`, in place of any there by those names, and ask whether to run it. Wait. Where they do not agree, run nothing, and stop.
 
        (
-       set -e
        tag=
-       folder=$(mktemp -d)
-       trap 'rm -rf "$folder"' EXIT
-       cd "$folder"
+       folder=$(mktemp -d) &&
+       trap 'rm -rf "$folder"' EXIT &&
+       cd "$folder" &&
        for file in recs-db-linux-amd64 recs-service-linux-amd64 SHA256SUMS; do
          curl -fsSLO "https://github.com/Trevoke/the-recs-files/releases/download/$tag/$file" || { echo "$file was not downloaded"; exit 1; }
-       done
-       sha256sum --check --strict SHA256SUMS
-       mkdir -p ~/.local/bin
-       install -m 755 recs-db-linux-amd64 ~/.local/bin/recs-db
+       done &&
+       sha256sum --check --strict SHA256SUMS &&
+       mkdir -p ~/.local/bin &&
+       install -m 755 recs-db-linux-amd64 ~/.local/bin/recs-db &&
        install -m 755 recs-service-linux-amd64 ~/.local/bin/recs-service
        )
 
-3. Run it. Where it says that a file was not downloaded, or that a checksum failed, neither program is put in place: tell the record keeper which, and show them the command again.
-4. `command -v recs-db recs-service` then names both. Where it does not, `~/.local/bin` is not on the `PATH`: tell the record keeper so, and wait until it is.
+3. Run it. It stops at the first line that fails. Where it says that a file was not downloaded, or that a checksum failed, neither program is put in place: tell the record keeper which, and show them the command again. Where anything else failed, tell them what it said, and stop; where that is `install`, on `recs-service`, say that `recs-db` is in place and `recs-service` is not.
+4. `command -v recs-db && command -v recs-service` then names both. Where it does not, `~/.local/bin` is not on the `PATH` your session began with. Tell the record keeper to have it on their `PATH`, which on some machines logging in again does, now that the folder is there; then to start their agent again, and to ask it for the same. Stop.

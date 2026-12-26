@@ -15,7 +15,7 @@ Until the system's AGENTS.md says how to talk to the record keeper, do it as `ag
 
 ## The Flow
 
-Before anything else, see that `command -v recs-db recs-service` names both: the records are read and changed with these two programs. Where either is missing, offer the record keeper the download of both, as `references/the-binaries.md` says; where they are not put in place, stop.
+Before anything else, see that `command -v recs-db && command -v recs-service` names both: the records are read and changed with these two programs. Where either is missing, offer the record keeper the download of both, as `references/the-binaries.md` says; where they are not put in place, stop.
 
 1. **Read what the system holds,** before you ask anything of it: its AGENTS.md, README and docs, any record of a decision among them, its history, the bodies of the commits included, and its reification. Where the repository holds more than one system, ask the record keeper which one's records to start. Then dispatch two subagents in parallel, with the texts of `entry-point-analyzer-prompt.md` and `history-analyzer-prompt.md`. Open each file and line, and each commit, that a claim of theirs cites before the claim reaches the record keeper: a subagent's report is not evidence.
 2. **The reification modalities.** Before any other question about the system, ask the record keeper to choose its reification modalities, one or several: the forms its reification takes, such as code or skills. Where its AGENTS.md already names them, ask the record keeper to confirm them instead, and to choose where they do not. Files already in the system are not a choice.
