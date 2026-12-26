@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 0b2b1398c53a9a3f9dc02e115bbeea9384eb9f54
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-26-binaries, but where a step says otherwise, and all but the commit in one shell. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository.
 
