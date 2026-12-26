@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 0aca7659ff45a6052e53f152e7e1f92c9565902a
 ---
 The tasks of user story 1 of epic-1.md. Its reification checks are in epic-1-story-1-checks.md. Tasks 1 and 2 are those of docs/trf/2026-12-26T20:01:16.897916045Z/epic-1-story-1.md, carried out at 19125d6b and fff5e780; the count goes on from them.
 
