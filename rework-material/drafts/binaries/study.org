@@ -1,0 +1,147 @@
+#+TITLE: The records service and recs-db as binaries
+
+Read at d7c8f4a. Built and run on 2026-12-25 from a git archive of HEAD, in a scratch folder, with Elixir 1.19.5 on OTP 28.3 (ERTS 16.2), on Linux x86-64. Each start of the service ran in a network, home and records store of its own. "Not run" marks what was read or reasoned and not tried.
+
+* 1. How far off they are
+
+Both were built as one file and ran in an invented adopter's repository, with the asdf folder hidden and no erl, elixir or mix on the PATH. No code of service/ or recs_db/ was changed. The packing was a throwaway script: =mix release=, stripped, as a tar.gz behind a shell launcher that unpacks once and then execs the VM.
+
+| file         | size   | unpacked | start                                                            |
+|--------------+--------+----------+------------------------------------------------------------------|
+| recs-service | 8.7 MB | 26 MB    | about 0.4 s to answering; 0.6 to 1.2 s with the machine loaded   |
+| recs-db      | 8.2 MB | 24 MB    | section 3                                                        |
+
+The service holds no embedding model and no native code of its own, nor do its dependencies (boltx, bandit, plug and theirs hold no C). The embedding is only foreseen, as is the Lean compile. The native code is OTP's: the VM, and the crypto and asn1 libraries.
+- =ADR-170 §Context, §Consequences: Write the records service in Elixir=
+  - §Context: "It embeds the records' text with the model its release pins"
+  - §Consequences: "compiles its native code with g++ on first install"
+When it comes, EXLA puts large native libraries in the file. The size here says nothing about that day.
+
+** Obstacles, each with its evidence
+1. *relate's path is fixed at compile time.* config.ex expands =../../../.relate/bin/relate= from =__DIR__=. The binary, given no RECS_RELATE_BIN: "the service did not start: relate binary not found: [the build folder]/.relate/bin/relate". On an adopter's machine that is always a path of the build machine.
+2. *A stop while it starts is lost, if the release boots the service itself.* =UC-242 §1a, §1a1: Start the records service=, =UI-143 §4: The reply the service gives when a start fails=. SIGTERM sent at each moment of the start, one run each:
+   | how it is started                             | lost                 | "it was stopped first", exit 1 |
+   |-----------------------------------------------+----------------------+--------------------------------|
+   | =bin/recs_service start=                      | 0.08 to 0.30 s       | 0.35 s                         |
+   | =bin/recs_service eval= that starts the app   | 0.08 s               | 0.20, 0.25 s                   |
+   | =elixir -pa=, with no release                 | 0.08 s               | 0.20, 0.25 s                   |
+   "Lost" means the service came up and ran on until a second SIGTERM. So the launcher boots =start_clean= and starts the application from an expression, with =:permanent= so that its end ends the VM (:permanent not run). Under load, later signals were lost with =eval= too. Between about 0.12 and 0.16 s the last two end with exit 0 and say nothing, where =IO-185 §1: Exit status and stream of a start that fails= has 1. That window is in the code of today.
+3. *A folder with é under LC_ALL=C* (rework.org 1079). Reproduced: "…/adoptÃ©r/docs/records-store.name is not there". With =+fnu= given to the VM by the launcher, the same start found the file and the copy, and =recs-db show BR-256= answered from the copy's records. One flag mends the three together.
+4. *Libraries of the build machine.* The asdf-built VM needs libncursesw.so.6, libstdc++.so.6, libz, libgcc_s and glibc 2.38; crypto.so needs libcrypto.so.3. With libcrypto hidden the service logged "Unable to load crypto library"; whether it then starts was not seen, and copy.ex draws random bytes from it. recs-db still answered. OTP has to be built for the release with OpenSSL inside and no termcap (not run).
+5. *relate itself needs glibc 2.39* (objdump of the pinned binary), and libgcc_s. No packaging of ours lowers that. By the distributions' versions as I remember them, Ubuntu 24.04 and Debian 13 have it; Ubuntu 22.04 and Debian 12 do not. Decision P4.
+6. *Distribution.* A release starts a named node by default, and with it epmd, a process that outlives the service. With RELEASE_DISTRIBUTION=none there was none.
+7. *Crash dumps.* recs-db failing on a full standard output wrote erl_crash.dump into the folder it was run in. Setting ERL_CRASH_DUMP_SECONDS=0 is meant to stop it (not run again after setting). The escript, failing the same way, wrote none: the launcher's =-eval= is the cause, so recs-db should be entered as the escript is.
+8. *The migrations are Mix tasks* (=recs.migrate=, =recs.migrate_sections=), and a release has no Mix. The first release needs none. The first one that changes the data shape does.
+
+** What works as it is
+- The worktree is found upward from the folder the service is started in, docs/records-store.name, docs/records-service.place and records/store with it. Run from a subfolder of the adopter's repository, it made an empty store in the adopter's own folder (=BR-253 §1: A first start with no copy makes an empty records store=).
+- priv/rules is found through =Application.app_dir=, and is read again whenever the writer restarts, so the unpacked folder has to stay while the service runs. A folder under ~/.cache can be cleaned away.
+- The refusals, exit 1 on standard error: place taken, records store locked, no folder named.
+- SIGTERM once up: exit 0. SIGKILL: 137. SIGINT: ended. No relate serve was left after any of them (=BR-256 §1, §2: However the service ends, nothing it started still holds its records store=).
+- relate serve killed over and over: the service ended with exit 1 and "the service ended: relate serve ended with exit status 137" (=BR-263: A running service that cannot come back ends, and says why=).
+- recs-db: same text as the escript for =show UC-242=; exit statuses 0, 1, 2 and 3 seen; 12 first runs at once all ended right, with one unpacked folder left.
+
+* 2. The ways to build it
+
+| way                                  | needs to build                                    | runs the VM by                                   | unpacks to                                       | targets                                        |
+|--------------------------------------+---------------------------------------------------+--------------------------------------------------+--------------------------------------------------+------------------------------------------------|
+| mix release behind our own launcher  | Elixir, OTP, tar, strip                           | exec: one process, its own signals and streams   | where we say                                     | the platform it is built on                    |
+| Burrito 1.6.0                        | Zig 0.16.0 (its README still says 0.15.2), xz     | spawn and wait, standard output through a pipe   | per-user data folder, or NAME_INSTALL_DIR        | cross-builds Linux and macOS, x86-64 and arm64 |
+| Burrito 1.5.0                        | Zig 0.15.2, xz                                    | execve                                           | the same                                         | the same                                       |
+| Bakeware 0.2.4                       | a C compiler, make, zstd optional                 | not read                                         | ~/.cache/bakeware, or BAKEWARE_CACHE             | the platform it is built on                    |
+| escript (today)                      | Elixir                                            | the Erlang on the PATH                           | nowhere                                          | any with OTP 28 installed                      |
+
+- *Burrito 1.6.0's launcher does not fit BR-256.* Its source, src/erlang_launcher.zig in the Hex package, spawns the VM, copies its standard output and waits; its README still says execve. It handles no signal. The same shape, tried with a stand-in launcher that spawns and waits: SIGTERM ended the launcher, and the service still answered with its relate serve running. That was a stand-in and not Burrito.
+- Burrito was not built. It needs Zig, which is on neither this machine nor any source this repository names. By default it also fetches its Erlang from beam-machine-universal.b-cdn.net. Its changelog has OTP 28 since 1.4.0, with OpenSSL inside and musl. It boots the release's =start=, so obstacle 2 would hold for it (not run).
+- Bakeware's README calls it "not ready for production", and names no OTP after 23.
+- =mix release= asks that the target have the same architecture, system and ABI as the host. macOS therefore needs a macOS machine to build on; .github/workflows/package.yml runs on ubuntu-latest alone. Nothing was tried on macOS, and the throwaway launcher uses GNU =mv -T=.
+
+Sources: https://burrito.hexdocs.pm/readme.html, its CHANGELOG.md and Hex packages 1.4.0 to 1.6.0; https://mix.hexdocs.pm/Mix.Tasks.Release.html; https://bakeware.hexdocs.pm/readme.html.
+
+* 3. recs-db, run many times
+
+Median of 20 runs, against the live service, read only; the machine was in use by other work (load about 18 on 16 threads).
+
+| call          | escript | binary |
+|---------------+---------+--------|
+| no arguments  | 189 ms  | 139 ms |
+| show UC-242   | 253 ms  | 172 ms |
+
+The first run, which unpacks, took about 195 ms (5 runs). A second round at load 37 was slower and noisier, and the binary was again the faster. The escript here ran on OTP 28 directly. The binary cannot meet the "corrupt atom table" of a folder with another Erlang in .tool-versions.
+
+* 4. relate
+
+- The pinned binary says "Relate v1.2.0", "License: Apache 2.0 (binary)". =.relate/bin/SHA256SUMS= names linux-amd64, linux-arm64, darwin-amd64, darwin-arm64 and windows-amd64.
+- The knowledge base names https://github.com/relatedb/relate. Its release v1.2.0 serves the same SHA256SUMS and =relate-linux-amd64=. Fetched: 37,321,128 bytes, and its checksum is the one held here.
+- The same fetch from inside the VM, with OTP's own HTTP client and the system's certificates: 1.8 s, checksum right. So the service needs no new dependency to do it.
+- Shipped inside instead: relate is 13.4 MB as gzip, 9.2 MB as xz. The service's file would be about 22 MB. Apache-2.0 allows it, with its license and notices carried along; the project says its releases ship a THIRDPARTY-NOTICES.md.
+- An adopter needs relate for more than the service: =ADR-203 §Decision: Copy the records store with relate clone while the service runs=. Wherever relate lands, that path must be one an AGENTS.md can name.
+
+* 5. The start command
+
+An adopter, anywhere in a git worktree of their repository (the name is P3's):
+: nohup recs-service </dev/null >>"${TMPDIR:-/tmp}/lending-library-service.log" 2>&1 &
+With =RECS_STORE=/srv/library/store= in front where they named a folder of their own (=UC-241 §9: Start a system's records from its reification=).
+
+This repository, from its root, once it runs the binary: the same line with its own log. =cd service= and =RECS_RELATE_BIN= go. While service/ itself is worked on, =mix run= stays. recs-db is then =recs-db=, on the PATH, in place of =./recs-db= from recs_db/.
+
+* 6. Decisions the records do not settle
+
+** PRODUCT, the one that shapes the others first
+
+*** P1. How the two binaries reach an adopter
+Bear: =ADR-170 §Context: Write the records service in Elixir= ("a single binary per platform with nothing else installed to run it"); =ADR-135 §Decision: Write the skill text once, in words no harness owns=; =UC-241 §8: Start a system's records from its reification=, which starts a service no step has them get; rework.org 142, "recs-db ships with the skills".
+- (a) Files of a release of the public repository, one per platform, with their checksums. Kickstart gives the command that fetches and checks both into a folder on the PATH, and runs it once the record keeper says so.
+- (b) Inside each harness's package. Every platform's files, some 17 MB a platform, then enter the history of four git repositories at each release. Claude Code puts a plugin's bin/ on the PATH of its Bash tool, but its reference says claude.ai and Cowork do not install a plugin that has one. The other harnesses were not checked.
+- (c) A package manager's formula, later, beside (a).
+Recommendation: (a). It is one way for every harness, and a person can start the service with no agent. It departs from the ruling that recs-db ships with the skills, so it is the record keeper's. The addresses are public, and hard to move once used.
+
+*** P2. Whether relate is fetched at the first start, or is inside the service's file
+Bear: =ADR-180 §Consequences: Store the graph of the records in a Relate database= ("takes Relate as a dependency"); =ADR-206 §Decision: Run relate serve as the one writer of the records store=; =UC-242 §4a=; rework.org 271, which rules the fetch, in no record. Its reason: "fetching keeps the service binary small". Its cost: "the first start needs the network".
+- (a) Fetch, as ruled: 8.7 MB, then 37 MB from GitHub at the first start; a new extension of UC-242 and new replies, for no network and for a wrong checksum.
+- (b) Inside: about 22 MB, one download, no first start that fails for the network, and no new reply. A new pin of relate then needs a new release of the service.
+Recommendation: (b). The ruling was made with Lean 4 to fetch as well, and before the size was measured. If the ruling stands, (a) is shown to work.
+
+*** P3. The name of the service's program
+Bear: =UC-242 §1: Start the records service=; recs-db. A name in every adopter's AGENTS.md is a one-way door, and it is a new word in our files.
+- (a) =recs-service=, from "records service" and recs-db; (b) =records-service=, as docs/records-service.place has it; (c) =recs-db serve=, one program and one download.
+Recommendation: (a). (c) goes against the two programs ADR-170 has ship.
+
+*** P4. Which Linux machines are served first
+Bear: =ADR-170 §Context= ("Linux first and macOS second"). relate v1.2.0 needs glibc 2.39.
+- (a) x86-64 Linux with glibc 2.39 or later, said where the binaries are offered; (b) wait for a relate that needs less, or ask its makers for one; (c) build relate ourselves.
+Recommendation: (a), and (b) asked beside it. Whether a later relate needs less was not checked.
+
+** SMALL, with my pick
+- S1. Built with =mix release= and our own launcher, which execs the VM. Burrito was an example in the ruling, and its present version breaks BR-256. Two-way: the launcher is one small file.
+- S2. The launcher boots start_clean, starts the application as permanent, and passes =+fnu=, no distribution and no crash dump.
+- S3. Unpacked under =~/.local/share/the-recs-files/=, beside stores/, in a folder named by the file's checksum; written whole beside it and then renamed. Older ones are left until a later story.
+- S4. relate lands at a path with no checksum in it, which the AGENTS.md of a system can name for =relate clone=. RECS_RELATE_BIN stays, for work on the service.
+- S5. x86-64 first, then arm64, then macOS on a macOS machine.
+- S6. OTP for the release is built on the oldest system with glibc 2.39, OpenSSL inside, no termcap.
+- S7. recs-db is its own file and starts the way the escript does. The two are not joined to save 8 MB.
+- S8. The log is named for the system, since =/tmp/recs-service.log= would be shared by two.
+- S9. Ctrl-C on a running service shows the VM's BREAK menu today. =+Bd= ends it at once, with nothing left behind (run). Taken with S2.
+- S10. The migrations as something the binary can run: left until a release changes the data shape, and named as owed.
+
+* 7. The work
+
+1. *An agent runs recs-db with no Erlang.* The launcher and recs-db's release, x86-64. Checks: recs_db's own main tests run against the file; a clean PATH; é under LC_ALL=C; many first runs at once. Needs S1 to S3, S7. No decision holds it up.
+2. *The record keeper starts the service with no Erlang*, with RECS_RELATE_BIN set. Checks: start_test's cases against the file; SIGTERM through the whole start; BR-256, BR-263; an adopter's repository whose store must hold none of the recs files' records. No decision holds it up but the name, P3.
+3. *The service brings its relate.* After P2. The compile-time path goes; relate is at a path that can be named.
+4. *The files run on another machine than the one they were built on.* OTP built for it, checked on a clean system with glibc 2.39. Has to come before any adopter.
+5. *An adopter gets both.* After P1 and P4: the release's files, the checksums, the workflow. Publishing is outward and waits for the record keeper's word.
+6. *Kickstart's step that starts the service*, and its seed's command. Then this repository's own AGENTS.md.
+7. arm64, then macOS.
+
+Records to draft, at the record keeper's direction:
+- an architectural decision on how the binaries are built and start the VM (S1, S2), cited from the successor of UC-242;
+- a successor of =UC-241: Start a system's records from its reification=, with a step before §8 that gets the two programs (P1), and what to do when that fails;
+- for P2 (a) only: a successor of UC-242 with the fetch's extension, and one of =UI-143: The reply the service gives when a start fails= with its replies; for (b), an architectural decision that the service carries its relate;
+- an I/O record for the files of a release and their checksums (P1).
+
+* 8. Not established
+- Burrito itself, Zig, macOS, arm64: not run.
+- A machine without this one's libraries: only libcrypto was hidden. No other distribution was tried.
+- Which relate after 1.2.0 needs an older glibc.
+- How an adopter goes from one release of the service to the next while it runs.

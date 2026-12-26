@@ -1,0 +1,240 @@
+#+TITLE: recs-kickstart beside the standing records
+
+Read at eb839d2, the records at version 2026-12-25T20:52:58.298054911Z. "SKILL" is skills/recs-kickstart/SKILL.md, "seed" is skills/recs-kickstart/agents-seed.md. What section 4 says was run was run on 2026-12-25 in a throwaway copy of service/, recs_db/ and records/store (git archive of HEAD), with an invented adopting repository, on ports 4877 and 4878, with a HOME of its own; the live service was only read.
+
+* 1. UC-241, step by step
+
+=UC-241: Start a system's records from its reification=. Verdicts: DOES, PART, OTHERWISE, NOT.
+
+** Trigger, guarantees
+- Trigger, "A system has a reification and keeps no records, or only scattered docs." DOES. SKILL front matter: "an existing project is adopting records as its source of truth and has no records yet, or only scattered docs".
+- Minimal guarantee, "No record change stands before the record keeper agrees to it, and the reification is unchanged." DOES. SKILL: "writes nothing the record keeper has not agreed to"; "and no code, test or comment, even where the record keeper agrees to the change".
+- Success guarantee: vision PART (step 6); use cases PART (8); "the folder of its records store is named" NOT; "its AGENTS.md names where its service is" NOT; "its reification modalities" DOES under the withdrawn word; "docs/reification-[modality].version" NOT.
+
+** Main success scenario
+- §1 "The record keeper asks the agent to start the system's records." DOES. No "Announce at start" line, which every other recs-* skill has (ruled, rework.org 352).
+- §2 "The agent reads what the system holds: its AGENTS.md, docs, history and reification." DOES. SKILL 1: "AGENTS.md, README, docs, ADRs, and =git log= with bodies". The four analyzers read the reification, but at SKILL 4, after the interview, not at §2.
+- §3 "The record keeper chooses the system's reification modalities." DOES, said "realization modalities". SKILL 2: "Before any other question".
+- §4 "chooses the folder of the system's records store, asked as =UI-142: The question that asks the record keeper where the records store is kept= gives." NOT. The skill never mentions the folder. The words to say: "Where is the records store of [the system] kept? We recommend a folder outside its repository. Name one, or it is kept under ~/.local/share/the-recs-files/stores/. Either way, the folder is the service's own: keep no file of yours in it."
+- §5 "writes the file that names that folder, once, as =IO-186: The file that names the records store's folder= gives." NOT. docs/records-store.name, a readable name, a hyphen, eight characters of a-z and 0-9 drawn at random, one LF.
+- §6 "drafts the system's vision, and the record keeper agrees to it." PART. SKILL 6 opens with the vision, but after the interview and the domain pass, and SKILL 5 puts "the domain" in docs/vision.org.
+- §7 "name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development." PART, OTHERWISE. SKILL 3 asks for "the core user workflow — the most baseline value the system delivers — and the one or two workflows in active development", before the vision; SKILL 5 says "each bounded context is a ubiquitous language term", where a bounded context is a record of its own (=ADR-162: Each term and each bounded context is a record of its own=, and the category BC).
+- §8 "starts the service, with RECS_STORE set to the folder ... where they named one of their own at 4a, and changes the standing records with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions".
+  - Starts the service: NOT.
+  - The order: OTHERWISE. SKILL 6: "One category at a time: vision → core user workflow → in-development workflows → features → message catalog → architectural decisions". §8 goes use case by use case, each with its spokes. Architectural decisions last: DOES.
+  - The means: PART. SKILL names recs-writing-records, which is up to date; SKILL's "at most 5–8 per batch" of one category cannot be sent: =BR-245: A use case leads to each record a proposal adds or would cut off= refuses a proposal whose records no use case leads to.
+- §9 AGENTS.md and the version files. PART. SKILL 7 drafts AGENTS.md from the seed and shows "every line that differs from the seed, removals included"; §9 shows "each line it adds, changes or removes", measured against the system's own AGENTS.md, not the seed. Not carried: where the service is, the command that starts it, RECS_STORE in it, the version file. SKILL adds "a provenance line naming the commit the analysis ran against", which no record has.
+- §10 "The record keeper agrees." DOES ("wait").
+- §11 "lists the changes to the reification that the standing records now call for." DOES. SKILL 8.
+
+** Extensions
+- 2a, 2a1, 2a2, 2a2a: DOES. "Where AGENTS.md already names them, show them to confirm."
+- 4a (a folder of their own; continue at 6, so no docs/records-store.name): NOT. =BR-254: RECS_STORE names another folder for the records store=: an absolute path.
+- 6a, 6a1, 6a2, 6a2a (vision not agreed to; the use case fails where it cannot be changed): NOT.
+- 7a, 7a1, 8a, 8a1, 8a2, 10b to 10b3 (another place; docs/records-service.place, =IO-187: The file that names the service's place=): NOT.
+- 10a, 10a1: PART ("wait", with no way back).
+
+** What the skill does that no step of UC-241 has
+- "A monorepo: ask which parts this run covers." Harmless reading of §2.
+- The framing interview and interviewing.md. §7 can be carried out by it; it must not bring a batch of questions, nor a question outside =UI-102: The reply that brings the record keeper a question=.
+- The four analyzers: a means of carrying out §2.
+- Copying knowledge-base entries into the target.
+- Writing .gitignore.
+
+* 2. Stale in the skill
+
+- Withdrawn words: "realization", "realization modality" (now Reification, Reification modality); "user workflow" (use case); "feature", "requirement", "message catalog" as categories; "Falsified" (seed: "every sentence it falsifies"), now invalidated; "sweep" at seed 158, 300, 501-504, 515 (rework.org 355).
+- Withdrawn forms, seed: "A feature record's form" (EARS, 107-148), "Numbered requirements" (151-178), "Where each thing about a feature is held" (180-199), "Relationships between records" (203-215, against =BR-227: A record has edges only to its category and those it points to=), "Which category a record belongs in" (234-250, six kinds, four of them gone).
+- Org files as records: seed 134, 157, 171-177, 332 link to ../message-catalog/…org; "its categories and the paths of their projections" (SKILL 7); "A record not yet on disk". Records are in the store, behind recs-db.
+- Files: docs/knowledge-base/evans-…, nygard-…, mavin-…, cockburn-… are this repository's; no package carries them (packaging/build.mjs copies skills/, LICENSE and CHANGELOG.md). "<where the project keeps an example of its form>": the forms are now assets/ and references/ of recs-writing-records.
+- Seed, recs-db list: =search WORDS=: "the records whose text holds the words" is against =BR-248: A search finds each record holding any one of its words, whole=. =since=, =proposal TRF-N --file=, =--service= are not named.
+- Seed, "Framing a question": the form before UI-102: numbered steps, no Given/When/Then card (=SG-18: Question card=), no "The words", no "(candidate)", =UW-X=, =MSG-4=. The question about the vision, a refuted layer and what cannot be answered are there, in the old frame.
+- Seed, "Making a record change": "The proposal file is committed alone, then sent"; recs-writing-records does not have it, nor does any standing record I opened.
+- Seed, superpowers list: names "requesting and receiving code review, verification before completion"; the shipped set is now recs-reviewing-code, recs-receiving-code-review, recs-reification-checks, recs-finding-the-change.
+- Citations: the skill's own files cite no record of the recs files, as =ADR-179 §Decision: Keep the skills' and AGENTS.md's citations in a reification map= asks. The example citations carry prose where =UL-129: Citation= wants none (failed reification checks 18 and 22, rework.org 965). No dated identifiers in the skill; CHANGELOG.md's Unreleased section holds many, and every package carries it.
+- Analyzer prompts: "Task tool (general-purpose)" names one harness's tool, against =ADR-135 §Consequences: Write the skill text once, in words no harness owns=. entry-point and failure-text say "core user workflow"; failure-text serves the retired message catalog, where the text now goes to UI records; history sends every "when" to an architectural decision, ruled otherwise 2026-11-26 (rework.org 238). domain-name is sound but for its order.
+- Beside the skill: docs/reification-skills-map.csv has six rows for the seed (306-311) and none for SKILL.md, interviewing.md or the prompts; skills/skill-flow.dot says "recs-kickstart left out", against =ADR-136 §Decision: Keep the order of the skills in a skill flow beside them=. .claude/skills/recs-kickstart differs from skills/ in agents-seed.md.
+- README.md still says kickstart starts an adopter off, and warns that the seed describes the older records.
+- Evals: starting-records-from-a-realization and choosing-a-realization-modality cite F-… and UW-… records, look for org files, and their questions are in the-recs-files-evals, not checked out on this machine.
+
+* 3. The seed beside this repository's AGENTS.md
+
+** Any system needs it, and the seed lacks it or has it wrong
+| In AGENTS.md | The seed |
+|---|---|
+| "The reification modality" and "the source of truth for the skills" | says realization |
+| recs-db's commands, how it is run | a list, with search wrong; not how or where it is run |
+| the categories UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR | a slot, and four retired kinds described |
+| where the service is and the command that starts it | nothing |
+| the folder of the store, and that a file names it | nothing |
+| the copy at records/store and its command | nothing |
+| "Records are read through recs-db" | there; the longer, older text |
+| "Citing a record" (20 lines) | 85 lines, with examples in withdrawn forms |
+| "Framing a question", as UI-102 | the older frame |
+| "No new term without agreement", with candidates from existing terms | there, without that |
+| a comment is a citation, one to a line | there, at three times the length |
+| the skills to use | an old list |
+
+The seed is 516 lines, AGENTS.md about 215. Each word is read every session (=ADR-179 §Context=), so the seed becomes AGENTS.md's text with the system's facts as slots, and only the ruling of 2026-11-27 (rework.org 304: this repository's AGENTS.md carries the shipped text plus its own facts) is needed to keep the two alike.
+
+** Only this repository's, and never in the seed
+- "This project's reification modality is =skills=: the =recs-*= skills under =skills/=, checked by the evals under =evals/=".
+- =from recs_db/ as ./recs-db=, =from service/=, =RECS_RELATE_BIN=$PWD/../.relate/bin/relate=, =mix run=: they hold only where the system is the recs files.
+- =CONTRIBUTING.md=, =superpowers:writing-skills= as a rule of this project.
+- docs/vision.org is a slot-free path in both; see 5, SMALL.
+
+** In the seed, right for some systems only
+- The worktree and index paragraphs (seed 482-505): recs-using-git-worktrees reads whether and where from AGENTS.md, so they are the system's own facts: a slot, asked, left out where the record keeper wants none.
+- The checks to run per modality, and how to merge: recs-executing-plans and recs-finishing-a-development-branch read them from AGENTS.md ("the checks the system's AGENTS.md gives for that modality"), and the seed has no slot for them.
+
+* 4. What an adopter needs in hand, and has
+
+** What is shipped today
+- The packages (the-recs-files-claude, -codex, -pi, -agy) hold skills/, LICENSE, CHANGELOG.md, README. No service, no recs-db, no relate, and nothing that says they are needed.
+- The only release is v1.0.0-beta, 2026-10-16: the org-file skills. An adopter who follows README.md's install gets none of today's records store. The current skills are had only by copying skills/recs-* from the public repository's congruence branch.
+- service/ and recs_db/ are in the repository as source: Elixir 1.19.5 on OTP 28.3, with mix, Hex and the network for deps.get. No build instructions in README.md beyond the tests.
+- relate is at .relate/bin/relate, v1.2.0, held out of git by =/.relate*=. No file of the repository says where it is had or which version is pinned, but for the checksums beside the binary, unversioned too. The knowledge base cites https://github.com/relatedb/relate as a source it read.
+
+** Each thing an adopter cannot do from what the skill gives and the repository ships
+1. Learn that relate, the service and recs-db are needed, or get them (above). With no relate: "the service did not start: relate binary not found: …/recs/.relate/bin/relate".
+2. Start the service for their own system (UC-241 §8, =UC-242 §1: Start the records service=, "in a git worktree of the system's repository"). The service finds docs/records-store.name, docs/records-service.place and records/store from the folder it is started in, and =mix run= has to be started in service/, which is in the recs files' worktree. Run:
+   - =mix run= from service/: it looks for the recs files' own docs/records-store.name. An adopter's file is never read. In a clone this names the folder recs-files-5utp0gkb: the adopter would start on the recs files' own records.
+   - from service/ with RECS_STORE and RECS_PLACE, which is what AGENTS.md's command amounts to for them: the service started, took the recs files' records/store as the copy, and wrote it into the adopter's folder. The new system "had" UC-151, UC-156 … and 35 architectural decisions. Silent, and the worst of the lot: a kickstart that carried AGENTS.md's command over would do this.
+   - from the adopter's repository with MIX_EXS set to service/mix.exs: dependencies not found; with MIX_DEPS_PATH and MIX_BUILD_PATH too, "the dependency is not locked"; with --no-deps-check it recompiled service/ to an application without modules.
+   - what works, written down nowhere: compile in service/ once, then, from the adopter's repository,
+     : elixir -pa '<recs files>/service/_build/dev/lib/*/ebin' -e '{:ok, _} = Application.ensure_all_started(:recs_service); Process.sleep(:infinity)'
+     with RECS_RELATE_BIN set. It read the adopter's two files, answered at its place, and made the empty store in the adopter's folder (=BR-253: A first start with no copy makes an empty records store=).
+3. Run recs-db from their repository. It is an escript that has to be built (=mix escript.build=) and needs an Erlang at run time; under asdf the Erlang is the one the current folder's .tool-versions names, so built on OTP 28 and run in a folder with another it dies with "corrupt atom table" (seen in this repository's root). It must be run inside the adopter's worktree, or it does not find docs/records-service.place and asks the usual place (=BR-259 §4: A committed file names another place for a system's service=), so AGENTS.md's "run from recs_db/" is wrong for them: from there it would ask the recs files' service, or whichever answers at the usual place. The skills say =recs-db= bare, so it must be on the PATH.
+4. Make the first copy: =relate clone … records/store.new= fails where records/ is not there: "clone destination parent does not exist: records". This repository's command never meets it. It needs =mkdir -p records=, and the .gitignore lines for .cypherlite.lock, .cypherlite.writer and *.auth-token (without them the lock files are committed).
+5. Copy the borrowed-form knowledge-base entries: not in a package.
+6. Tell whose service answers. Every system's service is at the usual place unless named (=BR-258 §4: Every system's service is at one usual place by default=). An adopter's "is it up?" check with curl passes when another system's service is there, and recs-db then reads, and writes, that other system's records. A start is refused with "is taken", so §8 catches it at the first start; a later session that only checks for an answer does not.
+
+** What does work once those are in hand (run)
+- =recs-db since 1970-01-01T00:00:00.000000000Z= on an empty store gives "1970-01-01T00:00:00.000000000Z / No record stands at one version and not the other." That is the version before the first record change that §9 asks for, in the form of =IO-171: A version file=.
+- A first proposal of a use case, two terms and a bounded context, written from recs-writing-records' templates: checked, proposed, accepted; UC-1, UL-1, UL-2, BC-1 stand.
+- An architectural decision proposed alone is refused by BR-245, so each one drafted last in §8 comes with a successor of a use case whose step cites it.
+- The copy, committed, brought to a second clone with an empty HOME, and the service started there: UC-1 stands on it.
+
+* 5. Decisions the records do not settle
+
+** PRODUCT, the one that shapes the others first
+
+*** P1. How an adopter gets relate, the service and recs-db, and runs them
+Records that bear:
+- =ADR-175 §Decision, §Consequences: Manage concurrent access to the records through a service we ship=
+  - §Decision: "We will put a service, shipped with the recs files, in front of the writing =relate serve= as its only client"
+  - §Consequences: "Every system that adopts the recs files runs the service."
+- =ADR-170 §Context: Write the records service in Elixir=
+  - §Context: "ships, as recs-db does, as a single binary per platform with nothing else installed to run it"
+- =ADR-180 §Consequences: Store the graph of the records in a Relate database=
+  - §Consequences: "takes Relate as a dependency"
+- =UC-241 §8: Start a system's records from its reification=
+  - §8: the record keeper starts the service; no step has them get it.
+- Rulings in no record (rework.org 142, 270, 271): recs-db ships with the skills; both are single binaries per platform; the service fetches the relate its release pins on its first start, checked by checksum.
+No use case holds "the record keeper gets what the recs files run on".
+Options:
+- (a) wait: build the single binaries and the fetching of relate first; kickstart's §8 can be run by an adopter only then.
+- (b) now, from a clone of the repository: Elixir, OTP and relate v1.2.0 put in place by hand, a build, and a start command of the section 4 kind; the binaries replace it later.
+- (c) the skill says only that the service is needed, and leaves how to the README.
+Recommendation: (b), then (a) as a change of its own, whose commands replace (b)'s in one place of the skill and one line of each AGENTS.md. It makes kickstart runnable with what the repository holds now, and the parts that wait on it (the seed's command, §8) do not change shape. Its cost: an early adopter installs Elixir. The rulings of 2026-11 stand as the destination either way.
+
+*** P2. Whether a started system commits a copy of its records store
+- =ADR-203 §Context: Copy the records store with relate clone while the service runs=: "A system may keep a copy of its records store, in its repository for one, so that a checkout brings the records."
+- =UC-242 §3, §3a, §3d1: Start the records service=
+  - §3: compares the store with "the copy at records/store in the worktree"
+  - §3a: "The worktree holds no copy, and the records store the service writes is there: continue at 4."
+  - §3d1: "The system starts on a new, empty records store"
+- =UC-241=: no step makes a copy.
+Without one the records are on one machine, outside git, and a teammate's start makes an empty store and draws UC-1 again; two stores then diverge, and where a copy comes later, §3c refuses the start.
+Options: (a) kickstart makes and commits the first copy before it ends, and AGENTS.md gives the command to renew it; (b) AGENTS.md gives the command and nothing makes the first copy; (c) kickstart asks the record keeper which.
+Recommendation: (a), a successor of UC-241 with a step after §10. A team is the vision's reader too, and the harm of no copy is silent.
+
+*** P3. How the text the recs files give is told apart from the system's own in its AGENTS.md
+- =UC-241 §9: Start a system's records from its reification=: "shows the record keeper each line it adds, changes or removes".
+- =ADR-171 §Decision, §Consequences: The recs files live apart from any system that uses them=
+  - §Decision: "keep each system's facts in that system's AGENTS.md, seeded from the one recs-kickstart carries"
+  - §Consequences: "A rule one system needs and the skills lack goes in that system's AGENTS.md."
+- Ruled 2026-11-27 (a), in no record (rework.org 305): the shipped text sits in a marked section, which an update of the recs files replaces whole; the system's own facts sit outside it.
+One-way: the marks land in repositories we do not hold. The mark's words and its form are in no record, nor is the update that reads them.
+Options: (a) record the ruling and the marks' form now, before the first adopter; (b) draft AGENTS.md unmarked, and mark later, by hand; (c) keep the system's facts in a file of their own.
+Recommendation: (a), as an I/O record the use case cites at §9; the update itself can wait. The words of the marks are the record keeper's.
+
+*** P4. How recs-db and the agent know the service that answers is this system's
+- =BR-258 §4: Every system's service is at one usual place by default=: two systems with no place named each have =http://127.0.0.1:4790=.
+- =BR-259 §3: A committed file names another place for a system's service=: where recs-db asks another system's service, it "breaks the rule".
+- =UC-241 §8a: Start a system's records from its reification=: "The place the service answers at is taken".
+Ruled 2026-12-23 (b) on forgetting a named place: "one forgotten sends a change to another system's records". The case here has no place forgotten: this system's service is down, and another's is up at the same place.
+Options: (a) leave it, and have AGENTS.md start the service, whose refusal "is taken" tells; (b) recs-db and the service compare the folder the records store is in, and recs-db refuses where they differ; (c) kickstart always asks for a place.
+Recommendation: (b), as its own change in service/ and recs_db/ after kickstart; (a) in the seed until then. (c) goes against BR-258 §3. It does not hold up kickstart.
+
+*** P5. When a release carries the new kickstart
+No record holds releases. A =v*= tag publishes four repositories, and today's install gives the org-file skills to anyone who follows README.md. Outward and not to be taken back.
+Options: (a) release once P1 (b) has been walked through by someone outside this repository's folder; (b) release only with the binaries; (c) release now with a README that says what is missing.
+Recommendation: (a), as a second beta.
+
+** SMALL, with my pick
+- S1. The version before the first record change: read with =recs-db since 1970-01-01T00:00:00.000000000Z= right after the service starts and before the first proposal is sent; written at §9.
+- S2. The seed becomes this repository's AGENTS.md with slots; the withdrawn forms go, and the forms are read from recs-writing-records.
+- S3. "The record keeper starts the service": the agent gives the command and runs it once they say so; it stops it only at their word (10b2).
+- S4. The analyzers stay, dispatched at §2 after the modalities are chosen, in words no harness owns; entry-point takes the timing (ruled 2026-11-26), history keeps written reasons, failure-text reports for UI records. The slice they are given is not known at §2: entry-point and history run at §2 on the whole; failure-text and domain-name once §7 has named the use cases.
+- S5. The interview is cut to what §6 and §7 need, one situation at a time, as AGENTS.md's frame says; a guess is offered with its file and line.
+- S6. The knowledge-base copying goes, and so does the "borrowed forms" list.
+- S7. The provenance line goes: the version file says what it was for.
+- S8. The vision goes in docs/vision.org, with its three headings here (the vision, who it serves, the needs it meets). The core domain named at §7 is not written anywhere: it picks the first use case. The bounded contexts are BC records.
+- S9. Architectural decisions each come in a proposal with the successor of the use case whose step cites them, as =UC-193 §5: Create a proposal= has it; one proposal may hold several.
+- S10. The three .gitignore lines are written with docs/records-store.name.
+- S11. The seed says =mkdir -p records= in the copy's command (and AGENTS.md too, for the two to be alike).
+- S12. The seed's check that the service is up is =recs-db proposals= in the system's repository, not curl, so that the place's file is read.
+- S13. Slots for worktrees, the checks per modality and how to merge, each asked only where what the system holds does not show it.
+- S14. SKILL.md gains the announce line, the lending library as its example system, and the shape of recs-brainstorming: an overview, numbered steps, and a references/ file for the words of UI-142 and the two files' forms.
+- S15. The eval cases for kickstart are left as they are while the evals are aside, and named as owed.
+
+** A wrinkle for the record keeper, holding up nothing
+- UC-241 §4a skips §5, so a system with a folder of its own has no docs/records-store.name; each teammate must set RECS_STORE to a path on their own machine, and AGENTS.md's one command holds one path.
+- UC-241 §8 reads as one start; a session that comes back to an unfinished kickstart has no step. The files already written say where it stopped.
+
+* 6. The work
+
+Flow: recs-skills-* for skill text (recs-skills-brainstorming, -writing-plans, -executing-plans with -test-driven-development, -requesting-review, -receiving-review, -verification-before-completion, -finishing-a-development-branch); recs-writing-records for a record; recs-brainstorming to recs-finishing-a-development-branch for service/ and recs_db/.
+
+What checking has without the evals and the leash:
+- a check of the text for each changed sentence (awk or grep), seen to fail first, as docs/trf/2026-12-23T19:06:21.417218014Z/epic-1-story-1-task-3.md does;
+- a read-only review of the diff against the sections (recs-skills-requesting-review);
+- the reification checks of =UC-240 §10: Reify a change in the system's reification modalities=, on a store of their own (=BR-247 §1: Reification checks run on a records store of their own=);
+- a walk through: a fresh subagent with only the skills, in a throwaway repository of the lending library, RECS_STORE and a place of its own, the caller answering as the record keeper; judged by the files, the store and the tool calls, not by its report. One run shows it can be done, not that it is done every time: that is what the evals would add.
+
+** Story 1. An agent in any system reads the records and brings a question in today's words. Can start now.
+- 1.1 Replace the seed by AGENTS.md's text with slots. =UI-102=, =SG-18=, =SG-28=, =SG-32=, =UC-189=, =BR-248=, =ADR-179=, =ADR-182=, =UC-159 §1=. No command that starts the service, no marks: two slots are left for P1 and P3.
+- 1.2 Its map rows, and AGENTS.md's.
+Checks: text checks; the failed checks 18 and 22 and the user story's check 5 of docs/trf/2026-12-23T19:06:21.417218014Z/ run again.
+
+** Story 2. The record keeper starts a system's records up to the first use case. Can start now.
+- 2.1 SKILL.md §1-§3, §2a: reading, modalities, announce. =UC-241 §1, §2, §3, §2a=.
+- 2.2 The store's folder: =UC-241 §4, §5, §4a=, =UI-142=, =IO-186=, =BR-250=, =BR-251=, =BR-254=, =BR-257=.
+- 2.3 The vision and the names: =UC-241 §6, §6a, §7=, interviewing.md, the analyzers.
+- 2.4 The records, use case by use case, and architectural decisions last: =UC-241 §8=, =UC-188=, =BR-245=.
+- 2.5 skill-flow.dot and the map. =ADR-136 §Decision=.
+Checks: text checks; a walk through on a store started by hand with the section 4 command.
+
+** Story 3. An adopter starts the service for their own system. After P1.
+- 3.1 Record change for P1, where the record keeper wants one (recs-writing-records).
+- 3.2 The programs' way in, as decided: for (b), the pin of relate, the build, and a start command that runs in the system's repository, in README.md and what the skill carries; any change in service/ through the development flow.
+- 3.3 SKILL.md §8 and §8a, §7a, §10b: =UC-242=, =BR-253=, =BR-258=, =BR-259=, =IO-187=.
+- 3.4 The seed's place and start command: =UC-241 §9=, =BR-258 §1, §2=, =BR-254=.
+Checks: the start, run in a throwaway repository and not from service/; the store holds no record; a second system's start at a taken place. The danger to check for by name: the recs files' own records in the new store.
+
+** Story 4. The system's AGENTS.md and version files. 4.1 and 4.2 can start now; 4.3 after P3.
+- 4.1 The version files: =UC-241 §9=, =IO-171=, =ADR-201 §Decision=.
+- 4.2 Each line added, changed or removed, shown against the system's own AGENTS.md: =UC-241 §9, §10, §10a=; the list of changes: =UC-241 §11=.
+- 4.3 The marks.
+
+** Story 5. A checkout brings the records. After P2.
+- 5.1 The successor of UC-241; 5.2 the skill's step; 5.3 the seed's command with =mkdir -p records=, and .gitignore: =ADR-203 §Decision=, =UC-242 §3=.
+Checks: a second clone on another HOME starts on the copy.
+
+** Story 6. The whole walked through, then docs/reification-skills.version moved, README.md's warning dropped, the installed copy renewed at the record keeper's agreement. After stories 1 to 5. The release after P5.
+
+** Apart, as changes of their own
+- P4 in service/ and recs_db/. The single binaries and the fetching of relate (rework.org 270, 271), with the put-off non-ASCII path fault (rework.org 1079), which the =elixir -pa= start may meet already, since it runs with no Mix.
+
+Order: 1, 2, 4.1, 4.2 at once, one after the other as they touch the same two files; P1 is the only decision that keeps an adopter from finishing.
