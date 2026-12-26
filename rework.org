@@ -1147,3 +1147,5 @@ Not matters of records: improvements to how the work is done.
 - Done: TRF-236 accepted (record keeper's agreement, 2026-12-25): UC-248, UC-249, UC-250, IO-193, ADR-207, ADR-208, ADR-209: recs-db and the service ship as binaries. Being planned on trf-2026-12-26-binaries.
   - [ ] Open from it: no use case holds a teammate who lacks recs-db while the service answers on another machine (left until someone needs it); which release is downloaded where the skills are of another; moving to a newer release while the service runs.
 - Ruled (record keeper, 2026-12-25): stopping and starting the service on a busy machine is nothing to worry about. ADR-208 stays as it is; a stop lost under load is no finding, and no work is done on it.
+- Ruled (record keeper, 2026-12-26, (a)): the service has the Relate it starts report no usage metrics; where the record keeper runs Relate themselves, their own setting decides. Being drafted, in rework-material/drafts/usage-metrics/.
+  - [ ] Open: where two releases are used on one machine, no record says which one's Relate stays at ~/.local/share/the-recs-files/bin/relate; the last service started decides (inference 338).
