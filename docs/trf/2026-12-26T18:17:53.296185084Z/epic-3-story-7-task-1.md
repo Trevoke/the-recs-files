@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 59a7aff52e901a82ed0ef029969aca4580f40798
 ---
 Every command is run in bash from the root of the worktree .worktrees/trf-2026-12-26-kickstart-story-4, on the branch trf-2026-12-26-kickstart-story-4, in one shell. P is a new folder of your scratchpad, made with `mktemp -d`, exported, and removed at the end. `block N` prints the script step N holds, so that nothing is copied by hand; run it as the step says. The service at 127.0.0.1:4790 is only read: never stop or start it. Nothing is tagged, published, pushed, or copied to .claude/skills/. Read nothing of the history of evals/cases/. Where a check does not say what its step has it say, stop and say so. These two lines come first:
 
