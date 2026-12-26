@@ -39,6 +39,17 @@ The records store is in <the folder that `docs/records-store.name` names under
 `~/.local/share/the-recs-files/stores/`, outside the repository, or the folder
 the record keeper named for it>.
 
+Run `recs-db` in the git worktree you work in. Where it cannot reach the
+service, give the record keeper its reply and the command that starts it, which
+they run from the root of the repository, in a terminal of their own, and wait:
+
+```
+<`recs-service`; where the record keeper named a folder of their own for the
+records store, `RECS_STORE=`, that folder's absolute path and a space before it>
+```
+
+A start that fails says why in one line: ask them for it.
+
 ## Records are read through recs-db
 
 Open a record with `recs-db show ID` before you cite a section of it, measure
