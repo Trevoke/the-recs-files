@@ -239,11 +239,13 @@ defmodule RecsService.RelateProcess do
     :ok
   end
 
-  defp signal(name, %{os_pid: os_pid, group?: group?}), do: System.cmd("kill", kill_args(name, os_pid, group?), stderr_to_stdout: true)
+  # ADR-170 §Context: Write the records service in Elixir
+  defp signal(name, %{os_pid: os_pid, group?: group?}),
+    do: System.cmd("/bin/sh", ["-c", ~s(kill "$@"), "sh" | kill_args(name, os_pid, group?)], stderr_to_stdout: true)
 
   # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
   def kill_args(name, os_pid, group?) when is_integer(os_pid) and os_pid > 1,
-    do: ["-" <> name, "--", if(group?, do: "-#{os_pid}", else: "#{os_pid}")]
+    do: ["-s", name, "--", if(group?, do: "-#{os_pid}", else: "#{os_pid}")]
 
   defp gone?(state, tries) do
     case signal("0", state) do

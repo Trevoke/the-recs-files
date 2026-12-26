@@ -875,6 +875,21 @@ defmodule RecsService.StartTest do
     assert ended.stderr == "", "nothing is written to standard error"
   end
 
+  # ADR-170 §Context: Write the records service in Elixir
+  # BR-256: However the service ends, nothing it started still holds its records store
+  test "on a machine that holds no kill program a stopped service waits for the relate serve it started to end" do
+    path = make_folder!("recs-test-path")
+    for tool <- ~w(sh basename dirname sed), do: File.ln_s!(System.find_executable(tool), Path.join(path, tool))
+
+    begun = begin_service(%{"PATH" => path})
+    assert {:answering, _} = await_started(begun)
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+
+    ended = ended!(begun)
+    assert ended.status == 0, "the service ends with exit status 0"
+    refute ended.stdout =~ "terminating", "no part of the service fails as it is stopped, and it said #{ended.stdout}"
+  end
+
   # BR-256 §1, §2: However the service ends, nothing it started still holds its records store
   # UC-249 §4: Start the records service
   test "a service killed once it answers leaves no relate serve, and a second service answers on the records store", %{store: store, writer: writer} do
