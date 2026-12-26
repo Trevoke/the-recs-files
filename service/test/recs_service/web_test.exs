@@ -422,7 +422,7 @@ defmodule RecsService.WebTest do
     for version <- ["", "2026-13-40", "garbage"] do
       for path <- ~w(/records/UC-2 /records/UC-2/context /records/UC-2/cites /records/UC-1/cited-by /records/UC-1/uses /records/UC-1/lineage
                      /search?q=book /projections/UC /checks/citations) do
-        # UI-146: The reply recs-db gives when the service cannot be reached or fails
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
         assert_raise RuntimeError, "type error: cannot parse localdatetime '#{version}'", fn ->
           call(ctx, :get, with_versions(path, as_of: version))
         end
@@ -440,7 +440,7 @@ defmodule RecsService.WebTest do
     end
 
     for {since, later, unread} <- [{"garbage", "", "garbage"}, {"2026-13-40", "2026-12-03", "2026-13-40"}, {"2026-12-03", "2026-13-40", "2026-13-40"}] do
-      # UI-146: The reply recs-db gives when the service cannot be reached or fails
+      # UI-151: The reply recs-db gives when the service cannot be reached or fails
       assert_raise RuntimeError, "type error: cannot parse localdatetime '#{unread}'", fn ->
         call(ctx, :get, with_versions("/since", since: since, as_of: later))
       end
@@ -472,7 +472,7 @@ defmodule RecsService.WebTest do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})

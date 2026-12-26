@@ -278,7 +278,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-246 §5, §6: Agree to a proposal
+  # UC-259 §5, §6: Agree to a proposal
   # UC-247 §2: Abandon a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
@@ -336,7 +336,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-257 §8, §8a: Agree to a proposal
+  # UC-259 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0, §1: Exit statuses and streams of recs-db

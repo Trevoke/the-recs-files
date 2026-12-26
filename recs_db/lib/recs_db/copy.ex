@@ -1,5 +1,5 @@
 defmodule RecsDb.Copy do
-  # UC-257 §8, §8a: Agree to a proposal
+  # UC-259 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   def find(folder) do
     worktree = RecsDb.Place.worktree(folder)

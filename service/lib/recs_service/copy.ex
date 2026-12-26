@@ -25,7 +25,7 @@ defmodule RecsService.Copy do
     error -> {:error, {error, __STACKTRACE__}}
   end
 
-  # UC-257 §8, §8b, §8c: Agree to a proposal
+  # UC-259 §8, §8b, §8c: Agree to a proposal
   # UI-150 §1, §2, §3: The reply that says whether the copy holds a record change the records store lacks
   # BR-249 §1, §2, §3: Starting the records service loses no record change
   def check(held, store, copy) do

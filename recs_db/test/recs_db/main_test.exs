@@ -484,7 +484,7 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    # UC-257 §8a, §8b: Agree to a proposal
+    # UC-259 §8a, §8b: Agree to a proposal
     # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
     # IO-182 §0, §1: Exit statuses and streams of recs-db
     test "check copy finds the copy of the worktree it is run in, from the root and from a folder under it, and writes its answer to standard output alone" do
