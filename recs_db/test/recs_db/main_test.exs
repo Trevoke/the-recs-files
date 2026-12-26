@@ -141,6 +141,19 @@ defmodule RecsDb.MainTest do
            "show ends 0, the file holding what it held, then the whole answer, and nothing on standard error"
   end
 
+  test "an answer written into a file its standard output shares with other commands comes after what those before wrote, and before what those after write" do
+    file = RecsDb.TestTmp.path("stdout")
+
+    for redirect <- [~s(>"#{file}"), ~s(1<>"#{file}")] do
+      File.write!(file, "")
+      ended = run(~s[(echo before; ELIXIR; echo after) #{redirect}])
+
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert {ended, File.read!(file) == "before\n" <> shown() <> "after\n"} == {{"", "0\n"}, true},
+             "show under #{redirect} ends 0, its whole answer in the file between the two lines, and nothing on standard error"
+    end
+  end
+
   test "an answer of status 0 longer than a pipe holds is written whole to one that does not block, whose reader starts late" do
     file = RecsDb.TestTmp.path("stdout")
     flags = RecsDb.TestTmp.path("flags")

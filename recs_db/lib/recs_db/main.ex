@@ -23,10 +23,16 @@ defmodule RecsDb.Main do
     # docs/knowledge-base/opening-dev-stdout-anew-writes-into-a-file-descriptor-1-holds-for-reading-alone-and-proc-self-fdinfo-1-gives-the-mode-it-is-open-in.org: Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in
     if reading_alone?(), do: not_written(:ebadf)
 
-    case :file.open(~c"/dev/stdout", [:append, :raw, :binary]) do
+    case standard_output([:append, :raw, :binary]) do
       {:ok, device} -> raw_write(device, out)
       {:error, _} -> IO.write(:stdio, out)
     end
+  end
+
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  # docs/knowledge-base/opening-dev-stdout-anew-writes-into-a-file-descriptor-1-holds-for-reading-alone-and-proc-self-fdinfo-1-gives-the-mode-it-is-open-in.org: Opening /dev/stdout anew writes into a file descriptor 1 holds for reading alone, and /proc/self/fdinfo/1 gives the mode it is open in
+  defp standard_output(modes) do
+    if File.regular?("/dev/stdout"), do: :prim_file.file_desc_to_ref(1, modes), else: :file.open(~c"/dev/stdout", modes)
   end
 
   defp reading_alone? do
