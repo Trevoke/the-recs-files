@@ -1129,3 +1129,4 @@ Not matters of records: improvements to how the work is done.
 
 * After the decisions
 - A Fable subagent makes the skill changes from =skills-survey/changes.md=, in a worktree (not yet confirmed).
+- Ruled (record keeper, 2026-12-25): the next work is the gaps in the records, the small improvements to recs-db and the service, and kickstart. "For the small obvious quality of life improvements, you don't need my approval - for bigger product decisions, let's chat": the foreman settles, accepts, has carried out and merges the small obvious ones, and reports them; product decisions, new terms and one-way doors go to the record keeper.
