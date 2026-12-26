@@ -59,6 +59,8 @@ fi
 # docs/knowledge-base/a-mix-release-names-its-node-unless-told-not-to-and-the-epmd-it-starts-outlives-it.org: A mix release names its node unless told not to, and the epmd it starts outlives it
 unset ERL_LIBS ERL_FLAGS ERL_AFLAGS ERL_ZFLAGS ERL_OTP@otp@_FLAGS
 export ROOTDIR="$unpacked" BINDIR="$unpacked/erts-@erts@/bin" EMU=beam PROGNAME=erl ERL_CRASH_DUMP_SECONDS=0
+# docs/knowledge-base/the-crypto-of-erlang-otp-28-3-asks-for-openssls-legacy-provider-as-it-loads-and-takes-the-machines-with-the-machines-libcrypto-unless-openssl-modules-names-another-folder.org: The crypto of Erlang/OTP 28.3 asks for OpenSSL's legacy provider as it loads, and takes the machine's, with the machine's libcrypto, unless OPENSSL_MODULES names another folder
+export OPENSSL_MODULES="$unpacked/lib"
 release="$unpacked/releases/@version@"
 trap - EXIT HUP INT TERM
 exec "$BINDIR/erlexec" +fnu +Bd -noshell -mode interactive \

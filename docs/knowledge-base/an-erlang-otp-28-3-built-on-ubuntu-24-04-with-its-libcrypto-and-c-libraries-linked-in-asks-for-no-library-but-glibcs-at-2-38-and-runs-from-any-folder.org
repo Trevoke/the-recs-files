@@ -1,0 +1,31 @@
+#+TITLE: An Erlang/OTP 28.3 built on Ubuntu 24.04 with its libcrypto and C++ libraries linked in asks for no library but glibc's, at 2.38, and runs from any folder
+
+*What it establishes.* The source of Erlang/OTP 28.3, built on Ubuntu 24.04 (glibc 2.39) as =packaging/build-erlang.sh= builds it, gives programs and libraries that ask the machine for libc.so.6, libm.so.6 and ld-linux-x86-64.so.2 alone, and for no version of glibc later than 2.38:
+- =--without-termcap= leaves out libtinfo, and =--enable-builtin-zlib= links in the zlib of the source
+- =--disable-dynamic-ssl-lib= links the =libcrypto.a= of Ubuntu's libssl-dev, OpenSSL 3.0.13, into =crypto.so=
+- =LIBS='-static-libgcc -static-libstdc++'= links the C++ library and libgcc into =beam.smp=
+
+Its folder =lib/erlang= runs from wherever it is put, as =bin/erl= finds its root from its own path. Elixir 1.19.5 compiled for Erlang/OTP 28 runs on it, and =mix release= puts it in the release.
+
+*From runs.* =E= is the folder =packaging/build-erlang.sh= made.
+
+#+begin_src sh
+for f in $(find $E -type f); do
+  [ "$(head -c 4 "$f" | tail -c 3)" = ELF ] && readelf --dynamic --version-info --wide "$f"
+done >asked
+grep -o 'Shared library: .*' asked | sort -u
+grep -oE 'GLIBC_2[.0-9]*' asked | sort -uV | tail -n 1
+$E/bin/erl -noshell -eval 'io:format("~p~n", [crypto:info_lib()]), halt().'
+#+end_src
+
+#+begin_example
+Shared library: [ld-linux-x86-64.so.2]
+Shared library: [libc.so.6]
+Shared library: [libm.so.6]
+GLIBC_2.38
+[{<<"OpenSSL">>,805306576,<<"OpenSSL 3.0.13 30 Jan 2024">>}]
+#+end_example
+
+The build took 59 to 100 seconds on 16 threads, and the folder is 171 MB.
+
+*When and where.* Run on 2026-12-26 with podman 6.2.1, the image ubuntu:24.04 that =packaging/ubuntu-24.04.image= names, gcc 13.3.0 and libssl-dev 3.0.13-0ubuntu3.18, on Linux x86-64 with glibc 2.44.
