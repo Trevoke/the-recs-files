@@ -822,6 +822,41 @@ defmodule RecsService.StartTest do
     end
   end
 
+  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # UC-249 §4: Start the records service
+  test "the service started as its binary starts it answers, and a SIGTERM then ends it with 0" do
+    begun = begin_service(%{}, nil, starting: "RecsService.Start.binary()")
+    assert {:answering, _} = await_started(begun)
+    {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+
+    ended = ended!(begun)
+    assert ended.status == 0, "the service ends with exit status 0"
+    assert ended.stderr == "", "nothing is written to standard error"
+  end
+
+  # UC-249 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start by its binary that gets a SIGTERM as what the service rests on starts ends 1 and says that it was stopped first, that line alone" do
+    starting = """
+    defmodule StopsItself do
+      use Application
+
+      def start(_, _) do
+        {_, 0} = System.cmd("kill", ["-TERM", System.pid()])
+        Process.sleep(:infinity)
+      end
+    end
+
+    {:ok, [{:application, name, held}]} = :file.consult(:code.where_is_file(~c"recs_service.app"))
+    :ok = :application.load({:application, :stops_itself, [mod: {StopsItself, []}, applications: [:elixir]]})
+    :ok = :application.load({:application, name, Keyword.update!(held, :applications, &(&1 ++ [:stops_itself]))})
+    RecsService.Start.binary()
+    """
+
+    assert assert_refused(run_service(%{}, nil, starting: starting)) == @stopped_first
+  end
+
   # UI-143: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start that has failed and gets a SIGTERM before it says why ends 1 and says why, that line alone" do

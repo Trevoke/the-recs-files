@@ -1,5 +1,27 @@
 defmodule RecsService.Start do
+  @behaviour :gen_event
+
   @quiet_until_started :recs_service_start
+  @stopped_first "it was stopped first"
+
+  # ADR-208 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
+  def binary do
+    :ok = :gen_event.add_handler(:erl_signal_server, __MODULE__, [])
+    {:ok, _} = Application.ensure_all_started(:recs_service, :permanent)
+  end
+
+  @impl :gen_event
+  def init(_), do: {:ok, []}
+
+  # UC-249 §1a, §1a1: Start the records service
+  # UI-143 §4: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  @impl :gen_event
+  def handle_event(:sigterm, _), do: end_start(@stopped_first)
+  def handle_event(_, state), do: {:ok, state}
+
+  @impl :gen_event
+  def handle_call(_, state), do: {:ok, :ok, state}
 
   # UC-249 §1a, §1a1, §4a, §4a1: Start the records service
   # UI-143: The reply the service gives when a start fails
@@ -7,7 +29,8 @@ defmodule RecsService.Start do
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
   def start_link(children, opts) do
-    {:ok, stopped} = System.trap_signal(:sigterm, fn -> end_start("it was stopped first") end)
+    {:ok, stopped} = System.trap_signal(:sigterm, fn -> end_start(@stopped_first) end)
+    :gen_event.delete_handler(:erl_signal_server, __MODULE__, [])
     :logger.add_primary_filter(@quiet_until_started, {&quiet/2, self()})
 
     result =
