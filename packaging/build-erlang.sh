@@ -4,11 +4,12 @@
 set -eu
 [ $# = 1 ] || { echo "usage: sh packaging/build-erlang.sh FOLDER" >&2; exit 2; }
 [ ! -e "$1" ] || { echo "$0: $1 is there already" >&2; exit 1; }
+for tool in podman curl; do command -v $tool >/dev/null || { echo "$0: needs $tool" >&2; exit 1; }; done
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$(dirname "$1")"
 work=$(mktemp -d "$1.partial.XXXXXX")
 container=recs-files-erlang-$$
-trap 'podman rm --force --ignore --time 0 "$container" >/dev/null; rm -rf "$work"' EXIT
+trap 'podman rm --force --ignore --time 0 "$container" >/dev/null || true; rm -rf "$work"' EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
