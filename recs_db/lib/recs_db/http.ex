@@ -1,9 +1,9 @@
 defmodule RecsDb.HTTP do
-  # UI-146: The reply recs-db gives when the service cannot be reached or fails
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
   # ADR-103 §Decision: Serve the records service over HTTP
   def request(service, method, path, body) do
     {:ok, _} = Application.ensure_all_started([:inets, :ssl])
-    # UI-146: The reply recs-db gives when the service cannot be reached or fails
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     # docs/knowledge-base/otps-ssl-writes-a-tls-alert-to-standard-output-as-a-notice-unless-its-log-level-is-none.org: OTP's ssl writes a TLS alert to standard output as a notice, unless its log_level is none
     :ok = :logger.set_application_level(:ssl, :none)

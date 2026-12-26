@@ -110,7 +110,7 @@ defmodule RecsService.ProposalsTest do
 
   # BR-202 §1: A proposal is accepted or abandoned once
   # BR-152 §1: Only a proposed or an accepted record changes status
-  # UC-246 §5: Agree to a proposal
+  # UC-259 §5: Agree to a proposal
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing accepts the proposal and every record it proposes, at one version", %{writer: w, conn: c} do
     {:ok, _} = propose(w, [term("?a"), draft("BR", "?b") | use_case_leading_to([term("?a"), draft("BR", "?b")])], title: "Define a quote")
@@ -239,7 +239,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"t" => "Define a price"}] = rows!(c, "MATCH (p:Proposal {id: 'TRF-1'}) RETURN p.title AS t")
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers each standing record and open proposal that rests on what it superseded", %{writer: w} do
     _ = standing!(w, [draft("BR", "?old") | use_case_leading_to([draft("BR", "?old")])])
     {:ok, %{proposal: other}} = propose(w, draft("UC", "?other", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
@@ -252,7 +252,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"id" => "UC-3", "section" => "3", "rel" => "CITES"}] == Enum.map(records, &Map.take(&1, ["id", "section", "rel"]))
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
     _ = standing!(w, draft("UC", "?old"))
     {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"text" => "2. Ola [[UC-1][agrees]].\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Ola [[UC-1][agrees]]."}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
@@ -261,7 +261,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers each I/O format that imports what it superseded", %{writer: w} do
     _ = standing!(w, [draft("IO", "?old") | use_case_leading_to([draft("IO", "?old")])])
 
@@ -273,7 +273,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers each term that belongs to a bounded context it superseded", %{writer: w} do
     _ = standing!(w, [draft("BC", "?old") | use_case_leading_to([draft("BC", "?old")])])
 
@@ -285,20 +285,20 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-246 §6a: Agree to a proposal
+  # UC-259 §6a: Agree to a proposal
   test "an agreement that supersedes and retires nothing answers nothing to attend to", %{writer: w} do
     {:ok, %{proposal: p}} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
     assert {:ok, %{attention: []}} = agree(w, p)
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers what rests on a record it retired", %{writer: w} do
     _ = standing!(w, [draft("BR", "?old"), draft("UC", "?uc", %{"cites" => [%{"to" => "?old"}]})])
     {:ok, %{proposal: p}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Gone."}], title: "Retire")
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [%{"id" => "UC-1"}]}]}} = agree(w, p)
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "an agreement answers each open proposal that would retire what it retired", %{writer: w} do
     old = draft("BR", "?old")
     _ = standing!(w, [old | use_case_leading_to([old])])
@@ -319,7 +319,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, first)
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   # DD-63: Identifier
   test "an agreement answers its withdrawn records in identifier order", %{writer: w} do
     _ = standing!(w, [draft("BR", "?a") | use_case_leading_to([draft("BR", "?a")])])

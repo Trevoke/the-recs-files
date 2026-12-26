@@ -128,7 +128,7 @@ defmodule RecsService.ReviseTest do
              rows!(c, "MATCH (:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
   end
 
-  # UC-246 §3a, §5: Agree to a proposal
+  # UC-259 §3a, §5: Agree to a proposal
   test "a revised proposal can be accepted", %{writer: w} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])

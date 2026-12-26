@@ -166,7 +166,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "a record not in the store is said to be missing, by its identifier" do
-    assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([]))
+    assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([], {404, %{"error" => "no record UC-20261128-zzzz"}}))
     assert out =~ "UC-20261128-zzzz"
   end
 
@@ -1062,13 +1062,13 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote")
     # IO-182 §1: Exit statuses and streams of recs-db
     # BR-229: A file or object not wholly in its form is refused whole
-    assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no EX-4"}}}]))
+    assert {1, "#{path}:11: the records database holds no EX-4\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {404, %{"error" => "no record EX-4"}}}]))
     refute_received {:request, :post, _, _}
   end
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # UI-146: The reply recs-db gives when the service cannot be reached or fails
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
            "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
@@ -1341,7 +1341,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-246 §5: Agree to a proposal
+  # UC-259 §5: Agree to a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
@@ -1350,7 +1350,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1366,7 +1366,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-246 §6: Agree to a proposal
+  # UC-259 §6: Agree to a proposal
   test "accept prints a term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1384,7 +1384,7 @@ defmodule RecsDb.CLITest do
     assert out == "The change would be applied; nothing was written.\n"
   end
 
-  # UC-246 §5b1: Agree to a proposal
+  # UC-259 §5b1: Agree to a proposal
   # BR-202 §3: A proposal is accepted or abandoned once
   test "a refused accept prints the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
@@ -1469,6 +1469,61 @@ defmodule RecsDb.CLITest do
            "check citations ends 0 with the one line that says so"
   end
 
+  defp worktree!(files \\ []) do
+    worktree = RecsDb.TestTmp.path("prêts de livres")
+    for path <- [".git/" | files], do: File.mkdir_p!(Path.join(worktree, Path.dirname(path)))
+    for path <- files, do: File.write!(Path.join(worktree, path), "")
+    File.mkdir_p!(Path.join(worktree, "under"))
+    worktree
+  end
+
+  # UC-259 §8, §8b, §8c: Agree to a proposal
+  test "check copy asks the service of the copy at records/store of the worktree, from its root or a folder under it, and says what it finds" do
+    why = "Failed to clone database: storage error: key must be a string at line 1 column 1"
+
+    calls = [
+      # UI-150: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "holds" => true}, 1, "The copy at records/store holds a record change the records store lacks."},
+      # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "holds" => false}, 0, "The copy at records/store holds no record change the records store lacks."},
+      # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => false}, 0, "There is no copy at records/store."},
+      # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
+      {%{"copy" => true, "cannot_be_read" => why}, 1, "The copy at records/store cannot be read: " <> why}
+    ]
+
+    for {answer, status, said} <- calls, under <- ["", "under"] do
+      worktree = worktree!(["records/store/manifest.json"])
+      folder = fn -> Path.join(worktree, under) end
+      asked = "/checks/copy?" <> URI.encode_query(copy: Path.join(worktree, "records/store"))
+      service = fake([{{:get, asked}, {200, answer}}])
+
+      # IO-182 §0, §1: Exit statuses and streams of recs-db
+      assert CLI.run(["check", "copy"], service, folder) == {status, said <> "\n"}, "check copy ends #{status} with '#{said}'"
+      # IO-179: recs-db's answer under --json
+      assert {^status, json} = CLI.run(["--json", "check", "copy"], service, folder)
+      # IO-179: recs-db's answer under --json
+      assert JSON.decode!(json) == answer and json =~ ~r/\A[^\n]*\n\z/, "under --json check copy gives the service's answer on one line"
+    end
+  end
+
+  # UC-259 §8a: Agree to a proposal
+  # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0: Exit statuses and streams of recs-db
+  test "check copy says that there is no copy, asking no service, where records/store holds none or the folder is in no worktree" do
+    outside = Path.dirname(worktree!())
+    File.mkdir_p!(Path.join(outside, "records/store"))
+    File.write!(Path.join(outside, "records/store/manifest.json"), "")
+
+    for folder <- [worktree!(), worktree!(["records/note"]), worktree!(["records/store"]), worktree!(["records/store/note"]), outside], flags <- [[], ["--json"]] do
+      assert CLI.run(flags ++ ["check", "copy"], fake([]), fn -> folder end) == {0, "There is no copy at records/store.\n"},
+             "check copy ends 0 in #{folder}"
+
+      refute_received {:request, _, _, _}, "check copy asks no service in #{folder}"
+    end
+  end
+
   test "--json prints the service's answer as it came" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn", "--json"], fake([]) |> always(200, @term))
     assert JSON.decode!(out) == @term
@@ -1481,7 +1536,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that does not answer is named with its address" do
     down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
-    # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
+    # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
            "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
@@ -1498,7 +1553,7 @@ defmodule RecsDb.CLITest do
           {:no_posix_error, "protocol error"}
         ],
         flags <- [[], ["--json"]] do
-      # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
+      # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
                {3, "cannot reach the service at http://library.example: #{why}\n"},
@@ -1540,14 +1595,14 @@ defmodule RecsDb.CLITest do
 
         # IO-182 §0: Exit statuses and streams of recs-db
         assert status == 0, "#{said} ends 0"
-        # UC-246 §5: Agree to a proposal
+        # UC-259 §5: Agree to a proposal
         assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
-        # UC-246 §5: Agree to a proposal
+        # UC-259 §5: Agree to a proposal
         assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
         reply
       end
 
-    # UC-246 §5: Agree to a proposal
+    # UC-259 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
@@ -1764,7 +1819,7 @@ defmodule RecsDb.CLITest do
       no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-146: The reply recs-db gives when the service cannot be reached or fails
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
                "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -1777,15 +1832,36 @@ defmodule RecsDb.CLITest do
       path = copy("define-a-quote")
 
       for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        # UI-146: The reply recs-db gives when the service cannot be reached or fails
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
                "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # UI-146: The reply recs-db gives when the service cannot be reached or fails
+      # UI-151: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
+    end
+  end
+
+  describe "a service that does not know what recs-db asks" do
+    test "each command that asks it ends with status 3, giving the status and what the service answered, with and without --json" do
+      worktree = worktree!(["records/store/manifest.json"])
+      review = RecsDb.TestTmp.path("review")
+
+      calls =
+        [["check", "copy"], ["check", "citations"], ["check", "form", copy("lend-a-book")], ["since", "2026-12-03"], ["proposals"], ["search", "loan"], ["read", "RETURN 1"]] ++
+          for(read <- ~w(show uses cites cited-by lineage context), do: [read, "EX-5"]) ++
+          [["proposal", "TRF-7"], ["proposal", "TRF-7", "--file", review], ["propose", copy("define-a-quote")], ["revise", copy("revision-replace")], ["accept", "TRF-7"], ["abandon", "TRF-7"]]
+
+      for args <- calls, flags <- [[], ["--json"]], answer <- [~s({"error":"nothing at /a/path"}), "nothing here"] do
+        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert CLI.run(flags ++ args, fake([], {404, answer}), fn -> worktree end) == {3, "the service answered 404: #{answer}\n"},
+               "#{Enum.join(flags ++ args, " ")} ends 3 with the one line giving the status and what the service answered, as it sent it"
+      end
+
+      refute File.exists?(review), "no review file is written"
     end
   end
 
@@ -2562,6 +2638,8 @@ defmodule RecsDb.CLITest do
         {["show", "EX-4", "EX-5"], "show was given the wrong arguments.\n"},
         {["proposals", "TRF-14"], "proposals was given the wrong arguments.\n"},
         {["check", "frob"], "check was given the wrong arguments.\n"},
+        {["check", "copy", "records/store"], "check was given the wrong arguments.\n"},
+        {["check", "copy", "--as-of", "2026-12-03"], "check was given the wrong arguments.\n"},
         {["retire", "ADR-4"], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--reason", "No longer holds."], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--title", "Stop serving over HTTP"], "retire was given the wrong arguments.\n"},
