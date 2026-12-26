@@ -6,6 +6,6 @@ In a container of Ubuntu 24.04 with that Ubuntu's podman, 4.9.3, run as a user w
 
 *From the images' lists*, https://github.com/actions/runner-images: its README.md, and =images/ubuntu/Ubuntu2404-Readme.md= and =images/ubuntu/Ubuntu2604-Readme.md=.
 
-*From a run.* The =release= job of =.github/workflows/package.yml= was run in such a container, but for its download of Elixir, with a =gh= that only wrote down what it was asked. On 16 processors the Erlang took 68 seconds to build and the binaries 26. How long they take on the runner was not measured.
+*From a run.* The =release= job of =.github/workflows/package.yml= was run in such a container, step by step and not by GitHub. A clone stood in for its checkout, this machine's Elixir, hex and rebar for its download of Elixir, =mix local.hex= and =mix local.rebar=, and for =gh= a program that only wrote down what it was asked. On 16 processors the Erlang took 68 seconds to build and the binaries 26. How long they take on the runner was not measured.
 
 *When and where.* Read and run on 2026-12-26, on Linux x86-64 with podman 6.2.1.

@@ -81,6 +81,9 @@ the failed jobs; where it is in what the tag marks, a re-run fails the same way:
 mend it, and push the tag anew. Where one package fails once the release is made,
 the others are still published: re-run the failed jobs.
 
+A tag moved and pushed again while its first run still builds has its release
+made by the second run: the first fails, and says that the tag was moved.
+
 A release, once made, stays as it was made. Pushing its tag again publishes
 nothing: the run fails, and says that the release is already there. A fix goes
 out under a new tag.
@@ -98,8 +101,8 @@ node packaging/build.mjs claude /tmp/recs-claude v1.0.0-beta
 ```
 
 The workflow makes the three files a release holds, `recs-db-linux-amd64`,
-`recs-service-linux-amd64` and `SHA256SUMS`, with one command, which runs on any
-x86-64 Linux and makes them in a new folder:
+`recs-service-linux-amd64` and `SHA256SUMS`, with one command, which runs on
+x86-64 Linux with glibc 2.38 or later and makes them in a new folder:
 
 ```sh
 sh packaging/build-release.sh FOLDER .erlang

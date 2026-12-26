@@ -29,10 +29,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/$GH_REPO/releases/tags/$TAG" --silent 2>/dev/null; then
+          if said=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --silent 2>&1); then
             echo "::error::the release of $TAG is already there: it stays as it was made, and nothing is published"
             exit 1
           fi
+          case $said in
+            *"(HTTP 404)"*) ;;
+            *) echo "::error::GitHub did not say whether $TAG has its release, so none is made: $said"; exit 1 ;;
+          esac
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -60,6 +64,15 @@ jobs:
         env:
           RECS_RELATE_BIN: ${{ runner.temp }}/relate
         run: sh packaging/build-release.sh "$RUNNER_TEMP/release" .erlang
+      # ADR-212 §Consequences: Have GitHub build and make each release when its tag is pushed
+      - name: Validate that the tag still marks what was built
+        run: |
+          git fetch --quiet --depth 1 origin "refs/tags/$TAG"
+          marks=$(git rev-parse "FETCH_HEAD^{commit}")
+          [ "$marks" = "$GITHUB_SHA" ] || {
+            echo "::error::the tag $TAG was moved: it marks $marks now, and this run built $GITHUB_SHA, so it makes no release"
+            exit 1
+          }
       # ADR-207 §Decision: Ship the binaries as files of a release on GitHub
       # docs/knowledge-base/gh-release-create-uploads-the-files-it-is-given-to-a-draft-and-publishes-it-once-all-are-there.org: gh release create uploads the files it is given to a draft, and publishes it once all are there
       - name: Make the release
@@ -103,9 +116,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: tools
+      # ADR-212 §Decision: Have GitHub build and make each release when its tag is pushed
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ github.event_name == 'push' && github.sha || env.TAG }}
           path: source
       - uses: actions/setup-node@v4
         with:
