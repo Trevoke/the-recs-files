@@ -1137,7 +1137,9 @@ Not matters of records: improvements to how the work is done.
     - Ruled (record keeper, 2026-12-26, (a)): after each accepted proposal the agent commits a new copy of the records store, and says so; over asking each time, or only when asked. Its cost, told: here, about 1.8 MB for each of the last five.
       - Ruled (record keeper, 2026-12-26, (a)): where the copy in the repository holds a record change the records store lacks, the agent leaves the copy as it is, commits none, and tells the record keeper. The same decision as BR-249 §3 makes for a start, which the question should have been framed from.
       - [X] The record that says so: TRF-244 accepted (2026-12-26), a successor of UC-246 with the copy as its last step, 8a (no copy in the repository) and 8b (the copy holds a record change the store lacks).
-      - [ ] The skills' text that carries it out; what compares the copy with the store for the agent is the plan's to choose.
+      - Ruled (record keeper, 2026-12-26, (a)): a new recs-db command, =check copy=, says whether the copy holds a record change the records store lacks, over queries the skill spells out for the agent. It arises where one system's records are changed on two machines, and a pull was not followed by a start of the service.
+        - [ ] The records that say so: being drafted, in rework-material/drafts/check-copy/.
+      - [ ] The skills' text that carries out UC-255's step 8: a change of its own, after kickstart's user story 5 is merged and before story 4.
       - Ruled (record keeper, 2026-12-26, (a)): the records store is never kept at records/store, the copy's place; where the record keeper names that folder, the agent says that it is for the copy and asks for another. Any other folder stays allowed, inside the repository or out.
         - [X] The record that says so: TRF-245 accepted (2026-12-26), a successor of UC-254 with 4b, which covers a folder inside records/store too. Told: a start with RECS_STORE set to that folder still works, as BR-254 gives; the copy command refuses there.
         - [ ] The text of recs-kickstart that carries it out.
