@@ -1100,7 +1100,11 @@ defmodule RecsService.StartCopyTest do
       {"a wal/ that is a link to an empty folder", fn store -> sh!(~S|mkdir "$1/../elsewhere"; ln -s ../elsewhere "$1/wal"|, [store]) end},
       {"a wal/ with a log of a person's", fn store -> sh!(~S|mkdir "$1/wal"; echo 'Monday: rain' >"$1/wal/00000001.log"|, [store]) end},
       {"a nodes/ with a file of a person's", fn store -> sh!(~S|mkdir "$1/nodes"; echo 'a note' >"$1/nodes/notes.txt"|, [store]) end},
-      {"a manifest.json of another program", &File.write!(Path.join(&1, "manifest.json"), ~S|{"name": "app", "icons": []}|)}
+      {"a manifest.json of another program", &File.write!(Path.join(&1, "manifest.json"), ~S|{"name": "app", "icons": []}|)},
+      {"a manifest.json of another program that has a format_version", &File.write!(Path.join(&1, "manifest.json"), ~S|{"format_version": 2, "header": {"name": "pack"}}|)},
+      {"each lock and writer file and empty folders", fn store -> sh!(~S|mkdir "$1/wal" "$1/nodes" "$1/relationships"; echo CYPHERLITE-LOCK-v1 root >"$1/.cypherlite.lock"; echo CYPHERLITE-LOCK-v1 wal >"$1/wal/.cypherlite.lock"; touch "$1/.cypherlite.writer" "$1/wal/.cypherlite.writer"|, [store]) end},
+      {"an empty nodes/ beside an empty lock file", fn store -> sh!(~S|mkdir "$1/nodes"; touch "$1/.cypherlite.lock"|, [store]) end},
+      {"an empty relationships/ beside an empty lock file", fn store -> sh!(~S|mkdir "$1/relationships"; touch "$1/.cypherlite.lock"|, [store]) end}
     ]
   end
 
@@ -1260,8 +1264,7 @@ defmodule RecsService.StartCopyTest do
       {"two empty lock files", [{".cypherlite.lock", ""}, {"wal/.cypherlite.lock", ""}]},
       {"one lock file written", [root, {"wal/.cypherlite.lock", ""}]},
       {"each lock and writer file", [root, wal | writers]},
-      {"each lock and writer file and a log cut short", [root, wal, {"wal/00000001.log", "MDB"} | writers]},
-      {"each lock and writer file and empty folders", [root, wal, "nodes", "relationships" | writers]}
+      {"each lock and writer file and a log cut short", [root, wal, {"wal/00000001.log", "MDB"} | writers]}
     ]
   end
 

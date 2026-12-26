@@ -53,9 +53,7 @@ defmodule RecsService.Copy do
       ".cypherlite.lock" => ["", "CYPHERLITE-LOCK-v1 wal\n"],
       ".cypherlite.writer" => [""],
       "00000001.log" => ["", "M", "MD", "MDB", "MDBW", "MDBWA", "MDBWAL", "MDBWAL0"]
-    },
-    "nodes" => %{},
-    "relationships" => %{}
+    }
   }
 
   # BR-270 §1: A start reads the copy only where the records store is missing
@@ -76,7 +74,9 @@ defmodule RecsService.Copy do
   end
 
   defp records_store?(folder) do
-    said(Path.join(folder, "manifest.json"), &File.read/1, "") =~ ~s("format_version") or
+    manifest = said(Path.join(folder, "manifest.json"), &File.read/1, "")
+
+    Enum.all?([~s("format_version"), ~s("next_node_id")], &(manifest =~ &1)) or
       Enum.any?(["nodes", "relationships"], fn kind -> Enum.any?(said(Path.join(folder, kind), &names/1, []), &String.ends_with?(&1, ".parquet")) end) or
       Enum.any?(said(Path.join(folder, "wal"), &names/1, []), &(&1 =~ ~r/\A\d{8}\.log\z/ and log?(Path.join([folder, "wal", &1]))))
   end
@@ -105,7 +105,7 @@ defmodule RecsService.Copy do
     alone(store, fn ->
       if holds(store) == :cut_short do
         Process.sleep(500)
-        if holds(store) == :cut_short, do: clear_folder!(folder_of(store), @cut_short)
+        if holds(store) == :cut_short, do: clear_folder!(folder_of(store))
       end
     end)
   end
@@ -132,19 +132,18 @@ defmodule RecsService.Copy do
     end
   end
 
-  defp clear_folder!(folder, held) do
-    for {name, held} <- held, path = Path.join(folder, name) do
-      if is_map(held), do: clear_folder!(path, held)
+  defp clear_folder!(folder) do
+    {wal, files} = Map.pop!(@cut_short, "wal")
+    log = Path.join(folder, "wal")
+    paths = Enum.map(Map.keys(files), &Path.join(folder, &1)) ++ Enum.map(Map.keys(wal), &Path.join(log, &1))
 
-      case if(is_map(held), do: File.rmdir(path), else: File.rm(path)) do
-        :ok -> :ok
-        {:error, cause} when cause in [:enoent, :enotdir, :eexist, :enotempty] -> :ok
-        {:error, cause} -> RelateProcess.refuse!(path, cause)
-      end
-    end
-
-    :ok
+    for path <- paths, do: gone!(path, File.rm(path))
+    gone!(log, File.rmdir(log))
   end
+
+  defp gone!(_path, :ok), do: :ok
+  defp gone!(_path, {:error, cause}) when cause in [:enoent, :enotdir, :eexist, :enotempty], do: :ok
+  defp gone!(path, {:error, cause}), do: RelateProcess.refuse!(path, cause)
 
   # UI-152 §12, §13: The reply the service gives when a start fails
   defp refuse_other_files!(store) do
