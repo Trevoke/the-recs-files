@@ -147,6 +147,23 @@ defmodule RecsDb.PlaceTest do
     for content <- ["", "\n", "\r\n", "\n\n", "\r\n\n"], do: refused_in_file(content, "it is empty")
   end
 
+  # BR-266 §1: --service names the service's place for one call of recs-db
+  # IO-187 §host, §port: The file that names the service's place
+  test "a place --service names is given as it is written" do
+    for {place, _host, _port} <- @in_form, do: assert(Place.named(place) == {:ok, place})
+  end
+
+  # BR-266 §3: --service names the service's place for one call of recs-db
+  # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
+  # IO-187 §host, §port: The file that names the service's place
+  test "a value of --service out of the form of a place is refused with the value, and an empty one as empty" do
+    for value <- @out_of_form ++ ["http://biblioth\xE8que.example:4800", "http://127.0.0.1:4800\n", "http://127.0.0.1:4800\r"] do
+      assert Place.named(value) == {:error, "--service does not name a place: " <> value}
+    end
+
+    assert Place.named("") == {:error, "--service does not name a place: it is empty"}
+  end
+
   # UI-144: The reply recs-db gives when the service cannot be reached or fails
   # BR-259: A committed file names another place for a system's service
   test "a file for the place that cannot be read is refused with its path and the system's words for the cause" do

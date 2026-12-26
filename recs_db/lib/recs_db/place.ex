@@ -22,6 +22,11 @@ defmodule RecsDb.Place do
     end
   end
 
+  # BR-266 §3: --service names the service's place for one call of recs-db
+  # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
+  def named(""), do: {:error, "--service does not name a place: it is empty"}
+  def named(place), do: if(place?(place), do: {:ok, place}, else: {:error, "--service does not name a place: " <> place})
+
   defp worktree(folder) do
     cond do
       File.exists?(Path.join(folder, ".git")) -> folder

@@ -1481,36 +1481,6 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  test "an address that names no host is answered as no address of an HTTP service" do
-    for service <- ["http://", "http:", "http:///x"], flags <- [[], ["--json"]] do
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
-               {3, "cannot reach the service at #{service}: invalid argument\n"},
-             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: invalid argument'"
-    end
-  end
-
-  test "an address whose port is over 65535 is answered as no address of an HTTP service" do
-    for service <- ["http://127.0.0.1:65536", "http://127.0.0.1:99999", "https://127.0.0.1:99999/"], flags <- [[], ["--json"]] do
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
-               {3, "cannot reach the service at #{service}: invalid argument\n"},
-             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: invalid argument'"
-    end
-  end
-
-  test "an address holding a byte that is not UTF-8 is answered as no address of an HTTP service" do
-    for service <- ["http://127.0.0.1:1/" <> <<0xE9>>, "http://x" <> <<0xE9>> <> ":1"], flags <- [[], ["--json"]] do
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
-               {3, "cannot reach the service at " <> service <> ": invalid argument\n"},
-             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{inspect(service)} ends 3 with the one line saying it cannot reach the service at the address as given: invalid argument"
-    end
-  end
-
   test "a command that sends what it is given in JSON, given a byte that is not UTF-8, ends 2 with the sentence naming it, then the list, sending nothing" do
     byte = <<0xE9>>
 
@@ -1554,38 +1524,6 @@ defmodule RecsDb.CLITest do
 
     # UC-194 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
-  end
-
-  test "an address whose host holds a % not followed by two hexadecimal digits is answered as no address of an HTTP service" do
-    answers =
-      for service <- ["http://%", "http://%2", "http://x%", "http://x%2", "http://%:80", "https://%"], flags <- [[], ["--json"]] do
-        {service, flags, CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3))}
-      end
-
-    # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-    # IO-182 §3: Exit statuses and streams of recs-db
-    assert answers == for({service, flags, _} <- answers, do: {service, flags, {3, "cannot reach the service at #{service}: invalid argument\n"}}),
-           "proposals on each address, with and without --json, ends 3 with the one line 'cannot reach the service at [the address]: invalid argument'"
-  end
-
-  test "a named host that cannot be resolved, its % followed by two hexadecimal digits, is answered as a name that does not resolve" do
-    for service <- ["http://library.example", "http://x%2d.example"] do
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert CLI.run(["proposals"], fn _, _, _ -> {:error, {service, :nxdomain}} end) ==
-               {3, "cannot reach the service at #{service}: non-existing domain\n"},
-             "proposals on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: non-existing domain'"
-    end
-  end
-
-  test "a service at a named host, or at one whose % is followed by two hexadecimal digits, where nothing answers, is answered as one that refuses the connection" do
-    for service <- ["http://localhost:1", "http://127%2e0.0.1:1", "http://loc%61lhost:1"], flags <- [[], ["--json"]] do
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert CLI.run(flags ++ ["proposals"], &RecsDb.HTTP.request(service, &1, &2, &3)) ==
-               {3, "cannot reach the service at #{service}: connection refused\n"},
-             "#{Enum.join(flags ++ ["proposals"], " ")} on the address #{service} ends 3 with the one line 'cannot reach the service at #{service}: connection refused'"
-    end
   end
 
   test "an unknown command ends 2 with the sentence naming it, then the list" do

@@ -71,9 +71,9 @@ defmodule RecsDb.Main do
   end
 
   # BR-259 §1, §4: A committed file names another place for a system's service
-  # BR-260 §1, §2: --service names the service's place for one call of recs-db
+  # BR-266 §1, §2, §3: --service names the service's place for one call of recs-db
   defp place(nil), do: Process.get(:place) || tap(RecsDb.Place.place(folder()), &Process.put(:place, &1))
-  defp place(service), do: {:ok, service}
+  defp place(service), do: RecsDb.Place.named(service)
 
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp folder, do: as_given(File.cwd!())

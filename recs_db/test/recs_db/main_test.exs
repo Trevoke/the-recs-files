@@ -277,7 +277,9 @@ defmodule RecsDb.MainTest do
     test "a service nothing answers for ends 3, its address as given and why on standard error alone, the file as it was" do
       path = given("lend-a-book")
 
-      for service <- ["http://127.0.0.1:1", "http://127.0.0.1:1/"], cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
+      service = "http://127.0.0.1:1"
+
+      for cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
         # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
         # UC-236 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
@@ -293,14 +295,9 @@ defmodule RecsDb.MainTest do
       for {serving, service, why} <- [
             {"a server closing the connection with nothing sent", fn -> "http://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
             {"a server closing the connection in the middle of its body", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 200 OK\r\ncontent-length: 10\r\n\r\n[]")}" end, "connection reset by peer"},
-            {"a server closing a TLS connection with nothing sent", fn -> "https://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
             {"a server sending what is not HTTP and closing the connection", fn -> "http://127.0.0.1:#{serve_bytes("hello")}" end, "connection reset by peer"},
-            {"an address of no scheme", fn -> "foo" end, "invalid argument"},
-            {"an address of a host and a port alone", fn -> "127.0.0.1:1" end, "invalid argument"},
-            {"an address of another scheme", fn -> "ftp://x" end, "invalid argument"},
-            {"an address whose % opens no two hexadecimal digits", fn -> "http://%zz" end, "invalid argument"},
-            {"a server answering with a status that is no number", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 abc OK\r\n\r\n")}" end, "protocol error"},
-            {"a server answering a TLS connection with no TLS", fn -> "https://127.0.0.1:#{serve_bytes("HTTP/1.1 400 Bad Request\r\n\r\n")}" end, "protocol error"}
+            {"a server redirecting to what is no address", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: http://[::1\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}" end, "invalid argument"},
+            {"a server answering with a status that is no number", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 abc OK\r\n\r\n")}" end, "protocol error"}
           ],
           flags <- [[], ["--json"]] do
         service = service.()
@@ -310,17 +307,6 @@ defmodule RecsDb.MainTest do
         assert ended(flags ++ ["proposals"], service) == {"3\n", "", "cannot reach the service at #{service}: #{why}\n"},
                "#{Enum.join(flags ++ ["proposals"], " ")} on #{serving} ends 3, the one line 'cannot reach the service at #{service}: #{why}' on standard error and nothing on standard output"
       end
-    end
-
-    test "an address whose port is over 65535 ends 3 at once, the address as given and why on standard error alone" do
-      service = "http://127.0.0.1:65536"
-      dir = RecsDb.TestTmp.dir()
-      run = Task.async(fn -> ended(["proposals"], service, dir) end)
-
-      # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
-      # IO-182 §3: Exit statuses and streams of recs-db
-      assert (Task.yield(run, 30_000) || Task.shutdown(run, :brutal_kill)) == {:ok, {"3\n", "", "cannot reach the service at #{service}: invalid argument\n"}},
-             "proposals on #{service} ends 3 before the two minutes a request is given run out, the one line 'cannot reach the service at #{service}: invalid argument' on standard error and nothing on standard output"
     end
 
     test "a service redirecting to an https address that answers with no TLS ends 3, the address as given and why on standard error alone" do
@@ -390,18 +376,16 @@ defmodule RecsDb.MainTest do
       ])
     end
 
-    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, or no URL is after the =, the address and why on standard error alone, sending nothing to the service the file names" do
+    test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, the address and why on standard error alone, sending nothing to the service the file names" do
       calls =
-        for {address, line} <- [
-              {"http://127.0.0.1:1", "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
-              {"", "cannot reach the service at : invalid argument\n"}
-            ],
-            flags <- [[], ["--json"]],
-            argv <- [["--service=#{address}" | flags] ++ ["proposals"], flags ++ ["proposals", "--service=#{address}"]] do
-          {argv, serve("[]"), line}
+        for flags <- [[], ["--json"]],
+            argv <- [["--service=http://127.0.0.1:1" | flags] ++ ["proposals"], flags ++ ["proposals", "--service=http://127.0.0.1:1"]] do
+          {argv, serve("[]")}
         end
 
-      for {{argv, in_file, line}, ended} <- Enum.zip(calls, each_ended(for {argv, port, _} <- calls, do: {argv, {:place, at(port) <> "\n"}})) do
+      line = "cannot reach the service at http://127.0.0.1:1: connection refused\n"
+
+      for {{argv, in_file}, ended} <- Enum.zip(calls, each_ended(for {argv, port} <- calls, do: {argv, {:place, at(port) <> "\n"}})) do
         said = Enum.join(argv, " ")
 
         # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
@@ -411,6 +395,45 @@ defmodule RecsDb.MainTest do
         # BR-260 §1: --service names the service's place for one call of recs-db
         refute_received {:request, ^in_file}, "#{said} sends nothing to the service the file names"
       end
+    end
+
+    test "--service given what is out of the form of a place ends 3, its value on standard error alone, nothing sent to a service, and the file for the place and the proposal file as they were" do
+      sent = given("lend-a-book")
+      looked_up = given("define-a-quote")
+
+      calls =
+        for valued <- [&"127.0.0.1:#{&1}", &"#{at(&1)}/", &"https://127.0.0.1:#{&1}", fn _ -> "http://127.0.0.1:65536" end, fn _ -> "" end],
+            {cmd, spelled} <- [
+              {["proposals"], &["--service", &1]},
+              {["proposals", "--json"], &["--service=#{&1}"]},
+              {["propose", sent], &["--service=#{&1}"]},
+              {["propose", looked_up], &["--service", &1]}
+            ] do
+          [named, in_file] = for _ <- 1..2, do: serve_proposals()
+          value = valued.(named)
+          {spelled.(value) ++ cmd, at(in_file) <> "\n", RecsDb.TestTmp.dir(), [named, in_file], if(value == "", do: "it is empty", else: value)}
+        end
+
+      for {{argv, place, dir, ports, why}, ended} <- Enum.zip(calls, each_ended(for {argv, place, dir, _, _} <- calls, do: {argv, {:place, place}, dir})) do
+        said = Enum.join(argv, " ")
+
+        # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
+        # IO-182 §3: Exit statuses and streams of recs-db
+        assert ended == {"3\n", "", "cannot reach the service: --service does not name a place: #{why}\n"},
+               "#{said} ends 3, the one line saying #{inspect(why)} on standard error and nothing on standard output"
+
+        for port <- ports do
+          # BR-266 §3: --service names the service's place for one call of recs-db
+          refute_received {:request, ^port}, "#{said} sends nothing to the service at port #{port}"
+        end
+
+        # BR-266 §1: --service names the service's place for one call of recs-db
+        assert File.read!(Path.join(dir, "docs/records-service.place")) == place, "#{said} leaves the file for the place as it was"
+      end
+
+      # UC-243 §2c1: Send a proposal
+      assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
+             "the proposal files are as they were"
     end
 
     test "with no --service recs-db asks the service the file at the root of the worktree names, from the root and from a folder under it" do
@@ -651,28 +674,28 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    test "under LC_ALL=C an address of letters outside ASCII, given by --service, ends 3, the address as given on standard error alone" do
+    test "under LC_ALL=C --service given letters outside ASCII ends 3, its value as given on standard error alone" do
       warned = warned()
       calls = for flags <- [[], ["--json"]], do: {flags ++ ["proposals"], "é"}
 
       for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
-        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
+        # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
-        assert ended == {"3\n", "", warned <> "cannot reach the service at é: invalid argument\n"},
-               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line 'cannot reach the service at é: invalid argument' on standard error after Elixir's own warning, and nothing on standard output"
+        assert ended == {"3\n", "", warned <> "cannot reach the service: --service does not name a place: é\n"},
+               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line 'cannot reach the service: --service does not name a place: é' on standard error after Elixir's own warning, and nothing on standard output"
       end
     end
 
-    test "under LC_ALL=C an address holding a byte that is not UTF-8, given by --service, ends 3, the address as given on standard error alone" do
+    test "under LC_ALL=C --service given a byte that is not UTF-8 ends 3, its value as given on standard error alone" do
       warned = warned()
       address = "http://127.0.0.1:1/" <> <<0xE9>>
       calls = for flags <- [[], ["--json"]], do: {flags ++ ["proposals"], address}
 
       for {{args, service}, ended} <- Enum.zip(calls, each_ended(calls, @lc_all_c)) do
-        # UI-144 §1: The reply recs-db gives when the service cannot be reached or fails
+        # UI-146 §6: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
-        assert ended == {"3\n", "", warned <> "cannot reach the service at " <> address <> ": invalid argument\n"},
-               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line saying it cannot reach the service at the address as given: invalid argument, on standard error after Elixir's own warning, and nothing on standard output"
+        assert ended == {"3\n", "", warned <> "cannot reach the service: --service does not name a place: " <> address <> "\n"},
+               "#{Enum.join(args, " ")} on #{inspect(service)} under LC_ALL=C ends 3, the one line saying --service does not name a place, its value as given, on standard error after Elixir's own warning, and nothing on standard output"
       end
     end
 
