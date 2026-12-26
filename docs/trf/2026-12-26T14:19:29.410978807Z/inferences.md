@@ -12,5 +12,6 @@ The inferences go on from 366, as those of docs/trf/2026-12-26T13:45:58.26513845
 375. The Erlang is built anew in each run, with no cache: it took 68 seconds on this machine's 16 processors, and a release is seldom made. How long it takes on the runner is not known until a tag is pushed.
 376. One harness's package that fails once the release is made stops no other, as before the change: `ADR-211 §Decision: Publish each harness's package only once its release is made` does not speak of it.
 377. The release's title is its tag, as in each package repository, and its text is packaging/release.md, from inference 363.
+378. The epic's reification checks are written anew, in epic-1-checks.md of this folder, its checks 1 to 13 as they were but for the citations of IO-195. Checks 12 to 14 are not found so until user story 2 is carried out, and 15 to 17 until a tag has its release. No record says a run can be started by hand; epic-1-story-1-checks.md allows it, as it was so before, and holds it to `ADR-211 §Decision: Publish each harness's package only once its release is made`.
 
 Not inferred, and asked of the record keeper: whether the release of a tag such as v1.1.0-beta is marked as a prerelease. No record speaks of it. Task 2 of user story 1 marks none.
