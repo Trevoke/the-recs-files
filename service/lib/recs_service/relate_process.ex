@@ -95,7 +95,13 @@ defmodule RecsService.RelateProcess do
   """
 
   # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
-  def runs?(bin), do: not match?({"", status} when status != 0, System.cmd(bin, ["--version"], stderr_to_stdout: true))
+  def runs?(bin), do: not match?({"", status} when status != 0, run(bin, ["--version"]))
+
+  # BR-267: The service has Relate report no usage metrics
+  # docs/knowledge-base/relate-1-2-0-records-a-usage-event-for-each-serve-clone-statement-and-version-unless-relate-telemetry-is-0-which-beats-the-users-own-setting.org: relate 1.2.0 records a usage event for each serve, clone, statement and --version unless RELATE_TELEMETRY is 0, which beats the user's own setting
+  @no_usage_metrics {"RELATE_TELEMETRY", "0"}
+
+  def run(bin, args), do: System.cmd(bin, args, stderr_to_stdout: true, env: [@no_usage_metrics])
 
   @impl true
   def init(opts) do
@@ -116,8 +122,11 @@ defmodule RecsService.RelateProcess do
 
     {program, program_args, env} =
       if ends_by_kill,
-        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args], [{~c"LC_ALL", ~c"C"}]},
+        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args], [{"LC_ALL", "C"}]},
         else: {bin, args, []}
+
+    # BR-267 §1: The service has Relate report no usage metrics
+    env = for {name, value} <- [@no_usage_metrics | env], do: {String.to_charlist(name), String.to_charlist(value)}
 
     os_port =
       try do

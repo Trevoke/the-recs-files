@@ -1,0 +1,95 @@
+#+TITLE: relate 1.2.0 records a usage event for each serve, clone, statement and --version unless RELATE_TELEMETRY is 0, which beats the user's own setting
+
+*What it establishes.* Relate 1.2.0 reports anonymous usage metrics unless told
+not to. =relate serve= records one event as it ends, =relate clone= one, =relate
+--version= one, and =relate -d STORE STATEMENT= two, one for its start and one
+for the statement. With =RELATE_TELEMETRY=0= in its environment, each records
+none and leaves no file. That variable beats what =relate telemetry on= has
+stored, and changes nothing there; =DO_NOT_TRACK=1= beats both, and
+=DO_NOT_TRACK=0= neither. The files are in =.config/relate/= of HOME, or in
+=relate/= of =XDG_CONFIG_HOME= where that is set, whatever HOME is.
+
+*From the sources.* =relate telemetry --help= of 1.2.0 gives =on=, =off= (each
+"persist the setting") and =status=. Relate's page on privacy and telemetry,
+https://relatedb.ai/docs/reference/privacy-and-telemetry/, "Verified against
+relate 1.7.0", read on 2026-12-26, says:
+
+- of =relate serve=: "One =RELATE-CLI_COMMAND= event when the server exits;
+  statements it serves send nothing";
+- that the first of these that matches decides: =DO_NOT_TRACK=,
+  =RELATE_TELEMETRY=, the setting in =config.json=, and the default, on;
+- of what is sent: "query text, store paths, and parameter values are never
+  collected".
+
+*From runs.* On Linux on 2026-12-26 with =.relate/bin/relate= (v1.2.0), named by
+=R=, in a scratch folder named by =B=, with a HOME of its own and in a network
+of its own, by =unshare --user --net=; so an event recorded could not be sent,
+and stayed. The text below, run three times with bash 5, gave the same each time.
+
+#+begin_src sh
+unset XDG_CONFIG_HOME DO_NOT_TRACK RELATE_TELEMETRY
+left() {
+  (cd $HOME; find . -type f -path '*relate*' | sort | sed -E 's/[0-9a-f]{8}-[0-9a-f-]{27}/UUID/')
+  cat $HOME/.config/relate/telemetry-*.jsonl 2>/dev/null | grep -oE '"RELATE-CLI_[A-Z]+"|"command": *"[^"]*"' | paste -sd' '
+}
+serve() {
+  mkfifo in; $R serve --database s --bolt 0 "$@" --auth none <in >out 2>&1 & pid=$!
+  exec 9>in; until grep -q bolt out; do sleep 0.1; done
+  [ $# -eq 0 ] && kill -TERM $pid; exec 9>&-; wait $pid; rm in
+}
+cd $B; RELATE_TELEMETRY=0 $R -d good "CREATE (:A)" >/dev/null 2>&1
+for setting in unset 0; do
+  [ $setting = 0 ] && export RELATE_TELEMETRY=0
+  for run in "serve, SIGTERM" "serve --mcp stdio, its input closed" clone statement --version; do
+    export HOME=$B/home; rm -rf $HOME s x; mkdir $HOME
+    case $run in
+      *SIGTERM) serve;; *closed) serve --mcp stdio;;
+      clone) $R clone good x;; statement) $R -d good --read-only --json "RETURN 1";;
+      --version) $R --version;;
+    esac >/dev/null 2>&1
+    echo "== RELATE_TELEMETRY $setting: $run"; left
+  done
+done
+echo "== the user's own setting on"; unset RELATE_TELEMETRY; $R telemetry on >/dev/null
+$R telemetry status; RELATE_TELEMETRY=0 $R telemetry status; RELATE_TELEMETRY=1 DO_NOT_TRACK=1 $R telemetry status
+RELATE_TELEMETRY=0 DO_NOT_TRACK=0 $R telemetry status
+#+end_src
+
+#+begin_example
+== RELATE_TELEMETRY unset: serve, SIGTERM
+./.config/relate/state.json
+./.config/relate/state.lock
+./.config/relate/telemetry-spool-UUID.jsonl
+"RELATE-CLI_COMMAND" "command":"serve"
+== RELATE_TELEMETRY unset: serve --mcp stdio, its input closed
+./.config/relate/state.json
+./.config/relate/state.lock
+./.config/relate/telemetry-spool-UUID.jsonl
+"RELATE-CLI_COMMAND" "command":"serve"
+== RELATE_TELEMETRY unset: clone
+./.config/relate/state.json
+./.config/relate/state.lock
+./.config/relate/telemetry-spool-UUID.jsonl
+"RELATE-CLI_COMMAND" "command":"clone"
+== RELATE_TELEMETRY unset: statement
+./.config/relate/state.json
+./.config/relate/state.lock
+./.config/relate/telemetry-spool-UUID.jsonl
+"RELATE-CLI_STARTUP" "RELATE-CLI_QUERY"
+== RELATE_TELEMETRY 0: serve, SIGTERM
+
+== RELATE_TELEMETRY 0: serve --mcp stdio, its input closed
+
+== RELATE_TELEMETRY 0: clone
+
+== RELATE_TELEMETRY 0: statement
+
+== the user's own setting on
+enabled (config file)
+disabled (RELATE_TELEMETRY)
+disabled (DO_NOT_TRACK)
+#+end_example
+
+*Not established.* That an event recorded is sent, and when: no run had a
+network. That a =relate serve= whose statements come over Bolt records none for
+them: from the page alone.
