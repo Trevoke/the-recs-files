@@ -8,6 +8,7 @@ defmodule RecsDb.MixProject do
       elixir: "~> 1.19",
       start_permanent: Mix.env() == :prod,
       escript: [main_module: RecsDb.Main, name: "recs-db"],
+      releases: [recs_db: [include_executables_for: []]],
       deps: []
     ]
   end
