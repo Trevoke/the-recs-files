@@ -1,0 +1,17 @@
+#+TITLE: podman run ends where systemd gives the session no scope, and runs there with --cgroups=disabled
+
+*What it establishes.* Rootless podman whose cgroup manager is systemd asks systemd for a scope for each container. Where systemd refuses it, as it did in a shell an agent runs in, =podman run= ends before the container starts. With =--cgroups=disabled= it asks for none, and the container runs, with no limit on its memory or processors.
+
+*From runs.*
+
+#+begin_src sh
+podman run --rm docker.io/library/ubuntu:24.04 true
+podman run --rm --cgroups=disabled docker.io/library/ubuntu:24.04 true; echo $?
+#+end_src
+
+#+begin_example
+Error: crun: sd-bus call: Access denied as the requested operation requires interactive authentication. However, interactive authentication has not been enabled by the calling program.: Permission denied: OCI permission denied
+0
+#+end_example
+
+*When and where.* Run on 2026-12-26 with podman 6.2.1 and crun, on Linux x86-64.

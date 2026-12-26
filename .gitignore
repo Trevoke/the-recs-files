@@ -17,3 +17,6 @@ __pycache__/
 .cypherlite.lock
 .cypherlite.writer
 *.auth-token
+
+# The Erlang the binaries are built with
+/.erlang/
