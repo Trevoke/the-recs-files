@@ -1,0 +1,71 @@
+#+TITLE: Pushing a release's tag has GitHub build the binaries and make the release with them, and each harness's package is published only once the release is made
+#+SOURCE_RECORD: ?release-by-tag
+
+* ?release-by-tag Have GitHub build and make each release when its tag is pushed
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-207 §Decision from Context; ?packages-after-release §Decision from Consequences; ADR-208 §Consequences from Consequences
+:USES: UL-144 from Context; UL-144 from Decision; UL-144 from Consequences
+:END:
+** Context
+Each release of the recs files on GitHub holds the binaries and their checksums, as [[ADR-207 §Decision]] gives, and one command, run in this repository, makes those files. The [[UL-144][record keeper]] marks what a release is made from with a git tag.
+
+The record keeper could run the command on their own machine and upload the files: the files can then be built from something other than what the tag marks, and an upload can be forgotten, which leaves a release with nothing to download. Or GitHub could run it when the tag is pushed, with a workflow to keep for it.
+** Decision
+We will have GitHub, when the [[UL-144][record keeper]] pushes a release's tag, run the command that makes the binaries and their checksums from what the tag marks, and make the release with them; where any of it fails, the run fails and says what failed.
+** Consequences
+The binaries of a release are built from what its tag marks, and no release waits for an upload by hand. Nothing is released before the [[UL-144][record keeper]] pushes a tag. A run that fails leaves a tag whose release is not made, and holds back each harness's package, as [[?packages-after-release §Decision]] gives.
+
+The workflow is one more thing we keep up. Each platform's binaries are built on that platform, as [[ADR-208 §Consequences]] gives, so a release serves only platforms GitHub can run the command on.
+
+* ?packages-after-release Publish each harness's package only once its release is made
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-135 §Decision from Context; ADR-207 §Decision from Context; ADR-207 §Consequences from Context
+:END:
+** Context
+Each harness's package carries the skills, as [[ADR-135 §Decision]] gives, and no binary, as [[ADR-207 §Consequences]] gives. A tag has its packages and its release, which holds the binaries, as [[ADR-207 §Decision]] gives, and building the binaries can fail.
+
+Each package could be published as soon as the tag is pushed, whatever becomes of the release: a change to the skills' text then waits for no binary, and skills that offer the download can be out with nothing to download. Or the packages could wait for the release.
+** Decision
+We will publish the packages of a tag, every harness's, only once the release of that tag is made.
+** Consequences
+Skills that offer the download are not out before the release that holds the binaries. Where the binaries fail to build, no package is published. That holds back a release that changes only the skills' text as well, until the build is fixed.
+
+* ?release-files The files of a release of the recs files
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-194
+:CITES: ADR-208 from program; ADR-209 from program; ?release-by-tag §Decision from program
+:END:
+Each release of the recs files holds, for each platform it serves, one binary of recs-db and one of the service, each named for its program and its platform, and one file that gives the checksum of each binary.
+
+Format: ABNF (RFC 5234), for the names of the files a release holds, and the text of the one that gives the checksums, which =sha256sum --check= reads.
+
+    binary-name    = program "-" platform
+    program        = "recs-db" / "recs-service"
+    platform       = "linux-amd64"
+    checksums-name = "SHA256SUMS"
+    checksums      = 1*(checksum SP SP binary-name LF)
+    checksum       = 64(DIGIT / %x61-66)
+
+Each rule:
+- program: the program the binary is: recs-db, or recs-service, the service, with Relate inside it, as [[ADR-209]] gives. Both are built as [[ADR-208]] gives, and put in the release as [[?release-by-tag §Decision]] gives. It has no default.
+- platform: the machines the binary runs on: linux-amd64, x86-64 Linux with glibc 2.39 or later and libgcc_s.so.1. It has no default.
+- checksum: the SHA-256 of the binary's bytes, in hexadecimal. It has no default.
+
+On the machine it is downloaded to, a binary goes by its program alone, =recs-db= or =recs-service=.
+
+The writer says, where the release offers the files, which machines each platform names.
+
+Example, the text of SHA256SUMS:
+
+    9f2c4be07a6d15e83b90c7f1d2a4586e0b7c39d8f61e25a4c0739be8d514f6a2  recs-db-linux-amd64
+    41d7e60b92fa38c5075ec1ab64f3d8290ce7b15f8a2d6943be01f7c5a89e3d60  recs-service-linux-amd64
+
+The release serves one platform, linux-amd64, and the two lines give the checksum of the binary of recs-db and of the service's.
+
+* Move UC-248 Download the binaries of recs-db and the service
+:PROPERTIES:
+:CITES: IO-194 from 1 to ?release-files; IO-194 §platform from 1a1 to ?release-files §platform
+:END:
