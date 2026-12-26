@@ -76,6 +76,11 @@ RELATE_TELEMETRY=0 DO_NOT_TRACK=0 $R telemetry status
 ./.config/relate/state.lock
 ./.config/relate/telemetry-spool-UUID.jsonl
 "RELATE-CLI_STARTUP" "RELATE-CLI_QUERY"
+== RELATE_TELEMETRY unset: --version
+./.config/relate/state.json
+./.config/relate/state.lock
+./.config/relate/telemetry-spool-UUID.jsonl
+"RELATE-CLI_STARTUP"
 == RELATE_TELEMETRY 0: serve, SIGTERM
 
 == RELATE_TELEMETRY 0: serve --mcp stdio, its input closed
@@ -84,10 +89,13 @@ RELATE_TELEMETRY=0 DO_NOT_TRACK=0 $R telemetry status
 
 == RELATE_TELEMETRY 0: statement
 
+== RELATE_TELEMETRY 0: --version
+
 == the user's own setting on
 enabled (config file)
 disabled (RELATE_TELEMETRY)
 disabled (DO_NOT_TRACK)
+disabled (RELATE_TELEMETRY)
 #+end_example
 
 *Not established.* That an event recorded is sent, and when: no run had a
