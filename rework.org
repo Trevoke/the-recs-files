@@ -1138,7 +1138,9 @@ Not matters of records: improvements to how the work is done.
       - Ruled (record keeper, 2026-12-26, (a)): where the copy in the repository holds a record change the records store lacks, the agent leaves the copy as it is, commits none, and tells the record keeper. The same decision as BR-249 §3 makes for a start, which the question should have been framed from.
       - [X] The record that says so: TRF-244 accepted (2026-12-26), a successor of UC-246 with the copy as its last step, 8a (no copy in the repository) and 8b (the copy holds a record change the store lacks).
       - [ ] The skills' text that carries it out; what compares the copy with the store for the agent is the plan's to choose.
-      - [ ] Open: what step 12 of kickstart does where the records store is itself at records/store; what an agent does where a pull conflicts in records/store.
+      - Ruled (record keeper, 2026-12-26, (a)): the records store is never kept at records/store, the copy's place; where the record keeper names that folder, the agent says that it is for the copy and asks for another. Any other folder stays allowed, inside the repository or out.
+        - [ ] The record that says so: being drafted, in rework-material/drafts/copy-place/.
+      - [ ] Open: what an agent does where a pull conflicts in records/store.
     - [ ] Open: no record says what happens where records/store already holds a copy at that step, or the commit is not wanted.
   - Ruled (record keeper, 2026-12-26, (a)): the recs files' text in a system's AGENTS.md stands between two lines that say where it begins and ends, so that a later release's text can take its place, the change shown to the record keeper. Bringing a system's AGENTS.md up to a later release has no use case yet, and is left for later.
     - Ruled (record keeper, 2026-12-26, (a)): the first of the two lines names the release the text is from, so that a system's own rewording can be told from a change of ours. The system's facts (its service's place and start command, its reification modalities and the like) stand outside the two lines.
