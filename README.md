@@ -86,11 +86,20 @@ neither, where each holds a record change the other lacks.
   as in `./recs-db --service http://127.0.0.1:4900 proposals`, and the file is
   then not read. `recs-db` does not read `RECS_PLACE`: where the service was
   started with it, give each call `--service`.
-  `sh packaging/build-binary.sh FOLDER` puts in FOLDER its binary for x86-64
-  Linux, `recs-db-linux-amd64`, which runs with no Erlang installed: put it on
-  the PATH as `recs-db`. Its first run unpacks it into a folder under
-  `~/.local/share/the-recs-files/binaries/`. For now it needs the libraries of
-  the machine it was built on.
+
+`sh packaging/build-binary.sh FOLDER` puts in FOLDER the two binaries for x86-64
+Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
+Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
+the libraries `mix deps.get` puts in `service/deps`, and Relate 1.2.0 at
+`.relate/bin/relate`, or where `RECS_RELATE_BIN` names it. The first run of each
+unpacks it into a folder under `~/.local/share/the-recs-files/binaries/`. For
+now they need the libraries of the machine they were built on.
+
+`recs-service`, run in a git worktree of a system's repository, is that system's
+records service. It carries Relate, with its license and notices, which are in
+`packaging/relate/`, and each start puts Relate at
+`~/.local/share/the-recs-files/bin/relate`, for `relate clone`. A SIGTERM or
+Ctrl-C stops it.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`

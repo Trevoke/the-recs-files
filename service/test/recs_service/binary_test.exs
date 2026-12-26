@@ -126,4 +126,28 @@ defmodule RecsService.BinaryTest do
       assert Path.wildcard(Path.join(home, ".local/share/the-recs-files/*/partial*")) == [], "SIG#{name} at #{tool} leaves no part"
     end
   end
+
+  defp processes_of(home) do
+    for "/proc/" <> pid = folder <- Path.wildcard("/proc/[0-9]*"),
+        {:ok, called} <- [File.read(Path.join(folder, "cmdline"))],
+        String.contains?(called, home),
+        do: {pid, String.replace(called, "\0", " ")}
+  end
+
+  # BR-256 §1: However the service ends, nothing it started still holds its records store
+  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  test "a SIGTERM, or a Ctrl-C, stops the service that runs, and Relate with it, and leaves no process" do
+    home = make_folder!("recs-test-home")
+    env = %{"HOME" => home, "RECS_STORE" => Path.join(make_folder!("recs-test-store-parent"), "store")}
+
+    for {name, status} <- [{"TERM", 0}, {"INT", 130}] do
+      begun = begin_service(env)
+      assert {:answering, _} = await_started(begun), "the service answers before the SIG#{name}"
+      assert [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
+      signal(name, begun.os_pid)
+
+      assert {^status, _, ""} = ended!(begun)
+      assert wait_until(fn -> processes_of(home) == [] end), "SIG#{name} leaves no process, and not #{inspect(processes_of(home))}"
+    end
+  end
 end
