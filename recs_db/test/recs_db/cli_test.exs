@@ -1507,6 +1507,21 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  # UC-262 §8c: Agree to a proposal
+  # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
+  # IO-182 §1: Exit statuses and streams of recs-db
+  test "check copy asks the service of a copy that has lost its manifest.json, and says why it cannot be read" do
+    for left <- ["nodes/0-262144-left.parquet", "relationships/0-262144-left.parquet", "wal/00000001.log"], under <- ["", "under"] do
+      worktree = worktree!(["records/store/" <> left])
+      copy = Path.join(worktree, "records/store")
+      why = copy <> " holds data files that no manifest.json names"
+      service = fake([{{:get, "/checks/copy?" <> URI.encode_query(copy: copy)}, {200, %{"copy" => true, "cannot_be_read" => why}}}])
+
+      assert CLI.run(["check", "copy"], service, fn -> Path.join(worktree, under) end) == {1, "The copy at records/store cannot be read: #{why}\n"},
+             "check copy ends 1 where #{left} is there"
+    end
+  end
+
   # UC-259 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
@@ -1516,7 +1531,9 @@ defmodule RecsDb.CLITest do
     File.mkdir_p!(Path.join(outside, "records/store"))
     File.write!(Path.join(outside, "records/store/manifest.json"), "")
 
-    for folder <- [worktree!(), worktree!(["records/note"]), worktree!(["records/store"]), worktree!(["records/store/note"]), outside], flags <- [[], ["--json"]] do
+    lock_files = for name <- [".cypherlite.lock", ".cypherlite.writer", "wal/.cypherlite.lock", "wal/.cypherlite.writer"], do: "records/store/" <> name
+
+    for folder <- [worktree!(), worktree!(["records/note"]), worktree!(["records/store"]), worktree!(["records/store/note"]), worktree!(lock_files), outside], flags <- [[], ["--json"]] do
       assert CLI.run(flags ++ ["check", "copy"], fake([]), fn -> folder end) == {0, "There is no copy at records/store.\n"},
              "check copy ends 0 in #{folder}"
 
