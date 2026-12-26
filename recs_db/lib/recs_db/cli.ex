@@ -541,7 +541,7 @@ defmodule RecsDb.CLI do
   # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 

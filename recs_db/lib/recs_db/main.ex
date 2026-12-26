@@ -65,7 +65,7 @@ defmodule RecsDb.Main do
 
   defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
