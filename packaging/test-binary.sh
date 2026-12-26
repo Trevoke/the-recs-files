@@ -1,5 +1,5 @@
 #!/bin/sh
-# IO-193 §platform: The files of a release of the recs files
+# IO-194 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
 # ADR-209 §Consequences: Carry Relate inside the service's binary
 set -eu
@@ -34,11 +34,11 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
       LD_TRACE_LOADED_OBJECTS=1 /lib64/ld-linux-x86-64.so.2 "$file" 2>&1 | sed -n "s|^[[:space:]]*\([^ ]*\) .*|${file#$ours/binaries/} asks for \1|p"
     done <files >asked
     grep -vE " (linux-vdso|/lib64/ld-linux-x86-64|lib(c|m|dl|pthread|rt|resolv|util))\.so[.0-9]*$" asked |
-      # docs/knowledge-base/relate-1-2-0-for-x86-64-linux-needs-glibc-2-39-and-does-not-start-on-an-older-one.org: relate 1.2.0 for x86-64 Linux needs glibc 2.39, and does not start on an older one
+      # docs/knowledge-base/relate-1-2-0-for-x86-64-linux-does-not-start-on-a-machine-without-libgcc-s-so-1.org: relate 1.2.0 for x86-64 Linux does not start on a machine without libgcc_s.so.1
       grep -v "/relate/relate asks for libgcc_s.so.1$" >other
     sed -n "s|.*file=\([^ ]*\) .*dynamically loaded by $ours/binaries/\([^ ]*\) .*|\2 loads \1|p" loaded.* | grep -v " loads $ours/" >>other
     cat other
-    is "what they unpack asks for no library but those of glibc" [ "$(cut -d- -f1,2 asked | uniq | wc -l)" = 2 -a ! -s other ]
+    is "what they unpack asks for no library but those of glibc, and libgcc_s.so.1 for Relate" [ "$(cut -d- -f1,2 asked | uniq | wc -l)" = 2 -a ! -s other ]
 
     lacks=
     for name in erlang-otp openssl gcc unicode elixir the-recs-files; do

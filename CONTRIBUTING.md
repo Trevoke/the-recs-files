@@ -77,3 +77,18 @@ package can be built and inspected locally:
 ```sh
 node packaging/build.mjs claude /tmp/recs-claude v1.0.0-beta
 ```
+
+A release also offers the binaries of recs-db and the service. On x86-64 Linux,
+in a checkout of what is released, one command makes the three files it holds,
+`recs-db-linux-amd64`, `recs-service-linux-amd64` and `SHA256SUMS`, in a new
+folder:
+
+```sh
+sh packaging/build-release.sh FOLDER .erlang
+```
+
+It builds the Erlang in `.erlang` where it is not there, builds both binaries
+with it and runs them, as `README.md` says of each command, and needs what they
+need; where one fails, it makes no folder. It publishes nothing.
+`packaging/release.md` says which machines the files are for: its text goes
+where the release offers them.

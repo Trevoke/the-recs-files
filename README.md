@@ -98,7 +98,8 @@ https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
 `~/.local/share/the-recs-files/binaries/`.
 
 Built so, they carry the Erlang of your machine, and need its libraries. For
-binaries that run on any x86-64 Linux with glibc 2.39 or later:
+binaries that run on any x86-64 Linux with glibc 2.39 or later and
+`libgcc_s.so.1`:
 
 1. `sh packaging/build-erlang.sh .erlang` builds Erlang/OTP 28.3 in the folder
    `.erlang`, which git ignores. It needs podman and the network, takes a minute
@@ -109,8 +110,8 @@ binaries that run on any x86-64 Linux with glibc 2.39 or later:
 3. `sh packaging/test-binary.sh FOLDER` runs both in a container of Ubuntu 24.04
    with no Erlang and no network, and says what it found.
 
-Relate, in the service's, also asks for `libgcc_s.so.1`, which Debian and Ubuntu
-install with glibc.
+It is Relate, in the service's, that needs `libgcc_s.so.1`, which Debian and
+Ubuntu install with glibc.
 
 `recs-service`, run in a git worktree of a system's repository, is that system's
 records service. It carries Relate, with its license and notices, which are in

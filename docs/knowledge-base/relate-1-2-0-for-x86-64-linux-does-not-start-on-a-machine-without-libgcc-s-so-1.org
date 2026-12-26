@@ -1,0 +1,26 @@
+#+TITLE: relate 1.2.0 for x86-64 Linux does not start on a machine without libgcc_s.so.1
+
+*What it establishes.* The =relate-linux-amd64= of Relate v1.2.0 asks the dynamic loader for libgcc_s.so.1, which is GCC's and not glibc's. On a machine that has glibc's libraries and not that one, the loader refuses to start it, and it ends 127.
+
+*From runs.* =R= names the binary, and =M= an empty folder, which bubblewrap makes the whole of the machine: it holds the binary, the loader, libc.so.6 and libm.so.6, and in the second run libgcc_s.so.1 as well.
+
+#+begin_src sh
+mkdir $M/lib64
+cp $R $M/relate
+cp -L /lib64/ld-linux-x86-64.so.2 /usr/lib/libc.so.6 /usr/lib/libm.so.6 $M/lib64
+run() { bwrap --unshare-all --clearenv --setenv RELATE_TELEMETRY 0 --setenv HOME / --setenv LD_LIBRARY_PATH /lib64 \
+  --bind $M / --proc /proc /relate --version; echo $?; }
+run
+cp -L /usr/lib/libgcc_s.so.1 $M/lib64
+run
+#+end_src
+
+#+begin_example
+/relate: error while loading shared libraries: libgcc_s.so.1: cannot open shared object file: No such file or directory
+127
+Relate v1.2.0
+License: Apache 2.0 (binary)
+0
+#+end_example
+
+*When and where.* Run on 2026-12-26, on Arch Linux x86-64 with glibc 2.44, libgcc 16.2.1 and bubblewrap 0.13.1.
