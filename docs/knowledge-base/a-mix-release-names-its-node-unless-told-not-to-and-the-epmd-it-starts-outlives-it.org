@@ -10,7 +10,7 @@ for dist in sname none; do
   RELEASE_DISTRIBUTION=$dist $P start >/dev/null 2>&1 & vm=$!; sleep 4
   echo "$dist, while it runs: $(pgrep -xc epmd) epmd"
   kill -TERM $vm; wait $vm 2>/dev/null; echo "$dist, exit $?, once it has ended: $(pgrep -xc epmd) epmd"
-  pkill -x epmd; sleep 1
+  $1/erts-*/bin/epmd -kill >/dev/null 2>&1; sleep 1
 done
 #+end_src
 

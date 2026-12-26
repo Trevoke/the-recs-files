@@ -53,4 +53,5 @@ ssl given: {:error, {:failed_connect, [{:to_address, {~c"127.0.0.1", 1}}, {:inet
 #+end_example
 
 With =[verify: :verify_peer, cacerts: []]=, a request to an =https= address
-still fails, with the TLS alert =bad_certificate=, as no certificate is trusted.
+still fails, as no certificate is trusted: with the TLS alert =unknown_ca=, or
+=bad_certificate= where the server's certificate is signed by itself.

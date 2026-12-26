@@ -1,6 +1,6 @@
 #+TITLE: The start command of a mix release loses a SIGTERM for longer than an expression that starts the application
 
-*What it establishes.* =bin/NAME start=, which =mix release= writes, boots the VM on a script that starts the application as part of the boot. A SIGTERM sent early in that start is lost: the application comes up and runs on until a second one. Where the VM boots without the application, on =start_clean=, and an expression then starts it, as =bin/NAME eval= does, a SIGTERM sent at the same moments ends it. The first moments of the boot lose it either way, as "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM" gives.
+*What it establishes.* =bin/NAME start=, which =mix release= writes, boots the VM on a script that starts the application as part of the boot. A SIGTERM sent early in that start does not end it. Either the application comes up and runs on until a second one, or, seen on a busier machine, the VM stays with the application often not up, and a second one does not end it either; SIGKILL does. Where the VM boots without the application, on =start_clean=, and an expression then starts it, as =bin/NAME eval= does, a SIGTERM sent at the same moments ended it in the runs below. The first moments of the boot lose it either way, as "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM" gives.
 
 *From runs.* =probe= was made with =mix new --sup probe= and =MIX_ENV=prod mix release=, with this application:
 
@@ -55,8 +55,18 @@ eval, SIGTERM after 1000 ms: ends with 0 after "started"; ends with 0 after "sta
 eval, SIGTERM after 1500 ms: ends with 0 after "started"; ends with 0 after "started"; ends with 0 after "started";
 #+end_example
 
-The same was seen of the records service, one run each, at d7c8f4a (=rework-material/drafts/binaries/study.org=, section 1): lost from 0.08 to 0.30 s by =start=, and at 0.08 s alone by =eval=.
+The same was seen of the records service, one run each, at d7c8f4a (=rework-material/drafts/binaries/study.org=, section 1): lost from 0.08 to 0.30 s by =start=, and at 0.08 s alone by =eval=, and later ones by =eval= too with the machine loaded.
 
-*Not established.* Why the first is longer. How long either lasts follows the machine and its load.
+At a load of 36 to 64 on 16 threads, the starts of =probe= still alive 10 s after a second SIGTERM:
 
-*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads).
+| way     | first SIGTERM after  | still alive | of those, never printed "started" |
+|---------+----------------------+-------------+-----------------------------------|
+| =start= | 120 and 150 ms       | 0 of 12     |                                   |
+| =start= | 180 ms               | 2 of 6      | not noted                         |
+| =start= | 210, 240 and 280 ms  | 18 of 18    | 15                                |
+| =start= | 320 ms               | 5 of 6      | 4                                 |
+| =eval=  | 120 to 320 ms        | 1 of 42     | 0: at 240 ms, "started" printed   |
+
+*Not established.* Why the first is longer. Why some starts outlive a second one. How long either lasts follows the machine and its load.
+
+*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads), but for the starts of the table, whose load is given with them.
