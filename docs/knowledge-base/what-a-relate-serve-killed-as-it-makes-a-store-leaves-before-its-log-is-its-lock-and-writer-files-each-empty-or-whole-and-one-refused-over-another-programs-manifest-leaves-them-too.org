@@ -1,0 +1,56 @@
+#+TITLE: What a relate serve killed as it makes a store leaves before its log is its lock and writer files, each empty or whole, and one refused over another program's manifest leaves them too
+
+*What it establishes.* A writing =relate serve= (Relate 1.2.0), killed with
+SIGKILL as it makes a store in a folder that is not there or is empty, leaves
+in it no more than =.cypherlite.lock=, =.cypherlite.writer= and =wal/=, which
+holds a lock file and a writer file of its own, until =wal/00000001.log= is
+there. A writer file is empty; a lock file is empty, or holds its one line
+whole; a log that nothing was written to is the 8 bytes =MDBWAL01=. So these
+files are known by their names and contents, and none holds anything a person
+or a store has written. In 660 runs the log was there within about a
+millisecond of the first file. Where the folder holds a =manifest.json= of
+another program, =relate serve= refuses to open it, and by then has written the
+same files beside it: a folder is not left as it was by asking =relate serve=
+whether it can be opened.
+
+*On the sources.* Runs on Linux on 2026-12-26 with =.relate/bin/relate=
+(v1.2.0), named by =R=, in a scratch folder with a HOME of its own and
+=RELATE_TELEMETRY=0=. =shape= gives each path under a folder with what the
+file holds.
+
+#+begin_src python
+for pre in (0, 1):              # the folder not there, then there and empty
+  for i in range(330):
+    shutil.rmtree("n", ignore_errors=True)
+    if pre: os.mkdir("n")
+    p = subprocess.Popen([R, "serve", "--database", "n", "--bolt", "0", "--mcp", "stdio", "--auth", "none"], stdin=PIPE, stdout=DEVNULL, stderr=DEVNULL)
+    while not (os.path.isdir("n") and (not pre or os.listdir("n"))): pass
+    time.sleep(0.00004 * i); p.kill(); p.wait()
+    seen[shape("n")] += 1
+#+end_src
+
+#+begin_example
+root and wal stand for the lines CYPHERLITE-LOCK-v1 root and CYPHERLITE-LOCK-v1 wal
+  2  .cypherlite.lock empty
+  2  .cypherlite.lock empty, wal/
+  9  .cypherlite.lock empty, wal/.cypherlite.lock empty
+  1  .cypherlite.lock root,  wal/.cypherlite.lock empty
+  1  .cypherlite.lock root,  wal/.cypherlite.lock wal, .cypherlite.writer empty
+ 10  .cypherlite.lock root,  wal/.cypherlite.lock wal, both .cypherlite.writer empty
+635  the same, and wal/00000001.log holding MDBWAL01
+#+end_example
+
+#+begin_src sh
+mkdir web; echo '{"name":"app","icons":[]}' >web/manifest.json
+sleep 2 | timeout 1 $R serve --database web --bolt 0 --mcp stdio --auth none
+find web -type f -printf '%P %s\n'
+#+end_src
+
+#+begin_example
+Error: Failed to open Relate: storage error: missing field `format_version` at line 1 column 25
+.cypherlite.writer 0
+wal/.cypherlite.writer 0
+wal/.cypherlite.lock 23
+.cypherlite.lock 0
+manifest.json 26
+#+end_example

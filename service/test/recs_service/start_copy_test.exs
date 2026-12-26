@@ -142,10 +142,10 @@ defmodule RecsService.StartCopyTest do
     store
   end
 
-  # UC-261 §1a, §1a1: Start the records service
+  # UC-265 §1a, §1a1: Start the records service
   # BR-256 §2: However the service ends, nothing it started still holds its records store
   # BR-270 §1: A start reads the copy only where the records store is missing
-  # UI-143 §4: The reply the service gives when a start fails
+  # UI-152 §4: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start ended by kill -KILL or kill -TERM as the copy is cloned or the clone is held leaves no records store and the copy, which the next start takes; on SIGTERM it ends 1 and says that it was stopped first, that line alone" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -167,7 +167,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-270 §2, §3, §4: A start reads the copy only where the records store is missing
-  # UC-261 §3, §4: Start the records service
+  # UC-265 §3, §4: Start the records service
   test "a records store that is there is started on as it is, and the copy is left as it was, whatever each holds" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, _} = ahead_of!(base)
@@ -201,8 +201,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-261 §3c, §3c1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3c, §3c1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a copy whose manifest.json cannot be read is refused with its path, where the records store is not there" do
     {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
     File.write!(Path.join(copy, "manifest.json"), "<<<")
@@ -216,10 +216,10 @@ defmodule RecsService.StartCopyTest do
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
 
-  # UC-261 §2, §2d1, §2e1, §3: Start the records service
-  # UI-143 §5, §7: The reply the service gives when a start fails
+  # UC-265 §2, §2d1, §2e1, §3: Start the records service
+  # UI-152 §5, §7: The reply the service gives when a start fails
   # IO-187 §host: The file that names the service's place
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start whose place is refused, or has no address, makes no records store of the copy" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -241,8 +241,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-261 §2f, §2f1, §3: Start the records service
-  # UI-143 §8, §9: The reply the service gives when a start fails
+  # UC-265 §2f, §2f1, §3: Start the records service
+  # UI-152 §8, §9: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start whose place is taken, or cannot be had, makes no records store of the copy, and what holds the place answers on" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -269,8 +269,8 @@ defmodule RecsService.StartCopyTest do
     stop_service(holder)
   end
 
-  # UC-261 §2, §2f, §2f1, §3: Start the records service
-  # UI-143 §9: The reply the service gives when a start fails
+  # UC-265 §2, §2f, §2f1, §3: Start the records service
+  # UI-152 §9: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start has its place before it reads the copy, and another start there is refused as taken meanwhile" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -299,7 +299,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-270: A start reads the copy only where the records store is missing
-  # UC-261 §3, §4: Start the records service
+  # UC-265 §3, §4: Start the records service
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "where the copy is the records store itself, by its path or a link, or there is no copy, relate is not asked to clone" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -320,8 +320,8 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(Map.put(script, "RECS_STORE", store), no_copy)) =~ id, "no copy gives the records store's rule"
   end
 
-  # UC-261 §3c, §3c1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3c, §3c1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a copy that relate clone cannot read, and says nothing of, is named with what relate clone ended with" do
     {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
     env = %{"RECS_STORE" => Path.join(beside!(), "store"), "RECS_RELATE_BIN" => relate_cloning("exit 1")}
@@ -329,7 +329,7 @@ defmodule RecsService.StartCopyTest do
     assert refused_line!(run_service(env, folder)) == @did_not_start <> copy <> ": relate clone ended with exit status 1"
   end
 
-  # UC-261 §3b, §3b1: Start the records service
+  # UC-265 §3b, §3b1: Start the records service
   # BR-272 §1: A first start with no copy makes an empty records store
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "a records store that is not there, named with a last /. or /./, is made empty where there is no copy, or the copy holds no record change" do
@@ -353,7 +353,7 @@ defmodule RecsService.StartCopyTest do
     assert File.dir?(Path.join(parent, "x/y")), "the records store is made under the folders that were not there"
   end
 
-  # UC-261 §3b, §3b1: Start the records service
+  # UC-265 §3b, §3b1: Start the records service
   # BR-272 §1: A first start with no copy makes an empty records store
   test "in a worktree with no copy, a records store that is not there is made empty" do
     {folder, _} = worktree!()
@@ -362,19 +362,18 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
   end
 
-  # UC-261 §3b, §3b1: Start the records service
-  # BR-272: A first start with no copy makes an empty records store
-  test "in a worktree with no copy, a folder that holds no records store, but a file a person put in it or a lock file alone, is started on as an empty records store, and the file stays" do
-    for file <- ["notes.txt", ".cypherlite.writer"] do
+  # UC-265 §3b, §3b1: Start the records service
+  # BR-273 §5: A start takes only a folder not there or empty
+  @tag timeout: 240_000
+  test "in a worktree with no copy, a folder that is empty or holds only what a start cut short left is started on as an empty records store" do
+    for {said, files} <- [{"nothing", []} | left_by_a_start()] do
       {folder, _} = worktree!()
-      store = make_folder!("recs-test-store")
-      File.write!(Path.join(store, file), "")
+      store = left!(files)
 
-      for said <- ["the first start", "the next"] do
+      for start <- ["the first start", "the next"] do
         started = run_service(%{"RECS_STORE" => store}, folder)
-        assert match?({:answering, _}, started), "#{said} answers, beside #{file}, and does not end with #{inspect(started)}"
-        assert answer(started) =~ ~r/\r\n\r\n\[\]\z/, "#{said} gives no rule, beside #{file}"
-        assert File.exists?(Path.join(store, file)), "#{file} is still there after #{said}"
+        assert match?({:answering, _}, started), "#{start} answers, on a folder that holds #{said}, and does not end with #{inspect(started)}"
+        assert answer(started) =~ ~r/\r\n\r\n\[\]\z/, "#{start} gives no rule, on a folder that holds #{said}"
       end
     end
   end
@@ -392,8 +391,8 @@ defmodule RecsService.StartCopyTest do
     refute File.exists?(Path.join(copy, "wal/.cypherlite.lock")), "the copy holds no write-ahead log lock file"
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store that is a file, or a folder no one may read, is refused with Relate's cause, beside a copy" do
     base = store_with!([Enum.at(@titles, 0)])
     parent = make_folder!("recs-test-store-parent")
@@ -414,7 +413,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-254 §1: RECS_STORE names another folder for the records store
-  # UC-261 §3, §4: Start the records service
+  # UC-265 §3, §4: Start the records service
   test "a records store named with a last /. or /./ is started as the folder it names, and nothing is made inside it" do
     base = store_with!([Enum.at(@titles, 0)])
 
@@ -431,8 +430,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-261 §3, §4: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3, §4: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a relate binary named by a path relative to the folder the service is started in is asked and run, and is said as given" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -461,8 +460,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store that is a link to a folder that is not there is refused with Relate's cause, not as one that is not there" do
     base = store_with!([Enum.at(@titles, 0)])
     ahead = store_as_copied!(base)
@@ -479,7 +478,7 @@ defmodule RecsService.StartCopyTest do
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
 
-  # UC-261 §3, §4: Start the records service
+  # UC-265 §3, §4: Start the records service
   test "an absolute relate binary spelled through a link and .. is run as the system follows it" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -509,8 +508,8 @@ defmodule RecsService.StartCopyTest do
            "the records store's rule is given"
   end
 
-  # UC-261 §3c, §3c1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3c, §3c1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a copy that cannot be written into is refused by the path of the lock file that cannot be written" do
     base = store_with!([Enum.at(@titles, 0)])
     {folder, copy} = worktree!(base)
@@ -521,8 +520,8 @@ defmodule RecsService.StartCopyTest do
              @did_not_start <> Path.join(copy, ".cypherlite.lock") <> ": permission denied"
   end
 
-  # UC-261 §3c, §3c1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3c, §3c1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a copy with no wal/ is refused by the path of the lock file that cannot be written, and no wal/ is made" do
     base = store_with!([Enum.at(@titles, 0)])
     {folder, copy} = worktree!(base)
@@ -535,8 +534,8 @@ defmodule RecsService.StartCopyTest do
     refute File.exists?(Path.join(copy, "wal")), "the copy has no wal/ still"
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store in a folder no one may write into is refused by the path of the folder, with a copy" do
     base = store_with!([Enum.at(@titles, 0)])
     closed = closed!(make_folder!("recs-test-closed"))
@@ -546,8 +545,8 @@ defmodule RecsService.StartCopyTest do
              @did_not_start <> Path.join(closed, "none") <> ": permission denied"
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store in a folder that is a file is refused by the path of the file, with a copy" do
     base = store_with!([Enum.at(@titles, 0)])
     file = Path.join(make_folder!("recs-test-file"), "file")
@@ -558,8 +557,8 @@ defmodule RecsService.StartCopyTest do
              @did_not_start <> file <> ": not a directory"
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a folder for the clone that cannot be made beside a records store that is not there is refused by the clone's path" do
     parent = closed!(beside!())
     store = Path.join(parent, "store")
@@ -581,8 +580,8 @@ defmodule RecsService.StartCopyTest do
         {"no-program", "relate binary cannot be run: ", true},
         {"no-interpreter", "relate binary cannot be run: ", true}
       ] do
-    # UC-261 §4a, §4a1: Start the records service
-    # UI-143: The reply the service gives when a start fails
+    # UC-265 §4a, §4a1: Start the records service
+    # UI-152: The reply the service gives when a start fails
     test "a relate binary #{name} is said as given, with nothing made beside the records store" do
       name = unquote(name)
       base = store_with!([Enum.at(@titles, 0)])
@@ -615,8 +614,8 @@ defmodule RecsService.StartCopyTest do
         {"no-program", "relate binary cannot be run: "},
         {"no-interpreter", "relate binary cannot be run: "}
       ] do
-    # UC-261 §4a, §4a1: Start the records service
-    # UI-143: The reply the service gives when a start fails
+    # UC-265 §4a, §4a1: Start the records service
+    # UI-152: The reply the service gives when a start fails
     test "a relate binary #{name} is said as given, with nothing made beside a records store that is there" do
       name = unquote(name)
       base = store_with!([Enum.at(@titles, 0)])
@@ -700,8 +699,8 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # BR-270: A start reads the copy only where the records store is missing
   test "a records store of data files no manifest.json names, with no manifest.json and no .relate/, is refused, as STORE/." do
@@ -710,8 +709,8 @@ defmodule RecsService.StartCopyTest do
     end)
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # BR-270: A start reads the copy only where the records store is missing
   test "a records store of data files no manifest.json names, and no write-ahead log, is refused, as a link to it" do
@@ -723,8 +722,8 @@ defmodule RecsService.StartCopyTest do
     end)
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # BR-270: A start reads the copy only where the records store is missing
   test "a records store of data files whose manifest.json, written after, names none, is refused" do
@@ -735,8 +734,8 @@ defmodule RecsService.StartCopyTest do
     end)
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store whose manifest.json holds <<< is refused with Relate's line" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -775,7 +774,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-256 §2: However the service ends, nothing it started still holds its records store
-  # UC-261 §4: Start the records service
+  # UC-265 §4: Start the records service
   test "a first start cut short, with a data file no manifest.json names, is there, and started on as an empty records store, whatever the copy holds" do
     store = cut_short_store!()
     {folder, _} = worktree!(store_with!([Enum.at(@titles, 0)]))
@@ -783,8 +782,8 @@ defmodule RecsService.StartCopyTest do
     assert answer(run_service(%{"RECS_STORE" => store}, folder)) =~ ~r/\r\n\r\n\[\]\z/, "no rule is given"
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a records store whose manifest.json holds <<< is refused with Relate's line at the first start of a relate that never ran" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -797,8 +796,8 @@ defmodule RecsService.StartCopyTest do
     assert refused_lines(run_service(env, folder)) == [@did_not_start <> store <> ": storage error: expected value at line 1 column 1"]
   end
 
-  # UC-261 §4a, §4a1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   test "a refusal whose cause holds the path of the records store says it once" do
     base = store_with!([Enum.at(@titles, 0)])
     store = store_as_copied!(base)
@@ -813,7 +812,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-270 §1: A start reads the copy only where the records store is missing
-  # UC-261 §3a, §3a1: Start the records service
+  # UC-265 §3a, §3a1: Start the records service
   # BR-272 §2: A first start with no copy makes an empty records store
   # BR-254 §1: RECS_STORE names another folder for the records store
   test "a copy is taken for a records store not there, however it is named, and for an empty one of mode 0750, and nothing else is made" do
@@ -892,8 +891,8 @@ defmodule RecsService.StartCopyTest do
     assert Enum.sort(File.ls!(disk)) == ["none", "real", "second"], "nothing named .copy- is beside the link or the folder"
   end
 
-  # UC-261 §3c, §3c1: Start the records service
-  # UI-143: The reply the service gives when a start fails
+  # UC-265 §3c, §3c1: Start the records service
+  # UI-152: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # BR-272 §2: A first start with no copy makes an empty records store
   test "a copy that cannot be taken is refused, for a records store not there and an empty one, which are as they were" do
@@ -1015,7 +1014,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-270 §1: A start reads the copy only where the records store is missing
-  # UC-261 §3a, §3a1: Start the records service
+  # UC-265 §3a, §3a1: Start the records service
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   test "a copy is taken for a records store that is a link to a folder whose name holds ü, by a VM whose file names are latin1" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -1032,42 +1031,211 @@ defmodule RecsService.StartCopyTest do
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
 
-  # BR-271 §1, §2: The records store's folder is the service's own, and is replaced whole
-  test "a copy takes the place of a folder that holds only a file whose name is not UTF-8" do
-    base = store_with!([Enum.at(@titles, 0)])
-    {folder, _} = worktree!(base)
-    store = Path.join(beside!(), "store")
-    File.mkdir_p!(store)
-    {_, 0} = System.cmd("sh", ["-c", ~S|touch "$1/$(printf 'bad\377')"|, "sh", store])
+  defp sh!(script, args), do: {_, 0} = System.cmd("sh", ["-ec", script, "sh" | args], stderr_to_stdout: true)
 
-    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the start is not refused for the file, and the copy's rule is given")
-    assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
+  @everything_in """
+  cd "$1"
+  find . -printf '%y %m %n %i %l %p\\0' | LC_ALL=C sort -z | od -An -c
+  find . -type f -exec sha256sum {} + | LC_ALL=C sort
+  """
+
+  defp everything_in(folder) do
+    {said, 0} = System.cmd("sh", ["-ec", @everything_in, "sh", folder], stderr_to_stdout: true)
+    said
   end
 
-  # BR-271 §1, §2, §4: The records store's folder is the service's own, and is replaced whole
-  # UC-261 §3a, §3a1: Start the records service
-  test "a file a person put in a folder that holds no records store goes with it where the copy takes its place, and one beside the folder stays" do
+  defp other_files_line(given), do: @did_not_start <> given <> " holds other files and no records store; to name another folder, set RECS_STORE to it"
+
+  @notes_what_it_is_asked """
+  #!/bin/sh
+  echo "$@" >>"$0.asked"
+  exit 1
+  """
+
+  defp relate_that_is_never_asked! do
+    script = Path.join(make_folder!("recs-test-never-asked"), "relate")
+    File.write!(script, @notes_what_it_is_asked)
+    File.chmod!(script, 0o755)
+    script
+  end
+
+  defp refused_as_it_was!(kinds, from) do
+    for {said, prepare} <- kinds do
+      parent = beside!()
+      store = Path.join(parent, "store")
+      File.mkdir_p!(store)
+      File.write!(Path.join(parent, "notes.txt"), "a note beside")
+      prepare.(store)
+      before = everything_in(parent)
+      {folder, copy} = worktree!(from)
+      copy_before = bytes(copy)
+      relate = relate_that_is_never_asked!()
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => relate}, folder)) == other_files_line(store),
+             "the start is refused for #{said}"
+
+      assert everything_in(parent) == before, "the folder, and what is beside it, is as it was, for #{said}"
+      assert bytes(copy) == copy_before, "the copy is as it was, for #{said}"
+      refute File.exists?(relate <> ".asked"), "relate is not run, for #{said}"
+    end
+  end
+
+  defp files_of_a_person do
+    [
+      {"a file", &File.write!(Path.join(&1, "notes.txt"), "a note")},
+      {"a hidden file alone", &File.write!(Path.join(&1, ".notes"), "")},
+      {"a file whose name is not UTF-8", &sh!(~S|touch "$1/$(printf 'bad\377')"|, [&1])},
+      {"an empty folder", &File.mkdir_p!(Path.join(&1, "papers"))},
+      {"a link to a file", &File.ln_s!("../notes.txt", Path.join(&1, "notes"))},
+      {"a link to nothing", &File.ln_s!("none", Path.join(&1, "notes"))}
+    ]
+  end
+
+  defp files_like_relates do
+    [
+      {"a file beside what a start cut short left", fn store -> sh!(~S|mkdir "$1/wal"; touch "$1/.cypherlite.lock" "$1/wal/.cypherlite.lock" "$1/notes.txt"|, [store]) end},
+      {"a lock file with words of a person's", &File.write!(Path.join(&1, ".cypherlite.lock"), "keep")},
+      {"a writer file with words of a person's", &File.write!(Path.join(&1, ".cypherlite.writer"), "keep")},
+      {"a lock file that is a link", &File.ln_s!("../notes.txt", Path.join(&1, ".cypherlite.lock"))},
+      {"a wal/ that is a link to an empty folder", fn store -> sh!(~S|mkdir "$1/../elsewhere"; ln -s ../elsewhere "$1/wal"|, [store]) end},
+      {"a wal/ with a log of a person's", fn store -> sh!(~S|mkdir "$1/wal"; echo 'Monday: rain' >"$1/wal/00000001.log"|, [store]) end},
+      {"a nodes/ with a file of a person's", fn store -> sh!(~S|mkdir "$1/nodes"; echo 'a note' >"$1/nodes/notes.txt"|, [store]) end},
+      {"a manifest.json of another program", &File.write!(Path.join(&1, "manifest.json"), ~S|{"name": "app", "icons": []}|)}
+    ]
+  end
+
+  # BR-273 §1, §7: A start takes only a folder not there or empty
+  # UC-265 §3d, §3d1: Start the records service
+  # UI-152 §13: The reply the service gives when a start fails
+  for {copy, from} <- [{"a copy", quote(do: store_with!([Enum.at(@titles, 0)]))}, {"no copy", nil}] do
+    @tag timeout: 240_000
+    test "a folder that holds no records store but a person's files is refused, with #{copy}, and is as it was" do
+      refused_as_it_was!(files_of_a_person(), unquote(from))
+    end
+
+    @tag timeout: 240_000
+    test "a folder whose files are named like Relate's and are not a start's is refused, with #{copy}, and is as it was" do
+      refused_as_it_was!(files_like_relates(), unquote(from))
+    end
+  end
+
+  # BR-273 §2: A start takes only a folder not there or empty
+  test "the folder one level above another system's records store is refused, with a copy and with none, and that records store is as it was" do
     base = store_with!([Enum.at(@titles, 0)])
-    store = Path.join(beside!(), "store")
+    museum = store_with!([Enum.at(@titles, 1)])
+
+    for from <- [base, nil], do: refused_as_it_was!([{"another system's records store", &File.cp_r!(museum, Path.join(&1, "museum"))}], from)
+  end
+
+  # BR-273 §3: A start takes only a folder not there or empty
+  test "the system's own repository, and the folder its copy is in, are refused, and the repository is as it was" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for from <- [base, nil], within <- [".", "records"] do
+      {folder, copy} = worktree!(from)
+      repository = Path.dirname(folder)
+      File.mkdir_p!(Path.dirname(copy))
+      if from == nil, do: File.write!(Path.join(repository, "records/notes.txt"), "a note")
+      File.write!(Path.join(repository, ".git/HEAD"), "ref: refs/heads/main\n")
+      before = everything_in(repository)
+      store = Path.join(repository, within)
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) == other_files_line(store), "the start is refused for #{within}"
+      assert everything_in(repository) == before, "the repository is as it was, for #{within}"
+      assert File.ls!(Path.dirname(repository)) |> Enum.filter(&(&1 =~ ".copy-")) == [], "no clone is left beside the repository, for #{within}"
+    end
+  end
+
+  # BR-273: A start takes only a folder not there or empty
+  # docs/knowledge-base/a-read-only-open-writes-nothing-and-tells-another-relate-database-from-an-empty-records-store-and-data-files-with-no-manifest-read-as-empty.org: A read-only open writes nothing and tells another Relate database from an empty records store, and data files with no manifest read as empty
+  test "a folder that holds another Relate database is refused, with a copy and with none, and is as it was" do
+    base = store_with!([Enum.at(@titles, 0)])
+    parent = beside!()
+    other = Path.join(parent, "store")
+    {_, 0} = System.cmd(RecsService.Config.relate_bin(), ["-d", other, "--json", "UNWIND range(1, 5) AS n CREATE (:Painting {n: n})"], stderr_to_stdout: true)
+
+    for from <- [base, nil] do
+      before = everything_in(parent)
+      {folder, _} = worktree!(from)
+
+      assert refused_line!(run_service(%{"RECS_STORE" => other}, folder)) == other_files_line(other)
+      assert everything_in(parent) == before, "the other Relate database is as it was"
+    end
+  end
+
+  # UC-265 §4a, §4a1: Start the records service
+  # UI-152: The reply the service gives when a start fails
+  test "a folder in the folder that no one may read is named, and the start is refused, with a copy and with none" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for from <- [base, nil] do
+      store = Path.join(beside!(), "store")
+      wal = Path.join(store, "wal")
+      File.mkdir_p!(wal)
+      File.chmod!(wal, 0o000)
+      on_exit(fn -> File.chmod!(wal, 0o755) end)
+      {folder, _} = worktree!(from)
+
+      assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) == @did_not_start <> wal <> ": permission denied"
+      assert File.ls!(store) == ["wal"], "the folder holds what it held"
+      assert File.ls!(Path.dirname(store)) == ["store"], "nothing is beside the folder"
+    end
+  end
+
+  # UI-152 §12: The reply the service gives when a start fails
+  # BR-254 §4: RECS_STORE names another folder for the records store
+  test "where the committed file names the folder that holds other files, the start says to move them" do
+    {folder, _} = worktree!(store_with!([Enum.at(@titles, 0)]))
+    docs = Path.join(Path.dirname(folder), "docs")
+    File.mkdir_p!(docs)
+    File.write!(Path.join(docs, "records-store.name"), "lending-library-7k3m9x2q\n")
+    home = make_folder!("recs-test-home")
+    store = Path.join(home, ".local/share/the-recs-files/stores/lending-library-7k3m9x2q")
     File.mkdir_p!(store)
-    File.chmod!(store, 0o750)
-    inside = Path.join(store, "notes.txt")
-    beside = Path.join(Path.dirname(store), "notes.txt")
-    for file <- [inside, beside], do: File.write!(file, "a note")
-    {folder, copy} = worktree!(base)
+    File.write!(Path.join(store, "notes.txt"), "a note")
+
+    for value <- [nil, ""] do
+      env = %{"HOME" => home, "XDG_CONFIG_HOME" => Path.join(home, "config"), "RECS_STORE" => value}
+
+      assert refused_line!(run_service(env, folder)) ==
+               @did_not_start <> store <> " holds other files and no records store; to start in it, move them to another folder"
+
+      assert File.ls!(store) == ["notes.txt"], "the folder holds the file alone"
+    end
+  end
+
+  # BR-273 §1: A start takes only a folder not there or empty
+  test "a file a person puts in the folder as the copy is cloned stays, and the start is refused" do
+    {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
+    store = Path.join(beside!(), "store")
+    script = relate_cloning("#{RecsService.Config.relate_bin()} \"$@\"\nstatus=$?\nmkdir #{store}; echo 'a note' >#{store}/notes.txt\nexit $status")
     copy_before = snapshot(copy)
 
-    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the start is not refused for the file, and the copy's rule is given")
+    assert refused_line!(run_service(%{"RECS_STORE" => store, "RECS_RELATE_BIN" => script}, folder)) == other_files_line(store)
 
-    refute File.exists?(inside), "the file in the folder is gone with it"
-    assert File.read(beside) == {:ok, "a note"}, "the file beside the folder is as it was"
-    assert Enum.sort(File.ls!(Path.dirname(store))) == ["notes.txt", "store"], "nothing else is left beside the records store"
-    assert mode_of(store) == 0o750, "the folder has the mode it had"
+    assert File.read(Path.join(store, "notes.txt")) == {:ok, "a note\n"}, "the file is as it was"
+    assert File.ls!(store) == ["notes.txt"], "the folder holds the file alone"
+    assert File.ls!(Path.dirname(store)) == ["store"], "nothing is left beside the folder"
     assert snapshot(copy) == copy_before, "the copy is as it was"
   end
 
-  # BR-271 §3: The records store's folder is the service's own, and is replaced whole
-  # UC-261 §3, §4: Start the records service
+  # BR-273 §4: A start takes only a folder not there or empty
+  test "a file beside an empty folder stays as the copy takes that folder" do
+    base = store_with!([Enum.at(@titles, 0)])
+    store = Path.join(beside!(), "store")
+    File.mkdir_p!(store)
+    beside = Path.join(Path.dirname(store), "notes.txt")
+    File.write!(beside, "a note")
+    {folder, _} = worktree!(base)
+
+    answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the copy's rule is given")
+
+    assert File.read(beside) == {:ok, "a note"}, "the file beside the folder is as it was"
+    assert Enum.sort(File.ls!(Path.dirname(store))) == ["notes.txt", "store"], "nothing else is left beside the records store"
+  end
+
+  # BR-273 §6: A start takes only a folder not there or empty
+  # UC-265 §3, §4: Start the records service
   test "a file a person put in the folder of a records store stays, whatever the copy holds" do
     base = store_with!([Enum.at(@titles, 0)])
     {ahead, _} = ahead_of!(base)
@@ -1081,19 +1249,74 @@ defmodule RecsService.StartCopyTest do
     assert File.read(inside) == {:ok, "a note"}, "the file in the folder is as it was"
   end
 
+  # docs/knowledge-base/what-a-relate-serve-killed-as-it-makes-a-store-leaves-before-its-log-is-its-lock-and-writer-files-each-empty-or-whole-and-one-refused-over-another-programs-manifest-leaves-them-too.org: What a relate serve killed as it makes a store leaves before its log is its lock and writer files, each empty or whole, and one refused over another program's manifest leaves them too
+  defp left_by_a_start do
+    {root, wal} = {{".cypherlite.lock", "CYPHERLITE-LOCK-v1 root\n"}, {"wal/.cypherlite.lock", "CYPHERLITE-LOCK-v1 wal\n"}}
+    writers = [{".cypherlite.writer", ""}, {"wal/.cypherlite.writer", ""}]
+
+    [
+      {"an empty lock file", [{".cypherlite.lock", ""}]},
+      {"an empty lock file and an empty wal/", [{".cypherlite.lock", ""}, "wal"]},
+      {"two empty lock files", [{".cypherlite.lock", ""}, {"wal/.cypherlite.lock", ""}]},
+      {"one lock file written", [root, {"wal/.cypherlite.lock", ""}]},
+      {"each lock and writer file", [root, wal | writers]},
+      {"each lock and writer file and a log cut short", [root, wal, {"wal/00000001.log", "MDB"} | writers]},
+      {"each lock and writer file and empty folders", [root, wal, "nodes", "relationships" | writers]}
+    ]
+  end
+
+  defp left!(files) do
+    store = Path.join(beside!(), "store")
+    File.mkdir_p!(store)
+
+    for file <- files do
+      case file do
+        {name, contents} ->
+          File.mkdir_p!(Path.dirname(Path.join(store, name)))
+          File.write!(Path.join(store, name), contents)
+
+        folder ->
+          File.mkdir_p!(Path.join(store, folder))
+      end
+    end
+
+    store
+  end
+
+  # BR-273 §5: A start takes only a folder not there or empty
   # BR-270 §1: A start reads the copy only where the records store is missing
-  # docs/knowledge-base/a-relate-killed-as-it-first-writes-a-store-can-leave-a-data-file-no-manifest-names-whose-log-holds-all-or-a-folder-no-writer-opens.org: A relate killed as it first writes a store can leave a data file no manifest names, whose log holds all, or a folder no writer opens
-  test "a folder that holds lock files and folders alone holds no records store, and the copy takes its place" do
+  @tag timeout: 240_000
+  test "a folder that holds only what a start cut short left is taken for the copy" do
     base = store_with!([Enum.at(@titles, 0)])
 
-    for {said, files} <- [{"a lock file", [".cypherlite.lock"]}, {"each lock and writer file", @held_files}] do
-      store = Path.join(beside!(), "store")
-      for folder <- ["nodes", "relationships", "wal"], do: File.mkdir_p!(Path.join(store, folder))
-      for file <- files, do: File.cp!(Path.join(base, file), Path.join(store, file))
+    for {said, files} <- left_by_a_start() do
+      store = left!(files)
       {folder, _} = worktree!(base)
 
       answers!(run_service(%{"RECS_STORE" => store}, folder), rule_id(base), "the copy's rule is given for #{said}")
       assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself, #{said}"
+    end
+  end
+
+  # BR-273 §5: A start takes only a folder not there or empty
+  # BR-270 §1: A start reads the copy only where the records store is missing
+  # ADR-206 §Decision: Run relate serve as the one writer of the records store
+  test "of two starts at once on a folder a start cut short left, with a copy and with none, one answers and the other is refused, and one records store is there" do
+    base = store_with!([Enum.at(@titles, 0)])
+
+    for from <- [base, nil] do
+      {folder, _} = worktree!(from)
+      {_, files} = List.keyfind(left_by_a_start(), "each lock and writer file", 0)
+      store = left!(files)
+      begun = for _ <- 1..2, do: begin_service(%{"RECS_STORE" => store}, folder)
+      started = Enum.map(begun, &await_started/1)
+      on_exit(fn -> for {:answering, _} = one <- started, do: stop_service(one) end)
+
+      assert [{:answering, %{http_port: port}}] = Enum.filter(started, &match?({:answering, _}, &1)), "one of the two answers"
+      assert [other] = Enum.reject(started, &match?({:answering, _}, &1))
+      assert refused_line!(other) =~ ~r/#{@did_not_start}storage (locked: |error: ambiguous legacy storage role)/, "the other is refused as Relate refuses a second writer"
+      if from, do: assert(http_get(port, "/projections/BR") =~ rule_id(base), "the one that answers gives the copy's rule")
+      assert File.ls!(Path.dirname(store)) == ["store"], "the records store is alone beside itself"
     end
   end
 
@@ -1134,7 +1357,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-270 §2: A start reads the copy only where the records store is missing
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   test "a records store that is a link to a folder whose name is not UTF-8 is started on as it is, and where the folder is empty the start is refused with the link's path" do
     base = store_with!([Enum.at(@titles, 0)])
@@ -1154,7 +1377,7 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   test "what relate clone says is said by its first line that is not blank" do
     base = store_with!([Enum.at(@titles, 0)])
     {folder, copy} = worktree!(base)
@@ -1180,7 +1403,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   # BR-267 §1, §3: The service has Relate report no usage metrics
-  # UC-261 §3a1, §4: Start the records service
+  # UC-265 §3a1, §4: Start the records service
   test "each relate the service runs reports no usage metrics where the record keeper has turned them on, and leaves their setting as it is" do
     base = store_with!([Enum.at(@titles, 0)])
     store = Path.join(beside!(), "store")
