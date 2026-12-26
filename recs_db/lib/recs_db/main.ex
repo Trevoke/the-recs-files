@@ -1,4 +1,14 @@
 defmodule RecsDb.Main do
+  # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+  def binary do
+    {:ok, _} = Application.ensure_all_started(:recs_db)
+    Kernel.CLI.run(fn _ -> :init.get_plain_arguments() |> Enum.map(&bytes/1) |> main() end)
+  end
+
+  # docs/knowledge-base/init-get-plain-arguments-gives-an-argument-that-is-not-utf-8-as-a-tuple-where-the-vm-reads-names-as-utf-8-and-elixirs-command-line-ends-on-it.org: init:get_plain_arguments gives an argument that is not UTF-8 as a tuple where the VM reads names as UTF-8, and Elixir's command line ends on it
+  defp bytes({_, read, rest}), do: List.to_string(read) <> rest
+  defp bytes(argument), do: List.to_string(argument)
+
   # UI-146: The reply recs-db gives when the service cannot be reached or fails
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db

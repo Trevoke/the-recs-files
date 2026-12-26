@@ -8,6 +8,7 @@ defmodule RecsService.MixProject do
       elixir: "~> 1.19",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
+      releases: [recs_service: [include_executables_for: []]],
       deps: deps()
     ]
   end

@@ -13,7 +13,7 @@ defmodule RecsService.Copy do
 
   def child_spec(opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
 
-  # UC-242 §3, §3a, §3b, §3c, §3d, §3e: Start the records service
+  # UC-251 §3, §3a, §3b, §3c, §3d, §3e: Start the records service
   # BR-249: Starting the records service loses no record change
   def start_link(opts) do
     compare(Keyword.fetch!(opts, :store), Keyword.fetch!(opts, :copy))
@@ -196,7 +196,7 @@ defmodule RecsService.Copy do
   defp read_only_clock(folder) do
     args = ["-d", folder, "--read-only", "--json", "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last"]
 
-    case System.cmd(Config.relate_bin(), args, stderr_to_stdout: true) do
+    case RelateProcess.run(Config.relate_bin(), args) do
       {output, 0} ->
         case Regex.run(~r/"last":"([^"]+)"/, output) do
           [_, version] -> {:version, version}
@@ -208,7 +208,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-242 §4: Start the records service
+  # UC-251 §4: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   defp remove_left_over(store), do: Enum.each(beside(store, ".copy-"), &File.rm_rf/1)
 
@@ -229,7 +229,7 @@ defmodule RecsService.Copy do
       clock = read_only_clock(copy)
 
       # ADR-203 §Decision: Copy the records store with relate clone while the service runs
-      {output, status} = System.cmd(Config.relate_bin(), ["clone", copy, clone], stderr_to_stdout: true)
+      {output, status} = RelateProcess.run(Config.relate_bin(), ["clone", copy, clone])
       if status != 0, do: raise(clone_failed(copy, output, status))
       refuse_unnamed_files!(copy)
 
@@ -260,7 +260,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-242 §3, §3a, §3b, §3c, §3d: Start the records service
+  # UC-251 §3, §3a, §3b, §3c, §3d: Start the records service
   # BR-249: Starting the records service loses no record change
   defp outcome(nil, cloned, _store, copy, clock) do
     version = version_of_copy(copy, clock)
@@ -312,7 +312,7 @@ defmodule RecsService.Copy do
   defp take(outcome, _held, _clone, _store, _rounds), do: outcome
 
   # BR-249 §5: Starting the records service loses no record change
-  # UC-242 §3b, §3b1: Start the records service
+  # UC-251 §3b, §3b1: Start the records service
   # docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
   # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
   defp put_first(clone, place, store, rounds) do
@@ -328,7 +328,7 @@ defmodule RecsService.Copy do
 
   # BR-249 §1: Starting the records service loses no record change
   # BR-257: The records store's folder is the service's own, and is replaced whole
-  # UC-242 §3b1: Start the records service
+  # UC-251 §3b1: Start the records service
   # ADR-206 §Decision: Run relate serve as the one writer of the records store
   # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
   defp replace(clone, place, store, rounds) do

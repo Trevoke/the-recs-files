@@ -80,12 +80,29 @@ neither, where each holds a record change the other lacks.
   rules as Cypher files in `service/priv/rules/`, and serves HTTP at its place,
   the usual one being `http://127.0.0.1:4790`.
 - `recs_db/` is the `recs-db` client. Run `./recs-db` from `recs_db/`; with
-  no arguments it prints its usage. It asks at the service's place: the one
-  `docs/records-service.place` holds in the git worktree it is run in, or, where
-  there is no such file, the usual one. `--service` names another for one call,
-  as in `./recs-db --service http://127.0.0.1:4900 proposals`, and the file is
-  then not read. `recs-db` does not read `RECS_PLACE`: where the service was
+  no arguments it prints its usage. `mix escript.build`, run in `recs_db/`,
+  makes the `./recs-db` that AGENTS.md runs. It asks at the service's place:
+  the one `docs/records-service.place` holds in the git worktree it is run in,
+  or, where there is no such file, the usual one. `--service` names another for
+  one call, as in `./recs-db --service http://127.0.0.1:4900 proposals`, and the
+  file is then not read. `recs-db` does not read `RECS_PLACE`: where the service was
   started with it, give each call `--service`.
+
+`sh packaging/build-binary.sh FOLDER` puts in FOLDER the two binaries for x86-64
+Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
+Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
+the libraries `mix deps.get` puts in `service/deps`, and Relate 1.2.0,
+`relate-linux-amd64` of the v1.2.0 release at
+https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
+`RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
+`~/.local/share/the-recs-files/binaries/`. For now they need the libraries of the
+machine they were built on.
+
+`recs-service`, run in a git worktree of a system's repository, is that system's
+records service. It carries Relate, with its license and notices, which are in
+`packaging/relate/`, and each start puts Relate at
+`~/.local/share/the-recs-files/bin/relate`, for `relate clone`. A SIGTERM or
+Ctrl-C stops it.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`

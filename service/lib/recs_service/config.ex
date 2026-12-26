@@ -1,5 +1,5 @@
 defmodule RecsService.Config do
-  # UC-242 §3, §4: Start the records service
+  # UC-251 §3, §4: Start the records service
   def relate_bin do
     case relate_bin_as_given() do
       "" -> ""
@@ -62,7 +62,7 @@ defmodule RecsService.Config do
     end
   end
 
-  # UC-242 §1, §3a: Start the records service
+  # UC-251 §1, §3a: Start the records service
   def copy do
     case worktree(File.cwd!()) do
       nil ->

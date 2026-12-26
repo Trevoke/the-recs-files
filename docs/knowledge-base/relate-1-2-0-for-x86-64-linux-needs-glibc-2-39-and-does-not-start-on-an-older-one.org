@@ -1,0 +1,37 @@
+#+TITLE: relate 1.2.0 for x86-64 Linux needs glibc 2.39, and does not start on an older one
+
+*What it establishes.* The =relate-linux-amd64= of Relate v1.2.0 asks the dynamic loader for version GLIBC_2.39 of libc.so.6. The loader refuses to start it with an older glibc. It also needs libgcc_s.so.1.
+
+*From the binary.* The two functions of GLIBC_2.39 are weak symbols, which a program can do without; the version itself is not marked weak, so the loader still asks for it.
+
+#+begin_src sh
+objdump -T $R | grep -F GLIBC_2.39
+readelf -V $R | grep -E 'Name: GLIBC_2.3[89]'
+#+end_src
+
+#+begin_example
+0000000000000000  w   DF *UND*	0000000000000000 (GLIBC_2.39) pidfd_spawnp
+0000000000000000  w   DF *UND*	0000000000000000 (GLIBC_2.39) pidfd_getpid
+  0x0170:   Name: GLIBC_2.39  Flags: none  Version: 23
+  0x0220:   Name: GLIBC_2.38  Flags: none  Version: 32
+#+end_example
+
+*From runs.* =R= names the binary. The glibc of Debian 12 (libc6 2.36-9+deb12u14) and of Debian 13 (2.41-12+deb13u6) were each unpacked from their package into a folder, =2.36= and =2.41=, with this machine's libgcc_s.so.1 in =gcc=. glibc 2.39 itself was not run.
+
+#+begin_src sh
+for v in 2.36 2.41; do
+  l=$(dirname $(find $v -name libc.so.6)); echo "== $v"
+  $l/ld-linux-x86-64.so.2 --library-path $l:gcc $R --version 2>&1 | sed "s|$R|relate|g; s|$l/||"
+done
+#+end_src
+
+#+begin_example
+== 2.36
+relate: libc.so.6: version `GLIBC_2.39' not found (required by relate)
+relate: libm.so.6: version `GLIBC_2.38' not found (required by relate)
+== 2.41
+Relate v1.2.0
+License: Apache 2.0 (binary)
+#+end_example
+
+*When and where.* Run on 2026-12-25, on Linux x86-64 with glibc 2.44, Erlang/OTP 28.3 and Elixir 1.19.5, on a machine busy with other work (load 18 to 32 on 16 threads).

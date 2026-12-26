@@ -1,0 +1,47 @@
+#+TITLE: boltx 0.0.6's Packer.Any holds a number Elixir draws as it compiles, so its bytes differ from one compile to the next unless the VM has one scheduler
+
+*What it establishes.* =Elixir.Boltx.PackStream.Packer.Any.beam=, which boltx 0.0.6's =lib/boltx/pack_stream/packer.ex= compiles to, is other bytes from one compile to the next of the same source, and the same bytes at each compile where the VM has one scheduler, as =ERL_FLAGS='+S 1:1'= gives it. The module's =deriving/3= holds a quoted =@protocol.Map.pack()=, and the =:counter= of that alias is a number Elixir draws as it compiles. The same is so of any quote of an alias that begins with =@protocol= in a protocol's implementation.
+
+*From runs.* The number, in a module of its own, =q.ex=:
+
+#+begin_src elixir
+defprotocol P do
+  def quoted(term)
+end
+
+defimpl P, for: Any do
+  def quoted(_), do: quote(do: @protocol.Map)
+end
+#+end_src
+
+#+begin_src sh
+for flags in '' '+S 1:1'; do
+  echo "ERL_FLAGS='$flags': $(for run in 1 2 3 4 5 6 7 8 9 10 11 12; do rm -rf out; mkdir out; ERL_FLAGS=$flags elixirc -o out q.ex; sha256sum <out/Elixir.P.Any.beam; done | sort -u | wc -l) different files in 12 compiles"
+done
+for run in 1 2 3; do elixirc --ignore-module-conflict -o out q.ex; elixir -pa out -e 'IO.inspect(elem(P.Any.quoted(nil), 1))'; done
+#+end_src
+
+#+begin_example
+ERL_FLAGS='': 11 different files in 12 compiles
+ERL_FLAGS='+S 1:1': 1 different files in 12 compiles
+[counter: -576460752303420730]
+[counter: -576460752303420731]
+[counter: -576460752303420731]
+#+end_example
+
+boltx itself, given the folder of its =lib/boltx=:
+
+#+begin_src sh
+for flags in '' '+S 1:1'; do
+  echo "ERL_FLAGS='$flags': $(for run in 1 2 3 4 5 6 7 8 9 10 11 12; do rm -rf out; mkdir out; ERL_FLAGS=$flags elixirc --ignore-module-conflict -o out $1/types.ex $1/pack_stream/markers.ex $1/pack_stream/packer.ex >/dev/null 2>&1; sha256sum <out/Elixir.Boltx.PackStream.Packer.Any.beam; done | sort -u | wc -l) different files in 12 compiles"
+done
+#+end_src
+
+#+begin_example
+ERL_FLAGS='': 12 different files in 12 compiles
+ERL_FLAGS='+S 1:1': 1 different files in 12 compiles
+#+end_example
+
+Two of the files that differ, their forms read from the debug information with =:beam_lib=, differ in that one number: =counter: -576460752303417401= in one, =counter: -576460752303420541= in the other.
+
+*When and where.* Run on 2026-12-26, on Linux x86-64 with Erlang/OTP 28.3, Elixir 1.19.5 and 16 threads.

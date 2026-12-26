@@ -1,0 +1,42 @@
+#!/bin/sh
+# ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+# IO-193 §program, §platform: The files of a release of the recs files
+set -eu
+[ $# = 1 ] || { echo "usage: sh packaging/build-binary.sh FOLDER" >&2; exit 2; }
+[ "$(uname -sm)" = "Linux x86_64" ] || { echo "$0: builds for linux-amd64 alone, on x86-64 Linux" >&2; exit 1; }
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$1"
+folder=$(cd "$1" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# ADR-209 §Decision, §Consequences: Carry Relate inside the service's binary
+carry_relate() {
+  mkdir "$1"
+  cp "${RECS_RELATE_BIN:-$here/../.relate/bin/relate}" "$1/relate-linux-amd64"
+  (cd "$1" && sha256sum --check --quiet --ignore-missing "$here/relate/SHA256SUMS") >&2
+  mv "$1/relate-linux-amd64" "$1/relate"
+  chmod 755 "$1/relate"
+  cp "$here/relate/LICENSE" "$here/relate/THIRDPARTY-NOTICES.md" "$1/"
+}
+
+build() {
+  program=$1 source=$here/../$2 made=$work/$1
+  # docs/knowledge-base/boltx-0-0-6s-packer-any-holds-a-number-elixir-draws-as-it-compiles-so-its-bytes-differ-from-one-compile-to-the-next-unless-the-vm-has-one-scheduler.org: boltx 0.0.6's Packer.Any holds a number Elixir draws as it compiles, so its bytes differ from one compile to the next unless the VM has one scheduler
+  (cd "$source" && MIX_ENV=prod MIX_BUILD_PATH="$made/build" ERL_FLAGS='+S 1:1' mix release --quiet --path "$made/release")
+  rm "$made/release/releases/COOKIE"
+  read -r erts version <"$made/release/releases/start_erl.data" || [ -n "$version" ]
+  otp=$(cd "$source" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
+  find "$made/release" -type f \( -path '*/erts-*/bin/*' -o -name '*.so' \) -exec sh -c 'for f; do case $(head -c4 "$f" | tail -c3) in ELF) strip "$f" ;; esac; done' sh {} +
+  [ "$program" = recs-db ] || carry_relate "$made/release/relate"
+  tar -C "$made/release" --sort=name --mode=u=rwX,go=rX --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . | gzip -9n >"$made/packed"
+  checksum=$(sha256sum "$made/packed" | cut -d' ' -f1)
+  lines=$(($(wc -l <"$here/binary-start.sh") + 1))
+  sed -e "s/@program@/$program/" -e "s/@checksum@/$checksum/" -e "s/@lines@/$lines/" -e "s/@erts@/$erts/" -e "s/@otp@/$otp/" -e "s/@version@/$version/" "$here/binary-start.sh" >"$made/binary"
+  cat "$made/packed" >>"$made/binary"
+  chmod 755 "$made/binary"
+  mv "$made/binary" "$folder/$program-linux-amd64"
+}
+
+build recs-db recs_db
+build recs-service service
