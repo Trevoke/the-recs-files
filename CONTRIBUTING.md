@@ -69,19 +69,40 @@ and their situation files. How it is used to improve the skills' wording is in
 
 ## Releasing
 
-Pushing a `v*` tag runs `.github/workflows/package.yml`, which builds each
-package with `packaging/build.mjs` and pushes it, tagged, to its repository;
-each package repository then creates its own release from the CHANGELOG. A
-package can be built and inspected locally:
+Pushing a `v*` tag runs `.github/workflows/package.yml`, as the tag marks it. It
+makes the tag's release in this repository, with the binaries of recs-db and the
+service. Once that is made, and only then, it builds each package with
+`packaging/build.mjs` and pushes it, tagged, to its repository; each package
+repository then creates its own release from the CHANGELOG.
+
+Where the release is not made, the run fails, the step that failed says what did,
+and no package is published. Where the fault was outside this repository, re-run
+the failed jobs; where it is in what the tag marks, a re-run fails the same way:
+mend it, and push the tag anew. Where one package fails once the release is made,
+the others are still published: re-run the failed jobs.
+
+A tag moved and pushed again while its first run still builds has its release
+made by the second run: the first fails, and says that the tag was moved.
+
+A release, once made, stays as it was made. Pushing its tag again publishes
+nothing: the run fails, and says that the release is already there. A fix goes
+out under a new tag.
+
+A release whose tag has a `-`, such as `v1.1.0-beta`, is made with GitHub's
+`prerelease` setting on, and GitHub never shows it as the latest.
+
+The workflow run by hand, with a tag, publishes the packages of that tag again.
+It makes no release, and fails where the tag has none.
+
+A package can be built and inspected locally:
 
 ```sh
 node packaging/build.mjs claude /tmp/recs-claude v1.0.0-beta
 ```
 
-A release also offers the binaries of recs-db and the service. On x86-64 Linux,
-in a checkout of what is released, one command makes the three files it holds,
-`recs-db-linux-amd64`, `recs-service-linux-amd64` and `SHA256SUMS`, in a new
-folder:
+The workflow makes the three files a release holds, `recs-db-linux-amd64`,
+`recs-service-linux-amd64` and `SHA256SUMS`, with one command, which runs on
+x86-64 Linux with glibc 2.38 or later and makes them in a new folder:
 
 ```sh
 sh packaging/build-release.sh FOLDER .erlang
@@ -90,5 +111,5 @@ sh packaging/build-release.sh FOLDER .erlang
 It builds the Erlang in `.erlang` where it is not there, builds both binaries
 with it and runs them, as `README.md` says of each command, and needs what they
 need; where one fails, it makes no folder. It publishes nothing.
-`packaging/release.md` says which machines the files are for: its text goes
-where the release offers them.
+`packaging/release.md` says which machines the files are for: it is the text of
+the release.

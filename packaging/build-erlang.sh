@@ -1,5 +1,5 @@
 #!/bin/sh
-# IO-194 §platform: The files of a release of the recs files
+# IO-195 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
 set -eu
 [ $# = 1 ] || { echo "usage: sh packaging/build-erlang.sh FOLDER" >&2; exit 2; }

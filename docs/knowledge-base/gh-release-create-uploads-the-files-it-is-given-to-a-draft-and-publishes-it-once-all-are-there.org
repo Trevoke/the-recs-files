@@ -1,0 +1,10 @@
+#+TITLE: gh release create uploads the files it is given to a draft, and publishes it once all are there
+
+*What it establishes.* Given files, and not =--draft=, =gh release create= makes a draft release, uploads each file to it, and then publishes it. Where an upload or the publishing fails, it deletes the draft and ends with the error. Only whoever can push to the repository sees a draft, so nobody else sees the release before it holds every file. With =--verify-tag= it makes no release where the repository has no such tag; without it, GitHub makes the tag.
+
+*From its source and the documentation.*
+
+- =pkg/cmd/release/create/create.go= of https://github.com/cli/cli at v2.106.0, its help: "When you attach assets, gh release create creates a draft release, uploads each asset, and then publishes the release. These steps use separate API requests and do not form a single atomic operation." Its =draftWhileUploading= and =cleanupDraftRelease= show the order, and the draft deleted.
+- https://docs.github.com/en/rest/releases/releases: "Only users with push access will receive listings for draft releases", and =GET /repos/OWNER/REPO/releases/tags/TAG= will "Get a published release with the specified tag", so a draft is not found there.
+
+*When and where.* Read on 2026-12-26. It was not run against GitHub.

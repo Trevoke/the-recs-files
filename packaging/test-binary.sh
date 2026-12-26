@@ -1,5 +1,5 @@
 #!/bin/sh
-# IO-194 §platform: The files of a release of the recs files
+# IO-195 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
 # ADR-209 §Consequences: Carry Relate inside the service's binary
 set -eu

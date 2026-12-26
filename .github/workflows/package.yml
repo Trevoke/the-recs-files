@@ -6,11 +6,87 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag to package, such as v1.0.0-beta
+        description: Release tag to package, such as v1.1.0
         required: true
 
+permissions:
+  contents: read
+
 jobs:
+  # ADR-212 §Decision: Have GitHub build and make each release when its tag is pushed
+  # docs/knowledge-base/a-workflow-a-pushed-tag-starts-is-as-the-tag-marks-it-and-a-release-made-with-its-own-token-starts-no-other-workflow.org: A workflow a pushed tag starts is as the tag marks it, and a release made with its own token starts no other workflow
+  release:
+    if: github.event_name == 'push'
+    # docs/knowledge-base/githubs-ubuntu-24-04-runner-has-podman-and-gh-and-no-erlang-and-ubuntu-latest-is-ubuntu-26-04.org: GitHub's ubuntu-24.04 runner has podman and gh and no Erlang, and ubuntu-latest is Ubuntu 26.04
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Validate that the tag has no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if said=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --silent 2>&1); then
+            echo "::error::the release of $TAG is already there: it stays as it was made, and nothing is published"
+            exit 1
+          fi
+          case $said in
+            *"(HTTP 404)"*) ;;
+            *) echo "::error::GitHub did not say whether $TAG has its release, so none is made: $said"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build Erlang
+        run: sh packaging/build-erlang.sh .erlang
+      - name: Download Elixir
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/elixir.zip" https://github.com/elixir-lang/elixir/releases/download/v1.19.5/elixir-otp-28.zip
+          echo "ca481510feb6dabc875bba43e44b25c7abafa53bd7a103639851b7aeace8a022  $RUNNER_TEMP/elixir.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/elixir.zip" -d "$RUNNER_TEMP/elixir"
+          echo "$PWD/.erlang/bin" >>"$GITHUB_PATH"
+          echo "$RUNNER_TEMP/elixir/bin" >>"$GITHUB_PATH"
+      - name: Download what the service depends on
+        working-directory: service
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix deps.get --check-locked
+      - name: Download Relate
+        run: |
+          version=$(sed -n 's/^# relate-release-version: //p' packaging/relate/SHA256SUMS)
+          curl -fsSL -o "$RUNNER_TEMP/relate" "https://github.com/relatedb/relate/releases/download/$version/relate-linux-amd64"
+      # IO-195 §program, §platform, §checksum: The files of a release of the recs files
+      - name: Build the binaries and their checksums
+        env:
+          RECS_RELATE_BIN: ${{ runner.temp }}/relate
+        run: sh packaging/build-release.sh "$RUNNER_TEMP/release" .erlang
+      # ADR-212 §Consequences: Have GitHub build and make each release when its tag is pushed
+      - name: Validate that the tag still marks what was built
+        run: |
+          git fetch --quiet --depth 1 origin "refs/tags/$TAG"
+          marks=$(git rev-parse "FETCH_HEAD^{commit}")
+          [ "$marks" = "$GITHUB_SHA" ] || {
+            echo "::error::the tag $TAG was moved: it marks $marks now, and this run built $GITHUB_SHA, so it makes no release"
+            exit 1
+          }
+      # ADR-207 §Decision: Ship the binaries as files of a release on GitHub
+      # docs/knowledge-base/gh-release-create-uploads-the-files-it-is-given-to-a-draft-and-publishes-it-once-all-are-there.org: gh release create uploads the files it is given to a draft, and publishes it once all are there
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=
+          case $TAG in *-*) prerelease=--prerelease ;; esac
+          gh release create "$TAG" --verify-tag $prerelease --title "$TAG" --notes-file packaging/release.md "$RUNNER_TEMP"/release/*
+
+  # ADR-211 §Decision: Publish each harness's package only once its release is made
   package:
+    needs: release
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -28,12 +104,22 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
       REPO: the-recs-files-${{ matrix.harness }}
     steps:
+      # ADR-211 §Decision: Publish each harness's package only once its release is made
+      - name: Validate that the tag's release is made
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent || {
+            echo "::error::$TAG has no release that was found, so its package is not published"
+            exit 1
+          }
       - uses: actions/checkout@v4
         with:
           path: tools
+      # ADR-212 §Decision: Have GitHub build and make each release when its tag is pushed
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ github.event_name == 'push' && github.sha || env.TAG }}
           path: source
       - uses: actions/setup-node@v4
         with:

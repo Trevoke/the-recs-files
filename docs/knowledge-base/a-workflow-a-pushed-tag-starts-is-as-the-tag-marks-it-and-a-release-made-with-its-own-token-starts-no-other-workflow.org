@@ -1,0 +1,33 @@
+#+TITLE: A workflow a pushed tag starts is as the tag marks it, and a release made with its own token starts no other workflow
+
+*What it establishes.* On GitHub:
+
+- A pushed tag starts the workflow as the commit it marks holds it, and =actions/checkout= with no =ref= checks out that commit. A re-run uses the same commit, up to 30 days after the first run, so it does not see what was mended since. Started by hand, a workflow and that checkout are those of the branch or tag it is started on.
+- Where the tag was moved since the run started, =actions/checkout= with no =ref= fails at v7, "The ref may have been updated after the workflow was triggered", and at v4 checks out the commit the run was started for, which =github.sha= names, also for an annotated tag.
+- What a workflow does with its own token, =GITHUB_TOKEN=, starts no other workflow, but for =workflow_dispatch=, =repository_dispatch= and some pull requests. A workflow that waits for a release another one makes so is never started by it. A job that waits for another in one workflow needs no other token.
+- A job is skipped where one it =needs= failed or was skipped, unless its =if= calls a status function: with =!failure() && !cancelled()= it runs after a job that was skipped, and not after one that failed.
+- Where =permissions= names one permission, each it does not name is =none=. =contents: write= is what makes a release.
+- More than three tags pushed at once start no workflow.
+
+*From the documentation*, https://docs.github.com/en/actions, its pages "Workflows", "Events that trigger workflows", "Triggering a workflow", "Re-running workflows and jobs", "Expressions" and "Workflow syntax", and the README of =actions/checkout= at v7.
+
+What =actions/checkout= does with a moved tag is in its =src/ref-helper.ts= and =src/git-source-provider.ts=, at v7 and v4.
+
+*From a run.* The commit an annotated tag marks is had by git. GitHub's address for it, with the tag as =tags/TAG=, found none, where =refs/tags/TAG= did.
+
+#+begin_src sh
+R=Trevoke/the-recs-files
+for tag in tags/v1.0.0-beta refs/tags/v1.0.0-beta; do
+  curl -s https://api.github.com/repos/$R/commits/$tag | grep -m1 -oE '"(sha|message)": *"[^"]*"'
+done
+git fetch -q --depth 1 https://github.com/$R.git refs/tags/v1.0.0-beta && git rev-parse FETCH_HEAD 'FETCH_HEAD^{commit}'
+#+end_src
+
+#+begin_example
+"message": "No commit found for SHA: tags/v1.0.0-beta"
+"sha": "2bc748f528e96a8139ac65eea4e2d99f7e40c2cb"
+eb3bb70fd7a3b825468b463a3d3b032e5674033d
+2bc748f528e96a8139ac65eea4e2d99f7e40c2cb
+#+end_example
+
+*When and where.* Read and run on 2026-12-26. The workflow itself was not run on GitHub.
