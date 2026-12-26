@@ -54,7 +54,7 @@ It fixes what the reification review of user story 1 found. Every command is run
 2. The change, for `ADR-212 §Decision: Have GitHub build and make each release when its tag is pushed`, `ADR-212 §Consequences: Have GitHub build and make each release when its tag is pushed`, `ADR-211 §Decision: Publish each harness's package only once its release is made` and `IO-195 §platform: The files of a release of the recs files`; from inferences 384 to 387. `difference 2 | git apply`: the job `release` goes on only where GitHub says that the tag has no release, and makes one only while the tag marks what was built; the job `package`, in a run a pushed tag started, takes the skills from the commit that run was started for; CONTRIBUTING.md says which machines the command runs on, and what becomes of a tag moved while its run builds; and two entries of docs/knowledge-base/ say what stood in for what, and what was found out here. Then `python3 $P/try.py $P` says "yes:" nine times, and "NO:" never.
 
        diff --git a/.github/workflows/package.yml b/.github/workflows/package.yml
-       index cabbf9c0df9522513733a5f437c756671294587e..52f3b1c5cd71ddb8e82aa0ca09e0914e8eeaebc8 100644
+       index cabbf9c0df9522513733a5f437c756671294587e..f5424caa0388a8e9f619b4d35038199df1a45c5b 100644
        --- a/.github/workflows/package.yml
        +++ b/.github/workflows/package.yml
        @@ -29,10 +29,14 @@ jobs:
@@ -83,7 +83,7 @@ It fixes what the reification review of user story 1 found. Every command is run
        +          git fetch --quiet --depth 1 origin "refs/tags/$TAG"
        +          marks=$(git rev-parse "FETCH_HEAD^{commit}")
        +          [ "$marks" = "$GITHUB_SHA" ] || {
-       +            echo "::error::$TAG now marks $marks, and this run built $GITHUB_SHA: it makes no release"
+       +            echo "::error::the tag $TAG was moved: it marks $marks now, and this run built $GITHUB_SHA, so it makes no release"
        +            exit 1
        +          }
               # ADR-207 §Decision: Ship the binaries as files of a release on GitHub
@@ -102,21 +102,20 @@ It fixes what the reification review of user story 1 found. Every command is run
               - uses: actions/setup-node@v4
                 with:
        diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
-       index f3d6369b224420aa273d66f6c4230f83b66fe071..86bb8392a63b9c98695a6be971948544b1908848 100644
+       index f3d6369b224420aa273d66f6c4230f83b66fe071..c7704cbf88d881f8560d0374cf18c8722abce12a 100644
        --- a/CONTRIBUTING.md
        +++ b/CONTRIBUTING.md
-       @@ -81,6 +81,10 @@ the failed jobs; where it is in what the tag marks, a re-run fails the same way:
+       @@ -81,6 +81,9 @@ the failed jobs; where it is in what the tag marks, a re-run fails the same way:
         mend it, and push the tag anew. Where one package fails once the release is made,
         the others are still published: re-run the failed jobs.
         
        +A tag moved and pushed again while its first run still builds has its release
-       +made by the second run: the first fails, and says that the tag marks something
-       +else now.
+       +made by the second run: the first fails, and says that the tag was moved.
        +
         A release, once made, stays as it was made. Pushing its tag again publishes
         nothing: the run fails, and says that the release is already there. A fix goes
         out under a new tag.
-       @@ -98,8 +102,8 @@ node packaging/build.mjs claude /tmp/recs-claude v1.0.0-beta
+       @@ -98,8 +101,8 @@ node packaging/build.mjs claude /tmp/recs-claude v1.0.0-beta
         ```
         
         The workflow makes the three files a release holds, `recs-db-linux-amd64`,
