@@ -1,0 +1,22 @@
+#+TITLE: A copy of the records store a system's .gitignore hides a part of is committed in part, and a clone's service refuses it or starts empty
+
+*What it establishes.* =git add= leaves out, with no failure, what the repository's =.gitignore= names. A copy at =records/store= holds =wal/00000001.log=, =manifest.json= and =.parquet= files, and a system's =.gitignore= can name any of these, as =*.log= does. In a clone, a copy without its log or its =.parquet= files keeps the service from starting. One without its =manifest.json= is read as an empty records store: the service starts, says nothing, and answers with no records. =git add --force= takes the files in whatever =.gitignore= says, and with =:(exclude,glob)**/.cypherlite.*= it leaves out the lock and writer files, which the service writes for itself in each clone.
+
+*From a run.* In a clone whose =records/store= is whole, with no records store of its own yet, one part was taken away before each start of the binary =recs-service=, in a network and a home folder of its own:
+
+#+begin_src sh
+rm -r records/store/wal; recs-service
+git checkout -q records; rm records/store/nodes/*; recs-service
+git checkout -q records; rm records/store/manifest.json; recs-service & sleep 4; recs-db projection BC
+#+end_src
+
+#+begin_example
+the service did not start: .../records/store/wal/.cypherlite.lock: no such file or directory
+the service did not start: .../records/store: Failed to clone database: storage error: invalid manifest shard path: nodes/0-262144-4e901d7a9a3619c667ed3e0f1692b885.parquet
+#+end_example
+
+The third starts, and =recs-db projection BC= names no record. With the three parts there, the same clone answers as the service the copy was made of.
+
+With =*.log=, =*.parquet= and =manifest.json= in =.gitignore=, =git add --force -- records/store ':(exclude,glob)**/.cypherlite.*'= committed the five files of the copy.
+
+*When and where.* Run on 2026-12-26, on Linux x86-64 with git, and Relate 1.2.0 inside the service's binary, built at 6dfe1726.

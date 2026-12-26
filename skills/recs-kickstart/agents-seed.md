@@ -57,6 +57,30 @@ Where `recs-db` or `recs-service` is not on this machine, offer the record keepe
 the download of both, as `references/the-binaries.md`, in the directory of the
 `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
+`records/store` holds a copy of the records store, so whoever clones the
+repository has the records: the service takes them up as it starts. The copy
+holds the records as they were when it was made. Another is made, while the
+service runs, from the root of a git worktree of the repository, with:
+
+```
+(
+store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} &&
+rm -rf records/store.new &&
+mkdir -p records &&
+~/.local/share/the-recs-files/bin/relate clone "$store" records/store.new &&
+rm -rf records/store &&
+mv records/store.new records/store &&
+git add --force -- records/store ':(exclude,glob)**/.cypherlite.*' &&
+git commit -m "records/store: a copy of the records store" -- records/store
+)
+```
+
+Where the command that starts the service sets `RECS_STORE`, put that setting, as
+it stands there, on a line of its own after the `(`. The command stops at the
+first line that fails: say what it said. Where the copy in the worktree has
+changed since the service started, as after a pull, have the record keeper stop
+the service and start it again first, so that it takes up what that copy holds.
+
 ## Records are read through recs-db
 
 Open a record with `recs-db show ID` before you cite a section of it, measure
