@@ -1,0 +1,45 @@
+#+TITLE: Markdown shows nothing of a line that is an HTML comment
+
+*What it establishes.* In CommonMark, a line that opens with =<!--= and holds =-->= is a block of its own, with or without a blank line before or after it. It goes into the HTML as it stands, where it is a comment, so a reader of the page sees nothing of it, and the line after it is read as Markdown again. The comment ends at the first =-->=, so nothing in it may hold one.
+
+*From the specification.* [[https://spec.commonmark.org/0.31.2/#html-blocks][CommonMark 0.31.2, HTML blocks]] gives a block whose start condition is "line begins with the string =<!--=" and whose end condition is "line contains the string =-->=", and says: "An HTML block of types 1--6 can interrupt a paragraph, and need not be preceded by a blank line."
+
+*From a run.*
+
+#+begin_src sh
+cat >AGENTS.md <<'END'
+The system's own line.
+<!-- The recs files' text, of release v1.1.0-beta, begins here. -->
+# How to work with this system
+
+This system keeps records.
+<!-- The recs files' text ends here. -->
+Another line of the system's own.
+END
+pandoc -f commonmark -t plain AGENTS.md
+echo ----
+pandoc -f commonmark -t html AGENTS.md
+#+end_src
+
+#+begin_example
+The system's own line.
+
+How to work with this system
+
+This system keeps records.
+
+Another line of the system's own.
+----
+<p>The system's own line.</p>
+<!-- The recs files' text, of release v1.1.0-beta, begins here. -->
+
+<h1>How to work with this system</h1>
+<p>This system keeps records.</p>
+<!-- The recs files' text ends here. -->
+
+<p>Another line of the system's own.</p>
+#+end_example
+
+The text shown holds the lines around the two comments and the heading and sentence between them, and neither comment; the HTML holds both as comments.
+
+*When and where.* Read and run on 2026-12-26, with pandoc 3.10.
