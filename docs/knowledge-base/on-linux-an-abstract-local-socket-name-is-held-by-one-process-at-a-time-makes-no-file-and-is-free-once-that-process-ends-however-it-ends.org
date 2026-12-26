@@ -1,0 +1,40 @@
+#+TITLE: On Linux an abstract local socket name is held by one process at a time, makes no file, and is free once that process ends, however it ends
+
+*What it establishes.* A local socket whose name begins with a zero byte is
+known by that name alone, in the network namespace it is in, and makes no file.
+While one process listens on it, a second that asks to is refused with
+=:eaddrinuse=, in the same VM or in another; once the first closes it, or is
+killed with SIGKILL, the next is given it. So one start of the service can keep
+another out for a moment, and leaves nothing that a killed start would have to
+have cleaned up.
+
+*On the sources.* A run on Linux 7.3.7 on 2026-12-26, with Elixir 1.19.5 on
+Erlang/OTP 28.3, of =elixir sock.exs= in a folder that holds that file alone.
+
+#+begin_src elixir
+name = <<0, "recs-kb-", 200, 1, 2>>
+listen = fn -> :gen_tcp.listen(0, ifaddr: {:local, name}) end
+{:ok, one} = listen.()
+IO.inspect(System.argv() != [] or listen.(), label: "a second, while the first is held")
+if System.argv() != [], do: Process.sleep(:infinity)
+IO.inspect(File.ls!("."), label: "the folder holds")
+:gen_tcp.close(one)
+{:ok, two} = listen.()
+IO.puts("once the first is closed, one listens")
+:gen_tcp.close(two)
+port = Port.open({:spawn_executable, System.find_executable("elixir")}, [:binary, args: ["sock.exs", "hold"]])
+{:os_pid, pid} = Port.info(port, :os_pid)
+Process.sleep(4000)
+IO.inspect(listen.(), label: "while another VM holds it")
+System.cmd("kill", ["-KILL", "#{pid}"])
+Process.sleep(200)
+IO.inspect(elem(listen.(), 0), label: "once that VM is killed")
+#+end_src
+
+#+begin_example
+a second, while the first is held: {:error, :eaddrinuse}
+the folder holds: ["sock.exs"]
+once the first is closed, one listens
+while another VM holds it: {:error, :eaddrinuse}
+once that VM is killed: :ok
+#+end_example

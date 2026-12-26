@@ -33,12 +33,12 @@ finding none, "invalidat*" finding the records "invalidated" and
 
 * What each search found
 
-Run from the root of a worktree that holds no copy at =records/store=, with the
-records service and =recs-db= built in it. This repository's worktrees hold one,
-and a start in a worktree whose copy holds every record change the records store
-of commit 95031db holds, and one more, puts that copy in its place
-(=BR-249 §1: Starting the records service loses no record change=): the searches
-then find that copy's records. =R= names =.relate/bin/relate=, and =D= an empty
+Run from the root of a worktree, with the records service and =recs-db= built in
+it. Whatever copy that worktree holds at =records/store=, the searches find the
+records of the records store of commit 95031db, as a start reads the worktree's
+own copy only where the records store is missing
+(=BR-270 §2: A start reads the copy only where the records store is missing=).
+=R= names =.relate/bin/relate=, and =D= an empty
 folder outside the repository, each by its absolute path. Each =recs-db= is given
 =--service=: with none it asks at the service's place, where the service that
 holds this repository's own records answers.

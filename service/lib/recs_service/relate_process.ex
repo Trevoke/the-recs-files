@@ -29,11 +29,11 @@ defmodule RecsService.RelateProcess do
     end
   end
 
-  def while_held(store, fun, opts \\ []) do
+  def while_held(store, fun) do
     trapping = Process.flag(:trap_exit, true)
 
     try do
-      case start_link([bin: RecsService.Config.relate_bin(), bin_as_given: RecsService.Config.relate_bin_as_given(), store: store, name: nil] ++ opts) do
+      case start_link(bin: RecsService.Config.relate_bin(), bin_as_given: RecsService.Config.relate_bin_as_given(), store: store, name: nil) do
         {:ok, relate} -> {:ok, with_connection(relate, fun)}
         {:error, _} = refused -> refused
       end
@@ -74,7 +74,7 @@ defmodule RecsService.RelateProcess do
     :ok
   end
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   def refuse!(path, cause), do: raise(ArgumentError, refusal(path, cause))
 
   def refusal(path, cause), do: path <> ": " <> to_string(:file.format_error(cause))
@@ -84,15 +84,6 @@ defmodule RecsService.RelateProcess do
       do: "#{store}: storage locked; a running service holds it, stop it first",
       else: "relate serve did not start: #{output}"
   end
-
-  # BR-256: However the service ends, nothing it started still holds its records store
-  # docs/knowledge-base/a-writing-relate-serve-whose-store-was-renamed-writes-as-it-ends-into-whatever-is-at-the-old-path-and-one-ended-by-sigkill-does-not.org: A writing relate serve whose store was renamed writes, as it ends, into whatever is at the old path, and one ended by SIGKILL does not
-  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
-  @killed_as_input_closes """
-  trap '' HUP INT TERM
-  exec 3<&0 2>/dev/null
-  { { while read -r _; do :; done; kill -KILL 0; } <&3 & } | "$@" 2>&1 3<&-
-  """
 
   # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
   def runs?(bin), do: not match?({"", status} when status != 0, run(bin, ["--version"]))
@@ -117,26 +108,18 @@ defmodule RecsService.RelateProcess do
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
     args = ["serve", "--database", RecsService.Copy.folder_of(store), "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
 
-    ends_by_kill = Keyword.get(opts, :ends_by_kill, false)
-    if ends_by_kill and not runs?(bin), do: raise(ArgumentError, "relate binary cannot be run: #{named}")
-
-    {program, program_args, env} =
-      if ends_by_kill,
-        do: {"/bin/sh", ["-c", @killed_as_input_closes, "sh", bin | args], [{"LC_ALL", "C"}]},
-        else: {bin, args, []}
-
     # BR-267 §1: The service has Relate report no usage metrics
-    env = for {name, value} <- [@no_usage_metrics | env], do: {String.to_charlist(name), String.to_charlist(value)}
+    env = for {name, value} <- [@no_usage_metrics], do: {String.to_charlist(name), String.to_charlist(value)}
 
     os_port =
       try do
-        Port.open({:spawn_executable, program}, [:binary, :exit_status, :stderr_to_stdout, args: program_args, env: env])
+        Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args, env: env])
       rescue
         ErlangError -> raise ArgumentError, "relate binary cannot be run: #{named}"
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
-    state = %{port: os_port, os_pid: os_pid, group?: ends_by_kill, output: "", exit_status: nil, address: nil}
+    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil, address: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
@@ -151,7 +134,7 @@ defmodule RecsService.RelateProcess do
     end
   end
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   # docs/knowledge-base/relate-names-the-store-by-its-real-path-in-storage-locked-and-names-no-path-in-an-io-error.org: Relate names the store by its real path in storage locked, and names no path in an io error
   defp name_store(output, store) do
     Regex.replace(~r/^Error: Failed to open Relate: [^\n]*/m, output, fn line ->
@@ -160,10 +143,10 @@ defmodule RecsService.RelateProcess do
     end, global: false)
   end
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   def named(store, cause), do: if(cause =~ ~r{(^| )/}, do: cause, else: store <> ": " <> cause)
 
-  # UI-143: The reply the service gives when a start fails
+  # UI-152: The reply the service gives when a start fails
   # docs/knowledge-base/relate-writes-its-usage-metrics-notice-on-standard-error-before-a-refusal-the-first-time-a-user-asks-it-a-statement-and-not-for-serve-clone-or-version.org: relate writes its usage-metrics notice on standard error before a refusal, the first time a user asks it a statement, and not for serve, clone or --version
   def cause(output) do
     failed = "Failed to open Relate: "
@@ -249,12 +232,10 @@ defmodule RecsService.RelateProcess do
   end
 
   # ADR-170 §Context: Write the records service in Elixir
-  defp signal(name, %{os_pid: os_pid, group?: group?}),
-    do: System.cmd("/bin/sh", ["-c", ~s(kill "$@"), "sh" | kill_args(name, os_pid, group?)], stderr_to_stdout: true)
+  defp signal(name, %{os_pid: os_pid}), do: System.cmd("/bin/sh", ["-c", ~s(kill "$@"), "sh" | kill_args(name, os_pid)], stderr_to_stdout: true)
 
-  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
-  def kill_args(name, os_pid, group?) when is_integer(os_pid) and os_pid > 1,
-    do: ["-s", name, "--", if(group?, do: "-#{os_pid}", else: "#{os_pid}")]
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A process group given to kill
+  def kill_args(name, os_pid) when is_integer(os_pid) and os_pid > 1, do: ["-s", name, "--", "#{os_pid}"]
 
   defp gone?(state, tries) do
     case signal("0", state) do
