@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 6292f72165d0cae3dde76d3a4182539366e8ebb8
 ---
 What recs-skills-writing-plans asks a plan to hold is here: the reading list, the changes, the checks, the writer. It is kept here and not under docs/plans/, from `IO-188 §epic, §story, §task: The files of a change's plans and inferences`.
 
