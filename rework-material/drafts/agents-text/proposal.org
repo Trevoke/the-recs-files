@@ -1,0 +1,153 @@
+#+TITLE: The recs files' text in a system's AGENTS.md stands between two lines that say where it begins, naming its release, and where it ends
+#+SOURCE_RECORD: ?agents-text
+#+PROPOSAL: TRF-243
+
+* ?agents-text The recs files' text in a system's AGENTS.md
+:PROPERTIES:
+:KIND: IO
+:CITES: ADR-171 §Decision
+:USES: UL-118; UL-120; UL-122
+:IDENTIFIER: IO-196
+:END:
+The recs files' text in a [[UL-118][system's]] AGENTS.md stands between two lines, the first of which says where it begins and which release it is from, and the second where it ends, so that a later release's text can take its place and a line of it the system reworded can be told from one a release changed; and each of the system's facts, which its AGENTS.md keeps, as [[ADR-171 §Decision]] gives, stands outside them.
+
+Format: ABNF (RFC 5234), for an AGENTS.md that holds the recs files' text. The two lines are written character for character, in the case shown. Each is a comment that Markdown does not show, as the [[UL-122][knowledge base]] gives under "Markdown shows nothing of a line that is an HTML comment".
+
+    agents-file = *line begins text ends *line
+    begins      = "<!-- The recs files' text" [", of release " tag ","] " begins here. -->" line-end
+    tag         = 1*(ALPHA / DIGIT / "." / "-" / "_")
+    text        = 1*line
+    ends        = "<!-- The recs files' text ends here. -->" line-end
+    line        = *(%x09 / %x20-7E / %x80-10FFFF) line-end   ; any line but begins and ends
+    line-end    = LF / CRLF                                  ; the file's last line may have none
+
+Each rule:
+- begins: the line after which the recs files' text begins. It has no default.
+- tag: the git tag of the release the text is from, as the skills that carry the text name it. Absent, those skills are of no release.
+- text: the recs files' text, the same in every system that has it from one release. It has no default.
+- ends: the line before which the recs files' text ends. It has no default.
+- line: one line of the file: between the two lines, of the recs files' text; outside them, of the system's own. It has no default.
+
+The writer:
+- writes each of the two lines once, with the recs files' text between them as the skills it is from carry it;
+- writes each of the system's facts before the first line or after the second, such as where its service is, the command that starts it, and its [[UL-120][reification modalities]];
+- leaves what an AGENTS.md held before the recs files' text came into it outside the two lines.
+
+Example:
+
+    # The lending library
+
+    This system's reification modalities: code, in src/, checked by its tests.
+    Its service is at http://127.0.0.1:4790.
+
+    <!-- The recs files' text, of release v1.1.0, begins here. -->
+    # How to work with this system
+
+    This system keeps records as the source of truth for its reification.
+    <!-- The recs files' text ends here. -->
+
+    A due date is written with the month's name.
+
+The recs files' text is the heading "How to work with this system" and the sentence under it, as the release v1.1.0 has them. The lines before it, which give the lending library's facts, and the one after it, which Ola added, are the system's own, and stay where a later release's text takes the place of the recs files'.
+
+Example, skills of no release:
+
+    <!-- The recs files' text begins here. -->
+    # How to work with this system
+
+    This system keeps records as the source of truth for its reification.
+    <!-- The recs files' text ends here. -->
+
+The skills the text is from are of no release, so the first line names none.
+
+Example, refused:
+
+    # The lending library
+
+    <!-- The recs files' text, of release v1.1.0, begins here. -->
+    # How to work with this system
+
+    This system keeps records as the source of truth for its reification.
+
+    A due date is written with the month's name.
+
+No line says where the recs files' text ends, so the file is out of the form at its end, and nothing tells Ola's line from the recs files' text.
+
+* ?start-records Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-253
+:CITES: BR-250 from 4; BR-257 from 4; UI-142 from 4; BR-251 from 5; IO-186 from 5; BR-254 from 8; BR-258 from 9; IO-171 from 9; ADR-171 §Decision from 9; ADR-201 §Decision from 9; BR-249 from 12; ADR-203 §Decision from 12; BR-254 from 4a; BR-259 from 7a1; IO-187 from 7a1; BR-259 from 8a2; IO-187 from 8a2; BR-258 from 10a; BR-259 from 10b1; IO-187 from 10b1; ?agents-text from 9
+:USES: UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-141 from i4; UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 3; UL-120 from 3; UL-144 from 3; UL-118 from 4; UL-121 from 4; UL-144 from 4; UL-110 from 5; UL-110 from 6; UL-118 from 6; UL-144 from 6; UL-110 from 7; UL-144 from 7; UL-110 from 8; UL-118 from 8; UL-121 from 8; UL-137 from 8; UL-144 from 8; UL-71 from 9; UL-103 from 9; UL-110 from 9; UL-118 from 9; UL-120 from 9; UL-121 from 9; UL-137 from 9; UL-141 from 9; UL-144 from 9; UL-144 from 10; UL-110 from 11; UL-133 from 11; UL-137 from 11; UL-110 from 12; UL-118 from 12; UL-121 from 12; UL-144 from 1a; UL-144 from 1a1; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-144 from 4a; UL-144 from 6a; UL-110 from 6a1; UL-144 from 6a2; UL-144 from 6a2a; UL-118 from 7a; UL-144 from 7a; UL-110 from 7a1; UL-118 from 8a1; UL-144 from 8a1; UL-110 from 8a2; UL-144 from 10a; UL-110 from 10a1; UL-118 from 10b; UL-144 from 10b; UL-110 from 10b1; UL-144 from 10b2; UL-144 from 10b3
+:CALLS: UC-188 from 8; UC-251 from 8; UC-252 from 1a1; UC-189 from 2a1; UC-189 from 6a1; UC-251 from 10b3
+:IDENTIFIER: UC-254
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; the folder of its records store is named; its AGENTS.md names where its service is and its reification modalities; its docs/reification-[modality].version of each reification modality keeps the version the reification last followed; and a copy of its records store is committed in its repository.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up, and shared with whoever clones the repository, from the first day.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-144][record keeper]] chooses the folder of the [[UL-118][system's]] [[UL-121][records store]], asked as [[UI-142]] gives.
+5. The [[UL-110][agent]] writes the file that names that folder, once, as [[IO-186]] gives.
+6. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+7. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+8. The [[UL-144][record keeper]] [[UC-251][starts the service]], with =RECS_STORE= set to the folder of the [[UL-121][records store]] where they named one of their own at 4a, and [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+9. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, with the recs files' text in it as [[?agents-text]] gives, naming where its service is and its [[UL-120][reification modalities]], and giving the command that starts its service, which sets =RECS_STORE= to the folder of the [[UL-121][records store]] where the [[UL-144][record keeper]] named one of their own at 4a, as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[ADR-201 §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 8 as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+10. The [[UL-144][record keeper]] agrees.
+11. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+12. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, as [[ADR-203 §Decision]] gives, and commits the copy.
+
+** Extensions
+1a. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1a1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; continue at 2.
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] names a folder of their own: continue at 6.
+6a. The [[UL-144][record keeper]] does not agree to the vision:
+    6a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    6a2. The [[UL-144][record keeper]] rewords the draft; back to 6.
+        6a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+7a. The [[UL-144][record keeper]] has named another place for the [[UL-118][system's]] service:
+    7a1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; continue at 8.
+8a. The place the service answers at is taken:
+    8a1. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service.
+    8a2. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; back to 8.
+10a. The [[UL-144][record keeper]] rewords a line:
+    10a1. The [[UL-110][agent]] redrafts; back to 9.
+10b. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service:
+    10b1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives.
+    10b2. The [[UL-144][record keeper]] stops the service.
+    10b3. The [[UL-144][record keeper]] [[UC-251][starts the service]] again; back to 9.
+
+** Business rules
+- 4: [[BR-250]]; [[BR-257]]
+- 4a, 8: [[BR-254]]
+- 5: [[BR-251]]
+- 9, 10a: [[BR-258]]
+- 7a1, 8a2, 10b1: [[BR-259]]
+- 12: [[BR-249]]
