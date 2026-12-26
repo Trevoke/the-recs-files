@@ -332,6 +332,7 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    @tag :erl_flags
     test "on a machine that holds no certificates of authorities, recs-db asks the service as it does anywhere else" do
       none = [{"ERL_FLAGS", "-public_key cacerts_path nowhere"}]
 

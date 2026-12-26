@@ -32,4 +32,4 @@ if RecsDb.TestBinary.path() do
   ExUnit.after_suite(fn _ -> RecsDb.TestBinary.remove() end)
 end
 
-ExUnit.start(exclude: if(RecsDb.TestBinary.path(), do: [], else: [:binary]))
+ExUnit.start(exclude: if(RecsDb.TestBinary.path(), do: [:erl_flags], else: [:binary]))
