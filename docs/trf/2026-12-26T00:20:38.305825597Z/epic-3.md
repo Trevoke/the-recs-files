@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 193caf650eece8a3a4c64267ca1a326d8fda9e8e
 ---
 The user stories of epic 3, skills/recs-writing-records/ and what cites its records brought up to the records of TRF-235. It is carried out on the branch trf-2026-12-25-kickstart, after user story 2 of epic 2, through the recs-skills-* flow, and rests on nothing of epic 1.
 
