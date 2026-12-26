@@ -1,0 +1,109 @@
+#+TITLE: The service has Relate report no usage metrics
+#+SOURCE_RECORD: ?no-usage-metrics
+#+PROPOSAL: TRF-237
+
+* ?no-usage-metrics The service has Relate report no usage metrics
+:PROPERTIES:
+:KIND: BR
+:USES: UL-144; UL-121 from 1
+:IDENTIFIER: BR-267
+:END:
+Rule: Whatever the service runs Relate for, it has that Relate report no usage metrics; where the [[UL-144][record keeper]] runs Relate themselves, their own setting of it decides.
+
+1. The one where the record keeper's own setting has them on
+Given Ola has turned Relate's usage metrics on
+When Ola starts the lending library's service, which runs Relate to read the copy in the worktree and then to hold the [[UL-121][records store]], and later stops it
+Then Relate reports no usage metrics of either run
+
+2. The one where the record keeper runs Relate themselves
+Given Ola has turned Relate's usage metrics on
+When Ola copies the lending library's records store with =relate clone=, while the service runs
+Then Relate reports its usage metrics of that copy, as Ola's setting has it
+
+3. The one where the service changes the record keeper's setting
+Given Ola has turned Relate's usage metrics on
+When the service, as it starts, turns them off in Ola's own setting
+Then the service breaks the rule, as the Relate that Ola runs themselves then reports none
+
+* ?start-service Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-249
+:CITES: BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-249 from 3; BR-256 from 4; BR-256 from 1a1; UI-143 from 1a1; BR-254 from 2a; BR-252 from 2a1; UI-135 from 2a1; UI-143 from 2b1; BR-254 from 2c1; UI-143 from 2c1; BR-249 from 3a; BR-249 from 3b1; BR-257 from 3b1; BR-249 from 3c1; UI-133 from 3c1; BR-253 from 3d1; UI-143 from 3e1; UI-143 from 4a1; BR-259 from 2; UI-143 from 2d1; BR-261 from 2; BR-261 from 2e1; UI-143 from 2e1; UI-143 from 2f1; BR-263 from 4; ?no-usage-metrics from 4
+:USES: UL-118 from i1; UL-141 from i1; UL-103 from i2; UL-121 from i3; UL-118 from 1; UL-144 from 1; UL-121 from 2; UL-103 from 3; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-121 from 3a; UL-103 from 3b; UL-121 from 3b; UL-121 from 3b1; UL-103 from 3c; UL-121 from 3d; UL-121 from 3d1; UL-121 from 4a; UL-144 from 1b; UL-144 from 1b1
+:CALLS: UC-248 from 1b1
+:IDENTIFIER: UC-251
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change it and the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants to be told when the service cannot tell which [[UL-121][records store]] to start on, and both left as they were.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, and the place it answers at.
+3. The system validates that the [[UL-121][records store]] it writes holds every [[UL-103][record change]] held by the copy at =records/store= in the worktree.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[UI-143]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[UC-248][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+3a. The worktree holds no copy, and the [[UL-121][records store]] the service writes is there: continue at 4.
+3b. The copy holds every [[UL-103][record change]] the [[UL-121][records store]] the service writes holds, and one it lacks:
+    3b1. The system replaces the [[UL-121][records store]] it writes with the copy; continue at 4.
+3c. Each holds a [[UL-103][record change]] the other lacks:
+    3c1. The system refuses to start, as [[UI-133]] gives, and leaves both as they were; the use case fails.
+3d. Neither the [[UL-121][records store]] the service writes nor a copy is there:
+    3d1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3e. The copy cannot be read:
+    3e1. The system refuses to start, as [[UI-143]] gives, and leaves both as they were; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[UI-143]] gives; the use case fails.
+
+** Business rules
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 3, 3a, 3b1, 3c1: [[BR-249]]
+- 3b1: [[BR-257]]
+- 3d1: [[BR-253]]
+- 1a1, 4: [[BR-256]]
+- 4: [[BR-263]]; [[?no-usage-metrics]]
+
+* Move UC-250 Start a system's records from its reification
+:PROPERTIES:
+:CALLS: UC-249 from 8 to ?start-service; UC-249 from 10b3 to ?start-service
+:END:
