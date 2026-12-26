@@ -8,7 +8,7 @@ defmodule RecsService.Rules.RetirementGivesReasonTest do
     _ = standing!(w, [http | use_case_leading_to([http])])
 
     assert {:refused, [%{rule: "retirement_gives_reason", rows: [%{"record" => "ADR-1"}]}]} =
-             propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "   "}], title: "Retire it")
+             propose(w, [], retires: [%{"id" => "ADR-1", "reason" => " \n "}], title: "Retire it")
   end
 
   test "the rows come in the order of their records' identifiers", %{conn: c} do
