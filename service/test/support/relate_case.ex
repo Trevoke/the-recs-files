@@ -52,7 +52,7 @@ defmodule RecsService.RelateCase do
         %{
           "RECS_STORE" => Path.join(dir, "store"),
           "RECS_RELATE_BIN" => if(binary, do: nil, else: RecsService.Config.relate_bin()),
-          "PATH" => if(binary, do: RecsService.TestBinary.tools(), else: System.get_env("PATH")),
+          "PATH" => if(binary && !env["RECS_RELATE_BIN"], do: RecsService.TestBinary.tools(), else: System.get_env("PATH")),
           "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
           "HOME" => Path.join(dir, "home")
         },
@@ -106,6 +106,17 @@ defmodule RecsService.RelateCase do
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
     on_exit(fn -> stop_service_process(service) end)
     %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
+  end
+
+  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-209 §Consequences: Carry Relate inside the service's binary
+  def held_in(home) do
+    if RecsService.TestBinary.path() do
+      for put <- ["binaries", "bin"], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
+      for folder <- [".local/share/the-recs-files", ".local/share", ".local"], do: File.rmdir(Path.join(home, folder))
+    end
+
+    File.ls!(home)
   end
 
   @usual_port 4790

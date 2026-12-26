@@ -1,7 +1,7 @@
 defmodule RecsService.StartTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.{Service, Start}
+  alias RecsService.{Service, Start, TestBinary}
 
   @did_not_start "the service did not start: "
 
@@ -408,7 +408,7 @@ defmodule RecsService.StartTest do
 
     assert File.ls!(folder) == [], "the folder the service was started in is still empty"
     assert held.() == before, "the worktree holds the files and folders it held, and not #{inspect(held.())}"
-    assert File.ls!(home) == [], "HOME holds nothing, and not #{inspect(File.ls!(home))}"
+    assert held_in(home) == [], "HOME holds nothing, and not #{inspect(held_in(home))}"
   end
 
   # BR-254 §1: RECS_STORE names another folder for the records store
@@ -516,7 +516,7 @@ defmodule RecsService.StartTest do
 
       assert line == @did_not_start <> Path.join(checkout, @file_name) <> @no_folder
       assert File.ls!(checkout) == [".git"], "the checkout holds .git alone"
-      assert File.ls!(home) == [], "HOME holds nothing"
+      assert held_in(home) == [], "HOME holds nothing"
     end
   end
 
@@ -537,7 +537,7 @@ defmodule RecsService.StartTest do
       assert assert_refused(run_service(%{"HOME" => home, "RECS_STORE" => nil}, service)) ==
                @did_not_start <> Path.join(folder, @file_name) <> " does not name a folder: " <> why
 
-      assert File.ls!(home) == [], "HOME holds nothing"
+      assert held_in(home) == [], "HOME holds nothing"
     end
   end
 
@@ -572,7 +572,7 @@ defmodule RecsService.StartTest do
       stop_service(started)
 
       assert reply =~ ~r/\AHTTP\/1\.[01] 200 /, "GET /projections/ADR answers with status 200"
-      assert File.ls!(home) == [], "HOME holds nothing"
+      assert held_in(home) == [], "HOME holds nothing"
     end
   end
 
@@ -916,7 +916,7 @@ defmodule RecsService.StartTest do
     path = make_folder!("recs-test-path")
     for tool <- ~w(sh basename dirname sed), do: File.ln_s!(System.find_executable(tool), Path.join(path, tool))
 
-    begun = begin_service(%{"PATH" => path})
+    begun = begin_service(%{"PATH" => if(TestBinary.path(), do: TestBinary.tools(), else: path)})
     assert {:answering, _} = await_started(begun)
     {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
 
