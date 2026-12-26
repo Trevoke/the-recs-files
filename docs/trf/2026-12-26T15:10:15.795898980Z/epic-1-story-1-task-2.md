@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 1de38bd83759cb45bbc7222f3151dfa6cf9e4d94
 ---
 It fixes what the reification review of user story 1 found. Every command is run in bash from the root of the worktree, all but the commit in one shell. Never print the environment. P is a new folder of your scratchpad, by its absolute path, outside any copy of the repository. Never start, stop or restart the live service on port 4790. Publish nothing: no tag in this repository, no push, no release, no upload, and no workflow started on GitHub. The commands are
 
