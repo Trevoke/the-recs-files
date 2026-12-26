@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: f6e88d89dfca6f666162488eb86c76081642c1de
 ---
 Every command is run in bash from the root of the worktree, on the branch trf-2026-12-26-binaries. Nothing is started, and no test is run: only comments change.
 
