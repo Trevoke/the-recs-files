@@ -3,17 +3,27 @@ digraph skill_flow {
   graph [rankdir=TB, compound=true, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.45];
   node  [shape=box, style=rounded, fontname="Helvetica", fontsize=10];
   edge  [fontname="Helvetica", fontsize=9];
-  label="Draft for the record keeper; recs-kickstart left out.\lSolid edge: load. Bold: hand off. Dashed: delegate. Red: the red cord. Green: the loops.\lDouble border: holds the knowledge base paragraph (ruling 12). Dotted: candidate, not yet written.\lEach node lists the use case steps it carries out; each edge, the step or ADR it reifies.\l";
+  label="Draft for the record keeper.\lSolid edge: load. Bold: hand off. Dashed: delegate. Red: the red cord. Green: the loops.\lDouble border: holds the knowledge base paragraph (ruling 12). Dotted: candidate, not yet written.\lEach node lists the use case steps it carries out; each edge, the step or ADR it reifies.\l";
   labelloc=b; labeljust=l;
 
+  rk_241    [shape=plaintext, label="record keeper:\nstart the system's records"];
   rk_204    [shape=plaintext, label="record keeper:\nwhat the system should do"];
   rk_210    [shape=plaintext, label="record keeper:\nbring the reification up\nto the standing records"];
   rk_checks [shape=plaintext, label="record keeper runs\na reification check\n(UC-240 §11a, §11b; UC-219 §6a)"];
 
+  subgraph cluster_step0 {
+    label="(0) a system's records started"; style=filled; color="#f3f3f3";
+    "recs-kickstart" [step=0, label="recs-kickstart\nUC-241 §1, §2, §2a1, §3, §4 (UI-142), §4a, §5 (IO-186)\nUC-241 §6, §6a1, §6a2a, §7, §8 (BR-245), §9, §11"];
+    kick_entry   [step=0, label="entry-point-analyzer-prompt.md\nUC-241 §2"];
+    kick_history [step=0, label="history-analyzer-prompt.md\nUC-241 §2"];
+    kick_domain  [step=0, label="domain-name-analyzer-prompt.md\nUC-241 §7, §8"];
+    kick_failure [step=0, label="failure-text-analyzer-prompt.md\nUC-241 §8"];
+  }
+
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
     "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-240 §11a1"];
-    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-194)\nUC-156 §2d1 (UC-151)"];
+    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-193, UC-192, UC-246)\nUC-156 §2d1 (UC-151)"];
   }
 
   subgraph cluster_step2 {
@@ -50,6 +60,13 @@ digraph skill_flow {
     "recs-reification-checks" [step=4, label="recs-reification-checks\nUC-240 §4, §6, §10 (IO-188, BR-207, BR-247, UI-111)"];
     "recs-finishing-a-development-branch" [step=4, label="recs-finishing-a-development-branch\nUC-240 §3a1, §9, §9a, §9a1, §10, §10a, §10b, §11, §11b (UI-111, BR-241, IO-188)\nUC-219 §3b1, §5a1, §6 (IO-171)"];
   }
+
+  rk_241 -> "recs-kickstart" [kind="hand off", style=bold, label="UC-241 §1"];
+  "recs-kickstart" -> kick_entry   [kind=delegate, style=dashed, label="UC-241 §2"];
+  "recs-kickstart" -> kick_history [kind=delegate, style=dashed, label="UC-241 §2"];
+  "recs-kickstart" -> kick_domain  [kind=delegate, style=dashed, label="UC-241 §7, §8"];
+  "recs-kickstart" -> kick_failure [kind=delegate, style=dashed, label="UC-241 §8"];
+  "recs-kickstart" -> "recs-writing-records" [kind=load, label="UC-241 §8 (UC-188)"];
 
   rk_204 -> "recs-brainstorming" [kind="hand off", style=bold, label="UC-204 §1, §1a1"];
   "recs-brainstorming" -> "recs-writing-records" [kind=load, label="UC-204 §3; UC-240 §11a1"];
