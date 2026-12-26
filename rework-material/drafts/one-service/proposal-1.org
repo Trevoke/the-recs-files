@@ -1,0 +1,6 @@
+#+TITLE: Retire the reply to a start refused because the records store and the copy each hold a record change the other lacks
+#+SOURCE_RECORD: UI-133
+#+PROPOSAL: TRF-250
+
+* Retire UI-133 The reply the service gives when it refuses to start
+A start compares nothing with the copy any more, so no start is refused because the records store the service writes and the copy each hold a record change the other lacks.

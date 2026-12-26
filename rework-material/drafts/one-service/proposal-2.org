@@ -1,0 +1,373 @@
+#+TITLE: A system has one service, whoever works on it, and a start of it reads the copy only where the records store is missing
+#+SOURCE_RECORD: ?one-service
+#+PROPOSAL: TRF-251
+
+* ?one-service A system has one service, whoever works on it
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-175 §Decision; BR-259 from 1; BR-247 from 4
+:USES: UL-118; UL-103; UL-73 from 1; UL-133 from 1; UL-121 from 2; UL-141 from 2; UL-110 from 4; UL-153 from 4
+:IDENTIFIER: BR-269
+:END:
+Rule: A [[UL-118][system]] has one service, whoever works on the system and on whatever machine: each of them sends the system's [[UL-103][record changes]] to that one, as [[ADR-175 §Decision]] gives, and finds there every record change another has sent, with nothing to pull.
+
+1. The one where two people work on two machines
+Given the lending library's service is at =http://records.example:4790=, the place its file holds, as [[BR-259]] gives
+  And Ola and Mara each work on a machine of their own
+When Mara agrees to the [[UL-73][proposal]] that holds `EX-36: Loan`, and Ola then asks recs-db for it
+Then recs-db shows Ola that `EX-36: Loan` [[UL-133][stands]]
+
+2. The one where a teammate starts a second service
+Given the lending library's service runs, on the [[UL-121][records store]] that holds its [[UL-141][records]]
+  And Mara has checked out the repository, with the copy of the records store in it, on another machine
+When Mara starts a service there, on that copy
+Then the second service breaks the rule, as Ola sees no record change sent to it, and Mara none sent to the first
+
+3. The one where two systems each have a service
+Given Ola works on the lending library and on a museum's library
+When Ola starts the service of each, each at a place of its own
+Then the rule holds, as each system has one
+
+4. The one where a service runs for the checks
+Given the lending library's service runs
+When the [[UL-110][agent]] starts another on a records store made for the [[UL-153][reification checks]], as [[BR-247]] gives
+Then the rule holds, as that one holds none of the lending library's records
+
+* ?start-copy A start reads the copy only where the records store is missing
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-249
+:CITES: ADR-203 §Decision; BR-250
+:USES: UL-121; UL-118; UL-133 from 1; UL-103 from 2; UL-131 from 2
+:IDENTIFIER: BR-270
+:END:
+Rule: A start of the records service reads the copy of the [[UL-121][records store]] at =records/store= in the worktree of the [[UL-118][system's]] repository the service is started in, made as [[ADR-203 §Decision]] gives, only where the records store the service writes, kept where [[BR-250]] gives, is missing, its folder holding none, and then starts on what the copy holds; where that records store is there, the service starts on it, as it is, and leaves the copy as it was, whatever each holds.
+
+1. The one where the records store is missing
+Given the folder of the lending library's records store holds none
+  And the copy in the worktree Ola starts the service in holds `EX-36: Loan`, which [[UL-133][stands]]
+When Ola starts the service
+Then the copy becomes the records store the service writes, and `EX-36: Loan` [[UL-133][stands]] there
+
+2. The one where each holds a record change the other lacks
+Given the records store the service writes holds the [[UL-103][record change]] in which `EX-36: Loan` was [[UL-131][accepted]], and the copy does not
+  And the copy holds the record change in which `EX-12: A loan renews twice` was accepted, and the records store the service writes does not
+When Ola starts the service
+Then the service starts on the records store it writes, as it is, and leaves the copy as it was
+
+3. The one where the copy cannot be read, and the records store is there
+Given the records store the service writes holds `EX-36: Loan`
+  And the copy cannot be read
+When Ola starts the service
+Then the service starts on the records store it writes, as it is
+
+4. The one where a copy that holds more replaces the records store
+Given the copy holds every record change the records store the service writes holds, and one it lacks
+When Ola starts the service, and the copy replaces that records store
+Then the start breaks the rule, as the records store the service writes was there
+
+* ?own-folder The records store's folder is the service's own, and is replaced whole
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-257
+:CITES: ?start-copy
+:USES: UL-121
+:IDENTIFIER: BR-271
+:END:
+Rule: The folder of the [[UL-121][records store]] the service writes is the service's own: where the copy becomes that records store, as [[?start-copy]] gives, it takes the place of the folder whole, and a file a person put in it goes with it.
+
+1. The one where a person put a file in the folder
+Given Ola put =notes.txt= in the folder of the lending library's records store, which holds nothing else
+  And the worktree holds a copy of that records store
+When Ola starts the service
+Then the copy takes the place of the folder whole, and =notes.txt= is gone
+
+2. The one where the start is refused for the file
+Given Ola put =notes.txt= in the folder of the lending library's records store, which holds nothing else
+  And the worktree holds a copy of that records store
+When Ola starts the service, and it refuses to start because the folder holds =notes.txt=
+Then the refusal breaks the rule, as the folder is the service's own
+
+3. The one where the copy replaces nothing
+Given Ola put =notes.txt= in the folder of the lending library's records store, and that records store is there
+When Ola starts the service
+Then the service starts on that records store, as it is, and =notes.txt= is still in the folder
+
+4. The one where the file is beside the folder
+Given Ola put =notes.txt= beside the folder of the lending library's records store, not in it
+  And that folder holds nothing, and the worktree holds a copy of that records store
+When Ola starts the service
+Then the copy takes the place of the folder whole, and =notes.txt= is still beside it
+
+* ?empty A first start with no copy makes an empty records store
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-253
+:CITES: ?start-copy
+:USES: UL-121; UL-118; UL-141 from 1; UL-141 from 2
+:IDENTIFIER: BR-272
+:END:
+Rule: Where the service is started and neither the [[UL-121][records store]] it writes nor a copy of it, as [[?start-copy]] gives the copy, is there, the service starts on a new, empty records store of the [[UL-118][system]].
+
+1. The one where the system has no records yet
+Given the service has never run for the lending library, and its repository holds no copy
+When Ola starts the service
+Then the service starts on a new records store, which holds no [[UL-141][record]]
+
+2. The one where the repository holds a copy
+Given the folder of the lending library's records store holds none, and the copy in its repository holds `EX-36: Loan`
+When Ola starts the service
+Then the service starts on the copy's [[UL-141][records]], not on an empty records store
+
+* ?start Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-251
+:CITES: UI-143 from 1a1; UI-135 from 2a1; UI-143 from 2b1; UI-143 from 2c1; UI-143 from 2d1; UI-143 from 2e1; UI-143 from 2f1; UI-143 from 3c1; UI-143 from 4a1; ?one-service from 4a1; BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-259 from 2; BR-261 from 2; BR-254 from 2a; BR-254 from 2c1; BR-252 from 2a1; BR-261 from 2e1; ?start-copy from 4a1; ?own-folder from 4a1; ?empty from 4a1; BR-256 from 1a1; BR-256 from 4; BR-263 from 4; BR-267 from 4
+:USES: UL-141 from i1; UL-118 from i1; UL-103 from i2; UL-141 from i3; UL-121 from i3; UL-144 from 1; UL-118 from 1; UL-121 from 2; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-144 from 1b; UL-144 from 1b1; UL-121 from 3a; UL-121 from 3a1; UL-121 from 3b; UL-121 from 3b1; UL-121 from 3c; UL-121 from 4a
+:CALLS: UC-252 from 1b1
+:IDENTIFIER: UC-261
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change the records store it writes held, or, where that was missing, every one the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants the [[UL-141][records]] back from the copy where the [[UL-121][records store]] is missing.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, and the place it answers at.
+3. The system finds the [[UL-121][records store]] it writes in that folder.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[UI-143]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+3a. That folder holds no [[UL-121][records store]], and a copy is at =records/store= in the worktree:
+    3a1. The system makes the copy the [[UL-121][records store]] it writes; continue at 4.
+3b. That folder holds no [[UL-121][records store]], and the worktree holds no copy:
+    3b1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3c. That folder holds no [[UL-121][records store]], and the copy cannot be read:
+    3c1. The system refuses to start, as [[UI-143]] gives, and leaves the copy as it was; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[UI-143]] gives; the use case fails.
+
+** Business rules
+- 1: [[?one-service]]
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 3, 3a1: [[?start-copy]]
+- 3a1: [[?own-folder]]
+- 3b1: [[?empty]]
+- 1a1, 4: [[BR-256]]
+- 4: [[BR-263]]; [[BR-267]]
+
+* ?agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-259
+:CITES: UI-99 from 2; IO-192 from 5; ADR-204 §Decision from 5; ADR-191 §Decision from 5; UI-150 from 8; ADR-203 §Decision from 9; UI-106 from 5b1; UI-126 from 5d1; UI-151 from 5e1; UI-151 from 6b1; UI-149 from var 6; BR-232 from 2; BR-209 from 5a1; BR-210 from 5a1; BR-264 from 5b1; BR-152 from 5b1; BR-196 from 5b1; BR-202 from 5b1; BR-225 from 5b1; BR-215 from 5b1; BR-245 from 5b1; BR-220 from 5c1
+:USES: UL-73 from i1; UL-132 from i1; UL-133 from i2; UL-141 from i2; UL-141 from i3; UL-141 from i4; UL-144 from 1; UL-110 from 1; UL-73 from 1; UL-110 from 2; UL-144 from 2; UL-73 from 2; UL-68 from 2; UL-144 from 3; UL-110 from 4; UL-132 from 5; UL-73 from 5; UL-110 from 6; UL-133 from 6; UL-73 from 6; UL-141 from 6; UL-142 from 6; UL-136 from 6; UL-135 from 6; UL-110 from 7; UL-144 from 7; UL-110 from 8; UL-118 from 8; UL-103 from 8; UL-121 from 8; UL-110 from 9; UL-121 from 9; UL-118 from 9; UL-144 from 9; UL-73 from 1a; UL-144 from 1b; UL-73 from 1b; UL-144 from 1b1; UL-144 from 3a; UL-144 from 3b; UL-144 from 3c; UL-73 from 3c; UL-73 from 4a; UL-133 from 4a; UL-110 from 4a1; UL-73 from 4a1; UL-132 from 4a1; UL-144 from 4a2; UL-144 from 4a2a; UL-132 from 4a2a; UL-73 from 4a2a; UL-141 from 5a; UL-73 from 5a; UL-135 from 5a; UL-133 from 5a; UL-110 from 5b1; UL-144 from 5b1; UL-144 from 5b2; UL-141 from 5c; UL-73 from 5c; UL-142 from 5c; UL-133 from 5c; UL-110 from 5c2; UL-144 from 5c2; UL-142 from 5c2; UL-141 from 5c2; UL-144 from 5c3; UL-110 from 5d1; UL-144 from 5d1; UL-110 from 5e1; UL-144 from 5e1; UL-133 from 6a; UL-73 from 6a; UL-141 from 6a; UL-142 from 6a; UL-136 from 6a; UL-135 from 6a; UL-110 from 6b1; UL-144 from 6b1; UL-118 from 8a; UL-103 from 8b; UL-121 from 8b; UL-110 from 8b1; UL-144 from 8b1; UL-110 from 8c1; UL-144 from 8c1; UL-110 from 9a1; UL-144 from 9a1; UL-110 from var 6; UL-142 from var 6; UL-133 from var 6; UL-141 from var 6; UL-73 from var 6; UL-133 from 4; UL-144 from 4a1; UL-73 from 3a; UL-73 from 3b; UL-73 from 5c3
+:CALLS: UC-187 from 4; UC-186 from 1b1; UC-199 from 3a; UC-247 from 3b; UC-189 from 4a1; UC-199 from 4a2; UC-199 from 5b2; UC-199 from 5c3
+:IDENTIFIER: UC-262
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to be [[UL-132][accepted]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-133][stand]] that was agreed against [[UL-141][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up as they were last agreed to, and not to have to remember a copy.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the [[UL-73][proposal]], as [[UI-99]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-144][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]].
+5. The system [[UL-132][accepts]] the [[UL-73][proposal]] whole, the agreement sent to it as [[IO-192]] gives, as [[ADR-204 §Decision]] and [[ADR-191 §Decision]] give.
+6. The system gives the [[UL-110][agent]] each [[UL-133][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]].
+7. The [[UL-110][agent]] shows the [[UL-144][record keeper]] what now needs attention.
+8. The system says to the [[UL-110][agent]] that the copy at =records/store= in the [[UL-118][system's]] repository holds no [[UL-103][record change]] the [[UL-121][records store]] lacks, as [[UI-150]] gives.
+9. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, in place of the copy there, as [[ADR-203 §Decision]] gives, commits the copy, and tells the [[UL-144][record keeper]].
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+3a. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+3b. The [[UL-144][record keeper]] [[UC-247][abandons the proposal]]; the use case fails.
+3c. The [[UL-144][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-132][accept]] it as it stands, with what it found.
+    4a2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+        4a2a. The [[UL-144][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-141][record]] the [[UL-73][proposal]] supersedes or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    5a1. The system refuses the acceptance; back to 4.
+5b. A write rule refuses the acceptance:
+    5b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-106]] gives.
+    5b2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5c. A [[UL-141][record]] of the [[UL-73][proposal]] has an [[UL-142][edge]] to a record that no longer [[UL-133][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance.
+    5c2. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each [[UL-142][edge]] that refused it and what the [[UL-141][records]] now say of the record it names.
+    5c3. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5d. recs-db is called wrongly:
+    5d1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+5e. The service cannot be reached, or fails:
+    5e1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+6a. No [[UL-133][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]]: continue at 8.
+6b. The service cannot be reached, or fails, here or at 8:
+    6b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case succeeds.
+8a. The [[UL-118][system's]] repository holds no copy: the use case succeeds.
+8b. The copy there holds a [[UL-103][record change]] the [[UL-121][records store]] lacks:
+    8b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] that the copy holds a record change their records store lacks; the use case succeeds.
+8c. The copy there cannot be read:
+    8c1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] why; the use case succeeds.
+9a. The copying or the commit fails:
+    9a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case succeeds.
+
+** Technology and data variations
+var 6. The [[UL-110][agent]] asks for each [[UL-142][edge]] of a [[UL-133][standing record]] to a [[UL-141][record]] that no longer [[UL-133][stands]], whatever [[UL-73][proposal]] took it out of standing: the system gives them, as [[UI-149]] gives.
+
+** Business rules
+- 2: [[BR-232]]
+- 5a1: [[BR-209]]; [[BR-210]]
+- 5b1: [[BR-264]]; [[BR-152]]; [[BR-196]]; [[BR-202]]; [[BR-225]]; [[BR-215]]; [[BR-245]]
+- 5c1: [[BR-220]]
+
+* ?start-records Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-260
+:CITES: UI-142 from 4; IO-186 from 5; IO-196 from 9; ADR-171 §Decision from 9; ADR-201 §Decision from 9; IO-171 from 9; ADR-203 §Decision from 12; IO-187 from 7a1; IO-187 from 8a2; ?start §2c1 from 8b; ?start §4a1 from 8b; IO-187 from 10b1; BR-250 from 4; ?own-folder from 4; BR-254 from 4a; BR-254 from 8; BR-251 from 5; BR-258 from 9; BR-258 from 10a; BR-259 from 7a1; BR-259 from 8a2; BR-259 from 10b1; ?start-copy from 12a1
+:USES: UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-141 from i4; UL-144 from 1; UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-144 from 3; UL-118 from 3; UL-120 from 3; UL-144 from 4; UL-118 from 4; UL-121 from 4; UL-110 from 5; UL-110 from 6; UL-118 from 6; UL-144 from 6; UL-110 from 7; UL-144 from 7; UL-144 from 8; UL-121 from 8; UL-137 from 8; UL-110 from 8; UL-118 from 8; UL-110 from 9; UL-118 from 9; UL-120 from 9; UL-121 from 9; UL-144 from 9; UL-71 from 9; UL-141 from 9; UL-103 from 9; UL-137 from 9; UL-144 from 10; UL-110 from 11; UL-137 from 11; UL-133 from 11; UL-110 from 12; UL-121 from 12; UL-118 from 12; UL-144 from 1a; UL-144 from 1a1; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-144 from 4a; UL-144 from 4b; UL-118 from 4b; UL-110 from 4b1; UL-121 from 4b1; UL-144 from 6a; UL-110 from 6a1; UL-144 from 6a2; UL-144 from 6a2a; UL-144 from 7a; UL-118 from 7a; UL-110 from 7a1; UL-144 from 8a1; UL-118 from 8a1; UL-110 from 8a2; UL-144 from 8b; UL-144 from 10a; UL-110 from 10a1; UL-144 from 10b; UL-118 from 10b; UL-110 from 10b1; UL-144 from 10b2; UL-144 from 10b3; UL-110 from 12a1; UL-144 from 12a1
+:CALLS: ?start from 8; UC-188 from 8; UC-252 from 1a1; UC-189 from 2a1; UC-189 from 6a1; ?start from 10b3
+:IDENTIFIER: UC-263
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; the folder of its records store is named; its AGENTS.md names where its service is and its reification modalities; its docs/reification-[modality].version of each reification modality keeps the version the reification last followed; and a copy of its records store is committed in its repository.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up from the first day.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-144][record keeper]] chooses the folder of the [[UL-118][system's]] [[UL-121][records store]], asked as [[UI-142]] gives.
+5. The [[UL-110][agent]] writes the file that names that folder, once, as [[IO-186]] gives.
+6. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+7. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+8. The [[UL-144][record keeper]] [[?start][starts the service]], with =RECS_STORE= set to the folder of the [[UL-121][records store]] where they named one of their own at 4a, and [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+9. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, with the recs files' text in it as [[IO-196]] gives, naming where its service is and its [[UL-120][reification modalities]], and giving the command that starts its service, which sets =RECS_STORE= to the folder of the [[UL-121][records store]] where the [[UL-144][record keeper]] named one of their own at 4a, as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[ADR-201 §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 8 as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+10. The [[UL-144][record keeper]] agrees.
+11. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+12. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, as [[ADR-203 §Decision]] gives, and commits the copy.
+
+** Extensions
+1a. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1a1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; continue at 2.
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] names a folder of their own, other than the copy's, one inside it or one that holds it: continue at 6.
+4b. The [[UL-144][record keeper]] names =records/store= in the [[UL-118][system's]] repository, the folder of the copy at 12, a folder inside it or one that holds it:
+    4b1. The [[UL-110][agent]] says that =records/store= is for the copy, and that the [[UL-121][records store]] is kept in a folder apart from it; back to 4.
+6a. The [[UL-144][record keeper]] does not agree to the vision:
+    6a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    6a2. The [[UL-144][record keeper]] rewords the draft; back to 6.
+        6a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+7a. The [[UL-144][record keeper]] has named another place for the [[UL-118][system's]] service:
+    7a1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; continue at 8.
+8a. The place the service answers at is taken:
+    8a1. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service.
+    8a2. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; back to 8.
+8b. The service does not start because of the folder the [[UL-144][record keeper]] named at 4a, as [[?start §2c1]] or [[?start §4a1]] gives: back to 4, and from 4 or 5 continue at 8, what 6 and 7 gave kept.
+10a. The [[UL-144][record keeper]] rewords a line:
+    10a1. The [[UL-110][agent]] redrafts; back to 9.
+10b. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service:
+    10b1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives.
+    10b2. The [[UL-144][record keeper]] stops the service.
+    10b3. The [[UL-144][record keeper]] [[?start][starts the service]] again; back to 9.
+12a. The copying or the commit fails:
+    12a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case fails.
+
+** Business rules
+- 4: [[BR-250]]; [[?own-folder]]
+- 4a, 8: [[BR-254]]
+- 5: [[BR-251]]
+- 9, 10a: [[BR-258]]
+- 7a1, 8a2, 10b1: [[BR-259]]
+- 12: [[?start-copy]]
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:CALLS: UC-259 from 2 to ?agree; UC-259 from 2b1 to ?agree
+:END:
