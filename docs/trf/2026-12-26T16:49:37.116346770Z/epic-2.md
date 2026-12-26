@@ -1,0 +1,8 @@
+---
+reviewed: false
+---
+The user stories of epic 2 that remain, with the numbers they have in docs/trf/2026-12-26T16:04:07.290241907Z/epic-2.md, 5 first. The epic's reification checks are epic-2-checks.md of docs/trf/2026-12-25T20:52:58.298054911Z/. What docs/trf/2026-12-26T16:04:07.290241907Z/epic-2.md calls P2 is settled by `UC-254 §12: Start a system's records from its reification`, and P3 by `IO-196: The recs files' text in a system's AGENTS.md`.
+
+5. A checkout brings the system's records: the agent commits a copy of the records store as the last step, and whoever clones the repository starts the service on it, for `UC-254 §12, §i4: Start a system's records from its reification`, `ADR-203 §Decision, §Consequences: Copy the records store with relate clone while the service runs`, `ADR-209 §Consequences: Carry Relate inside the service's binary` and `BR-249: Starting the records service loses no record change`. Its tasks are in epic-2-story-5.md.
+4. The record keeper agrees to each line of the system's AGENTS.md, in which the recs files' text stands between its two lines and the system's facts outside them, and to its version files, and gets the list of the changes the reification needs, for `UC-254 §9, §10, §11, §10a: Start a system's records from its reification`, `IO-196: The recs files' text in a system's AGENTS.md` and `IO-171: A version file`.
+6. The whole is walked through in a system of its own, with the binaries of a release, and docs/reification-skills.version and README.md are brought up to it, for `UC-254: Start a system's records from its reification` and `ADR-201 §Decision: Keep the version the reification last followed in a file of its own per reification modality`.
