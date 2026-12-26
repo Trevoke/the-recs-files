@@ -916,11 +916,15 @@ defmodule RecsService.StartTest do
     path = make_folder!("recs-test-path")
     for tool <- ~w(sh basename dirname sed), do: File.ln_s!(System.find_executable(tool), Path.join(path, tool))
 
-    begun = begin_service(%{"PATH" => if(TestBinary.path(), do: TestBinary.tools(), else: path)})
+    store = Path.join(path, "store")
+
+    begun = begin_service(%{"PATH" => if(TestBinary.path(), do: TestBinary.tools(), else: path), "RECS_STORE" => store})
     assert {:answering, _} = await_started(begun)
+    {_, 0} = System.cmd("kill", ["-STOP" | relate_serves(store)])
     {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
 
     ended = ended!(begun)
+    assert relate_serves(store) == [], "no relate serve holds the records store"
     assert ended.status == 0, "the service ends with exit status 0"
     refute ended.stdout =~ "terminating", "no part of the service fails as it is stopped, and it said #{ended.stdout}"
   end
