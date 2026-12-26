@@ -143,9 +143,9 @@ defmodule RecsService.ProposalsTest do
     assert %{"status" => "Retired", "reason" => "No longer holds."} = List.last(history)
   end
 
-  # BR-264 §2: A record change names only what the records store holds
   test "agreeing to, abandoning or revising a proposal that does not exist is refused, naming it", %{writer: w} do
     for {done, refused} <- [agree: agree(w, "TRF-9"), abandon: abandon(w, "TRF-9"), revise: revise(w, "TRF-9", %{"title" => "Define a loan"})] do
+      # BR-264 §2: A record change names only what the records store holds
       assert refused == {:refused, [%{rule: "referenced_record_exists", rows: [%{"record" => "TRF-9", "referenced" => "TRF-9"}]}]},
              "#{done} of TRF-9 is refused, naming TRF-9"
     end

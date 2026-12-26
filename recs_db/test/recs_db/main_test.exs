@@ -290,9 +290,9 @@ defmodule RecsDb.MainTest do
     test "a service nothing answers for ends 3, its address as given and why on standard error alone, the file as it was" do
       path = given("lend-a-book")
 
-      service = "http://127.0.0.1:1"
-
-      for cmd <- [["proposals"], ["propose", path]], flags <- [[], ["--json"]] do
+      for service <- ["http://127.0.0.1:1", "http://localhost:1"],
+          cmd <- [["proposals"], ["propose", path]],
+          flags <- [[], ["--json"]] do
         # UI-146 §1: The reply recs-db gives when the service cannot be reached or fails
         # UC-243 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
