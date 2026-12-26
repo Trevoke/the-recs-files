@@ -1,0 +1,281 @@
+#+TITLE: recs-db and the service ship as binaries, files of a release of the recs files, with Relate inside the service's, and whoever lacks them is offered the download
+#+SOURCE_RECORD: ?ship-binaries
+#+PROPOSAL: TRF-236
+
+* ?ship-binaries Ship the binaries as files of a release on GitHub
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-183 §Decision from Context; ADR-135 §Decision from Context; ADR-175 §Consequences from Context; ADR-170 §Context from Context
+:USES: UL-110 from Context; UL-118 from Context
+:IDENTIFIER: ADR-207
+:END:
+** Context
+What the recs files do ships as skills, as [[ADR-183 §Decision]] gives, and each harness's package carries them, as [[ADR-135 §Decision]] gives. A [[UL-118][system]] that adopts the recs files also runs the service, as [[ADR-175 §Consequences]] gives, and its [[UL-110][agent]] runs recs-db; each is a binary for one platform, as [[ADR-170 §Context]] gives.
+
+The binaries could be inside each harness's package: every platform's binaries then enter the history of each package's repository at each release, and each harness has its own way, or none, to put a program where the agent can run it. They could be files of a release of the recs files on GitHub, had in one way whatever the harness. Or they could be a package manager's, with a recipe to keep for each.
+** Decision
+We will ship the binaries of recs-db and the service as files of each release of the recs files on GitHub, one of each per platform, with their checksums.
+** Consequences
+A harness's package holds the skills and no binary, so whoever runs recs-db or the service downloads the binaries apart from the skills. The skills and the binaries on one machine can come from two releases.
+
+A checksum shows that a file arrived as the release holds it, and not who made it: whoever can change a release's files can change their checksums. The release's address and its files' names stand in commands kept outside this repository, and a change to either breaks those commands.
+
+* ?mix-release Build each binary with mix release, started by a program of our own
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-170 §Context from Context
+:USES: UL-122 from Context; UL-144 from Context; UL-122 from Consequences
+:IDENTIFIER: ADR-208
+:END:
+** Context
+recs-db and the service each ship as a binary with nothing else installed to run it, as [[ADR-170 §Context]] gives, so each carries the Erlang VM, unpacks it and starts it. The [[UL-144][record keeper]] stops the service with a signal to the process they started, at any moment, its start included.
+
+An escript is one file, and needs Erlang installed. Burrito makes one file that carries the VM; its version 1.6.0 runs the VM as a second process and passes no signal on to it, so a stop ends the first process and the service runs on, as the [[UL-122][knowledge base]] gives under "Burrito 1.6.0 runs the Erlang VM as a second process and passes no signal on to it, where 1.5.0 becomes the VM". Elixir's =mix release= makes a folder that holds the VM, and leaves packing it into one file to us; the command it gives to start an application, which starts it the way Burrito does, loses a stop sent early in the start, as the knowledge base gives under "The start command of a mix release loses a SIGTERM for longer than an expression that starts the application".
+** Decision
+We will build the binary of recs-db and the binary of the service each with =mix release=, packed into one file that opens with a small program of our own, which unpacks the rest and becomes the process of the VM it starts.
+** Consequences
+A signal sent to a running binary reaches the VM, and the binary's exit status and streams are the VM's own. Our program starts the VM first and has it start the service from an expression, so a stop is lost only in the first moments of the VM's own boot, as the [[UL-122][knowledge base]] gives under "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM".
+
+It gives the VM no node name, so no epmd outlives the service, as the knowledge base gives under "A mix release names its node unless told not to, and the epmd it starts outlives it". It has the VM write no crash dump into the folder it is run in, and read file names as UTF-8 whatever the locale, so a path that holds a letter outside ASCII is found.
+
+The first run of a binary unpacks it into a folder under =~/.local/share/the-recs-files/=, written whole and then renamed, so no run finds half of one. A running service reads that folder, so it cannot be cleared away as a cache can.
+
+=mix release= builds for the platform it runs on, so each platform's binaries are built on that platform. The program that starts them is one more thing we keep up. Whoever changes the service still runs it from its source, with no binary built.
+
+* ?relate-inside Carry Relate inside the service's binary
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-206 §Decision from Context; ADR-170 §Context from Context; ADR-203 §Decision from Consequences
+:USES: UL-118 from Consequences; UL-121 from Consequences; UL-122 from Consequences
+:IDENTIFIER: ADR-209
+:END:
+** Context
+The service starts =relate serve= itself, as [[ADR-206 §Decision]] gives, and nothing else is installed to run the service, as [[ADR-170 §Context]] gives, so the service has to bring Relate.
+
+The service could download Relate at its first start, at the version its release pins: its binary is then smaller, and that start needs the network and fails without it, or where the checksum differs. Or its binary could hold Relate.
+** Decision
+We will carry Relate inside the service's binary.
+** Consequences
+One download brings the service and Relate, and no start of the service needs the network. The service's binary is larger, and a new version of Relate reaches a [[UL-118][system]] only with a new release of the service. The binary carries Relate's license and notices with it, as that license asks.
+
+The service's binary runs only where the Relate it carries does: Relate 1.2.0 for x86-64 Linux needs glibc 2.39 or later, as the [[UL-122][knowledge base]] gives under "relate 1.2.0 for x86-64 Linux needs glibc 2.39, and does not start on an older one".
+
+The service puts Relate at =~/.local/share/the-recs-files/bin/relate=, the same path at every release, so that a system's AGENTS.md can name it in the command that copies the [[UL-121][records store]], as [[ADR-203 §Decision]] gives.
+
+* ?release-files The files of a release of the recs files
+:PROPERTIES:
+:KIND: IO
+:CITES: ?mix-release from program; ?relate-inside from program
+:IDENTIFIER: IO-193
+:END:
+Each release of the recs files holds, for each platform it serves, one binary of recs-db and one of the service, each named for its program and its platform, and one file that gives the checksum of each binary.
+
+Format: ABNF (RFC 5234), for the names of the files a release holds, and the text of the one that gives the checksums, which =sha256sum --check= reads.
+
+    binary-name    = program "-" platform
+    program        = "recs-db" / "recs-service"
+    platform       = "linux-amd64"
+    checksums-name = "SHA256SUMS"
+    checksums      = 1*(checksum SP SP binary-name LF)
+    checksum       = 64(DIGIT / %x61-66)
+
+Each rule:
+- program: the program the binary is: recs-db, or recs-service, the service, with Relate inside it, as [[?relate-inside]] gives. Both are built as [[?mix-release]] gives. It has no default.
+- platform: the machines the binary runs on: linux-amd64, x86-64 Linux with glibc 2.39 or later. It has no default.
+- checksum: the SHA-256 of the binary's bytes, in hexadecimal. It has no default.
+
+On the machine it is downloaded to, a binary goes by its program alone, =recs-db= or =recs-service=.
+
+The writer says, where the release offers the files, which machines each platform names.
+
+Example, the text of SHA256SUMS:
+
+    9f2c4be07a6d15e83b90c7f1d2a4586e0b7c39d8f61e25a4c0739be8d514f6a2  recs-db-linux-amd64
+    41d7e60b92fa38c5075ec1ab64f3d8290ce7b15f8a2d6943be01f7c5a89e3d60  recs-service-linux-amd64
+
+The release serves one platform, linux-amd64, and the two lines give the checksum of the binary of recs-db and of the service's.
+
+* ?download Download the binaries of recs-db and the service
+:PROPERTIES:
+:KIND: UC
+:CITES: ?ship-binaries §Decision from 1; ?release-files from 1; ?release-files §platform from 1a1
+:USES: UL-110 from 1; UL-144 from 1; UL-144 from 2; UL-110 from 3; UL-110 from 1a1; UL-144 from 2a; UL-110 from 3a1; UL-144 from var 3
+:IDENTIFIER: UC-248
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the command that downloads both binaries, as [[?ship-binaries §Decision]] gives, and validates the checksum of each, as [[?release-files]] gives.
+2. The [[UL-144][record keeper]] agrees to it.
+3. The [[UL-110][agent]] runs the command.
+
+** Extensions
+1a. The release holds no binary for a machine such as the one they are to run on:
+    1a1. The [[UL-110][agent]] says which machines it holds binaries for, as [[?release-files §platform]] gives; the use case fails.
+2a. The [[UL-144][record keeper]] does not agree: the use case fails.
+3a. The download fails, or a checksum is not the one the release gives:
+    3a1. The [[UL-110][agent]] says which, and puts neither binary in place; back to 1.
+
+** Technology and data variations
+var 3. With no agent, the [[UL-144][record keeper]] downloads both binaries and validates the checksum of each by hand.
+
+* ?start-service Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-242
+:CITES: BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-249 from 3; BR-256 from 4; BR-256 from 1a1; UI-143 from 1a1; BR-254 from 2a; BR-252 from 2a1; UI-135 from 2a1; UI-143 from 2b1; BR-254 from 2c1; UI-143 from 2c1; BR-249 from 3a; BR-249 from 3b1; BR-257 from 3b1; BR-249 from 3c1; UI-133 from 3c1; BR-253 from 3d1; UI-143 from 3e1; UI-143 from 4a1; BR-259 from 2; UI-143 from 2d1; BR-261 from 2; BR-261 from 2e1; UI-143 from 2e1; UI-143 from 2f1; BR-263 from 4
+:USES: UL-118 from i1; UL-141 from i1; UL-103 from i2; UL-121 from i3; UL-118 from 1; UL-144 from 1; UL-121 from 2; UL-103 from 3; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-121 from 3a; UL-103 from 3b; UL-121 from 3b; UL-121 from 3b1; UL-103 from 3c; UL-121 from 3d; UL-121 from 3d1; UL-121 from 4a; UL-144 from 1b; UL-144 from 1b1
+:CALLS: ?download from 1b1
+:IDENTIFIER: UC-249
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change it and the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants to be told when the service cannot tell which [[UL-121][records store]] to start on, and both left as they were.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, and the place it answers at.
+3. The system validates that the [[UL-121][records store]] it writes holds every [[UL-103][record change]] held by the copy at =records/store= in the worktree.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[UI-143]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[?download][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[UI-143]] gives; the use case fails.
+3a. The worktree holds no copy, and the [[UL-121][records store]] the service writes is there: continue at 4.
+3b. The copy holds every [[UL-103][record change]] the [[UL-121][records store]] the service writes holds, and one it lacks:
+    3b1. The system replaces the [[UL-121][records store]] it writes with the copy; continue at 4.
+3c. Each holds a [[UL-103][record change]] the other lacks:
+    3c1. The system refuses to start, as [[UI-133]] gives, and leaves both as they were; the use case fails.
+3d. Neither the [[UL-121][records store]] the service writes nor a copy is there:
+    3d1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3e. The copy cannot be read:
+    3e1. The system refuses to start, as [[UI-143]] gives, and leaves both as they were; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[UI-143]] gives; the use case fails.
+
+** Business rules
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 3, 3a, 3b1, 3c1: [[BR-249]]
+- 3b1: [[BR-257]]
+- 3d1: [[BR-253]]
+- 1a1, 4: [[BR-256]]
+- 4: [[BR-263]]
+
+* ?start-records Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-241
+:CITES: BR-250 from 4; UI-142 from 4; BR-257 from 4; BR-251 from 5; IO-186 from 5; BR-254 from 8; BR-258 from 9; IO-171 from 9; ADR-171 §Decision from 9; ADR-201 §Decision from 9; BR-254 from 4a; BR-259 from 7a1; IO-187 from 7a1; BR-259 from 8a2; IO-187 from 8a2; BR-258 from 10a; BR-259 from 10b1; IO-187 from 10b1
+:USES: UL-71; UL-103; UL-118; UL-120; UL-133; UL-137; UL-141; UL-144; UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-118 from 3; UL-120 from 3; UL-144 from 3; UL-118 from 4; UL-121 from 4; UL-144 from 4; UL-110 from 5; UL-110 from 6; UL-118 from 6; UL-144 from 6; UL-110 from 7; UL-144 from 7; UL-110 from 8; UL-118 from 8; UL-137 from 8; UL-144 from 8; UL-121 from 8; UL-71 from 9; UL-103 from 9; UL-110 from 9; UL-118 from 9; UL-120 from 9; UL-121 from 9; UL-137 from 9; UL-141 from 9; UL-144 from 9; UL-144 from 10; UL-110 from 11; UL-133 from 11; UL-137 from 11; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-144 from 4a; UL-144 from 6a; UL-110 from 6a1; UL-144 from 6a2; UL-144 from 6a2a; UL-118 from 7a; UL-144 from 7a; UL-110 from 7a1; UL-118 from 8a1; UL-144 from 8a1; UL-110 from 8a2; UL-144 from 10a; UL-110 from 10a1; UL-118 from 10b; UL-144 from 10b; UL-110 from 10b1; UL-144 from 10b2; UL-144 from 10b3; UL-144 from 1a; UL-144 from 1a1
+:CALLS: UC-188 from 8; ?start-service from 8; UC-189 from 2a1; UC-189 from 6a1; ?start-service from 10b3; ?download from 1a1
+:IDENTIFIER: UC-250
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; the folder of its records store is named; its AGENTS.md names where its service is and its reification modalities; and its docs/reification-[modality].version of each reification modality keeps the version the reification last followed.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-144][record keeper]] chooses the folder of the [[UL-118][system's]] [[UL-121][records store]], asked as [[UI-142]] gives.
+5. The [[UL-110][agent]] writes the file that names that folder, once, as [[IO-186]] gives.
+6. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+7. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development.
+8. The [[UL-144][record keeper]] [[?start-service][starts the service]], with =RECS_STORE= set to the folder of the [[UL-121][records store]] where they named one of their own at 4a, and [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+9. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, naming where its service is and its [[UL-120][reification modalities]], and giving the command that starts its service, which sets =RECS_STORE= to the folder of the [[UL-121][records store]] where the [[UL-144][record keeper]] named one of their own at 4a, as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[ADR-201 §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 8 as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+10. The [[UL-144][record keeper]] agrees.
+11. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+
+** Extensions
+1a. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1a1. The [[UL-144][record keeper]] [[?download][downloads both]]; continue at 2.
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] names a folder of their own: continue at 6.
+6a. The [[UL-144][record keeper]] does not agree to the vision:
+    6a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    6a2. The [[UL-144][record keeper]] rewords the draft; back to 6.
+        6a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+7a. The [[UL-144][record keeper]] has named another place for the [[UL-118][system's]] service:
+    7a1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; continue at 8.
+8a. The place the service answers at is taken:
+    8a1. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service.
+    8a2. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; back to 8.
+10a. The [[UL-144][record keeper]] rewords a line:
+    10a1. The [[UL-110][agent]] redrafts; back to 9.
+10b. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service:
+    10b1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives.
+    10b2. The [[UL-144][record keeper]] stops the service.
+    10b3. The [[UL-144][record keeper]] [[?start-service][starts the service]] again; back to 9.
+
+** Business rules
+- 4: [[BR-250]]; [[BR-257]]
+- 4a, 8: [[BR-254]]
+- 5: [[BR-251]]
+- 9, 10a: [[BR-258]]
+- 7a1, 8a2, 10b1: [[BR-259]]
