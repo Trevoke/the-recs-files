@@ -16,7 +16,7 @@ An existing codebase already holds what its records would say, spread across cod
 ## The Flow
 
 1. **Read what exists.** AGENTS.md, README, docs, ADRs, and `git log` *with bodies*. A monorepo: ask which parts this run covers.
-2. **Realization modality.** Before any other question, ask the record keeper to choose the project's realization modalities: the forms its realization takes, such as code or skill text. Where AGENTS.md already names them, show them to confirm. Files already in the project are not a choice.
+2. **Reification modalities.** Before any other question, ask the record keeper to choose the project's reification modalities: the forms its reification takes, such as code or skill text. Where AGENTS.md already names them, show them to confirm. Files already in the project are not a choice.
 3. **Framing interview** (`interviewing.md`). Domain, who the user is, the core user workflow — the most baseline value the system delivers — and the one or two workflows in active development.
 4. **Analyze.** Dispatch the four analyzers in parallel, read-only, each with its prompt template filled in: `entry-point-analyzer-prompt.md`, `failure-text-analyzer-prompt.md`, `history-analyzer-prompt.md`, `domain-name-analyzer-prompt.md`. Open every cited file:line yourself before a claim reaches the record keeper; an analyzer's report is not evidence.
 5. **Domain pass.** Name the domain and its bounded contexts with the record keeper, from the analyzers' evidence — a word that changes meaning between modules is a context boundary. The domain goes in `docs/vision.org`; each bounded context is a ubiquitous language term, and every domain term is grouped under its context. The record keeper picks each word and says what it means; you draft the sentence, they agree to it.
@@ -24,7 +24,7 @@ An existing codebase already holds what its records would say, spread across cod
    - show the **titles** first — a title is a headline, so the list is the skeleton;
    - then bodies, **at most 5–8 per batch**, items needing judgement first;
    - write an agreed batch through recs-writing-records before showing the next.
-7. **AGENTS.md.** Draft the target's AGENTS.md from `agents-seed.md` in this skill's directory: its categories and the paths of their projections, its realization modalities, and how a worktree's tests run its own code (ask). Show every line that differs from the seed, removals included; wait. Add a provenance line naming the commit the analysis ran against.
+7. **AGENTS.md.** Draft the target's AGENTS.md from `agents-seed.md` in this skill's directory, with each `<…>` in it replaced by what it asks for: the reification modalities, with where each lives and the command that runs its checks; where the service is, the place the seed gives unless the record keeper named another; the folder of the records store; whether git worktrees are used, and how; and how the work is recorded and a change is merged. Ask only for what neither the project's files nor the record keeper's answers show. Show every line that differs from the seed, removals included; wait. Add a provenance line naming the commit the analysis ran against.
 8. **Hand over the follow-ups.** Kickstart writes records, AGENTS.md, `.gitignore` and the knowledge base, and no code, test or comment, even where the record keeper agrees to the change. List every change the records now call for (renames, reworded messages, comments that contradict a record or point at none, missing tests) for the record keeper to direct through recs-writing-records and the development flow.
 
 ## What Comes From Where
@@ -36,9 +36,6 @@ An existing codebase already holds what its records would say, spread across cod
 | Why a decision was made | the record keeper, or a cited commit/PR body | the code alone — a missing why is an open question in the record |
 | What a word means | the record keeper | a definition you wrote and they never saw |
 | A comment's claim | a question to the record keeper, citing the code it contradicts or confirms | truth |
-| A knowledge-base entry | a copy of a sourced entry, or nothing | memory |
-
-The seed's list of borrowed forms points at knowledge-base entries kept with the recs skills (Cockburn, Evans, Mavin, Nygard). Offer to copy them into the target's `docs/knowledge-base/`; if you cannot find them, drop the list from the target's AGENTS.md.
 
 ## Red Flags — STOP
 
