@@ -256,6 +256,34 @@ defmodule RecsService.EdgeOrderReadsTest do
            "check citations as of a version before a move gives edges alike but for the sections they mean by those sections"
   end
 
+  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UL-136: Superseded
+  test "check citations names each record that superseded the one an edge names, one superseded since included, and none proposed or abandoned, now and as of a version before a move and before one was accepted", %{writer: w, conn: c} do
+    {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
+    {:ok, %{version: later}} = agree(w, p)
+    seed_status(c, "BR-9", "Superseded", 2)
+    seed_edge(c, "UC-2", "10", "CITES", "BR-9")
+    seed_successors(c, "BR-9", ["BR-21"])
+
+    for {id, statuses} <- [{"BR-22", ["Accepted", "Superseded"]}, {"BR-23", ["Proposed"]}, {"BR-24", ["Proposed", "Abandoned"]}] do
+      seed_record(c, id, "BR", 1)
+      for {status, at} <- Enum.with_index(statuses, 1), do: seed_status(c, id, status, at)
+      seed_edge(c, id, nil, "SUPERSEDES", "BR-9")
+    end
+
+    seed_record(c, "BR-25", "BR", 1)
+    rows!(c, "MATCH (r:Record {id: 'BR-25'}) CREATE (r)-[:STATUS_CHANGE]->(:StatusChange {status: 'Accepted', at: datetime($at)})", %{"at" => later})
+    seed_edge(c, "BR-25", nil, "SUPERSEDES", "BR-9")
+
+    named = fn successors -> [%{stale("10", "CITES", "BR-9", []) | "status" => "Superseded", "successors" => successors}] end
+
+    assert Reads.check_citations(c) == named.(["BR-21", "BR-22", "BR-25"]),
+           "check citations names the three that superseded BR-9, and not the proposed or the abandoned one"
+
+    assert Reads.check_citations(c, as_of: made) == named.(["BR-21", "BR-22"]),
+           "check citations as of a version before a move names the two accepted by then"
+  end
+
   test "the records with an edge to a record come by identifier, and one's edges in its own order, now and as of a version before a move", %{writer: w, conn: c} do
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, _} = agree(w, p)
