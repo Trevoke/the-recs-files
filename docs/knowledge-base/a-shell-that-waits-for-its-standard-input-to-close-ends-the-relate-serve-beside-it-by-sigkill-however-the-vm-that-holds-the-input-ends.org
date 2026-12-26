@@ -74,7 +74,7 @@ first, the relate binary a script without =exec=:
 * A process group given to kill
 
 The service gives its signals by the =kill= of =/bin/sh=, as =kill -s NAME -- ID=,
-where =ID= is a process's id, or a process group's after =-=. The program =kill=
+where =ID= is a process's id. The program =kill=
 is not relied on: without =--= before a process group, some procps-ng releases,
 which Debian and Ubuntu ship, read the group as another. Runs of the program by
 a review of this project on 2026-12-23, on those packages, in a private pid

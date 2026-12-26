@@ -234,7 +234,7 @@ defmodule RecsService.RelateProcess do
   # ADR-170 §Context: Write the records service in Elixir
   defp signal(name, %{os_pid: os_pid}), do: System.cmd("/bin/sh", ["-c", ~s(kill "$@"), "sh" | kill_args(name, os_pid)], stderr_to_stdout: true)
 
-  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A process group given to kill
   def kill_args(name, os_pid) when is_integer(os_pid) and os_pid > 1, do: ["-s", name, "--", "#{os_pid}"]
 
   defp gone?(state, tries) do

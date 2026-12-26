@@ -111,11 +111,14 @@ defmodule RecsService.RelateProcessTest do
     File.write!(script, "#!/bin/sh\n#{RecsService.Config.relate_bin()} \"$@\"\n")
     File.chmod!(script, 0o755)
 
-    for {said, stop} <- [{"stopped", &GenServer.stop/1}, {"killed", &Process.exit(&1, :kill)}] do
+    for {said, stop, gone?} <- [
+          {"at once, once it is stopped", &GenServer.stop/1, &(relate_serves(&1) == [])},
+          {"within 5 seconds, once it is killed", &Process.exit(&1, :kill), &relate_serves_gone?/1}
+        ] do
       stop.(relate_serve!(script, store))
 
-      assert relate_serves_gone?(store), "no relate serve holds the records store within 5 seconds, once it is #{said}"
-      assert {:ok, :ok} = RecsService.RelateProcess.with_store(store, fn _ -> :ok end), "the records store opens, once it is #{said}"
+      assert gone?.(store), "no relate serve holds the records store #{said}"
+      assert {:ok, :ok} = RecsService.RelateProcess.with_store(store, fn _ -> :ok end), "the records store opens #{said}"
     end
   end
 
@@ -130,7 +133,7 @@ defmodule RecsService.RelateProcessTest do
     assert relate_serves(store) == [], "no relate serve holds the records store"
   end
 
-  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A process group given to kill
   test "what kill is given names one process, and is refused for an id that would reach any other" do
     assert RecsService.RelateProcess.kill_args("KILL", 1234) == ["-s", "KILL", "--", "1234"]
 
