@@ -1139,7 +1139,8 @@ Not matters of records: improvements to how the work is done.
       - [X] The record that says so: TRF-244 accepted (2026-12-26), a successor of UC-246 with the copy as its last step, 8a (no copy in the repository) and 8b (the copy holds a record change the store lacks).
       - [ ] The skills' text that carries it out; what compares the copy with the store for the agent is the plan's to choose.
       - Ruled (record keeper, 2026-12-26, (a)): the records store is never kept at records/store, the copy's place; where the record keeper names that folder, the agent says that it is for the copy and asks for another. Any other folder stays allowed, inside the repository or out.
-        - [ ] The record that says so: being drafted, in rework-material/drafts/copy-place/.
+        - [X] The record that says so: TRF-245 accepted (2026-12-26), a successor of UC-254 with 4b, which covers a folder inside records/store too. Told: a start with RECS_STORE set to that folder still works, as BR-254 gives; the copy command refuses there.
+        - [ ] The text of recs-kickstart that carries it out.
       - [ ] Open: what an agent does where a pull conflicts in records/store.
     - [ ] Open: no record says what happens where records/store already holds a copy at that step, or the commit is not wanted.
   - Ruled (record keeper, 2026-12-26, (a)): the recs files' text in a system's AGENTS.md stands between two lines that say where it begins and ends, so that a later release's text can take its place, the change shown to the record keeper. Bringing a system's AGENTS.md up to a later release has no use case yet, and is left for later.
