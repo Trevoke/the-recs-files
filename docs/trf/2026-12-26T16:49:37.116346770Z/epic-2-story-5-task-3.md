@@ -6,17 +6,19 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        plan=docs/trf/2026-12-26T16:49:37.116346770Z/epic-2-story-5-task-3.md
        block() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" $plan | sed -n 's/^       //p; s/^$//p'; }
 
-1. Write the checks and the trial to files, and see them fail on the text as it is, for `BR-257: The records store's folder is the service's own, and is replaced whole`, `BR-256 §1: However the service ends, nothing it started still holds its records store`, `UC-254 §i2, §12: Start a system's records from its reification` and `BR-249 §1, §3: Starting the records service loses no record change`: `block 1 >$P/checks.sh; bash $P/checks.sh` says "not so" 5 times; `block 6 >$P/try.sh; bash $P/try.sh` says "not so" 12 times, 6 of files-of-the-system and 6 of the-records-store-itself, and "so" 13 times.
+1. Write the checks and the trial to files, and see them fail on the text as it is, for `BR-257: The records store's folder is the service's own, and is replaced whole`, `BR-256 §1: However the service ends, nothing it started still holds its records store`, `UC-256 §4b, §4b1, §i2, §12: Start a system's records from its reification` and `BR-249 §1, §3: Starting the records service loses no record change`: `block 1 >$P/checks.sh; bash $P/checks.sh` says "not so" 7 times; `block 6 >$P/try.sh; bash $P/try.sh` says "not so" 24 times, 6 for each of files-of-the-system, the-records-store-itself, inside-records-store and inside-a-copy, and "so" 13 times.
 
        say() { if [ "$1" = "$2" ]; then echo "so: $3"; else echo "not so: $3"; fi; }
        has() { say "$(cat skills/recs-kickstart/$1 | tr '\n' ' ' | tr -s ' ' | /usr/bin/grep -cF -- "$2")" 1 "$3"; }
-       has SKILL.md 'Where `records/store` is itself the folder they named in 3, make no copy and change nothing' 'the records store itself is not replaced by a copy'
+       has SKILL.md 'Where they name `records/store` in the repository, or a folder inside it, say that `records/store` is for the copy made in 9, and ask again.' 'the place of the copy is not taken for the records store'
        has agents-seed.md 'Where `records/store` holds a copy of the records store, whoever clones' 'AGENTS.md says of a copy only where there is one'
        has agents-seed.md 'Where a pull, a merge or a checkout has changed the copy in the worktree since the service started' 'a copy the agent made asks for no start'
        has agents-seed.md 'at once, before you read a record and before a proposal is accepted' 'the start comes before the two part'
        say "$(/usr/bin/grep -c 'after a pull' skills/recs-kickstart/agents-seed.md)" 0 'nothing asks for it only before a copy'
+       say "$(/usr/bin/grep -c '§4b1' skills/skill-flow.dot)" 1 'the skill flow names the step'
+       say "$(/usr/bin/grep -c 'UC-254\|rk_254' skills/skill-flow.dot)" 0 'and no withdrawn use case'
 
-2. Step 9 of skills/recs-kickstart/SKILL.md, and what agents-seed.md says of the copy, for the records step 1 names, and `UI-133: The reply the service gives when it refuses to start`. From inferences 417 to 419. Run `block 2 | bash`; then `bash $P/checks.sh` says "so" 5 times, `git status --short` shows the files named in 3 alone, and `block 3 >$P/sums; sha256sum -c $P/sums` finds each as it should be. A file of docs/trf/ that another agent writes, epic-2-story-5-checks.md, can show too: leave it be.
+2. Step 3 of skills/recs-kickstart/SKILL.md, what agents-seed.md says of the copy, and the skill flow, for the records step 1 names, and `UI-133: The reply the service gives when it refuses to start`. From inferences 417 to 421. Run `block 2 | bash`; then `bash $P/checks.sh` says "so" 7 times, `git status --short` shows the files named in 3 alone, and `block 3 >$P/sums; sha256sum -c $P/sums` finds each as it should be. A file of docs/trf/ that another agent writes, epic-2-story-5-checks.md, can show too: leave it be.
 
        cat >$P/swap.py <<'PY'
        def swap(path, pairs):
@@ -29,7 +31,7 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        cat >$P/edit.py <<'PY'
        from swap import swap
        swap('skills/recs-kickstart/SKILL.md', [
-           ("""Last, give whoever clones the repository the records. Where `records/store` is there already, and does not hold""", """Last, give whoever clones the repository the records. Where `records/store` is itself the folder they named in 3, make no copy and change nothing: tell the record keeper that the records store itself is there, and stop. Where `records/store` is there already, and does not hold"""),
+           ("""Where they name a folder of their own, write no such file""", """Where they name `records/store` in the repository, or a folder inside it, say that `records/store` is for the copy made in 9, and ask again. Where they name another folder of their own, write no such file"""),
        ])
        swap('skills/recs-kickstart/agents-seed.md', [
            ("""`records/store` holds a copy of the records store, so whoever clones the
@@ -65,7 +67,7 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        ```
        (
        store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
-       [ ! "$store" -ef records/store ] || { echo "records/store is the records store itself: nothing was changed"; exit 1; }
+       case "$(realpath -m "$store")/" in "$(realpath -m records/store)"/*) echo "the records store itself is in records/store: nothing was changed"; exit 1 ;; esac
        [ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
        rm -rf records/store.new &&
        mkdir -p records &&
@@ -89,13 +91,18 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
 
        """),
        ])
+       swap('skills/skill-flow.dot', [
+           ("""§4a, §5 (IO-186)""", """§4a, §4b1, §5 (IO-186)"""),
+       ])
        PY
        python3 $P/edit.py
+       sed -i 's/UC-254/UC-256/g; s/rk_254/rk_256/g' skills/skill-flow.dot
 
 3. The sums of the files step 2 leaves, for `BR-241: Work is reported done only on checks run after its last change`.
 
-       54e98d2a1f937fb66eb2e6201e68e6a69b3ce34795a38681f5ade09336642164  skills/recs-kickstart/SKILL.md
-       a01994875de5335580657fee6bf3b4eb0adb204a3ad1fcac5e3ff6526b627e2c  skills/recs-kickstart/agents-seed.md
+       3ef4ccc5c8e7e794c8cfda32aeeb539e0bd5ddb61e17968fd3626e63b5058c9b  skills/recs-kickstart/SKILL.md
+       e447364b0c0b81287e40a57aac510f91902b7344301d99d994ac1f39ecc88b35  skills/recs-kickstart/agents-seed.md
+       47aafbe1c7463199887f4720c45ba1f5b3094cb7e76ff3184fd1389eecb87e92  skills/skill-flow.dot
 
 4. The rows of the reification map, for `UC-240 §8d1: Reify a change in the system's reification modalities` and `IO-170: A reification map`: `block 4 | bash`, once.
 
@@ -104,11 +111,13 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        rows = [r.split(',') for r in open(MAP, encoding='utf-8').read().splitlines()]
        rows = [r for r in rows if not (r[2] == SEED and 60 <= int(r[3]) <= 83)]
        for r in rows:
+           if r[0] == 'UC-254':
+               r[0] = 'UC-256'
            if r[2] == SEED:
                r[3:] = [str(int(n) + 7) if int(n) > 83 else n for n in r[3:]]
        at = next(i for i, r in enumerate(rows) if r[2] == SEED and int(r[3]) > 59)
        rows[at:at] = [key.split(',') + [SEED, str(first), str(last)] for key, first, last in [
-           ('UC-254,12', 60, 78),
+           ('UC-256,12', 60, 78),
            ('ADR-203,Consequences', 60, 64),
            ('BR-249,5', 60, 61),
            ('ADR-203,Decision', 62, 78),
@@ -120,13 +129,13 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
            ('BR-249,1', 85, 89),
            ('BR-249,3', 85, 89),
        ]]
-       at = rows.index(['BR-249', '', 'skills/recs-kickstart/SKILL.md', '32', '32'])
-       rows.insert(at + 1, ['BR-257', '', 'skills/recs-kickstart/SKILL.md', '32', '32'])
+       at = rows.index(['UC-256', '4a', 'skills/recs-kickstart/SKILL.md', '22', '22'])
+       rows[at + 1:at + 1] = [['UC-256', key, 'skills/recs-kickstart/SKILL.md', '22', '22'] for key in ('4b', '4b1')]
        open(MAP, 'w', encoding='utf-8').write(''.join(','.join(r) + '\n' for r in rows))
        PY
        python3 $P/map.py
 
-5. Check the rows, for `IO-170 §record, §section, §file, §first, §last: A reification map`: `block 5 | bash` prints @@N@@ alone. Then read each row that `git diff -U0 -- docs/reification-skills-map.csv` shows added for a line up to 89 of agents-seed.md, and the one for SKILL.md, beside the section it names, opened with `recs-db show`; a row whose lines do not say what the section says is brought to the agent that gave you the task, and not mended by a guess.
+5. Check the rows, for `IO-170 §record, §section, §file, §first, §last: A reification map`: `block 5 | bash` prints 1528 alone, and no line that a record does not stand. The use case that stands holds each section of the one before at the same key, so the rows that only change its identifier need no more. Then read each other row that `git diff -U0 -- docs/reification-skills-map.csv` shows added for a line up to 89 of agents-seed.md, and the two for §4b and §4b1 in SKILL.md, beside the section it names, opened with `recs-db show`; a row whose lines do not say what the section says is brought to the agent that gave you the task, and not mended by a guess.
 
        map=docs/reification-skills-map.csv
        awk -F, '$3 ~ "^skills/recs-kickstart/" || $3 == "AGENTS.md"' $map | while IFS=, read -r record key file first last; do
@@ -138,7 +147,7 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        sort $map | uniq -d
        wc -l <$map
 
-6. Try the command as the text gives it, in bash, zsh and sh, each plainly and as Claude Code's Bash tool runs a command, for `UC-254 §12, §i2: Start a system's records from its reification`, `BR-257: The records store's folder is the service's own, and is replaced whole` and `BR-247: Reification checks run on a records store of their own`: `bash $P/try.sh` now says "so" 25 times, the 12 of task 2 first. The first run builds the binaries in $P, as step 6 of epic-2-story-5-task-2.md does; each run is in a network and home folders of its own, all in $P, so neither the service at 127.0.0.1:4790 of this machine nor its records store is reached.
+6. Try the command as the text gives it, in bash, zsh and sh, each plainly and as Claude Code's Bash tool runs a command, for `UC-256 §4b, §12, §i2: Start a system's records from its reification`, `BR-257: The records store's folder is the service's own, and is replaced whole` and `BR-247: Reification checks run on a records store of their own`: `bash $P/try.sh` now says "so" 37 times, the 12 of task 2 first. The first run builds the binaries in $P, as step 6 of epic-2-story-5-task-2.md does; each run is in a network and home folders of its own, all in $P, so neither the service at 127.0.0.1:4790 of this machine nor its records store is reached.
 
        main=/home/stag/src/workbench/recs-files-relatedb
        erlang=$main/.worktrees/trf-2026-12-26-binaries-epic-2-story-3/.erlang
@@ -203,14 +212,25 @@ Every command is run in bash from the root of the worktree .worktrees/trf-2026-1
        mkdir records; cp -r $P/try/store records/store
        { echo '('; echo "RECS_STORE='$PWD/records/store'"; printf '%s\n' "$command" | sed 1d; } >$P/try/the-records-store-itself
        RECS_STORE=$PWD/records/store recs-service >$P/try/eve.said 2>&1 & service=$!; up $P/try/eve.said; eve=$(records)
-       for shell in bash zsh sh; do for form in plain list; do refused the-records-store-itself '^records/store is the records store itself' $shell $form; done; done
+       for shell in bash zsh sh; do for form in plain list; do refused the-records-store-itself '^the records store itself is in records/store' $shell $form; done; done
        kill -9 $service; wait $service 2>/dev/null; sleep 1
        RECS_STORE=$PWD/records/store recs-service >$P/try/eve.said 2>&1 & service=$!; up $P/try/eve.said
        say "$(records)" "$eve" 'a service killed after that starts on the same records store'
        kill $service; wait $service 2>/dev/null
+       person noa; mkdir $HOME/library; cd $HOME/library; git init -q -b main .; echo ours >ours; git add ours; git commit -qm start
+       for case in inside-records-store inside-a-copy; do
+         { echo '('; echo "RECS_STORE='$PWD/records/store/live'"; printf '%s\n' "$command" | sed 1d; } >$P/try/$case
+         mkdir -p $HOME/.local/share/the-recs-files; cp -r $P/try/ola/.local/share/the-recs-files/bin $HOME/.local/share/the-recs-files/
+         for shell in bash zsh sh; do for form in plain list; do
+           rm -rf records; mkdir -p records/store
+           [ $case = inside-records-store ] || { cp -r $P/try/store/. records/store/; rm records/store/.cypherlite.* records/store/wal/.cypherlite.*; }
+           cp -r $P/try/store records/store/live
+           refused $case '^the records store itself is in records/store' $shell $form
+         done; done
+       done
        TRIAL
        unshare --user --net --pid --fork --kill-child --mount-proc --map-current-user --keep-caps \
          sh -c 'ip link set lo up; exec setpriv --inh-caps=-all --ambient-caps=-all "$@"' sh \
          env -i P="$P" PATH="$P/bin:/usr/bin:/bin" HOME="$P/try" LC_ALL=C.UTF-8 bash $P/trial.sh
 
-7. Commit the files and the map together, by their names, for `UC-254 §12, §i2: Start a system's records from its reification` and `BR-257: The records store's folder is the service's own, and is replaced whole`; the message cites them. Then replace false at the top of this file with that commit's SHA, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
+7. Commit the files and the map together, by their names, for `UC-256 §4b, §12, §i2: Start a system's records from its reification` and `BR-257: The records store's folder is the service's own, and is replaced whole`; the message cites them. Then replace false at the top of this file with that commit's SHA, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
