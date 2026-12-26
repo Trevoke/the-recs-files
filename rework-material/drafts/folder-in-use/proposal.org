@@ -1,0 +1,318 @@
+#+TITLE: A start takes only a folder that is not there or is empty for its records store, and refuses one that holds other files, with a copy or with none
+#+SOURCE_RECORD: ?folder
+#+PROPOSAL: TRF-253
+
+* ?folder A start takes only a folder not there or empty
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-271
+:CITES: BR-270; BR-272; ?start-fails; BR-256 from 5
+:USES: UL-121
+:IDENTIFIER: BR-273
+:END:
+Rule: The copy becomes the [[UL-121][records store]] the service writes, as [[BR-270]] gives, only where that records store's folder is not there or is empty; where the folder holds no records store and holds anything else, the service refuses to start, with no copy in the worktree too, where [[BR-272]] would have it start on an empty one, as [[?start-fails]] gives, and leaves the folder as it was; what an earlier start of the service left there without making a records store does not count.
+
+1. The one where the folder holds a person's file
+Given Ola put =notes.txt= in the folder of the lending library's records store, which holds nothing else
+  And the worktree holds a copy of that records store
+When Ola starts the service
+Then the service refuses to start, and =notes.txt= is still in the folder
+
+2. The one where the folder holds another system's records store
+Given =/srv/stores/museum= is the folder of a museum's library's records store
+  And =RECS_STORE= is =/srv/stores=, one level too high, as Ola starts the lending library's service
+  And the worktree holds a copy of the lending library's records store
+When Ola starts the service
+Then the service refuses to start, and the museum's library's records store is as it was
+
+3. The one where the folder is the system's repository
+Given =RECS_STORE= is =/home/ola/src/lending-library=, the lending library's repository, whose =records/store= holds the copy
+When Ola starts the service there
+Then the service refuses to start, and the repository is as it was
+
+4. The one where the folder is there and empty
+Given the folder of the lending library's records store is there and empty, and Ola put =notes.txt= beside it
+  And the worktree holds a copy of that records store
+When Ola starts the service
+Then the copy becomes the records store the service writes, and =notes.txt= is still beside the folder
+
+5. The one where an earlier start was cut short
+Given Ola interrupted the first start of the lending library's service before it had made a records store, and the folder holds only what that start left there
+  And the worktree holds a copy of that records store
+When Ola starts the service again
+Then the copy becomes the records store the service writes, as [[BR-256]] has the next start go on
+
+6. The one where the records store is there
+Given Ola put =notes.txt= in the folder of the lending library's records store, and that records store is there
+When Ola starts the service
+Then the service starts on that records store, as it is, and =notes.txt= is still in the folder
+
+7. The one where there is no copy
+Given the service has never run for the lending library, and its repository holds no copy
+  And =RECS_STORE= is =/home/ola/papers=, which holds Ola's papers
+When Ola starts the service
+Then the service refuses to start, and the folder holds Ola's papers alone, as it did
+
+* ?start-fails The reply the service gives when a start fails
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-143
+:CITES: IO-187; IO-185
+:USES: UL-121; UL-118
+:IDENTIFIER: UI-152
+:END:
+The reply the service gives when it is started and does not start, for any cause no other record gives a reply for, says in one line that it did not start, and why. Say 'the service did not start: [why, as what failed says it]'.
+
+1. Where the file that names the folder of its [[UL-121][records store]] is out of its form, say 'the service did not start: [path of the file] does not name a folder: [the line it holds]'.
+2. Where =RECS_STORE= is a relative path, say 'the service did not start: RECS_STORE is not an absolute path: [its value]'.
+3. Where a line after the first in the file that names that folder is not empty, a line of spaces included, say, in place of the words of 1 and whatever the first line holds, 'the service did not start: [path of the file] does not name a folder: it holds more than one line'.
+4. Where it is stopped before it has started, say 'the service did not start: it was stopped first'.
+5. Where the file that names the service's place, as [[IO-187]] gives, is out of its form, say 'the service did not start: [path of the file] does not name a place: [the line it holds]'.
+6. Where a line after the first in that file is not empty, a line of spaces included, say, in place of the words of 5 and whatever the first line holds, 'the service did not start: [path of the file] does not name a place: it holds more than one line'.
+7. Where =RECS_PLACE= is out of the form of a place [[IO-187]] gives, say 'the service did not start: RECS_PLACE does not name a place: [its value]'.
+8. Where the place the service answers at is taken, by another service of the same [[UL-118][system]] or by anything else, say 'the service did not start: [the place] is taken; to name another place, write it in docs/records-service.place'.
+9. Where =RECS_PLACE= names the place that is taken, say, in place of the words of 8, 'the service did not start: [the place] is taken; to name another place, set RECS_PLACE to it'.
+10. Where the file that names the folder of its records store is empty, or holds only empty lines, say, in place of the words of 1, 'the service did not start: [path of the file] does not name a folder: it is empty'.
+11. Where the file that names the service's place is empty, or holds only empty lines, say, in place of the words of 5, 'the service did not start: [path of the file] does not name a place: it is empty'.
+12. Where the folder of its records store holds other files and no records store, say 'the service did not start: [path of the folder] holds other files and no records store; to start in it, move them to another folder'.
+13. Where =RECS_STORE= names that folder, say, in place of the words of 12, 'the service did not start: [path of the folder] holds other files and no records store; to name another folder, set RECS_STORE to it'.
+
+The reply's exit status and stream are as [[IO-185]] gives.
+
+Example:
+
+    the service did not start: storage locked
+
+Example, where the file is out of its form:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: Lending Library-7k3m9x2q
+
+Example, where RECS_STORE is a relative path:
+
+    the service did not start: RECS_STORE is not an absolute path: library/store
+
+Example, where a line after the first in the file is not empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: it holds more than one line
+
+Example, where it is stopped before it has started:
+
+    the service did not start: it was stopped first
+
+Example, where the file that names the service's place is out of its form:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: 127.0.0.1:4800
+
+Example, where a line after the first in that file is not empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: it holds more than one line
+
+Example, where RECS_PLACE is out of the form of a place:
+
+    the service did not start: RECS_PLACE does not name a place: 127.0.0.1:4900
+
+Example, where the place the service answers at is taken:
+
+    the service did not start: http://127.0.0.1:4790 is taken; to name another place, write it in docs/records-service.place
+
+Example, where RECS_PLACE names the place that is taken:
+
+    the service did not start: http://127.0.0.1:4900 is taken; to name another place, set RECS_PLACE to it
+
+Example, where the file that names the folder is empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: it is empty
+
+Example, where the file that names the service's place is empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: it is empty
+
+Example, where the folder holds other files:
+
+    the service did not start: /home/ola/.local/share/the-recs-files/stores/lending-library-7k3m9x2q holds other files and no records store; to start in it, move them to another folder
+
+Example, where RECS_STORE names the folder that holds other files:
+
+    the service did not start: /srv/stores holds other files and no records store; to name another folder, set RECS_STORE to it
+
+* ?start Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-261
+:CITES: ?start-fails from 1a1; UI-135 from 2a1; ?start-fails from 2b1; ?start-fails from 2c1; ?start-fails from 2d1; ?start-fails from 2e1; ?start-fails from 2f1; ?start-fails from 3c1; ?start-fails from 3d1; ?start-fails from 4a1; BR-269 from 1; BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-259 from 2; BR-261 from 2; BR-254 from 2a; BR-254 from 2c1; BR-252 from 2a1; BR-261 from 2e1; BR-270 from 3; BR-270 from 3a1; ?folder from 3a1; ?folder from 3d1; BR-272 from 3b1; BR-256 from 1a1; BR-256 from 4; BR-263 from 4; BR-267 from 4
+:USES: UL-141 from i1; UL-118 from i1; UL-103 from i2; UL-141 from i3; UL-121 from i3; UL-144 from 1; UL-118 from 1; UL-121 from 2; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-144 from 1b; UL-144 from 1b1; UL-121 from 3a; UL-121 from 3a1; UL-121 from 3b; UL-121 from 3b1; UL-121 from 3c; UL-121 from 3d; UL-121 from 4a
+:CALLS: UC-252 from 1b1
+:IDENTIFIER: UC-265
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change the records store it writes held, or, where that was missing, every one the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants the [[UL-141][records]] back from the copy where the [[UL-121][records store]] is missing.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, and the place it answers at.
+3. The system finds the [[UL-121][records store]] it writes in that folder.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[?start-fails]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[?start-fails]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[?start-fails]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[?start-fails]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[?start-fails]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[?start-fails]] gives; the use case fails.
+3a. That folder holds no [[UL-121][records store]] and no other file, and a copy is at =records/store= in the worktree:
+    3a1. The system makes the copy the [[UL-121][records store]] it writes; continue at 4.
+3b. That folder holds no [[UL-121][records store]] and no other file, and the worktree holds no copy:
+    3b1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3c. That folder holds no [[UL-121][records store]], and the copy cannot be read:
+    3c1. The system refuses to start, as [[?start-fails]] gives, and leaves the copy as it was; the use case fails.
+3d. That folder holds no [[UL-121][records store]] but other files:
+    3d1. The system refuses to start, as [[?start-fails]] gives, and leaves the folder as it was; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[?start-fails]] gives; the use case fails.
+
+** Business rules
+- 1: [[BR-269]]
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 3, 3a1: [[BR-270]]
+- 3a1, 3d1: [[?folder]]
+- 3b1: [[BR-272]]
+- 1a1, 4: [[BR-256]]
+- 4: [[BR-263]]; [[BR-267]]
+
+* ?start-records Start a system's records from its reification
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-264
+:CITES: UI-142 from 4; IO-186 from 5; IO-196 from 9; ADR-171 §Decision from 9; ADR-201 §Decision from 9; IO-171 from 9; ADR-203 §Decision from 12; IO-187 from 7a1; IO-187 from 8a2; ?start §2c1 from 8b; ?start §3d1 from 8b; ?start §4a1 from 8b; IO-187 from 10b1; BR-250 from 4; ?folder from 4; BR-254 from 4a; BR-254 from 8; BR-251 from 5; BR-258 from 9; BR-258 from 10a; BR-259 from 7a1; BR-259 from 8a2; BR-259 from 10b1; BR-269 from 7b; BR-258 from 7b1a; BR-270 from 12
+:USES: UL-118 from i1; UL-141 from i1; UL-137 from i2; UL-141 from i3; UL-141 from i4; UL-144 from 1; UL-110 from 1; UL-118 from 1; UL-141 from 1; UL-110 from 2; UL-118 from 2; UL-137 from 2; UL-144 from 3; UL-118 from 3; UL-120 from 3; UL-144 from 4; UL-118 from 4; UL-121 from 4; UL-110 from 5; UL-110 from 6; UL-118 from 6; UL-144 from 6; UL-110 from 7; UL-144 from 7; UL-118 from 7; UL-144 from 8; UL-121 from 8; UL-137 from 8; UL-110 from 8; UL-118 from 8; UL-110 from 9; UL-118 from 9; UL-120 from 9; UL-121 from 9; UL-144 from 9; UL-71 from 9; UL-141 from 9; UL-103 from 9; UL-137 from 9; UL-144 from 10; UL-110 from 11; UL-137 from 11; UL-133 from 11; UL-110 from 12; UL-121 from 12; UL-118 from 12; UL-144 from 1a; UL-144 from 1a1; UL-118 from 2a; UL-120 from 2a; UL-110 from 2a1; UL-144 from 2a2; UL-144 from 2a2a; UL-144 from 4a; UL-144 from 4b; UL-118 from 4b; UL-110 from 4b1; UL-121 from 4b1; UL-144 from 6a; UL-110 from 6a1; UL-144 from 6a2; UL-144 from 6a2a; UL-144 from 7a; UL-118 from 7a; UL-110 from 7a1; UL-118 from 7b; UL-144 from 7b; UL-144 from 7b1; UL-144 from 7b1a; UL-144 from 8a1; UL-118 from 8a1; UL-110 from 8a2; UL-144 from 8b; UL-144 from 10a; UL-110 from 10a1; UL-144 from 10b; UL-118 from 10b; UL-110 from 10b1; UL-144 from 10b2; UL-144 from 10b3; UL-110 from 12a1; UL-144 from 12a1
+:CALLS: ?start from 8; UC-188 from 8; UC-252 from 1a1; UC-189 from 2a1; UC-189 from 6a1; ?start from 10b3
+:IDENTIFIER: UC-266
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+A system has a reification and keeps no records, or only scattered docs.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+The system's vision is written; the use case at the heart of its core domain, the use cases in active development and the records they touch stand; the folder of its records store is named; its AGENTS.md names where its service is and its reification modalities; its docs/reification-[modality].version of each reification modality keeps the version the reification last followed; and a copy of its records store is committed in its repository.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what their [[UL-118][system]] does, and why, held in [[UL-141][records]] they agreed to, starting from the use case at the heart of its core domain.
+- i2. Record keeper – wants the [[UL-137][reification]] left as it is until they direct a change to it.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up from the first day.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] to start the [[UL-118][system's]] [[UL-141][records]].
+2. The [[UL-110][agent]] reads what the [[UL-118][system]] holds: its AGENTS.md, docs, history and [[UL-137][reification]].
+3. The [[UL-144][record keeper]] chooses the [[UL-118][system's]] [[UL-120][reification modalities]].
+4. The [[UL-144][record keeper]] chooses the folder of the [[UL-118][system's]] [[UL-121][records store]], asked as [[UI-142]] gives.
+5. The [[UL-110][agent]] writes the file that names that folder, once, as [[IO-186]] gives.
+6. The [[UL-110][agent]] drafts the [[UL-118][system's]] vision, and the [[UL-144][record keeper]] agrees to it.
+7. The [[UL-110][agent]] and the [[UL-144][record keeper]] name the product's core domain, its bounded contexts, the use case at the heart of the core domain and the use cases in active development; and the agent asks whether others will work on the [[UL-118][system]] from other machines.
+8. The [[UL-144][record keeper]] [[?start][starts the service]], with =RECS_STORE= set to the folder of the [[UL-121][records store]] where they named one of their own at 4a, and [[UC-188][changes the standing records]] with each use case and the spokes its steps name, from the use case at the heart of the core domain to those in active development, and last with the architectural decisions the [[UL-137][reification]] follows, each as the [[UL-110][agent]] draws it from what the [[UL-118][system]] holds.
+9. The [[UL-110][agent]] drafts the [[UL-118][system's]] AGENTS.md, with the recs files' text in it as [[IO-196]] gives, naming where its service is and its [[UL-120][reification modalities]], and giving the command that starts its service, which sets =RECS_STORE= to the folder of the [[UL-121][records store]] where the [[UL-144][record keeper]] named one of their own at 4a, as [[ADR-171 §Decision]] gives, and its docs/reification-[modality].version of each reification modality, as [[ADR-201 §Decision]] gives, keeping in it the [[UL-71][version]] of the [[UL-141][records]] before the first [[UL-103][record change]] of 8 as the one the [[UL-137][reification]] last followed, as [[IO-171]] gives, and shows the [[UL-144][record keeper]] each line it adds, changes or removes.
+10. The [[UL-144][record keeper]] agrees.
+11. The [[UL-110][agent]] lists the changes to the [[UL-137][reification]] that the [[UL-133][standing records]] now call for.
+12. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, as [[ADR-203 §Decision]] gives, and commits the copy.
+
+** Extensions
+1a. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1a1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; continue at 2.
+2a. The [[UL-118][system's]] AGENTS.md already names its [[UL-120][reification modalities]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] to confirm them.
+    2a2. The [[UL-144][record keeper]] confirms them; continue at 4.
+        2a2a. The [[UL-144][record keeper]] does not confirm them: continue at 3.
+4a. The [[UL-144][record keeper]] names a folder of their own, other than the copy's, one inside it or one that holds it: continue at 6.
+4b. The [[UL-144][record keeper]] names =records/store= in the [[UL-118][system's]] repository, the folder of the copy at 12, a folder inside it or one that holds it:
+    4b1. The [[UL-110][agent]] says that =records/store= is for the copy, and that the [[UL-121][records store]] is kept in a folder apart from it; back to 4.
+6a. The [[UL-144][record keeper]] does not agree to the vision:
+    6a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether they can change the vision.
+    6a2. The [[UL-144][record keeper]] rewords the draft; back to 6.
+        6a2a. The [[UL-144][record keeper]] cannot change the vision: the use case fails.
+7a. The [[UL-144][record keeper]] has named another place for the [[UL-118][system's]] service:
+    7a1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; continue at 8.
+7b. Others will work on the [[UL-118][system]] from other machines, and the [[UL-144][record keeper]] has named no place for its service that those machines reach:
+    7b1. The [[UL-144][record keeper]] names one, on the machine the service is to run on; continue at 7a1.
+        7b1a. The [[UL-144][record keeper]] names none: continue at 8.
+8a. The place the service answers at is taken:
+    8a1. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service.
+    8a2. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives; back to 8.
+8b. The service does not start because of the folder the [[UL-144][record keeper]] named at 4a, as [[?start §2c1]], [[?start §3d1]] or [[?start §4a1]] gives: back to 4, and from 4 or 5 continue at 8, what 6 and 7 gave kept.
+10a. The [[UL-144][record keeper]] rewords a line:
+    10a1. The [[UL-110][agent]] redrafts; back to 9.
+10b. The [[UL-144][record keeper]] names another place for the [[UL-118][system's]] service:
+    10b1. The [[UL-110][agent]] writes the file that names that place, as [[IO-187]] gives.
+    10b2. The [[UL-144][record keeper]] stops the service.
+    10b3. The [[UL-144][record keeper]] [[?start][starts the service]] again; back to 9.
+12a. The copying or the commit fails:
+    12a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case fails.
+
+** Business rules
+- 4: [[BR-250]]; [[?folder]]
+- 4a, 8: [[BR-254]]
+- 5: [[BR-251]]
+- 9, 10a: [[BR-258]]
+- 7a1, 8a2, 10b1: [[BR-259]]
+- 7b: [[BR-269]]
+- 7b1a: [[BR-258]]
+- 12: [[BR-270]]
+
+* Move BR-254 RECS_STORE names another folder for the records store
+:PROPERTIES:
+:CITES: UI-143 to ?start-fails; UI-143 from 5 to ?start-fails
+:END:
+
+* Move BR-256 However the service ends, nothing it started still holds its records store
+:PROPERTIES:
+:CITES: UI-143 from 4 to ?start-fails
+:END:
+
+* Move BR-261 RECS_PLACE names the service's place for one start of it
+:PROPERTIES:
+:CITES: UI-143 to ?start-fails; UI-143 from 4 to ?start-fails
+:END:
