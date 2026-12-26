@@ -7,7 +7,7 @@ defmodule RecsService.Start do
   # ADR-208 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
   def binary do
     :ok = :gen_event.add_handler(:erl_signal_server, __MODULE__, [])
-    {:ok, _} = Application.ensure_all_started(:recs_service, :permanent)
+    {:ok, _} = Application.ensure_all_started(:recs_service)
   end
 
   @impl :gen_event
