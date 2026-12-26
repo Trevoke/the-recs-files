@@ -8,6 +8,7 @@ No place in the code cites the withdrawn ADR-210: only the plan of task 2 of tha
 
 Its reification checks are epic-1-checks.md of docs/trf/2026-12-26T14:19:29.410978807Z/, with what ADR-212 adds in epic-1-checks.md here.
 
-Left for the skills modality, by its own flow: what the changes before left it.
+2. The record keeper of a system that keeps no records starts them with recs-kickstart, for `UC-250: Start a system's records from its reification`, `UC-251: Start the records service`, `UC-248: Download the binaries of recs-db and the service` and `ADR-171 §Decision, §Consequences: The recs files live apart from any system that uses them`: what remains of epic 2 of docs/trf/2026-12-26T00:20:38.305825597Z/epics.md, whose user story 2 is carried out and reviewed, with what the changes since left for the skills modality. It is carried out through the recs-skills-* flow, from inference 388.
+   Files: skills/recs-kickstart/, skills/skill-flow.dot and docs/reification-skills-map.csv; README.md and docs/reification-skills.version at the end.
 
-Epic 1 is broken into its user stories in epic-1.md.
+Epic 1 is broken into its user stories in epic-1.md, and epic 2 in epic-2.md.

@@ -1,0 +1,11 @@
+---
+reviewed: false
+---
+The user stories of epic 2 that remain, with the numbers they had in docs/trf/2026-12-26T00:20:38.305825597Z/epic-2.md. The epic's reification checks are epic-2-checks.md of docs/trf/2026-12-25T20:52:58.298054911Z/. What that file calls P1, how recs-db and the service are had and run, is settled by `ADR-207 §Decision: Ship the binaries as files of a release on GitHub` and `UC-248: Download the binaries of recs-db and the service`. Two things still wait on the record keeper, and no user story before the one that names them rests on them:
+- P2: whether starting a system's records commits a first copy of its records store;
+- P3: marks around the text the recs files give in a system's AGENTS.md.
+
+3. Whoever starts or reads a system's records gets recs-db and the service, where their machine lacks either, and the record keeper starts the service, at the place they named where they named one, with the command the system's AGENTS.md gives, for `UC-250 §1a, §1a1, §8, §9, §7a, §8a, §10b: Start a system's records from its reification`, `UC-251 §1, §1b, §1b1: Start the records service`, `UC-248: Download the binaries of recs-db and the service` and `IO-187: The file that names the service's place`. Of §9, the command alone. Its tasks are in epic-2-story-3.md.
+4. The record keeper agrees to each line of the system's AGENTS.md, and to its version files, and gets the list of the changes the reification needs, for `UC-250 §9, §10, §11, §10a: Start a system's records from its reification` and `IO-171: A version file`. Its marks, after P3.
+5. A checkout brings the system's records, for `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `ADR-209 §Consequences: Carry Relate inside the service's binary`, whose Relate at ~/.local/share/the-recs-files/bin/relate the command in AGENTS.md runs, with the lines of .gitignore that a copy needs. After P2.
+6. The whole is walked through in a system of its own, with the binaries of a release, and docs/reification-skills.version and README.md are brought up to it, for `UC-250: Start a system's records from its reification` and `ADR-201 §Decision: Keep the version the reification last followed in a file of its own per reification modality`.
