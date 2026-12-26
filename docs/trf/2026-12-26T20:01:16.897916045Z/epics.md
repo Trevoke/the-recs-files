@@ -8,7 +8,7 @@ What the successors change:
 - UC-260, to UC-263: for epic 2 to compare.
 
 The places that cite a withdrawn record, plans under docs/trf left out:
-- service/, recs_db/, README.md, packaging/ and docs/knowledge-base/: service/lib/recs_service/copy.ex, start.ex, service.ex, config.ex and web.ex and service/test/recs_service/start_copy_test.exs, copy_test.exs and check_copy_test.exs, which task 1 of epic 1 brings over; and 75 more lines, which its user story 2 does: UC-251 in 32, UC-259 in 37 and BR-249 in 6.
+- service/, recs_db/, README.md, packaging/ and docs/knowledge-base/: service/lib/recs_service/copy.ex, start.ex, service.ex, config.ex and web.ex and service/test/recs_service/start_copy_test.exs, copy_test.exs and check_copy_test.exs, which task 1 of epic 1 brings over; 5 lines of relate_process_test.exs, which task 2 does; and 70 more, which its user story 2 does: UC-251 in 30, UC-259 in 37 and BR-249 in 3.
 - the skills modality: in docs/reification-skills-map.csv 61 rows cite UC-260, 6 UC-251, 4 BR-249, 2 BR-257, 2 UI-133 and 1 BR-253; and in skills/skill-flow.dot 11 lines hold UC-260. No skill's text names one.
 
 The epics, in order:
