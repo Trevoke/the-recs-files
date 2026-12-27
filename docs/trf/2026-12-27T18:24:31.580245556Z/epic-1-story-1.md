@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 801480a26c7563ab349cd33b6571830f3b32aeb9
 ---
 1. recs-db refuses, as called wrongly, a version that is a day of the year, or a week, its year does not have, in place of the service's 500: `UI-126 §3: The reply recs-db gives when it is called wrongly`, `IO-182 §2: Exit statuses and streams of recs-db`.
 2. recs-db leaves the mode of a proposal or a revision file it writes the identifiers into: `BR-221: recs-db writes the identifiers the service drew into the file`. A link is replaced by a file, as now.
