@@ -165,6 +165,26 @@ defmodule RecsDb.CLITest do
     assert out =~ "Rests on [[EX-3][EX-3: Loan]]."
   end
 
+  # UI-179: The reply that shows a use case and the records it has edges to
+  test "context indents each line of a text of several lines as its first" do
+    cited = fn id, title, text, sections -> %{"id" => id, "title" => title, "status" => "Accepted", "text" => text, "cites" => [], "cited_from" => [%{"from" => "1", "sections" => []}], "sections" => sections, "uses" => []} end
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
+      "status" => "Accepted",
+      "sections" => [],
+      "cited" => [
+        cited.("EX-7", "Book", "A copy the library lends.\nIt is one of many.\n\nEach has a number.\n", []),
+        cited.("EX-12", "Renew a loan", "t", [%{"kind" => "Step", "key" => "2", "text" => "The librarian renews it,\nand says so.", "stakeholder" => nil}])
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    # UI-179: The reply that shows a use case and the records it has edges to
+    assert out =~ "EX-7: Book\n  cited from 1\n  A copy the library lends.\n  It is one of many.\n\n  Each has a number.\n", "a text's lines"
+    # UI-179: The reply that shows a use case and the records it has edges to
+    assert out =~ "EX-12: Renew a loan\n  cited from 1\n  Step 2: The librarian renews it,\n  and says so.\n", "a section's lines"
+  end
+
   test "a record not in the store is said to be missing, by its identifier" do
     assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([], {404, %{"error" => "no record UC-20261128-zzzz"}}))
     assert out =~ "UC-20261128-zzzz"
@@ -1929,7 +1949,7 @@ defmodule RecsDb.CLITest do
 
     {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, put_in(p, ["moves", Access.at(0), "from"], nil)}}]))
     # UI-173 §3: The reply recs-db gives when asked for a proposal
-    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n",
+    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book, cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n",
            "an edge the whole record holds is given with no section"
   end
 

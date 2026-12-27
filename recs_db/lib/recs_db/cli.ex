@@ -717,7 +717,7 @@ defmodule RecsDb.CLI do
   # UI-173 §3: The reply recs-db gives when asked for a proposal
   # SG-31: A record name in a reply recs-db gives
   defp moved(m) do
-    at = if m["from"], do: ", at #{m["from"]},", else: ""
+    at = if m["from"], do: ", at #{m["from"]},", else: ","
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
     name(m["record"], m["title"]) <> at <> " " <> rel <> " " <> m["to"] <> sections(m["edge_sections"]) <> ": " <> m["to_title"] <>
@@ -838,8 +838,8 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"], place))),
-          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"], place)], else: []),
+          for(s <- t["sections"], do: indented(section(s, &RecordText.fill(&1, t["cites"], place)))),
+          if(t["sections"] == [], do: [indented(RecordText.fill(t["text"], t["cites"], place))], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
@@ -849,6 +849,9 @@ defmodule RecsDb.CLI do
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
+
+  # UI-179: The reply that shows a use case and the records it has edges to
+  defp indented(text), do: "  " <> String.replace(text, ~r/\n(?=[^\n])/, "\n  ")
 
   @words ~w(reason says title)
 
