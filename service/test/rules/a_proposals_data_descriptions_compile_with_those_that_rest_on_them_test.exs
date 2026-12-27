@@ -156,6 +156,16 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
            "the one that imports the other is proposed with it"
   end
 
+  test "what Lean says of an unknown type is given without its note of an option the service sets", %{writer: w} do
+    two = "structure A where\n  a : Missing\n  b : Gone\n"
+
+    # BR-275: A proposal's data descriptions compile, with those that rest on them
+    # UI-106: The reply that says why a write rule refused a record change
+    assert propose(w, led([described("?a", two)]), dry_run: true) ==
+             {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`"}, %{"record" => "?a", "says" => "3:6: Unknown identifier `Gone`"}]}]},
+           "each row is what Lean says of the type, and no more"
+  end
+
   # BR-275: A proposal's data descriptions compile, with those that rest on them
   # IO-190 §error: The service's answer to a record change
   describe "where Lean" do
