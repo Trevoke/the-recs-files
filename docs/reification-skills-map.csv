@@ -508,7 +508,9 @@ IO-196,begins,skills/recs-kickstart/agents-seed.md,19,19
 IO-196,text,skills/recs-kickstart/agents-seed.md,20,267
 ADR-198,Decision,skills/recs-kickstart/agents-seed.md,22,26
 ADR-183,Consequences,skills/recs-kickstart/agents-seed.md,31,32
+UI-160,,skills/recs-kickstart/agents-seed.md,39,39
 BR-281,,skills/recs-kickstart/agents-seed.md,40,40
+UI-161,,skills/recs-kickstart/agents-seed.md,46,46
 UI-150,,skills/recs-kickstart/agents-seed.md,46,46
 BR-269,,skills/recs-kickstart/agents-seed.md,50,56
 UC-280,1,skills/recs-kickstart/agents-seed.md,50,56
