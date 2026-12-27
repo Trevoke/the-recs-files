@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 3f8b309fa791e5310edd44543a7b16bd65625e27
 ---
 Every command is run in bash from the root of a worktree with the branch trf-2026-12-27-two-faults in it, in one shell. P is a new folder of ~/.cache/the-recs-files-build/, made with `mktemp -d ~/.cache/the-recs-files-build/XXXXXX`, exported, and removed at the end. `block N` prints the script step N holds, so that nothing is copied by hand; run it as the step says. The service at 127.0.0.1:4790 is only read: never stop or start it. Nothing is published, pushed, or copied to .claude/skills/. Where a check does not say what its step has it say, stop and say so. These two lines come first:
 
