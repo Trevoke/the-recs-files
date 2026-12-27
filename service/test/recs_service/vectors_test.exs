@@ -4,7 +4,7 @@ defmodule RecsService.VectorsTest do
   import ExUnit.CaptureLog
   import Plug.Test
 
-  alias RecsService.{Relate, TestModel, Vectors, Web}
+  alias RecsService.{Relate, TestModel, Vectors, VectorsSupervisor, Web}
 
   defp make_vectors(conn, opts \\ []), do: start_supervised!({Vectors, conn: conn, model: TestModel.model(opts)}, id: :vectors)
 
@@ -19,7 +19,16 @@ defmodule RecsService.VectorsTest do
     end
   end
 
-  defp until_told, do: fn -> receive(do: (:go -> :ok)) end
+  defp until_told do
+    test = self()
+
+    fn ->
+      send(test, {:held, self()})
+      receive(do: (:go -> :ok))
+    end
+  end
+
+  defp go, do: assert_receive({:held, asking}, 5_000) && send(asking, :go)
 
   defp asked!(count), do: for(_ <- 1..count, do: assert_receive({:asked, _}, 5_000) |> elem(1)) |> Enum.sort()
 
@@ -45,7 +54,89 @@ defmodule RecsService.VectorsTest do
     standing_rules!(writer, [rule("?twice", "A loan renews twice"), rule("?late", "A late book is fined"), rule("?back", "A book is returned")])
   end
 
+  defp fails(how) do
+    case how do
+      :thrown -> fn -> throw(:no_room) end
+      :exited -> fn -> exit(:no_room) end
+      :exited_with_what_it_started -> fn -> spawn_link(fn -> exit(:no_room) end) && Process.sleep(:infinity) end
+    end
+  end
+
+  describe "a vector that cannot be made" do
+    for how <- [:thrown, :exited, :exited_with_what_it_started] do
+      test "is passed over where the model has #{how}, and the part that makes the vectors goes on", %{writer: w, conn: c} do
+        ids = loans!(w)
+        fail = fails(unquote(how))
+
+        logged =
+          capture_log(fn ->
+            vectors = make_vectors(c, ask: fn text -> if text =~ "late", do: fail.() end)
+            # BR-282: No record change waits for a standing record's vector
+            assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
+            assert Process.alive?(vectors), "the part that makes the vectors did not end"
+          end)
+
+        assert logged =~ "the vector of #{ids["?late"]} was not made" and logged =~ "no_room", "the log says why"
+      end
+    end
+
+    test "is given up where none comes in the time the model is given, and the others are made", %{writer: w, conn: c} do
+      ids = loans!(w)
+
+      logged =
+        capture_log(fn ->
+          make_vectors(c, within: 300, ask: fn text -> if text =~ "late", do: Process.sleep(:infinity) end)
+          # BR-282: No record change waits for a standing record's vector
+          assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
+        end)
+
+      assert logged =~ "the vector of #{ids["?late"]} was not made: none was made within 300 ms"
+    end
+  end
+
+  describe "the service goes on" do
+    test "making the next vector after no more than the longest pause, however long one took", %{writer: w, conn: c} do
+      loans!(w)
+      test = self()
+      slow = fn _ -> send(test, {:at, System.monotonic_time(:millisecond)}) && Process.sleep(400) end
+      start_supervised!({Vectors, conn: c, model: TestModel.model(ask: slow), pause_at_most: 20}, id: :vectors)
+      [one, two] = for _ <- 1..2, do: assert_receive({:at, _}, 5_000) |> elem(1)
+      # BR-282: No record change waits for a standing record's vector
+      assert two - one < 700, "the next is begun soon after the one before is made, and not after #{two - one} ms"
+    end
+
+    test "starting again what makes the vectors, after a pause, where it ends", %{writer: w, conn: c} do
+      ids = loans!(w)
+      start_supervised!({VectorsSupervisor, conn: c, model: TestModel.model(), again_after: 500, name: nil})
+      assert held?(c, Map.values(ids))
+      first = Process.whereis(Vectors)
+
+      logged =
+        capture_log(fn ->
+          Process.exit(first, :kill)
+          Process.sleep(150)
+          assert Process.whereis(Vectors) == nil, "it is not started again at once"
+          # BR-282: No record change waits for a standing record's vector
+          assert wait_until(fn -> Process.whereis(Vectors) not in [nil, first] end), "it is started again"
+        end)
+
+      assert logged =~ "what makes the vectors ended", "the log says so"
+    end
+  end
+
   describe "a vector is made" do
+    test "first for the record accepted last, though it was proposed first", %{writer: w, conn: c} do
+      one = [rule("?one", "Proposed first"), use_case_leading_to(rule("?one", "Proposed first"), "?a")] |> List.flatten()
+      two = [rule("?two", "Proposed second"), use_case_leading_to(rule("?two", "Proposed second"), "?b")] |> List.flatten()
+      {:ok, %{proposal: first}} = propose(w, one)
+      {:ok, %{proposal: second}} = propose(w, two)
+      {:ok, _} = agree(w, second)
+      {:ok, _} = agree(w, first)
+      make_vectors(c, ask: telling(until_told()))
+      # BR-282: No record change waits for a standing record's vector
+      assert hd(asked!(1)) in ["Proposed first", "Title of ?a"], "a record of the proposal accepted last"
+    end
+
     test "for each standing record of a records store that has none, and for none that is only proposed", %{writer: w, conn: c} do
       ids = loans!(w)
       new = rule("?new", "A fine is paid")
@@ -58,14 +149,14 @@ defmodule RecsService.VectorsTest do
 
     test "for a successor once the proposal is accepted, and removed for what it supersedes, and the answer waits for neither", %{writer: w, conn: c} do
       library!(w)
-      vectors = make_vectors(c, ask: telling(until_told()))
-      for _ <- 1..2, do: asked!(1) && send(vectors, :go)
+      make_vectors(c, ask: telling(until_told()))
+      for _ <- 1..2, do: asked!(1) && go()
       assert held?(c, ["UC-1", "UC-2"]), "both standing records have a vector"
       {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
 
       # BR-282 §1: No record change waits for a standing record's vector
       assert {:ok, %{version: _}} = agree(w, "TRF-2"), "the service answers that the proposal is accepted while no vector is made"
-      for _ <- 1..2, do: asked!(1) && send(vectors, :go)
+      for _ <- 1..2, do: asked!(1) && go()
       # BR-282 §1: No record change waits for a standing record's vector
       assert held?(c, ["UC-2", "UC-3"]), "the successor has a vector, and what it superseded has none"
     end
@@ -86,9 +177,9 @@ defmodule RecsService.VectorsTest do
 
     test "for the rest alone where the service was stopped before it had made them all", %{writer: w, conn: c} do
       ids = loans!(w)
-      vectors = make_vectors(c, ask: telling(until_told()))
+      make_vectors(c, ask: telling(until_told()))
       [first] = asked!(1)
-      send(vectors, :go)
+      go()
       asked!(1)
       :ok = stop_supervised(:vectors)
       make_vectors(c, ask: telling())
@@ -251,6 +342,80 @@ defmodule RecsService.VectorsTest do
       assert {200, "[{" <> _} = get(ctx, "/search?q=loan"), "a recs-db that does not ask for them is answered as it was"
       assert [%{"title" => "A loan renews twice"} | _] = search(ctx, "loan", "", nil)
     end
+  end
+
+  for {how, search} <- [
+        raised: quote(do: fn _ -> raise "no room" end),
+        thrown: quote(do: fn _ -> throw(:no_room) end),
+        exited: quote(do: fn _ -> exit(:no_room) end),
+        never_made: quote(do: fn _ -> Process.sleep(:infinity) end)
+      ] do
+    test "a search whose own vector is #{how} gives those found by their words, and that none can be compared", %{writer: w, conn: c} = ctx do
+      ids = loans!(w)
+      make_vectors(c)
+      assert held?(c, Map.values(ids))
+      model = TestModel.model(within: 300, ask_search: unquote(search))
+
+      logged =
+        capture_log(fn ->
+          # UI-157 §6: The reply that lists the records a search finds
+          assert %{"found" => [%{"title" => "A loan renews twice"}], "nearest" => [], "without_vector" => 4, "standing" => 4} = search(ctx, "twice", "", model)
+        end)
+
+      assert logged =~ "the vector of a search was not made", "the log says why"
+    end
+  end
+
+  # BR-282: No record change waits for a standing record's vector
+  test "the service answers and writes a record change however often what makes the vectors ends", ctx do
+    loans!(ctx.writer)
+    dir = make_folder!("recs-test-killed")
+    store = Path.join(dir, "store")
+    killed = Path.join(dir, "killed")
+    {_, 0} = System.cmd(RecsService.Config.relate_bin(), ["clone", ctx.store, store], stderr_to_stdout: true)
+
+    starting = """
+    Application.put_env(:recs_service, :model, RecsService.TestModel.model())
+    Application.put_env(:recs_service, :vectors_again_after, 20)
+
+    spawn(fn ->
+      await = fn await, tries -> Process.whereis(RecsService.Vectors) || (tries > 0 && Process.sleep(10) == :ok && await.(await, tries - 1)) end
+
+      kills =
+        Enum.reduce_while(1..10, 0, fn _, kills ->
+          case await.(await, 300) do
+            false ->
+              {:halt, kills}
+
+            pid ->
+              ref = Process.monitor(pid)
+              Process.exit(pid, :kill)
+              receive do: ({:DOWN, ^ref, _, _, _} -> {:cont, kills + 1})
+          end
+        end)
+
+      File.write!(#{inspect(killed)}, Integer.to_string(kills))
+    end)
+
+    RecsService.Start.binary()
+    """
+
+    assert {:answering, %{http_port: port}} = run_service(%{"RECS_STORE" => store}, nil, starting: starting)
+    assert wait_until(fn -> File.exists?(killed) and File.read!(killed) != "" end, 1_000)
+    assert File.read!(killed) == "10", "what makes the vectors was there to be ended ten times"
+    assert http_get(port, "/search?q=twice&nearest=true") =~ "A loan renews twice", "the service answers"
+    records = [draft("BR", "?new"), use_case_leading_to(draft("BR", "?new"))] |> List.flatten()
+    body = JSON.encode!(%{"op" => "propose", "title" => "Another rule", "source" => "?new", "records" => records})
+    # IO-197: The service's answer to a record change
+    assert http_post(port, "/changes", body) =~ " 200 ", "a record change is made"
+  end
+
+  defp http_post(port, path, body) do
+    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
+    :ok = :gen_tcp.send(socket, "POST #{path} HTTP/1.0\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\n\r\n" <> body)
+    reply = read_all(socket, "")
+    :gen_tcp.close(socket)
+    reply
   end
 
   # UC-280 §4: Start the records service

@@ -297,10 +297,15 @@ defmodule RecsService.Reads do
   def standing(conn) do
     Relate.query(conn, """
     MATCH (r:Record)
-    #{status_of("r", "status", "now")}
-    WITH r, status WHERE status = 'Accepted'
-    RETURN r.id AS id, r.title AS title, r.kind AS kind, r.text AS text ORDER BY r.recorded_at DESC
-    """, %{now: @end_of_time})
+    CALL (r) {
+      OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(sc:StatusChange)
+      RETURN sc.status AS status, sc.at AS at
+      ORDER BY sc.at DESC
+      LIMIT 1
+    }
+    WITH r, status, at WHERE status = 'Accepted'
+    RETURN r.id AS id, r.title AS title, r.kind AS kind, r.text AS text ORDER BY at DESC
+    """)
   end
 
   # BR-280: A search gives up to ten standing records nearest in meaning

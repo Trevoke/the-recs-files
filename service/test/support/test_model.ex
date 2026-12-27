@@ -5,6 +5,7 @@ defmodule RecsService.TestModel do
   def model(opts \\ []) do
     ask = Keyword.get(opts, :ask, fn _ -> :ok end)
     of = fn text -> numbers(text, Keyword.get(opts, :more, 0)) end
+    ask_search = Keyword.get(opts, :ask_search, fn _ -> :ok end)
 
     %{
       name: Keyword.get(opts, :name, "the test's model"),
@@ -12,8 +13,12 @@ defmodule RecsService.TestModel do
         ask.(text)
         of.(text)
       end,
-      of_search: of
+      of_search: fn text ->
+        ask_search.(text)
+        of.(text)
+      end
     }
+    |> Map.merge(Map.new(Keyword.take(opts, [:within])))
   end
 
   defp numbers(text, more) do

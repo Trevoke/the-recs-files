@@ -6,6 +6,8 @@ defmodule RecsService.Vectors do
 
   @most 10
   @again_within 5_000
+  @pause_at_most 5_000
+  @given_up_after 120_000
 
   # BR-282: No record change waits for a standing record's vector
   def start_link(opts) do
@@ -20,7 +22,8 @@ defmodule RecsService.Vectors do
 
   @impl true
   def init(opts) do
-    {:ok, next(%{conn: Keyword.fetch!(opts, :conn), model: Keyword.fetch!(opts, :model), next: nil, failed: []}, 0)}
+    pause = Keyword.get(opts, :pause_at_most, @pause_at_most)
+    {:ok, next(%{conn: Keyword.fetch!(opts, :conn), model: Keyword.fetch!(opts, :model), pause_at_most: pause, next: nil, failed: []}, 0)}
   end
 
   @impl true
@@ -36,7 +39,7 @@ defmodule RecsService.Vectors do
         {:noreply, state}
 
       {took, :made} ->
-        {:noreply, next(state, took)}
+        {:noreply, next(state, min(took, state.pause_at_most))}
 
       {_, {:failed, made_from}} ->
         {:noreply, next(%{state | failed: [made_from | state.failed]}, 0)}
@@ -65,7 +68,7 @@ defmodule RecsService.Vectors do
   defp made?(model, held, record), do: get_in(held, [record["id"], "made_from"]) == made_from(model, record)
 
   defp make(conn, model, record) do
-    case numbers(model.of_record, text(record)) do
+    case numbers(model, model.of_record, text(record)) do
       {:ok, numbers} ->
         write(conn, model, record, one_byte_each(numbers))
 
@@ -75,11 +78,29 @@ defmodule RecsService.Vectors do
     end
   end
 
-  defp numbers(of, text) do
+  # BR-282: No record change waits for a standing record's vector
+  defp numbers(model, of, text) do
+    within = Map.get(model, :within, @given_up_after)
+    {pid, monitor} = spawn_monitor(fn -> exit({:said, said(of, text)}) end)
+
+    receive do
+      {:DOWN, ^monitor, _, _, {:said, said}} -> said
+      {:DOWN, ^monitor, _, _, why} -> {:error, "it exited: " <> Exception.format_exit(why)}
+    after
+      within ->
+        Process.exit(pid, :kill)
+        receive do: ({:DOWN, ^monitor, _, _, _} -> {:error, "none was made within #{within} ms"})
+    end
+  end
+
+  defp said(of, text) do
     numbers = of.(text)
     if Enum.any?(numbers, &(&1 != 0)), do: {:ok, numbers}, else: {:error, "each of its numbers is 0"}
   rescue
     error -> {:error, Exception.message(error)}
+  catch
+    :throw, thrown -> {:error, "it threw " <> inspect(thrown)}
+    :exit, why -> {:error, "it exited: " <> Exception.format_exit(why)}
   end
 
   # ADR-217 §Decision: Keep the standing records' vectors in the records store
@@ -129,7 +150,25 @@ defmodule RecsService.Vectors do
   # BR-280: A search gives up to ten standing records nearest in meaning
   # UI-157 §6: The reply that lists the records a search finds
   def nearest(conn, model, search, listed, limit) do
-    numbers = model.of_search.(search)
+    case numbers(model, model.of_search, search) do
+      {:ok, numbers} ->
+        compared(conn, model, numbers, listed, limit)
+
+      {:error, why} ->
+        Logger.warning("the vector of a search was not made: " <> why)
+        none_compared(conn)
+    end
+  end
+
+  # UI-157 §6: The reply that lists the records a search finds
+  defp none_compared(conn) do
+    case Reads.standing(conn) do
+      {:ok, standing} -> %{"nearest" => [], "standing" => length(standing), "without_vector" => length(standing)}
+      {:error, why} -> raise RuntimeError, why
+    end
+  end
+
+  defp compared(conn, model, numbers, listed, limit) do
     similarity = "vector.similarity.cosine(v.numbers, vector($numbers, #{length(numbers)}, FLOAT32))"
 
     with {:ok, standing} <- Reads.standing(conn),
