@@ -178,7 +178,7 @@ defmodule RecsService.Proposals.Moves do
       [order]
     else
       {record, holders, whole_edge?} = read_record(tx, move)
-      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders, whole_edge?)
+      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders, whole_edge?, other_kind(tx, move))
       write_back(tx, move, record, rewritten)
       keep(tx, move, places, order, version)
       []
@@ -202,6 +202,28 @@ defmodule RecsService.Proposals.Moves do
       Map.take(move, ["record", "from", "to", "edge_sections", "successor", "sections"])
       |> Map.new(fn {k, v} -> {String.to_atom(k), v} end)
     )
+  end
+
+  # IO-164: An edge in a record's text
+  @described ~w(USES CALLS)
+  # BR-224: A proposed record's text cites only records it has an edge to
+  @cited ~w(SUPERSEDES CITES IMPORTS BELONGS_TO)
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp other_kind(tx, move) do
+    rels = if move["rel"] in @described, do: @cited, else: @described
+
+    tx
+    |> Relate.query!(
+      """
+      MATCH (:Record {id: $id})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})
+      WHERE type(e) IN $rels AND size(coalesce(e.sections, [])) = 0
+      RETURN DISTINCT CASE WHEN src:Section THEN src.key ELSE null END AS from
+      """,
+      %{id: move["record"], to: move["to"], rels: rels}
+    )
+    |> Enum.map(& &1["from"])
   end
 
   @own ~w(id kind title text recorded_at former_id)

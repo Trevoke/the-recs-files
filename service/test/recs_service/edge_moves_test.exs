@@ -332,6 +332,35 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "#+begin_quote\n[[UC-1]]\n#+end_example\n[[UC-1]]\n#+end_quote\n[[UC-3]]\n"
   end
 
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # IO-164: An edge in a record's text
+  test "a uses edge's move rewrites a citation with no words where the record holds no edge of another kind to the term" do
+    text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
+    {r, places} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, @uses, [], false, [])
+    assert r.text == "As [[UL-130]] says, the library [[UL-130][lent]] it.\n"
+    # ADR-191 §Consequences: Keep a node for each move of an edge
+    assert Enum.map(places, & &1.cited) == ["[[UL-13]]", "[[UL-13][lent]]"]
+  end
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # IO-164: An edge in a record's text
+  test "a cites edge's move rewrites a citation with words where the record holds no uses or calls edge to the term, and keeps its words" do
+    text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
+    {r, _} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, %{@uses | "rel" => "CITES"}, [], false, [])
+    assert r.text == "As [[UL-130]] says, the library [[UL-130][lent]] it.\n"
+  end
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-279: A proposed record's text cites the sections its edges mean
+  test "a citation of the other form is left where an edge of the other kind is the one that place means" do
+    text = "1. As [[UL-13]].\n2. As [[UL-13]].\nOutside [[UL-13]].\n"
+    record = %{text: text, sections: [%{"key" => "1", "text" => "As [[UL-13]]."}, %{"key" => "2", "text" => "As [[UL-13]]."}], fields: %{}}
+    {r, _} = EdgeMoves.rewrite(record, %{@uses | "from" => "2"}, ["1", "2"], false, ["1"])
+    assert r.text == "1. As [[UL-13]].\n2. As [[UL-130]].\nOutside [[UL-13]].\n"
+    {r, _} = EdgeMoves.rewrite(record, %{@uses | "from" => "2"}, ["1", "2"], false, [])
+    assert r.text == "1. As [[UL-13]].\n2. As [[UL-130]].\nOutside [[UL-130]].\n"
+  end
+
   # IO-164: An edge in a record's text
   test "a described citation is not the edge of a move that names sections" do
     text = "The library [[UL-13][lent]] it.\n"

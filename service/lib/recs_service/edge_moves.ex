@@ -78,15 +78,20 @@ defmodule RecsService.EdgeMoves do
     |> Enum.filter(fn {_, name, _, _} -> Regex.match?(@name, name) end)
   end
 
-  def rewrite(record, move, holders, whole_edge? \\ false) do
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  def rewrite(record, move, holders, whole_edge? \\ false, others \\ nil) do
     spans = section_spans(record)
     held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
     normal = normalized(record.text)
+    claimed = claimed_spans(spans, move, holders, others)
+    found_in = fn s -> Enum.sort(citations(s, move, described?(move)) ++ other_form(s, move, others)) end
 
     text_found =
       record.text
-      |> citations(move)
+      |> citations(move, described?(move))
+      |> Enum.concat(Enum.reject(other_form(record.text, move, others), fn {at, _} -> Enum.any?(claimed, &inside?(&1, at)) end))
+      |> Enum.sort()
       |> Enum.filter(fn {at, _} -> not in_ranges?(text_blocks, at) and inside?(held, at) end)
 
     moved = MapSet.new(text_found, &elem(&1, 0))
@@ -96,7 +101,7 @@ defmodule RecsService.EdgeMoves do
       record.sections
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = section, {_, start, _}} ->
-        {s2, places} = apply_places(s, "section:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
+        {s2, places} = apply_places(s, "section:" <> k, decided(found_in.(s), [fn a -> start + a end], moved), move)
         {Map.put(section, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -105,7 +110,7 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        cites = citations(s, move)
+        cites = found_in.(s)
         found = if cites == [], do: [], else: decided(cites, placements(record.text, normal, s), moved)
         {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
@@ -226,25 +231,35 @@ defmodule RecsService.EdgeMoves do
   defp held_spans(spans, %{"from" => from}, _, false),
     do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), for({_, a, b} <- spans, do: {a, b})}
 
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp claimed_spans(_, _, _, nil), do: []
+
+  defp claimed_spans(spans, %{"from" => from}, holders, others),
+    do: Enum.map(others, &held_spans(spans, %{"from" => &1}, [from | holders], nil in others))
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  defp other_form(_, _, nil), do: []
+  defp other_form(s, move, _), do: citations(s, move, not described?(move))
+
   defp inside?({:inside, ranges, nil}, at), do: in_ranges?(ranges, at)
   defp inside?({:inside, ranges, sections}, at), do: in_ranges?(ranges, at) or not in_ranges?(sections, at)
   defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
   defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
 
-  defp citations(s, move) do
+  defp citations(s, move, described?) do
     wanted = MapSet.new(move["edge_sections"])
 
     @cited
     |> Regex.scan(s, return: :index)
     |> Enum.flat_map(fn
       [{at, len}, {n, nl}, {sa, sl}] ->
-        if not described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
+        if not described? and binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
           do: [{at, len}],
           else: []
 
       [{at, len}, _, _, {n, nl}, _] ->
-        if described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
+        if described? and binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
     end)
   end
 

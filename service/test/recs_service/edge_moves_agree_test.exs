@@ -60,6 +60,71 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
   end
 
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  test "agreeing rewrites a citation with no words of a term the record only uses", %{writer: w, conn: c} do
+    {hold, term, successor} = held_term!(w, c, "A [[?loan][loan]] is one, as [[?loan]] says.", "USES")
+
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    assert text_of(c, hold) == "A [[#{successor}][loan]] is one, as [[#{successor}]] says.", "no citation of #{term} is left"
+  end
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  test "agreeing rewrites a citation with words beside a cites edge to the same term", %{writer: w, conn: c} do
+    {hold, term, successor} = held_term!(w, c, "As [[?loan]] says.", "CITES", "As [[?loan]] says, a [[?loan][loan]] is one.")
+
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    assert text_of(c, hold) == "As [[#{successor}]] says, a [[#{successor}][loan]] is one.", "no citation of #{term} is left"
+  end
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-279: A proposed record's text cites the sections its edges mean
+  test "agreeing rewrites a citation with no words of a use case a step calls, beside a cites edge to one of its sections", %{writer: w, conn: c} do
+    lend = draft("UC", "?lend", %{"title" => "Lend a book", "text" => "4. x\n", "sections" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]})
+    step = "Ola [[?lend][lends]] it, as [[?lend §4]] and [[?lend]] say."
+    edges = [%{"to" => "?lend", "rel" => "CALLS", "from" => "2"}, %{"to" => "?lend", "sections" => ["4"], "from" => "2"}]
+    hold = draft("UC", "?hold", %{"title" => "Hold a book", "text" => "2. #{step}\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}], "cites" => edges})
+    %{"?lend" => lend_id, "?hold" => hold_id, "?use-case" => use_case} = standing!(w, [lend, hold] ++ use_case_leading_to([lend, hold]))
+
+    successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend_id], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
+    move = fn rel, edge_sections, sections ->
+      %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => edge_sections, "from" => "2"}, "successor" => "?lend2", "sections" => sections}
+    end
+
+    # UC-278 §2: Send a proposal
+    {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: [move.("CALLS", [], []), move.("CITES", ["4"], ["5"]), leading_move(use_case, lend_id, "?lend2")])
+    # UC-276 §5: Agree to a proposal
+    {:ok, _} = agree(w, p)
+
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    assert text_of(c, hold_id) == "2. Ola [[#{new}][lends]] it, as [[#{new} §5]] and [[#{new}]] say.\n", "no citation of #{lend_id} is left"
+  end
+
+  defp text_of(conn, id) do
+    {:ok, %{record: %{"text" => text}}} = Reads.show(conn, id)
+    text
+  end
+
+  # BR-244: A proposed record's text cites a record with no words of its own
+  defp held_term!(w, c, text, rel, stored \\ nil) do
+    seed_bounded_context(c)
+    loan = term("?loan", %{"title" => "Loan"})
+    holder = draft("UI", "?holder", %{"title" => "The loan screen", "text" => text, "cites" => [%{"to" => "?loan", "rel" => rel}]})
+    %{"?loan" => term, "?holder" => hold, "?use-case" => use_case} = standing!(w, [loan, holder] ++ use_case_leading_to([loan, holder]))
+
+    if stored, do: rows!(c, "MATCH (r:Record {id: $id}) SET r.text = $text", %{id: hold, text: String.replace(stored, "?loan", term)})
+
+    successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term]})
+    move = %{"record" => hold, "edge" => %{"to" => term, "rel" => rel, "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
+
+    # UC-278 §2: Send a proposal
+    {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term, "?loan2")])
+    # UC-276 §5: Agree to a proposal
+    {:ok, _} = agree(w, p)
+    {hold, term, new}
+  end
+
   # ADR-191 §Decision: Keep a node for each move of an edge
   test "the move is kept on a node joined to the record, at the agreement's version", %{writer: w, conn: c} do
     {:ok, %{version: v}} = agree(w, "TRF-2")
