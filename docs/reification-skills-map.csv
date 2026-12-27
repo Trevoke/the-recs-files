@@ -335,6 +335,12 @@ BR-231,,skills/recs-writing-records/references/use-case.md,50,50
 UC-199,4a1a,skills/recs-writing-records/SKILL.md,86,86
 UC-176,5b,skills/recs-writing-records/SKILL.md,76,76
 BR-289,4,skills/recs-writing-records/SKILL.md,95,95
+BR-280,,skills/recs-writing-records/SKILL.md,16,16
+BR-280,,skills/recs-writing-records/SKILL.md,41,41
+BR-281,,skills/recs-writing-records/SKILL.md,41,41
+BR-280,,skills/recs-writing-records/SKILL.md,53,53
+BR-281,,skills/recs-writing-records/SKILL.md,53,53
+UI-157,,skills/recs-writing-records/SKILL.md,53,53
 UC-204,,skills/recs-brainstorming/SKILL.md,3,3
 UC-288,11a,skills/recs-brainstorming/SKILL.md,3,3
 UL-118,,skills/recs-brainstorming/SKILL.md,3,3
@@ -592,6 +598,10 @@ UC-151,2,skills/recs-kickstart/agents-seed.md,252,256
 ADR-184,Decision,skills/recs-kickstart/agents-seed.md,252,256
 ADR-202,Decision,skills/recs-kickstart/agents-seed.md,260,264
 IO-196,ends,skills/recs-kickstart/agents-seed.md,268,268
+BR-280,,skills/recs-kickstart/agents-seed.md,40,40
+UI-157,,skills/recs-kickstart/agents-seed.md,40,40
+BR-283,,skills/recs-kickstart/agents-seed.md,58,62
+ADR-216,Consequences,skills/recs-kickstart/agents-seed.md,58,62
 UC-285,1b,skills/recs-kickstart/references/the-service.md,3,3
 UC-285,1b1,skills/recs-kickstart/references/the-service.md,3,3
 UC-290,4a2,skills/recs-kickstart/references/the-service.md,4,7
@@ -612,6 +622,10 @@ UC-285,2g1a,skills/recs-kickstart/references/the-service.md,15,15
 BR-258,3,skills/recs-kickstart/references/the-service.md,17,17
 BR-259,,skills/recs-kickstart/references/the-service.md,17,17
 IO-187,,skills/recs-kickstart/references/the-service.md,17,17
+BR-283,,skills/recs-kickstart/references/the-service.md,13,13
+ADR-216,Consequences,skills/recs-kickstart/references/the-service.md,13,13
+UC-285,2h1,skills/recs-kickstart/references/the-service.md,15,15
+UI-158,16,skills/recs-kickstart/references/the-service.md,15,15
 ADR-207,Decision,skills/recs-kickstart/references/the-binaries.md,3,3
 IO-198,,skills/recs-kickstart/references/the-binaries.md,3,9
 BR-268,,skills/recs-kickstart/references/the-binaries.md,3,3
@@ -628,6 +642,8 @@ UC-252,3a1,skills/recs-kickstart/references/the-binaries.md,26,26
 IO-198,,skills/recs-kickstart/references/the-binaries.md,27,27
 UC-288,11a1,skills/recs-brainstorming/SKILL.md,20,20
 UL-153,,skills/recs-brainstorming/SKILL.md,20,20
+BR-280,,skills/recs-brainstorming/SKILL.md,17,17
+UI-157,,skills/recs-brainstorming/SKILL.md,17,17
 UC-219,,skills/recs-finding-the-change/SKILL.md,3,3
 UC-219,1,skills/recs-finding-the-change/SKILL.md,3,3
 UC-288,3a1a2,skills/recs-finding-the-change/SKILL.md,3,3
