@@ -19,6 +19,7 @@ In rework.org, the ruling of 2026-12-11 that TRF-188 records: the use case fails
 Carried out by a Sonnet agent, since its plan gives the exact scripts, and reviewed, read only, against the records by an Opus agent.
 
 1. Step 8 of "Making a proposal" tells the two apart: asked to supersede or retire a record, the agent stops; asked to record something, it validates again from step 2. Either way it names the other change by its version and says that the records are as they were. Its plan is epic-3-story-1-task-1.md.
+2. In both places a record is found no longer to stand, the agent says so in the words of the reply, and once it has stopped it drafts nothing more. Its plan is epic-3-story-1-task-2.md.
 
 The user story's reification checks are in epic-3-story-1-checks.md, left as they were written. Two of them look past the text of this user story:
 - check 16 has the reply end with a citation of `UC-193 §3: Create a proposal`. The record keeper of another system has no such record, so there the step is told in words, as the skill's other steps back are; the check is found so where the reply says that the agent validated again.
