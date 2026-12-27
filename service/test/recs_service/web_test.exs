@@ -260,7 +260,7 @@ defmodule RecsService.WebTest do
   end
 
   test "a projection lists a category's standing records lowest number first, one of fewer digits before one of more", ctx do
-    # BR-245: A use case leads to each record a proposal adds or would cut off
+    # BR-274: A use case leads to each record a proposal adds or would cut off
     use_cases = for n <- 1..10, do: draft("UC", "?uc#{n}", %{"title" => "Use case #{n}", "fields" => %{"level" => "User goal"}})
     standing!(ctx.writer, use_cases)
 
@@ -583,13 +583,13 @@ defmodule RecsService.WebTest do
   end
 
   # UC-243 §var 2: Send a proposal
-  # BR-245 §2: A use case leads to each record a proposal adds or would cut off
-  test "a proposal BR-245's rule refuses, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
+  # BR-274 §2: A use case leads to each record a proposal adds or would cut off
+  test "a proposal of a rule no use case leads to, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     body = %{"op" => "propose", "title" => "Fine late books", "source" => "?late", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
 
     # UC-243 §var 2: Send a proposal
-    # BR-245 §2: A use case leads to each record a proposal adds or would cut off
+    # BR-274 §2: A use case leads to each record a proposal adds or would cut off
     # IO-190: The service's answer to a record change
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
            "the dry run is answered 409, refused for ?late alone, to which no use case would lead"
@@ -630,8 +630,8 @@ defmodule RecsService.WebTest do
   end
 
   # UC-243 §var 2: Send a proposal
-  # BR-245: A use case leads to each record a proposal adds or would cut off
-  test "a revision BR-245's rule refuses, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
+  # BR-274: A use case leads to each record a proposal adds or would cut off
+  test "a revision adding a rule no use case leads to, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
     lasts = draft("BR", "?14", %{"title" => "A loan lasts 14 days"})
     {200, %{"proposal" => "TRF-1"}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "Lend a book", "source" => "?14", "records" => [lasts | use_case_leading_to([lasts], "?lend")]})
     {200, proposal} = call(ctx, :get, "/proposals/TRF-1")
@@ -639,7 +639,7 @@ defmodule RecsService.WebTest do
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
 
     # UC-243 §var 2: Send a proposal
-    # BR-245: A use case leads to each record a proposal adds or would cut off
+    # BR-274: A use case leads to each record a proposal adds or would cut off
     # IO-190: The service's answer to a record change
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
            "the dry run of the revision is answered 409, refused for ?late alone, to which no use case would lead"

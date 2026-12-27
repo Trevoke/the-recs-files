@@ -13,7 +13,7 @@ defmodule RecsDb.ProposalFile do
 
       faults =
         file_faults(kept) ++
-          errors([source_record(elem(kept, 0), items, outlines)]) ++
+          errors([source_record(elem(kept, 0), chunks, outlines)]) ++
           item_faults ++
           added_with_identifier(items) ++
           List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
@@ -150,16 +150,16 @@ defmodule RecsDb.ProposalFile do
 
   defp not_sent(_), do: :ok
 
-  defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, items, outlines) when s != "" do
+  defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, chunks, outlines) when s != "" do
     handles = for r <- outlines, r["handle"], do: r["handle"]
-    retired = for {:retire, r} <- items, do: r.id
+    retired = for %{heading: "* Retire " <> rest} <- chunks, do: hd(String.split(rest, " ", parts: 2))
 
     if s in handles or s in retired,
       do: :ok,
       else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
   end
 
-  defp source_record(_, _items, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
+  defp source_record(_, _chunks, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
 
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
   defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
