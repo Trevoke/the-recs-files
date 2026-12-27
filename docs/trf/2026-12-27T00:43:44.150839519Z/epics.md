@@ -22,3 +22,11 @@ What remains of the folders before this one:
 The reification checks of epic 1 are in epic-1-checks.md.
 
 Epic 1 is broken into its user stories in epic-1.md.
+
+Epic 1 is carried out and merged, at 1dcbb545, and the version of the records is still the one above. What was held is planned again from b2b05ece, on the branch trf-2026-12-27-kickstart-story-4. No place cites a withdrawn record.
+
+2. recs-kickstart sets the recs files' text apart in a system's AGENTS.md, and writes a version file for each reification modality, for `UC-267 §8, §9, §9a, §9a1, §10: Start a system's records from its reification`, `IO-196: The recs files' text in a system's AGENTS.md` and `IO-171: A version file`: SKILL.md and agents-seed.md of skills/recs-kickstart/, docs/reification-skills-map.csv, skills/skill-flow.dot and docs/knowledge-base/. It is user story 4 of docs/trf/2026-12-26T18:17:53.296185084Z/epic-3.md.
+
+Epic 2 is broken into its user story in epic-2.md; its reification checks are those of that one user story, in epic-2-story-1-checks.md.
+
+User story 6 of docs/trf/2026-12-26T18:17:53.296185084Z/epic-3.md stays held, until a release is published: it walks through the start of a system's records with the skills of that release, the download of the binaries included, and brings docs/reification-skills.version and README.md up to the records.
