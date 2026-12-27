@@ -250,16 +250,16 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a Move under an edge name it does not read is refused at the line" do
     p = moving(":SUPERSEDES: EX-3 to ?renew")
-    assert {:error, "#{p}:20: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
   end
 
   test "a Move to a name that heads no record of the file is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
-    assert {:error, "#{p}:20: ?absent heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: ?absent heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "a moved record's title is given for checking" do
-    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 18}]}} =
+    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 20}]}} =
              ProposalFile.read("test/fixtures/move-proposal")
   end
 
@@ -295,7 +295,7 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a Move line that is no move of an edge is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
-    assert {:error, "#{p}:20: this line is no move of an edge"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: this line is no move of an edge"} == ProposalFile.read(p)
   end
 
   @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]

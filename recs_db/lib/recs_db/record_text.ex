@@ -163,7 +163,8 @@ defmodule RecsDb.RecordText do
     with {:ok, headings} <- h2_sections(lines),
          :ok <- uc_names(headings),
          :ok <- uc_required(headings),
-         {:ok, sections} <- uc_sections(headings) do
+         {:ok, sections} <- uc_sections(headings),
+         :ok <- uc_level(headings, sections) do
       fields =
         @uc_fields
         |> Enum.flat_map(fn {heading, field} ->
@@ -1001,6 +1002,34 @@ defmodule RecsDb.RecordText do
          end) do
       nil -> :ok
       missing -> {:error, 0, "this use case has no #{missing}"}
+    end
+  end
+
+  @above_subfunction ["Summary", "User goal"]
+  @above_subfunction_alone ["Stakeholders and interests", "Trigger", "Minimal guarantee", "Success guarantee"]
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp uc_level(headings, sections) do
+    body = headings |> Enum.find(&(&1.name == "Level")) |> Map.fetch!(:body)
+    level = field_text(body)
+
+    case level do
+      "Subfunction" ->
+        with %{name: name, at: at} <- Enum.find(headings, &(&1.name in @above_subfunction_alone)),
+             do: {:error, at, "a use case whose level is Subfunction holds no #{name}"},
+             else: (nil -> :ok)
+
+      level when level in @above_subfunction ->
+        interests = Enum.find(headings, %{at: 0}, &(&1.name == "Stakeholders and interests"))
+        if Enum.any?(sections, &(&1["kind"] == "Interest")), do: :ok, else: {:error, interests.at, "this use case has no interest, and its level is #{level}"}
+
+      "" ->
+        :ok
+
+      _ ->
+        {_, at, _} = Enum.find(body, &(String.trim(elem(&1, 0)) != ""))
+        {:error, at, "#{level} is no level: Summary, User goal or Subfunction"}
     end
   end
 
