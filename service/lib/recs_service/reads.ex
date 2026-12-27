@@ -278,6 +278,60 @@ defmodule RecsService.Reads do
     )
   end
 
+  # ADR-191 §Consequences: Keep a node for each move of an edge
+  @bounded_context """
+  OPTIONAL MATCH (r)-[:BELONGS_TO]->(b:Record)
+  CALL (r) {
+    OPTIONAL MATCH (r)-[:EDGE_MOVE]->(m:EdgeMove {rel: 'BELONGS_TO'}) WHERE m.at > datetime($p)
+    RETURN m.to AS was ORDER BY m.at LIMIT 1
+  }
+  WITH r, status, coalesce(was, b.id) AS bounded_context
+  """
+
+  # UI-180: The reply that lists a projection's records
+  def terms(conn, bounded_context, opts \\ []) do
+    wanted = if Keyword.get(opts, :proposed, false), do: "Proposed", else: "Accepted"
+
+    case rows(conn, "MATCH (b:Record {id: $id, kind: 'BC'}) WHERE b.recorded_at <= datetime($p) RETURN b.id AS id", %{id: bounded_context, p: p(opts)}) do
+      [] ->
+        :not_found
+
+      _ ->
+        {:ok,
+         rows(
+           conn,
+           """
+           MATCH (r:Record {kind: 'UL'}) WHERE r.recorded_at <= datetime($p)
+           #{status_of("r", "status")}
+           WITH r, status WHERE status = $wanted
+           #{@bounded_context}
+           WHERE bounded_context = $id
+           RETURN r.id AS id, r.title AS title ORDER BY #{Ordering.cypher("r.id")}
+           """,
+           %{id: bounded_context, p: p(opts), wanted: wanted}
+         )}
+    end
+  end
+
+  # UI-180: The reply that lists a projection's records
+  def bounded_contexts(conn, opts \\ []) do
+    held =
+      rows(
+        conn,
+        """
+        MATCH (r:Record {kind: 'UL'}) WHERE r.recorded_at <= datetime($p)
+        #{status_of("r", "status")}
+        WITH r, status WHERE status = 'Accepted'
+        #{@bounded_context}
+        RETURN bounded_context AS id, count(r) AS terms
+        """,
+        %{p: p(opts)}
+      )
+      |> Map.new(&{&1["id"], &1["terms"]})
+
+    for b <- projection(conn, "BC", opts), do: Map.put(b, "terms", Map.get(held, b["id"], 0))
+  end
+
   def projection(conn, kind, opts \\ []) do
     wanted = if Keyword.get(opts, :proposed, false), do: "Proposed", else: "Accepted"
 

@@ -141,6 +141,18 @@ defmodule RecsService.Web do
       proposed and conn.query_params["as_of"] ->
         reply(conn, 400, @now_only)
 
+      # UI-180: The reply that lists a projection's records
+      kind == "UL" and is_binary(conn.query_params["bounded_context"]) ->
+        {id, _} = Reads.resolve(o.relate, conn.query_params["bounded_context"])
+
+        case Reads.terms(o.relate, id, [proposed: proposed] ++ read_opts(conn)) do
+          {:ok, terms} -> reply(conn, 200, terms)
+          :not_found -> reply(conn, 404, %{"error" => "no bounded context #{id}"})
+        end
+
+      kind == "BC" and not proposed and conn.query_params["terms"] in ~w(1 true) ->
+        reply(conn, 200, Reads.bounded_contexts(o.relate, read_opts(conn)))
+
       true ->
         reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
     end

@@ -260,6 +260,52 @@ defmodule RecsService.WebTest do
     assert {200, []} = call(ctx, :get, "/projections/UL?as_of=2000-01-01T00:00:00Z")
   end
 
+  test "the bounded contexts are given each with how many UL terms of it stand, and the UL terms of one by its identifier", ctx do
+    lending = draft("BC", "?lending", %{"title" => "Lending"})
+    loan = draft("UL", "?loan", %{"title" => "Loan", "cites" => [%{"to" => "?lending", "rel" => "BELONGS_TO"}]})
+    renewal = draft("UL", "?renewal", %{"title" => "Renewal", "cites" => [%{"to" => "?lending", "rel" => "BELONGS_TO"}]})
+    standing!(ctx.writer, [lending, loan, renewal | use_case_leading_to([loan, renewal])])
+    fine = draft("UL", "?fine", %{"title" => "Fine", "cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}]})
+    {:ok, _} = propose(ctx.writer, [fine | use_case_leading_to([fine])])
+
+    # UI-180: The reply that lists a projection's records
+    assert {200, [%{"id" => "BC-1", "title" => "Lending", "terms" => 2}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"),
+           "each standing bounded context is given with the number of its standing UL terms"
+
+    # UI-180: The reply that lists a projection's records
+    assert call(ctx, :get, "/projections/UL?bounded_context=BC-1") == {200, [%{"id" => "UL-1", "title" => "Loan"}, %{"id" => "UL-2", "title" => "Renewal"}]},
+           "asked for the UL terms of one, its standing ones are given, lowest number first"
+
+    # UI-180 §3: The reply that lists a projection's records
+    assert call(ctx, :get, "/projections/UL?bounded_context=BC-1&proposed=true") == {200, [%{"id" => "UL-3", "title" => "Fine"}]}, "asked for its proposed UL terms, those are"
+    # UI-180 §4: The reply that lists a projection's records
+    assert call(ctx, :get, "/projections/UL?bounded_context=BC-99") == {200, []}, "a bounded context with no standing UL term gives none"
+
+    for none <- ["BC-7", "UL-1"] do
+      # UI-180 §5: The reply that lists a projection's records
+      assert call(ctx, :get, "/projections/UL?bounded_context=#{none}") == {404, %{"error" => "no bounded context #{none}"}}, "#{none} is no bounded context"
+    end
+  end
+
+  test "a UL term whose bounded context was superseded is a UL term of the one it was in at an earlier version, and of the successor since", ctx do
+    lending = draft("BC", "?lending", %{"title" => "Lending"})
+    loan = draft("UL", "?loan", %{"title" => "Loan", "cites" => [%{"to" => "?lending", "rel" => "BELONGS_TO"}]})
+    standing!(ctx.writer, [lending, loan | use_case_leading_to([loan])])
+    [%{"v" => before}] = read!(ctx, "MATCH (k:Clock) RETURN k.last AS v")
+    standing!(ctx.writer, draft("BC", "?new", %{"title" => "Loans", "supersedes" => ["BC-1"]}), moves: [leading_move("UL-1", "BC-1", "?new")])
+
+    # UI-180: The reply that lists a projection's records
+    assert {200, [%{"id" => "BC-2", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"), "the successor has the UL term"
+
+    # UI-180: The reply that lists a projection's records
+    # IO-213: A time given to recs-db
+    assert {200, [%{"id" => "BC-1", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true&as_of=#{before}"), "as of the version before, the one it superseded has it"
+    # UI-180: The reply that lists a projection's records
+    assert {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/projections/UL?bounded_context=BC-1&as_of=#{before}"), "and its UL terms then are given"
+    # UI-180 §5: The reply that lists a projection's records
+    assert {404, _} = call(ctx, :get, "/projections/UL?bounded_context=BC-2&as_of=#{before}"), "a bounded context made since is none then"
+  end
+
   test "a projection lists a category's standing records lowest number first, one of fewer digits before one of more", ctx do
     # BR-274: A use case leads to each record a proposal adds or would cut off
     use_cases = for n <- 1..10, do: draft("UC", "?uc#{n}", %{"title" => "Use case #{n}", "fields" => %{"level" => "User goal"}})

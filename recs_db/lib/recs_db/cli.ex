@@ -12,7 +12,11 @@ defmodule RecsDb.CLI do
     cites ID [--as-of STAMP]
     lineage ID [--as-of STAMP]
     projection KIND [--as-of STAMP]
-    projection KIND --proposed
+    projection KIND [--proposed]
+    projection UL BC-N [--as-of STAMP]
+    projection UL BC-N [--proposed]
+                        the UL terms of a bounded context; without one, the
+                        bounded contexts, each with its number of UL terms
     context USE-CASE [--as-of STAMP]
     since VERSION [--as-of VERSION]
                         each record standing at one version and not the other
@@ -131,6 +135,8 @@ defmodule RecsDb.CLI do
   # IO-182 §1: Exit statuses and streams of recs-db
   defp not_held?(%{"error" => "no record " <> _}), do: true
   defp not_held?(%{"error" => "no proposal " <> _}), do: true
+  # UI-180 §5: The reply that lists a projection's records
+  defp not_held?(%{"error" => "no bounded context " <> _}), do: true
   defp not_held?(_answer), do: false
 
   defp decoded(answer) do
@@ -161,6 +167,7 @@ defmodule RecsDb.CLI do
   # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
+  defp identifier?(["projection", _prefix, ""]), do: false
   defp identifier?(_args), do: true
 
   defp versions(["since", version]), do: [version]
@@ -230,6 +237,34 @@ defmodule RecsDb.CLI do
   # IO-182 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
+
+  # UI-180: The reply that lists a projection's records
+  # IO-215: recs-db's answer under --json
+  defp command(["projection", "UL"], f, http) when not is_map_key(f, :proposed) do
+    get(http, "/projections/BC", f, [{"terms", "true"} | read_q(f)], fn rows ->
+      if Enum.all?(rows, &(&1["terms"] == 0)),
+        # UI-180 §1: The reply that lists a projection's records
+        do: "No #{category("UL")} stands.\n",
+        else: lines(rows, &"#{name(&1["id"], &1["title"])} (#{ul_terms(&1["terms"])})")
+    end)
+  end
+
+  # UI-180 §3, §4, §5: The reply that lists a projection's records
+  defp command(["projection", "UL", bounded_context], f, http) do
+    q = [{"bounded_context", bounded_context} | read_q(f)] ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
+
+    case http.(:get, path("/projections/UL", q), nil) do
+      {:ok, 200, []} when not is_map_key(f, :json) and not is_map_key(f, :proposed) ->
+        held(http, bounded_context, f, &{0, "No UL term of #{held_name(&1)} stands.\n"})
+
+      answer ->
+        # UI-180 §2: The reply that lists a projection's records
+        answered(answer, f, fn
+          [] -> "No #{category("UL")} is proposed.\n"
+          rows -> lines(rows, &name(&1["id"], &1["title"]))
+        end)
+    end
+  end
 
   defp command(["projection", prefix], f, http) do
     f = Map.put_new(f, :proposed, false)
@@ -515,6 +550,10 @@ defmodule RecsDb.CLI do
           Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
       end)
   end
+
+  # UI-180 §6: The reply that lists a projection's records
+  defp ul_terms(1), do: "1 UL term"
+  defp ul_terms(n), do: "#{n} UL terms"
 
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
