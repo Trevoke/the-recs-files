@@ -20,7 +20,7 @@ This task waits for the record keeper: it is carried out only where they have ag
        +This system commits a copy of its records store at `records/store`, a backup: read
        +no record from it. `recs-writing-records` says when another is made in its place:
        +on the machine the service runs on, while it runs, from the root of the
-       +repository, where `check copy` is run too, with:
+       +repository, where `check copy` is run too, from `recs_db/` there, with:
        @@ -43,2 +47,14 @@ This system commits a copy of its records store at `records/store`, made with
        -.relate/bin/relate clone ~/.local/share/the-recs-files/stores/$(cat docs/records-store.name) records/store.new &&
        -  rm -rf records/store && mv records/store.new records/store
@@ -49,7 +49,7 @@ This task waits for the record keeper: it is carried out only where they have ag
        say "$(/usr/bin/grep -cF '`check citations`, `check copy`:' AGENTS.md)" 1 'AGENTS.md lists the command'
        say "$(/usr/bin/grep -cF 'The system has one service, whoever works on it' AGENTS.md)" 1 'AGENTS.md says that the system has one service'
        say "$(/usr/bin/grep -cF 'a backup: read' AGENTS.md) $(/usr/bin/grep -c '^no record from it\. ' AGENTS.md)" '1 1' 'AGENTS.md has no record read from the copy'
-       say "$(/usr/bin/grep -cF 'where `check copy` is run too, with:' AGENTS.md)" 1 'the copy that is checked is the one that is replaced'
+       say "$(/usr/bin/grep -cF 'where `check copy` is run too, from `recs_db/` there, with:' AGENTS.md)" 1 'the copy that is checked is the one that is replaced'
        say "$(makes AGENTS.md)" "$(makes skills/recs-kickstart/agents-seed.md)" "its command that makes a copy is the seed's, but for where relate is"
        say "$(/usr/bin/grep -c '^UC-262,9,AGENTS.md,41,63$' docs/reification-skills-map.csv)" 1 'the map has the lines'
 
@@ -69,7 +69,7 @@ This task waits for the record keeper: it is carried out only where they have ag
        This system commits a copy of its records store at `records/store`, a backup: read
        no record from it. `recs-writing-records` says when another is made in its place:
        on the machine the service runs on, while it runs, from the root of the
-       repository, where `check copy` is run too, with:
+       repository, where `check copy` is run too, from `recs_db/` there, with:
 
        ''' + command + '''
        The command stops at the first line that fails.
@@ -89,7 +89,7 @@ This task waits for the record keeper: it is carried out only where they have ag
 
 3. The sums of the files step 2 leaves, for `BR-241: Work is reported done only on checks run after its last change`.
 
-       895c1009d60ad4636ef7beece741dbd742864ef8579f84c82ca2e846d002a07d  AGENTS.md
+       3057d4e3d520124f5a8e7447f7581b1c25c7da03ea0b4f200b318cd8ee73ae46  AGENTS.md
        940426253db1ad54bb8efa19b701246cd6f2b995e01df76c4bf7624d0dbc26ac  docs/reification-skills-map.csv
 
 4. Check the rows, for `IO-170 §record, §section, §file, §first, §last: A reification map`: `(plan=$one; block 4) | bash` prints 1569 alone. Then read each row for lines 33 to 63 of AGENTS.md beside the section it names.
