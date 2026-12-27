@@ -222,7 +222,10 @@ defmodule RecsService.CypherReadTest do
     started = children(RelateProcess.os_pid(relate))
     assert [reader] = for({pid, args} <- started, hd(args) != "/bin/sh", "--read-only" in args, do: pid)
     assert [waiting] = for({pid, ["/bin/sh" | _]} <- started, do: pid)
-    on_exit(fn -> if File.read("/proc/#{reader}/cmdline") |> inspect() =~ "read-only", do: System.cmd("kill", ["-KILL", reader]) end)
+    store = ctx.store
+    on_exit(fn ->
+      with {:ok, line} <- File.read("/proc/#{reader}/cmdline"), true <- String.contains?(line, store), do: System.cmd("kill", ["-KILL", reader])
+    end)
 
     {_, 0} = System.cmd("kill", ["-KILL", waiting])
     GenServer.stop(relate)
