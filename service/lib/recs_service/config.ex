@@ -34,6 +34,9 @@ defmodule RecsService.Config do
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
   def lean_folder, do: Path.expand("~/.local/share/the-recs-files/" <> lean().folder)
 
+  # ADR-216 §Decision: Embed the records' text with F2LLM-v2-1.7B
+  def model, do: Application.get_env(:recs_service, :model)
+
   # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
   # UI-154 §2: The reply the service gives when a start fails
   def store do

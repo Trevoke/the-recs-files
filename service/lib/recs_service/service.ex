@@ -1,5 +1,5 @@
 defmodule RecsService.Service do
-  alias RecsService.{Config, Fetch}
+  alias RecsService.{Config, Fetch, Relate, Vectors}
 
   # UC-280 §2, §2f, §2f1, §2g, §3: Start the records service
   def children do
@@ -17,11 +17,15 @@ defmodule RecsService.Service do
       {RecsService.Writer, conn: RecsService.Relate},
       %{
         id: Bandit,
-        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store]]},
+        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: Config.model()]]},
         type: :supervisor
       }
-    ]
+    ] ++ vectors(Config.model())
   end
+
+  # BR-282 §2: No record change waits for a standing record's vector
+  defp vectors(nil), do: []
+  defp vectors(model), do: [{Vectors, conn: Relate, model: model}]
 
   defp lean_there? do
     Config.lean_set?() or (Fetch.remove_left(Config.lean_folder()) == :ok and File.regular?(Config.lean_bin()))

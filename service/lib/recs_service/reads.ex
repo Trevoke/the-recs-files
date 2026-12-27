@@ -293,6 +293,24 @@ defmodule RecsService.Reads do
     )
   end
 
+  # BR-282: No record change waits for a standing record's vector
+  def standing(conn) do
+    Relate.query(conn, """
+    MATCH (r:Record)
+    #{status_of("r", "status", "now")}
+    WITH r, status WHERE status = 'Accepted'
+    RETURN r.id AS id, r.title AS title, r.kind AS kind, r.text AS text ORDER BY r.recorded_at DESC
+    """, %{now: @end_of_time})
+  end
+
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  def earlier?(_conn, nil), do: false
+
+  def earlier?(conn, version) do
+    [%{"earlier" => earlier}] = rows(conn, "MATCH (k:Clock {id: 'recs'}) RETURN datetime($version) < k.last AS earlier", %{version: version})
+    earlier
+  end
+
   # UI-130: The reply that names each record standing at one version and not the other
   def since(conn, since, opts \\ []) do
     later = Keyword.get(opts, :as_of) || latest(conn)
