@@ -1,0 +1,58 @@
+#+TITLE: Each read with Cypher runs in a read-only Relate of its own
+#+SOURCE_RECORD: ?reader
+#+PROPOSAL: TRF-284
+
+* ?reader Run each read with Cypher in a read-only Relate of its own
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-175 §Consequences from Context; ADR-206 §Decision from Context; ADR-206 §Decision from Consequences
+:USES: UL-121 from Context; UL-122 from Context; UL-103 from Context; UL-121 from Decision; UL-103 from Consequences; UL-121 from Consequences; UL-141 from Consequences
+:IDENTIFIER: ADR-227
+:END:
+** Context
+The service answers the reads its clients send it, as [[ADR-175 §Consequences]] gives, and one of them is a read of the [[UL-121][records store]] with a Cypher query the client writes itself. How long such a query runs, and how much memory it takes, is known only by running it.
+
+Relate 1.2.0 goes on running a query its client has given up, at a whole core and in whatever memory it asks for, until the process it runs in ends, as the [[UL-122][knowledge base]] gives under "relate serve goes on running a statement its client has given up, and only the end of its process ends it".
+
+Such a query could be run by the =relate serve= that writes the records store, as [[ADR-206 §Decision]] gives, which answers every other read and applies each [[UL-103][record change]]. Under the limits Relate has, none ends the query or bounds its memory. With that =relate serve= ended and started again where a query does not end, every other read and record change stops for it. Or each could be run by a =relate serve --read-only= of its own on the same records store, which takes no writer's lock and commits nothing, as the knowledge base gives under "relate serve --read-only lets a transaction delete and never commit it, beside the store's writer".
+** Decision
+We will run each read with Cypher in a =relate serve --read-only= of its own on the [[UL-121][records store]], started for that read under a limit on its memory and ended once the read is answered or its time is up, with a limit on how many run at once.
+** Consequences
+A query that would not end, or that asks for more memory than it is given, ends with its own process: no [[UL-103][record change]] waits for it, and no read but one with Cypher, which may wait for its turn. Nothing such a query writes stays, and the =relate serve= of [[ADR-206 §Decision]] is still the one writer of the [[UL-121][records store]]. A read with Cypher finds the [[UL-141][records]] as they were when its own Relate opened the records store.
+
+Each read with Cypher takes longer by the start of a Relate, some 0.1 to 0.3 s on a records store of 1,574 records, and no other read does. A records store too large to open within the limit on memory answers no read with Cypher until the limit is raised; every other read goes on. The memory these reads take comes on top of what the service takes itself. The limit on memory is one the machine's operating system sets on a process; where it sets none, only its time bounds a query.
+
+* ?cypher A read with Cypher finds only records that stand, unless asked for all
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-290
+:CITES: ?reader §Decision
+:USES: UL-71; UL-121; UL-133; UL-141; UL-142; UL-143; UL-110 from 1; UL-136 from 1
+:IDENTIFIER: BR-322
+:END:
+Rule: A read of the [[UL-121][records store]] with Cypher, asked through recs-db, finds the [[UL-141][records]] that [[UL-133][stand]], or that stood at the [[UL-71][version]] asked for, with their text, their [[UL-143][sections]] and their [[UL-142][edges]] as they were then, and no other record, whatever the query says; asked for all, it finds every record, each with its status. It writes nothing, whatever the query says, since it runs as [[?reader §Decision]] gives.
+
+1. The one where the query names no status
+Given `EX-3: Renew a loan` is [[UL-136][superseded]] by `EX-13: Renew a loan`
+When Ola's [[UL-110][agent]] reads each use case titled Renew a loan, with Cypher that says nothing of status
+Then it finds `EX-13: Renew a loan` alone
+
+2. The one where the records are asked for as of an earlier version
+Given `EX-3: Renew a loan` stood until `EX-13: Renew a loan` superseded it on 11 December 2026
+When the agent reads them so as of 10 December 2026
+Then it finds `EX-3: Renew a loan` alone, with the edges to it that were moved since
+
+3. The one where all are asked for
+Given `EX-3: Renew a loan` is superseded by `EX-13: Renew a loan`
+When the agent reads them so, asking for all
+Then it finds both, each with its status
+
+4. The one where the query would write
+Given `EX-36: Loan` stands
+When the agent sends a query that sets its title
+Then the [[UL-121][records store]] is as it was
+
+* Move UC-291 Learn what the system does in a situation
+:PROPERTIES:
+:CITES: BR-290 from 2 to ?cypher
+:END:
