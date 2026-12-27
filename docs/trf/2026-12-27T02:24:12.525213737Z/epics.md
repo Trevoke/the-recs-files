@@ -19,3 +19,7 @@ What remains of the folder before this one, docs/trf/2026-12-27T00:43:44.1508395
 - User story 6 of docs/trf/2026-12-26T18:17:53.296185084Z/epic-3.md, and epic 4 there, stay held until a release is published.
 
 Each epic has one user story, and its reification checks are that user story's, in epic-1-story-1-checks.md and epic-2-story-1-checks.md.
+
+A fault of the merged reification, found by a triage of rework.org at 409c3646, with the records as they stood, is an epic of its own:
+
+3. Where a record the record keeper asked to supersede or retire stops standing before the proposal is sent, recs-writing-records stops, for `UC-176: Supersede an accepted record` and `UC-177: Retire an accepted record`: one line of skills/recs-writing-records/SKILL.md, and docs/reification-skills-map.csv. It rests on neither epic 1 nor epic 2, and its one user story's reification checks, in epic-3-story-1-checks.md, are the epic's.
