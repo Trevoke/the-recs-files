@@ -505,6 +505,64 @@ defmodule RecsService.Reads do
     %{predecessors: predecessors, successors: successors}
   end
 
+  # UI-160 §6: The reply that shows a record
+  # BR-274: A use case leads to each record a proposal adds or would cut off
+  def led_to_by(conn, id, opts \\ []) do
+    standing = standing_edges(conn, opts)
+    held_by = for {from, r} <- standing, to <- r["to"], reduce: %{}, do: (held -> Map.update(held, to, [from], &[from | &1]))
+
+    if(standing[id], do: chains([id], held_by, %{id => 0}, 1), else: %{})
+    |> Enum.filter(fn {from, edges} -> edges > 0 and standing[from]["kind"] == "UC" end)
+    |> Enum.sort_by(fn {from, edges} -> {edges, Ordering.key(from)} end)
+    |> Enum.map(fn {from, edges} -> %{"id" => from, "title" => standing[from]["title"], "edges" => edges} end)
+  end
+
+  # UI-161 §4: The reply that says what a check of the citations finds
+  # BR-274: A use case leads to each record a proposal adds or would cut off
+  def not_led_to(conn, opts \\ []) do
+    standing = standing_edges(conn, opts)
+    use_cases = for {id, %{"kind" => "UC"}} <- standing, do: id
+    reached = chains(use_cases, Map.new(standing, fn {id, r} -> {id, r["to"]} end), Map.new(use_cases, &{&1, 0}), 1)
+    led = for {from, _} <- reached, to <- standing[from]["to"], into: MapSet.new(), do: to
+
+    for {id, r} <- standing, not (r["kind"] == "UC" and r["level"] in ["User goal", "Summary"]), id not in led do
+      %{"id" => id, "title" => r["title"]}
+    end
+    |> Enum.sort_by(&Ordering.key(&1["id"]))
+  end
+
+  defp chains([], _next, found, _edges), do: found
+
+  defp chains(from, next, found, edges) do
+    reached = for(f <- from, to <- Map.get(next, f, []), not is_map_key(found, to), do: to) |> Enum.uniq()
+    chains(reached, next, Map.merge(found, Map.new(reached, &{&1, edges})), edges + 1)
+  end
+
+  # docs/knowledge-base/relate-gives-every-standing-record-of-279-with-the-records-its-edges-name-in-18-ms-and-asked-backwards-from-one-record-takes-from-3-to-170.org: Relate gives every standing record of 279, with the records its edges name, in 18 ms, and asked backwards from one record takes from 3 to 170
+  defp standing_edges(conn, opts) do
+    standing =
+      rows(
+        conn,
+        """
+        MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) WHERE s.at <= datetime($p)
+        WITH r, s ORDER BY s.at DESC
+        WITH r, head(collect(s.status)) AS status WHERE status = 'Accepted'
+        OPTIONAL MATCH (r)-[:HAS_SECTION*0..1]->()-[e]->(t:Record) WHERE type(e) IN $rels
+        RETURN r.id AS id, r.title AS title, r.kind AS kind, r.level AS level, [x IN collect(DISTINCT t.id) WHERE x IS NOT NULL] AS to
+        """,
+        %{p: p(opts), rels: @citing}
+      )
+      |> Map.new(&{&1["id"], &1})
+
+    turned =
+      for {id, moves} <- moves_after(conn, opts, :all), is_map_key(standing, id), into: standing do
+        {edges, _} = turned(conn, id, opts, moves, state(conn, id))
+        {id, Map.put(standing[id], "to", edges |> Enum.map(& &1["to"]) |> Enum.uniq())}
+      end
+
+    Map.new(turned, fn {id, r} -> {id, Map.update!(r, "to", fn to -> Enum.filter(to, &is_map_key(standing, &1)) end)} end)
+  end
+
   # DD-63: Identifier
   # UI-149: The reply that lists each edge to a record that no longer stands
   def check_citations(conn, opts \\ []) do
