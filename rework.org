@@ -167,7 +167,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - Small, specific commands (e.g. find the uses of a UL term), and at most one composite command; =blast-radius= is not the one command for everything.
 - [-] The command set is a starting point: read (=show=, =search=, =uses=, =cites=, =cited-by=, =lineage=), write (=propose=, =accept=, =abandon=, =supersede=, =retire=, each refusing a record that does not fit its category's form), check (=check form=, =check compile=, =check citations=), and the one composite, =context <use case>=. No =clarify= (2026-11-27): every record is immutable, so every change supersedes. Done: c315fcf, 03d0a66, 943b10c. Remaining: check compile.
   - For the record keeper: question 2 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
-  - State (2026-12-27): recs-db check compile is written on trf-2026-12-27-newer-lean, its review not closed and not merged (8893f687).
+  - State (2026-12-27): recs-db check compile is written on trf-2026-12-27-newer-lean, its review not closed and not merged (8893f687). Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
 - [X] The queries must enable two kinds of work: Unverified.
   - Closed (the foreman's, 2026-12-27): UC-279 finds second-order effects by edges, by words and by meaning; nothing asks for root conditions.
   - root conditions: given several issues or questions, find whether they all lead back to one record;
@@ -256,7 +256,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 - [ ] No fixed rule places a word like "due" (2026-11-26). It is situation dependent, so the agent raises it with the record keeper: as soon as a word takes a second meaning in the same bounded context, it shows every way the word is used there and asks whether that is fine or something should be done about it.
   - Piece J of rework-material/triage-2026-12-27.md (2026-12-27): a word that takes a second meaning.
   - Done in the records: TRF-272 accepted (record keeper's agreement, 2026-12-27) at 2026-12-27T18:30:56.666681097Z: BR-288, UC-287 (UC-272): asked only where a reader could take one meaning for the other, and not again once both stand. Owed: a line in step 3 of recs-writing-records.
-  - State (2026-12-27): The text is written on trf-2026-12-27-newer-lean, not merged (14a8277d).
+  - State (2026-12-27): The text is written on trf-2026-12-27-newer-lean, not merged (14a8277d). Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
 - [ ] =UL-20261015-jvrn: Term= is renamed — a clarification of its title, through =UW-20261014-svb1: Rename a term= — to "Ubiquitous language term", with "UL term" as its short form in prose. Each occurrence of "term" (97 in =docs/=, 58 in =skills/= and =AGENTS.md=) gets a verdict in the sweep.
   - Piece B of rework-material/triage-2026-12-27.md (2026-12-27): the Term rename.
   - Done in the records: TRF-282 accepted (record keeper's agreement, 2026-12-27) at 2026-12-27T20:00:17.571217205Z: 57 successors, the word itself in each; its short form is UL term. Owed: the skills, AGENTS.md, the service's titles and words, the citations.
@@ -733,7 +733,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - [ ] A record found when bringing the reification up to date that bears on a reification modality the system's AGENTS.md does not name: no extension covers it.
     - For the record keeper: question 4 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
     - Ruled (record keeper, 2026-12-27, (a), over only saying so in the report): where a changed record is about a part of the system that no reification modality covers, the agent asks which it belongs to and names it in AGENTS.md. This repository's AGENTS.md names code beside skills since. The record is TRF-277's general rule. Owed: docs/reification-code.version, and the skills' text.
-    - State (2026-12-27): Answered, as above. The skills' text for the general rule is on trf-2026-12-27-newer-lean, not merged; docs/reification-code.version is not there yet.
+    - State (2026-12-27): Answered, as above. The skills' text for the general rule is on trf-2026-12-27-newer-lean, not merged; docs/reification-code.version is not there yet. Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
   - [X] UC-149 Start a system's records from its reification ends without keeping the version the reification last followed: at its next change.
   - [X] UL-99 Record says "a short statement of one truth" and ADR-155 §Decision "each truth", where the rule says "one decision": one concept, for UL-99's next change (with the 260-edge item).
   - [X] IO-117's examples cite a verb term ("Lend", with "lent"), where IO-137 gives a definition's shape only for a noun or an adjective: its example takes a noun term with a verb sense, at IO-117's next change.
@@ -762,7 +762,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
     - State (2026-12-27): Nothing begun; UL-114 is still led to by no use case.
   - [ ] What Add a fact to the knowledge base does when a run establishes nothing, or no source says the fact: no record says.
     - Pick (the foreman's, 2026-12-27): the agent adds nothing to the knowledge base and says what it looked for; one extension of UC-151.
-    - State (2026-12-27): Done in the records: BR-291 §4 (TRF-277). The text is on trf-2026-12-27-newer-lean, not merged (2945db43).
+    - State (2026-12-27): Done in the records: BR-291 §4 (TRF-277). The text is on trf-2026-12-27-newer-lean, not merged (2945db43). Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
   - [X] UC-149's extension 2a2a is indented four spaces where IO-118 gives eight.
   - [X] AGENTS.md's "read it before explaining a mechanism": no use case step explains a mechanism; it stays in AGENTS.md for now.
     - Closed (the foreman's, 2026-12-27): the sentence stays in AGENTS.md.
@@ -805,7 +805,7 @@ Decisions on bringing a codebase that cites the old records up to the new shape.
   - For the record keeper: question 3 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
   - Ruled (record keeper, 2026-12-27, (a), over pushing as part of the merge): once a change is merged the agent says that it is merged and not pushed, and waits to be told, unless the system's AGENTS.md says to push. Owed: its record (UC-240 §9), and the skill's text.
   - Done in the records: TRF-273 accepted (record keeper's agreement, 2026-12-27) at 2026-12-27T18:31:03.559922832Z: BR-289, UC-288 (UC-240, by way of UC-286), UC-289 (UC-281), UC-290 (UC-269), UI-163 (UI-111); the copy of the records store too. This repository's AGENTS.md says to push to origin/congruence. Owed: the skills' text.
-  - State (2026-12-27): Answered, as above. The text is written on trf-2026-12-27-newer-lean, not merged (3bb8b3af). A bug found outside a plan is UC-219 §3b1 and §6a.
+  - State (2026-12-27): Answered, as above. The text is written on trf-2026-12-27-newer-lean, not merged (3bb8b3af). A bug found outside a plan is UC-219 §3b1 and §6a. Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
 
 ** Form questions, rulings 2026-12-09
 Numbers are those of =rework-material/gap-answers-best-guess.md= as the reply of 2026-12-09 numbered them (1 to 33).
@@ -1358,7 +1358,7 @@ Not matters of records: improvements to how the work is done.
           - [X] The text of recs-kickstart that carries it out, in the same merge.
       - [ ] Open: what an agent does where a pull conflicts in records/store.
         - Pick (the foreman's, 2026-12-27): the agent takes either side whole; the next copy made on the service's machine replaces it, as the copy is a backup.
-        - State (2026-12-27): Done in the records: BR-291 §5 (TRF-277). The text is on trf-2026-12-27-newer-lean, not merged, in recs-finishing-a-development-branch.
+        - State (2026-12-27): Done in the records: BR-291 §5 (TRF-277). The text is on trf-2026-12-27-newer-lean, not merged, in recs-finishing-a-development-branch. Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
     - [X] Open: no record says what happens where records/store already holds a copy at that step, or the commit is not wanted.
   - Ruled (record keeper, 2026-12-26, (a)): the recs files' text in a system's AGENTS.md stands between two lines that say where it begins and ends, so that a later release's text can take its place, the change shown to the record keeper. Bringing a system's AGENTS.md up to a later release has no use case yet, and is left for later.
     - Ruled (record keeper, 2026-12-26, (a)): the first of the two lines names the release the text is from, so that a system's own rewording can be told from a change of ours. The system's facts (its service's place and start command, its reification modalities and the like) stand outside the two lines.
@@ -1382,7 +1382,7 @@ Not matters of records: improvements to how the work is done.
   - [ ] For the record keeper: whether the agent may put right a wrong recs-db call of its own and go on, where UC-243 §1b1, UC-244 §1a1, UC-245 §1b1, UC-246 §5d1 and UC-247 §2c1 have it give the reply and stop. Three of five fresh agents did, after recs-db --help.
     - For the record keeper: question 5 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
     - The foreman's, 2026-12-27, on the record keeper's words of 2026-12-11 (the work stops only on what the records do not hold and nobody can infer): the agent puts its own mistyped recs-db call right once and says so. Done in the records: TRF-277.
-    - State (2026-12-27): Answered, as above. The text is written on trf-2026-12-27-newer-lean, not merged (a901cebf).
+    - State (2026-12-27): Answered, as above. The text is written on trf-2026-12-27-newer-lean, not merged (a901cebf). Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
   - [ ] For the record keeper, small: where an abandoned proposal is agreed to, BR-202 §3 gives the reply of UI-91 and UC-246 §5b1 that of UI-106.
     - Pick (the foreman's, 2026-12-27): the reply of UI-91, as BR-202 §3 and UC-277 have it; one extension in UC-281, whose §5b1 differs.
     - State (2026-12-27): Set aside until Agree to a proposal next changes; drafted in rework-material/drafts/group-3-picks/closed-proposal-and-conflicting-copy.org. UC-302 (TRF-277) succeeded it since, without the extension.
@@ -1418,7 +1418,7 @@ Not matters of records: improvements to how the work is done.
     - [ ] Open: where the skills are updated, the older binaries stay on the machine, as the download is offered only where one is missing.
       - For the record keeper: question 6 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
       - Waits until after the first release (the foreman's, 2026-12-27): it matters only once a second one is out.
-      - State (2026-12-27): Taking a newer release has its use case, UC-301, and its text on trf-2026-12-27-newer-lean, not merged (35c861ea). Left: whether the agent offers it unasked.
+      - State (2026-12-27): Taking a newer release has its use case, UC-301, and its text on trf-2026-12-27-newer-lean, not merged (35c861ea). Left: whether the agent offers it unasked. Merged since (1f6fde2b, 2026-12-27); not yet installed or live.
   - [X] Owed by the skills: UC-248 (the download offered) and UC-250 §1a, §8, §9 in recs-kickstart; docs/reification-skills-map.csv rows of UC-241 and UC-242, now UC-250 and UC-251; skills/skill-flow.dot.
   - [X] Small, for the record keeper: Ctrl-C in the last moments of a start of recs-service says nothing, where UI-143 §4 has "it was stopped first" (Erlang gives no way to take it); closing the terminal leaves the service running, and it keeps its place.
     - Left as it is (the foreman's, 2026-12-27).
