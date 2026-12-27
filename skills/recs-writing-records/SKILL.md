@@ -22,7 +22,7 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
 ## Making a proposal
 
 1. **Place it.** Split it first, where it holds two decisions, each of which could change while the other does not. Most hold one. Three are easily missed:
-   - why one way was taken over another that would work, and what it costs, beside what now holds;
+   - why one way was taken over another that would work, and what it costs, beside what now holds; where that is an architectural decision itself, its reason stays in it;
    - the very words a person reads, or the very way something is written for a program to read, inside a rule or a step;
    - what a word means, beside what is said with it.
 
@@ -31,7 +31,7 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
    Then ask of each record, in this order. The first yes is its category:
    1. Does it say what a word means? A term (UL). Or what one part of the work, with a language of its own, is there for? A bounded context (BC).
    2. Does it say what someone, or the system, does to reach a goal, step after step, or what is done when a step goes otherwise, as when a wait runs out? A use case (UC).
-   3. Does it say what a person is shown? What a reply or a screen tells them, or a part of one: a UI record. How one building block looks or is worded, whatever reply or screen it stands in: a style guide record (SG).
+   3. Does it say what a person is shown? What a reply or a screen tells them, or a part of one: a UI record (UI). How one building block looks or is worded, whatever reply or screen it stands in: a style guide record (SG).
    4. Is it something those who use the system cannot observe: how the inside is built, or why it was made this way and not another? An architectural decision (ADR).
    5. Does it say how a file, a text or a message is written, what stands in it, in what order and with what marks? An I/O record (IO). Or which parts one thing has, however it is written, and what each may hold? A data description (DD).
    6. Does it say how long a use case may take to reach its goal, or how often it happens? A performance record (PERF).
@@ -40,7 +40,7 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
    Where why a way was taken is split from what now holds, the record of what holds cites the architectural decision in what it says (`…, as [[?why]] gives`), where its category points to one, and the architectural decision does not cite it. Where the tests do not settle the category, ask the record keeper which category it goes in, with what each test found.
 2. **Validate that no standing record decides it,** from the category's projection and `recs-db search`. Only standing records count: a proposed record decides nothing. Where a standing record already decides it, ask the record keeper whether to supersede that record (below); where they leave it as it is, stop.
 3. **Draft it** in its category's form, from the template in `assets/` and the example in `references/`, each named for the category (`assets/use-case.org`, `references/use-case.md`); a performance record has neither yet. Replace each `<slot>`, and leave out each edge, section or line the record has none of. Name each record the proposal adds by a handle (`?renew`), never an identifier: the service draws the identifiers. Then:
-   - One decision to a record, however many parts it has; a second decision goes in a record of its own.
+   - A second decision found while drafting goes back to step 1.
    - Where the record rests on what another record says, cite that record; never restate it. Its text gives the citation with the sections its edge has and no words, not as `recs-db show` prints it: `[[EX-12 §2]]` for the edge `EX-12 §2 from 3b`. Only a term it uses, or a use case it calls, has the words the sentence says.
    - Give each section that cites an edge of its own: `EX-12 §2 from 2; EX-12 §2 from 3b`. A section with none to that record goes by the whole record's edge, the one with no "from", and never by another section's: step 3b1 does not go by the edge of 3b. Text outside every section, such as a use case's list of business rules, goes by the whole record's edge too, or, where there is none, by any section's.
    - A short title that tells a reader of its category why and when to open it.
