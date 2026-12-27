@@ -17,11 +17,27 @@ Read the records with recs-db: `recs-db show ID` for one record, `recs-db search
 
 ## The categories
 
-Use case (UC), business rule (BR), architectural decision (ADR), data description (DD), I/O record (IO), UI record (UI), style guide record (SG), performance record (PERF), ubiquitous language record (UL), bounded context (BC). `recs-db projection KIND` lists a category's standing records, and with `--proposed` its proposed ones.
+The ten categories are those of step 1 below, each with its prefix. `recs-db projection PREFIX` lists a category's standing records, and with `--proposed` its proposed ones.
 
 ## Making a proposal
 
-1. **Place it.** Ask the two placement tests of what is to be recorded: does describing it name a verb, an argument or a sequence of events; would its word survive a change of reification? In a lending library, "a borrower renews a loan" names a verb and an argument: behaviour, not an architectural decision. "Loan" survives any rewrite: a term. "Overdue notices travel over pub/sub" dies with the broker: the word lives in the architectural decision that chose it. Where the tests do not settle the category, ask the record keeper which category it goes in, with what each test found.
+1. **Place it.** Split it first, where it holds two decisions, each of which could change while the other does not. Most hold one. Three are easily missed:
+   - why one way was taken over another that would work, and what it costs, beside what now holds;
+   - the very words a person reads, or the very way something is written for a program to read, inside a rule or a step;
+   - what a word means, beside what is said with it.
+
+   What only completes the rest stays with it: a condition, an exception, what becomes of whatever breaks a rule. A reason that weighs no other way makes no record.
+
+   Then ask of each record, in this order. The first yes is its category:
+   1. Does it say what a word means? A term (UL). Or what one part of the work, with a language of its own, is there for? A bounded context (BC).
+   2. Does it say what someone, or the system, does to reach a goal, step after step, or what is done when a step goes otherwise, as when a wait runs out? A use case (UC).
+   3. Does it say what a person is shown? What a reply or a screen tells them, or a part of one: a UI record. How one building block looks or is worded, whatever reply or screen it stands in: a style guide record (SG).
+   4. Is it something those who use the system cannot observe: how the inside is built, or why it was made this way and not another? An architectural decision (ADR).
+   5. Does it say how a file, a text or a message is written, what stands in it, in what order and with what marks? An I/O record (IO). Or which parts one thing has, however it is written, and what each may hold? A data description (DD).
+   6. Does it say how long a use case may take to reach its goal, or how often it happens? A performance record (PERF).
+   7. Otherwise it says what must hold, or what follows from what, on every occasion and between one thing and another: a business rule (BR).
+
+   Where why a way was taken is split from what now holds, the record of what holds cites the architectural decision in what it says (`…, as [[?why]] gives`), where its category points to one, and the architectural decision does not cite it. Where the tests do not settle the category, ask the record keeper which category it goes in, with what each test found.
 2. **Validate that no standing record decides it,** from the category's projection and `recs-db search`. Only standing records count: a proposed record decides nothing. Where a standing record already decides it, ask the record keeper whether to supersede that record (below); where they leave it as it is, stop.
 3. **Draft it** in its category's form, from the template in `assets/` and the example in `references/`, each named for the category (`assets/use-case.org`, `references/use-case.md`); a performance record has neither yet. Replace each `<slot>`, and leave out each edge, section or line the record has none of. Name each record the proposal adds by a handle (`?renew`), never an identifier: the service draws the identifiers. Then:
    - One decision to a record, however many parts it has; a second decision goes in a record of its own.

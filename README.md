@@ -155,7 +155,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
    commit of its own.
 
 The records that govern this are the use cases, starting from
-`UC-188: Change the standing records`, with `UC-193: Create a proposal`,
+`UC-188: Change the standing records`, with `UC-283: Create a proposal`,
 `UC-278: Send a proposal` and `UC-281: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
