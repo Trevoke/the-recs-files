@@ -1,0 +1,76 @@
+#+TITLE: The service's model takes 4.1 GiB between two vectors, 5.4 GiB as it loads and 6.5 to 9.7 GiB as it reads the longest text, and a flag set in C reaches XLA
+
+*What it establishes.* F2LLM-v2-1.7B in bf16 on a processor holds 4.1 GiB, but
+takes 5.4 GiB as it is loaded and 6.5 GiB as it reads a text padded to 3,072
+tokens. With the processor given as two devices the most it takes is 9.7 GiB,
+whichever of the two the records are given: the weights are copied to the
+second device for each run there. Nearly all of it is memory no file stands
+behind, so a machine without it ends the process. =setenv= called from a NIF
+before EXLA starts gives the processor two devices, where Elixir's
+=System.put_env= does not. =MemAvailable= is the kernel's estimate of what a
+program that starts can take.
+
+*On the sources.* Runs of 2026-12-27 on Linux x86-64, AMD Ryzen 7 7700X, held
+to 8 threads (=nice taskset -c 0-7=), the machine doing other work; Erlang/OTP
+28.3, Elixir 1.19.5, bumblebee 0.8.0, exla 1.1.0 with xla 0.12.0; the model at
+=c5650fe0573b810008b5fbf79f51ff9bfa1f2e83=. Memory is read from
+=/proc/self/status=. No run was made with the memory limited, so what happens
+where it is short was not seen. The kernel's documentation of =/proc=
+(docs.kernel.org/filesystems/proc.html) and the ABI page of libstdc++
+(gcc.gnu.org/onlinedocs/libstdc++/manual/abi.html), read the same day.
+
+* What the process takes, step by step
+
+GiB; the peak is =VmHWM=, the most held until then:
+
+| After                                       | Held | Peak, one device | Peak, two, records on the second | Peak, two, searches on the second |
+|---------------------------------------------+------+------------------+----------------------------------+-----------------------------------|
+| The model is loaded                         | 5.4  | 5.4              | 5.4                              | 5.4                               |
+| The garbage collector                       | 4.3  | 5.4              | 5.4                              | 5.4                               |
+| A search of a few words                     | 4.1  | 5.4              | 5.4                              | 7.3                               |
+| A record of 2,800 tokens, padded to 3,072   | 4.1  | 6.5              | 9.7                              | 7.3                               |
+| A search beside such a record               | 4.1  | not run          | not run                          | 9.7                               |
+
+Padded to 4,096 tokens, on one device, the peak is 8.5 GiB. Of the 4.1 GiB,
+3.8 is =RssAnon=.
+
+* What the kernel gives as available
+
+#+begin_quote
+An estimate of how much memory is available for starting new applications,
+without swapping. Calculated from MemFree, SReclaimable, the size of the file
+LRU lists, and the low watermarks in each zone.
+#+end_quote
+
+It is the whole machine's: a limit on a container or a control group is not in it.
+
+* A flag set in C reaches XLA
+
+#+begin_src c
+static ERL_NIF_TERM se(ErlNifEnv *env, int argc, const ERL_NIF_TERM argv[]) {
+  char k[256], v[4096];
+  if (!enif_get_string(env, argv[0], k, sizeof k, ERL_NIF_UTF8) || !enif_get_string(env, argv[1], v, sizeof v, ERL_NIF_UTF8)) return enif_make_badarg(env);
+  return enif_make_int(env, setenv(k, v, 1));
+}
+#+end_src
+
+#+begin_src elixir
+0 = :cenv.setenv(~c"XLA_FLAGS", ~c"--xla_force_host_platform_device_count=2")
+{:ok, _} = Application.ensure_all_started(:exla)
+IO.inspect({how, EXLA.Client.fetch!(:host).device_count})
+#+end_src
+
+With nothing set, with =System.put_env= and with the NIF:
+
+#+begin_example
+{"none", 1}
+{"put", 1}
+{"nif", 2}
+#+end_example
+
+* libstdc++.so.6 of GCC 13.2
+
+By =objdump -T=, the library EXLA compiles asks for GLIBCXX_3.4.32, which came
+with GCC 13.2.0 by the ABI page, and XLA's own for GLIBCXX_3.4.22. Compiled
+here, with g++ 16.2.1, EXLA's also asks for CXXABI_1.3.15, of GCC 14.1.0;
+compiled in Ubuntu 24.04, with an earlier XLA, it asked for CXXABI_1.3.11.
