@@ -378,6 +378,8 @@ ADR-184,Decision,AGENTS.md,217,221
 ADR-202,Decision,AGENTS.md,225,229
 UC-269,1,skills/recs-kickstart/SKILL.md,3,3
 UC-269,,skills/recs-kickstart/SKILL.md,10,10
+UC-269,4b,skills/recs-kickstart/SKILL.md,10,10
+UC-188,,skills/recs-kickstart/SKILL.md,10,10
 ADR-171,Decision,skills/recs-kickstart/SKILL.md,14,14
 UC-189,,skills/recs-kickstart/SKILL.md,14,14
 SG-32,,skills/recs-kickstart/SKILL.md,14,14

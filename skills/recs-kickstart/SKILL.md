@@ -7,7 +7,7 @@ description: Use when the record keeper wants to start the records of a system t
 
 ## Overview
 
-Start the records of a system that already does its work: its vision, the use case at the heart of its core domain, the use cases in active development, and the records they touch. What the system does is drawn from what it holds; why it does it, and what its words mean, come from the record keeper. No record stands before the record keeper agrees to it, and nothing in the reification changes. The rest of the records come later, each with the change that needs it.
+Start the records of a system that already does its work: its vision, the use case at the heart of its core domain, the use cases in active development, and the records they touch. What the system does is drawn from what it holds; why it does it, and what its words mean, come from the record keeper. No record stands before the record keeper agrees to it, and nothing in the reification changes. The rest of the records come later, each with the change that needs it. A start that an earlier session broke off once a record stood is not gone on with here: the use cases still to come go through recs-writing-records.
 
 **Announce at start:** "I'm using the recs-kickstart skill to start the system's records."
 
