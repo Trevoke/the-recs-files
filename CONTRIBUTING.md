@@ -79,7 +79,8 @@ each package carries the line as it is. The tag marks that commit, or a later
 one. It stays there until the next tag is written.
 
 In the same commit, date the release's section of `CHANGELOG.md`, headed
-`## 1.1.0-beta`, by adding ` — ` and the day of the tag. Each package's release
+`## 1.1.0-beta`, by adding ` — ` and the day of the tag, and write the tag in the
+link to the changelog in `packaging/release.md`. Each package's release
 takes its notes from the section whose heading names its version, and has none
 where no heading does.
 

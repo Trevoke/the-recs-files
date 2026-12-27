@@ -1,7 +1,18 @@
 # the-recs-files
 
-Skills for working with an AI agent on a codebase whose records are the
-source of truth.
+The recs files are skills for your coding agent, and two programs. With them,
+what your system does and why is kept as short records. You agree to each one,
+and your agent reads them before it changes the system.
+
+For example, in a lending library: "A loan renews twice." Ask for a third
+renewal, and your agent shows you that record and asks whether it is to change.
+
+**You need** x86-64 Linux with glibc 2.39 or later (Ubuntu 24.04, say), 7,000 MB
+of memory free, and 6.7 GB of disk. It does not run on macOS, Windows or arm64.
+
+[Install](#installing) · [What is new, and what does not work yet](CHANGELOG.md)
+
+The rest of this page is for those who work on the recs files themselves.
 
 `docs/vision.org` says what the system is for and whom it serves: the record
 keeper, the person or team whose job is to manage a system's records.
@@ -206,6 +217,10 @@ The skills are generic: a system's own facts live in its AGENTS.md.
 this system's own skill text; its README says how to set it up.
 
 ## Installing
+
+The skills need two programs, `recs-db` and `recs-service`, which run on x86-64
+Linux only. Install the skills first: your agent then shows you the command that
+downloads the programs, and runs it once you agree.
 
 `packaging/build.mjs` builds a package for each harness, and pushing a `v*`
 tag publishes them, once the release of that tag is made:
