@@ -50,7 +50,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
-    # UC-262 §i1: Agree to a proposal
+    # UC-268 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 
@@ -73,7 +73,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
-    # UC-262 §i1: Agree to a proposal
+    # UC-268 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 

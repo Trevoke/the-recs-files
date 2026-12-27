@@ -1,0 +1,9 @@
+#+TITLE: Claude Code strips HTML comments from CLAUDE.md before an agent reads it
+
+*What it establishes.* An HTML comment that is a block of its own in a CLAUDE.md is not in the context Claude Code gives an agent; the agent sees it by opening the file. So an agent that has to find the two lines around the recs files' text in a system's AGENTS.md opens AGENTS.md, and does not go by the instructions it was given.
+
+*From the documentation.* [[https://code.claude.com/docs/en/memory][How Claude remembers your project]] says: "Block-level HTML comments (=<!-- maintainer notes -->=) in CLAUDE.md files are stripped before the content is injected into Claude's context.", and: "Comments inside code blocks are preserved. When you open a CLAUDE.md file directly with the Read tool, comments remain visible."
+
+It says this of CLAUDE.md files. It does not say it of an AGENTS.md that a CLAUDE.md imports with =@AGENTS.md=, or that Claude Code reads in its place, and no run here shows either.
+
+*When and where.* Read on 2026-12-26.
