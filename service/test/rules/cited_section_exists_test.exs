@@ -29,13 +29,23 @@ defmodule RecsService.Rules.CitedSectionExistsTest do
               %{
                 rule: "cited_section_exists",
                 title: "No citation joins a missing record or section",
-                rows: [%{"record" => "?uc", "referenced" => "BR-1", "referenced_section" => "2"}]
+                rows: [%{"record" => "?uc", "section" => nil, "referenced" => "BR-1", "referenced_section" => "2"}]
               }
             ]} =
              propose(
                w,
                draft("UC", "?uc", %{"cites" => [%{"to" => "BR-1", "sections" => ["1", "2"]}]})
              )
+  end
+
+  # BR-223 §2: No citation joins a missing record or section
+  # UI-156 §5: The reply recs-db gives when the service refuses a record change
+  # IO-197 §refused: The service's answer to a record change
+  test "a refused citation of a missing section names the section that cites it", %{writer: w} do
+    uc = draft("UC", "?uc", %{"sections" => [%{"kind" => "Step", "key" => "2", "text" => "x"}], "cites" => [%{"to" => "BR-1", "sections" => ["2"], "from" => "2"}]})
+
+    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "?uc", "section" => "2", "referenced" => "BR-1", "referenced_section" => "2"}]}]} =
+             propose(w, uc)
   end
 
   # BR-223 §4: No citation joins a missing record or section

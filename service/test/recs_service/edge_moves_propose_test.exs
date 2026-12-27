@@ -111,9 +111,10 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   # BR-223: No citation joins a missing record or section
   # IO-197: The service's answer to a record change
+  # UI-156 §5: The reply recs-db gives when the service refuses a record change
   test "a move to a section its successor lacks is refused", %{writer: w} do
     _ = library!(w)
-    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "referenced" => "?renew2", "referenced_section" => "9"}]}]} =
+    assert {:refused, [%{rule: "cited_section_exists", rows: [%{"record" => "UC-2", "section" => "2", "referenced" => "?renew2", "referenced_section" => "9"}]}]} =
              propose(w, renew_successor(), moves: [return_move(%{"sections" => ["9"]})])
   end
 

@@ -300,7 +300,7 @@ defmodule RecsService.Proposals do
 
     cites =
       Enum.flat_map(written, & &1["cites"]) ++
-        Enum.map(moves, &%{"from" => &1["record"], "to" => &1["successor"], "sections" => &1["sections"]})
+        Enum.map(moves, &%{"from" => &1["record"], "section" => &1["edge"]["from"], "to" => &1["successor"], "sections" => &1["sections"]})
 
     supersedes = supersedes || supersedes(written)
     new_ids = for r <- written, r["id"] not in revised, do: r["id"]
