@@ -9,6 +9,7 @@ defmodule RecsService.Web do
     %{
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
+      cypher: Keyword.get_lazy(opts, :cypher, fn -> Keyword.get(opts, :relate, RecsService.CypherReads) end),
       store: Keyword.get(opts, :store),
       model: Keyword.get(opts, :model),
       lean: Keyword.get(opts, :lean, [])
@@ -212,7 +213,9 @@ defmodule RecsService.Web do
       %{"cypher" => cypher} = asked when is_binary(cypher) ->
         as_of = if is_binary(asked["as_of"]), do: Reads.in_utc(o.relate, asked["as_of"])
 
-        case Reads.read(o.relate, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true) do
+        case Reads.read(o.cypher, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true) do
+          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          :no_turn -> reply(conn, 503, %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"})
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
           {:error, message} -> reply(conn, 400, %{"error" => message})
         end

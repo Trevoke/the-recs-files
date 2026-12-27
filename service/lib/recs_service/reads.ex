@@ -848,6 +848,8 @@ defmodule RecsService.Reads do
            Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})
          end) do
       {:error, {:rows, rows}} -> {:ok, rows}
+      # UI-151: The reply recs-db gives when the service cannot be reached or fails
+      {:error, {:relate, "connection not available" <> _}} -> :no_turn
       {:error, {:relate, message}} -> {:error, message}
       {:error, other} -> {:error, inspect(other)}
     end

@@ -7,6 +7,26 @@ defmodule RecsService.CypherReadTest do
 
   setup %{conn: conn}, do: seed_bounded_context(conn)
 
+  @never "UNWIND range(1, 2000000000) AS x WITH count(x) AS n RETURN n"
+
+  defp sent(port, method, path, body) do
+    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
+    :ok = :gen_tcp.send(socket, "#{method} #{path} HTTP/1.0\r\ncontent-type: application/json\r\ncontent-length: #{byte_size(body)}\r\n\r\n#{body}")
+    socket
+  end
+
+  defp answered(port, method, path, body \\ ""), do: heard(sent(port, method, path, body), 30_000)
+
+  defp heard(socket, within) do
+    reply = Stream.repeatedly(fn -> :gen_tcp.recv(socket, 0, within) end) |> Enum.reduce_while("", fn
+      {:ok, part}, said -> {:cont, said <> part}
+      {:error, :closed}, said -> {:halt, said}
+      {:error, why}, said -> {:halt, said <> "no answer: #{why}"}
+    end)
+    :gen_tcp.close(socket)
+    reply
+  end
+
   defp asked(ctx, cypher, more) do
     conn = conn(:post, "/read", JSON.encode!(Map.put(more, "cypher", cypher))) |> put_req_header("content-type", "application/json")
     conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn))
@@ -91,6 +111,63 @@ defmodule RecsService.CypherReadTest do
       # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
       assert match?({:error, _}, Relate.query(ctx.conn, dropped)), "#{dropped} finds nothing to drop"
     end
+  end
+
+  # BR-284 §2: No record change waits for a standing record's vector
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "beside as many slow reads with Cypher as a service is sent, a read, a search and a record change go through" do
+    assert {:answering, %{http_port: port}} = service = run_service()
+    slow = for _ <- 1..8, do: sent(port, "POST", "/read", JSON.encode!(%{"cypher" => @never}))
+    Process.sleep(2_000)
+
+    change = %{"op" => "propose", "title" => "A proposal", "source" => "?lend", "records" => [draft("UC", "?lend")], "retires" => [], "moves" => []}
+    # BR-284: No record change waits for a standing record's vector
+    assert answered(port, "GET", "/projections/UC") =~ "HTTP/1.0 200", "another read is answered"
+    # BR-284 §2: No record change waits for a standing record's vector
+    assert answered(port, "GET", "/search?q=lend") =~ "HTTP/1.0 200", "a search is answered"
+    # BR-284 §2: No record change waits for a standing record's vector
+    assert answered(port, "POST", "/changes", JSON.encode!(change)) =~ ~s("proposal":"TRF-1"), "a record change is made"
+
+    Enum.each(slow, &:gen_tcp.close/1)
+    stop_service(service)
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  @tag timeout: 180_000
+  test "a service with two reads with Cypher that do not end tells a third why it got no turn, before the time a read is given is over" do
+    assert {:answering, %{http_port: port}} = service = run_service()
+    never = JSON.encode!(%{"cypher" => @never})
+    both = for _ <- 1..2, do: sent(port, "POST", "/read", never)
+    Process.sleep(1_000)
+    third = heard(sent(port, "POST", "/read", never), 90_000)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert third =~ "HTTP/1.0 503", "the third is answered that the service failed"
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert third =~ "this one got no turn", "and why"
+
+    Enum.each(both, &:gen_tcp.close/1)
+    stop_service(service)
+  end
+
+  test "a read with Cypher that gets no turn beside two slow ones is told why, as a service that fails", ctx do
+    turns = start_supervised!({Relate, relate: ctx.relate, name: nil, pool_size: 2, queue_target: 300, queue_interval: 300}, id: :turns)
+    web = Web.init(writer: ctx.writer, relate: ctx.conn, cypher: turns)
+
+    asked = fn cypher ->
+      conn = conn(:post, "/read", JSON.encode!(%{"cypher" => cypher})) |> put_req_header("content-type", "application/json")
+      Web.call(conn, web)
+    end
+
+    for _ <- 1..2, do: spawn(fn -> asked.(@never) end)
+    Process.sleep(1_000)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert %{status: 503, resp_body: body} = asked.("RETURN 1 AS one")
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert JSON.decode!(body) == %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"}
+    # BR-284 §2: No record change waits for a standing record's vector
+    assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
   end
 
   test "a query that would delete what it is asked for as of an earlier version leaves the service answering", ctx do

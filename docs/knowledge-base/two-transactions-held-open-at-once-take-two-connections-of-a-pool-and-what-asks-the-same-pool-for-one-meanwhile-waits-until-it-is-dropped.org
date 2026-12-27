@@ -1,0 +1,35 @@
+#+TITLE: Two transactions held open at once take two connections of a pool, and what asks the same pool for one meanwhile waits until it is dropped
+
+*What it establishes.* A transaction holds one connection of its pool for as
+long as it runs, and a read with Cypher is a transaction that runs as long as
+its query. What asks a pool with no free connection waits in its queue, and
+DBConnection drops it, with "connection not available and request was dropped
+from queue", once it has waited twice =queue_target= and the queue has moved
+slower than =queue_target= for a whole =queue_interval=. So where reads with
+Cypher share the pool of the other reads and of record changes, two slow ones in
+a pool of two have everything else dropped after some two seconds. In a pool of
+their own they hold up each other alone.
+
+*On the sources.* A run on Linux on 2026-12-27, Relate 1.2.0, on a clone of
+this system's records store, the machine under a load of 23, with every request
+on one pool of two: slow reads of
+=UNWIND range(1, $n) AS x WITH count(x) AS n RETURN n=, some 6 s each, and
+1.5 s after they begin, a read of the clock and a dry run of a proposal.
+
+| Slow reads open | Another read           | A record change        |
+|-----------------+------------------------+------------------------|
+|               1 | answered in 5 ms       | answered in 230 ms     |
+|               2 | dropped after 2,412 ms | failed after 1,998 ms  |
+|               3 | dropped after 892 ms   | failed after 2,000 ms  |
+
+The limit a transaction is given counts from the moment it asks for a
+connection, so the wait is part of it: with =queue_target= at 30 s and a limit
+of 60 s, six reads with Cypher that never end were each cut off at 60 s, those
+still waiting too, and none was dropped from the queue. A waiting read is
+dropped before its limit only where twice =queue_target= is under the limit:
+=queue_target= at 20 s drops it at some 40 s.
+
+How DBConnection drops: =drop_slow= and =timeout= in
+=deps/db_connection/lib/db_connection/connection_pool.ex=. A read the
+transaction's limit of 60 s cuts off leaves the records store as it was, seen at
+once and after the store is closed and opened again.
