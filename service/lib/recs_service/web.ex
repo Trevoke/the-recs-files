@@ -1,7 +1,7 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{CheckCopy, Reads, Writer}
+  alias RecsService.{CheckCopy, Reads, Vectors, Writer}
 
   @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
 
@@ -9,7 +9,8 @@ defmodule RecsService.Web do
     %{
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
-      store: Keyword.get(opts, :store)
+      store: Keyword.get(opts, :store),
+      model: Keyword.get(opts, :model)
     }
   end
 
@@ -97,7 +98,8 @@ defmodule RecsService.Web do
     case conn.query_params["q"] do
       q when is_binary(q) and q != "" ->
         limit = String.to_integer(conn.query_params["limit"] || "20")
-        reply(conn, 200, Reads.search(o.relate, q, [limit: limit] ++ read_opts(conn)))
+        found = Reads.search(o.relate, q, [limit: limit] ++ read_opts(conn))
+        reply(conn, 200, if(o.model && conn.query_params["nearest"] in ~w(1 true), do: with_nearest(conn, o, q, found, limit), else: found))
 
       _ ->
         reply(conn, 400, %{"error" => "search needs q"})
@@ -159,7 +161,7 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
 
-  # UC-276 §8, §8b, §8c: Agree to a proposal
+  # UC-281 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do
@@ -182,6 +184,13 @@ defmodule RecsService.Web do
   end
 
   defp route(conn, _, _, _), do: reply(conn, 404, %{"error" => "nothing at #{conn.request_path}"})
+
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  defp with_nearest(conn, o, q, found, limit) do
+    if Reads.earlier?(o.relate, conn.query_params["as_of"]),
+      do: %{"found" => found, "nearest" => []},
+      else: Map.put(Vectors.nearest(o.relate, o.model, q, Enum.map(found, & &1["id"]), limit), "found", found)
+  end
 
   defp read_opts(conn) do
     [as_of: conn.query_params["as_of"], all: conn.query_params["all"] in ~w(1 true)]

@@ -293,6 +293,29 @@ defmodule RecsService.Reads do
     )
   end
 
+  # BR-282: No record change waits for a standing record's vector
+  def standing(conn) do
+    Relate.query(conn, """
+    MATCH (r:Record)
+    CALL (r) {
+      OPTIONAL MATCH (r)-[:STATUS_CHANGE]->(sc:StatusChange)
+      RETURN sc.status AS status, sc.at AS at
+      ORDER BY sc.at DESC
+      LIMIT 1
+    }
+    WITH r, status, at WHERE status = 'Accepted'
+    RETURN r.id AS id, r.title AS title, r.kind AS kind, r.text AS text ORDER BY at DESC
+    """)
+  end
+
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  def earlier?(_conn, nil), do: false
+
+  def earlier?(conn, version) do
+    [%{"earlier" => earlier}] = rows(conn, "MATCH (k:Clock {id: 'recs'}) RETURN datetime($version) < k.last AS earlier", %{version: version})
+    earlier
+  end
+
   # UI-130: The reply that names each record standing at one version and not the other
   def since(conn, since, opts \\ []) do
     later = Keyword.get(opts, :as_of) || latest(conn)
@@ -384,7 +407,7 @@ defmodule RecsService.Reads do
     if Keyword.get(opts, :all, false), do: rows, else: Enum.filter(rows, &(&1[key] == "Accepted"))
   end
 
-  # BR-248: A search finds each record holding any one of its words, whole
+  # BR-281: A search finds by its words each record that holds any of them
   # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
   @operators ~w(AND OR NOT)
   @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
@@ -577,7 +600,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-276 §6, §6a: Agree to a proposal
+  # UC-281 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(

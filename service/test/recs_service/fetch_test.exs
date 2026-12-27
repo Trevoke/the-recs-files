@@ -83,7 +83,7 @@ defmodule RecsService.FetchTest do
     said
   end
 
-  # UC-274 §2g, §2g1: Start the records service
+  # UC-280 §2g, §2g1: Start the records service
   # UI-153: The reply the service gives when it fetches what its binary does not carry
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   test "a first start says that it fetches Lean, puts it whole in a folder named for its version and answers, and the next, of another system, asks for nothing", c do
@@ -112,7 +112,7 @@ defmodule RecsService.FetchTest do
     stop_service(second)
   end
 
-  # UC-274 §2g1a: Start the records service
+  # UC-280 §2g1a: Start the records service
   # UI-154 §14: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start that cannot fetch Lean is refused, with the address and why, and leaves nothing of it", c do
@@ -134,7 +134,7 @@ defmodule RecsService.FetchTest do
     end
   end
 
-  # UC-274 §2g1a: Start the records service
+  # UC-280 §2g1a: Start the records service
   # UI-154 §14: The reply the service gives when a start fails
   test "a start with no folder to put Lean in is refused with the path and why", c do
     File.mkdir_p!(Path.dirname(c.ours))
@@ -145,7 +145,7 @@ defmodule RecsService.FetchTest do
              ~r/\A#{@fetching}\n#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{c.ours}\/\S+: not a directory\n\z/
   end
 
-  # UC-274 §2g1a: Start the records service
+  # UC-280 §2g1a: Start the records service
   # UI-154 §15: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   test "a start that fetches what does not have the checksum its release carries is refused, and leaves nothing of it", c do
@@ -157,7 +157,7 @@ defmodule RecsService.FetchTest do
     assert File.ls!(c.ours) == [], "nothing of it is left"
   end
 
-  # UC-274 §2f, §2f1: Start the records service
+  # UC-280 §2f, §2f1: Start the records service
   test "a start whose place is taken is refused before it fetches anything", c do
     port = free_port()
     {:ok, taken} = :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true)
@@ -170,7 +170,7 @@ defmodule RecsService.FetchTest do
     refute_received {:asked, _}, "nothing is asked for"
   end
 
-  # UC-274 §1a, §1a1: Start the records service
+  # UC-280 §1a, §1a1: Start the records service
   # UI-154 §4: The reply the service gives when a start fails
   # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
@@ -210,7 +210,7 @@ defmodule RecsService.FetchTest do
   end
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
-  # UC-274 §2g1a: Start the records service
+  # UC-280 §2g1a: Start the records service
   # UI-154 §14: The reply the service gives when a start fails
   test "a start that finds Lean's folder holding something else is refused before it fetches anything, and leaves the folder as it was", c do
     folder = Path.join(c.ours, "lean-9.9.9")

@@ -174,7 +174,7 @@ defmodule RecsDb.CLITest do
     hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}]
     {0, out} = CLI.run(["search", "bounded", "context"], fake([]) |> always(200, hits))
     assert out == "UL-20261015-jvrn: Term\n"
-    assert_received {:request, :get, "/search?q=bounded+context", nil}
+    assert_received {:request, :get, "/search?q=bounded+context&nearest=true", nil}
   end
 
   test "uses, cites and cited-by list records by record name" do
@@ -1403,7 +1403,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-276 §5: Agree to a proposal
+  # UC-281 §5: Agree to a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
@@ -1412,7 +1412,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-276 §6: Agree to a proposal
+  # UC-281 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1428,7 +1428,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-276 §6: Agree to a proposal
+  # UC-281 §6: Agree to a proposal
   test "accept prints a term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1446,7 +1446,7 @@ defmodule RecsDb.CLITest do
     assert out == "The change would be applied; nothing was written.\n"
   end
 
-  # UC-276 §5b1: Agree to a proposal
+  # UC-281 §5b1: Agree to a proposal
   # BR-202 §3: A proposal is accepted or abandoned once
   test "a refused accept prints the title of the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "title" => "A proposal is accepted or abandoned once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
@@ -1539,7 +1539,7 @@ defmodule RecsDb.CLITest do
     worktree
   end
 
-  # UC-276 §8, §8b, §8c: Agree to a proposal
+  # UC-281 §8, §8b, §8c: Agree to a proposal
   test "check copy asks the service of the copy at records/store of the worktree, from its root or a folder under it, and says what it finds" do
     why = "Failed to clone database: storage error: key must be a string at line 1 column 1"
 
@@ -1569,7 +1569,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-276 §8c: Agree to a proposal
+  # UC-281 §8c: Agree to a proposal
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   # IO-182 §1: Exit statuses and streams of recs-db
   test "check copy asks the service of a copy that has lost its manifest.json, and says why it cannot be read" do
@@ -1584,7 +1584,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-276 §8a: Agree to a proposal
+  # UC-281 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0: Exit statuses and streams of recs-db
@@ -1674,14 +1674,14 @@ defmodule RecsDb.CLITest do
 
         # IO-182 §0: Exit statuses and streams of recs-db
         assert status == 0, "#{said} ends 0"
-        # UC-276 §5: Agree to a proposal
+        # UC-281 §5: Agree to a proposal
         assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
-        # UC-276 §5: Agree to a proposal
+        # UC-281 §5: Agree to a proposal
         assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
         reply
       end
 
-    # UC-276 §5: Agree to a proposal
+    # UC-281 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
@@ -2190,32 +2190,32 @@ defmodule RecsDb.CLITest do
 
   describe "a search that finds no record" do
     defp found_none do
-      fake(for q <- ["renewl+overdew", "renewl+overdew&all=true", "renewl"], do: {{:get, "/search?q=#{q}"}, {200, []}})
+      fake(for q <- ["renewl+overdew", "renewl+overdew&all=true", "renewl"], do: {{:get, "/search?q=#{q}&nearest=true"}, {200, []}})
     end
 
     test "ends with status 0 and says no standing record holds any of the words, joined by 'or'" do
-      # UI-118 §2: The reply that lists the records a search finds
+      # UI-157 §2: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", "renewl", "overdew"], found_none()) == {0, "No standing record holds renewl or overdew.\n"},
              "search renewl overdew finding no record ends 0, saying 'No standing record holds renewl or overdew.'"
     end
 
     test "with --all ends with status 0 and says no record holds any of the words" do
-      # UI-118 §3: The reply that lists the records a search finds
+      # UI-157 §3: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", "renewl", "overdew", "--all"], found_none()) == {0, "No record holds renewl or overdew.\n"},
              "search renewl overdew --all finding no record ends 0, saying 'No record holds renewl or overdew.'"
     end
 
     test "for one word ends with status 0 and names the word alone" do
-      # UI-118 §2: The reply that lists the records a search finds
+      # UI-157 §2: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", "renewl"], found_none()) == {0, "No standing record holds renewl.\n"},
              "search renewl finding no record ends 0, saying 'No standing record holds renewl.'"
     end
 
     test "with one argument holding two words names each word, joined by 'or'" do
-      # UI-118 §2: The reply that lists the records a search finds
+      # UI-157 §2: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["search", "renewl overdew"], found_none()) == {0, "No standing record holds renewl or overdew.\n"},
              "search 'renewl overdew' finding no record ends 0, saying 'No standing record holds renewl or overdew.'"
@@ -2223,8 +2223,8 @@ defmodule RecsDb.CLITest do
 
     test "names its words alone, no piece that holds no letter or digit" do
       for {all, who} <- [{[], "No standing record"}, {["--all"], "No record"}] do
-        # UI-118 §2, §3: The reply that lists the records a search finds
-        # BR-248 §4: A search finds each record holding any one of its words, whole
+        # UI-157 §2, §3: The reply that lists the records a search finds
+        # BR-281 §4: A search finds by its words each record that holds any of them
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["search", "renewl", "—", "overdew" | all], fake([], {200, []})) == {0, "#{who} holds renewl or overdew.\n"},
                "#{Enum.join(["search renewl — overdew" | all], " ")} finding no record ends 0, saying '#{who} holds renewl or overdew.'"
@@ -2234,10 +2234,10 @@ defmodule RecsDb.CLITest do
     test "for a word holding a byte that is not UTF-8 sends it and names it as given" do
       word = "x" <> <<0xE9>>
 
-      # UI-118 §2: The reply that lists the records a search finds
-      # BR-248: A search finds each record holding any one of its words, whole
+      # UI-157 §2: The reply that lists the records a search finds
+      # BR-281: A search finds by its words each record that holds any of them
       # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
+      assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9&nearest=true"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
              "search #{inspect(word)} asks the service for x%E9 and, finding no record, ends 0, saying no standing record holds the word as given"
     end
 
@@ -2256,11 +2256,62 @@ defmodule RecsDb.CLITest do
         %{"id" => "EX-36", "title" => "Loan", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}
       ]
 
-      # UI-118: The reply that lists the records a search finds
+      # UI-157: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan"}, {200, hits}}])) ==
+      assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan&nearest=true"}, {200, hits}}])) ==
                {0, "EX-3: Renew a loan (at 1, 2, 3a)\nEX-36: Loan\n"},
              "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order, and ends 0"
+    end
+  end
+
+  describe "a search the service also answers by meaning" do
+    @near_renew %{"id" => "EX-3", "title" => "Renew a loan", "kind" => "UC", "similarity" => 0.7}
+    @near_twice %{"id" => "EX-12", "title" => "A loan renews twice", "kind" => "BR", "similarity" => 0.6}
+    @found_loan %{"id" => "EX-36", "title" => "Loan", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}
+
+    defp searched(args, answer), do: CLI.run(["search" | args], fake([], {200, Map.merge(%{"found" => [], "nearest" => [], "without_vector" => 0, "standing" => 272}, answer)}))
+
+    test "lists those found by their words, then, under a line of their own, those nearest in meaning, in the service's order" do
+      found = [%{"id" => "EX-5", "title" => "Return a book", "sections" => ["1", "3a"]}, @found_loan]
+
+      # UI-157: The reply that lists the records a search finds
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert searched(["loan"], %{"found" => found, "nearest" => [@near_renew, @near_twice]}) ==
+               {0, "EX-5: Return a book (at 1, 3a)\nEX-36: Loan\n\nNearest in meaning, though they may not bear on the search:\nEX-3: Renew a loan\nEX-12: A loan renews twice\n"}
+    end
+
+    test "lists those nearest in meaning after saying that no record holds a word" do
+      for {all, who} <- [{[], "No standing record"}, {["--all"], "No record"}] do
+        # UI-157 §2, §3, §4: The reply that lists the records a search finds
+        assert searched(["renewl", "overdew" | all], %{"nearest" => [@near_renew, @near_twice]}) ==
+                 {0, "#{who} holds renewl or overdew.\n\nNearest in meaning, though they may not bear on the search:\nEX-3: Renew a loan\nEX-12: A loan renews twice\n"}
+      end
+    end
+
+    test "leaves out the line above those nearest in meaning, and the empty line, where none is given" do
+      # UI-157 §5: The reply that lists the records a search finds
+      assert searched(["loan"], %{"found" => [@found_loan]}) == {0, "EX-36: Loan\n"}
+      # UI-157 §5: The reply that lists the records a search finds
+      assert CLI.run(["search", "loan", "--as-of", "2026-12-26T14:19:29Z"], fake([], {200, %{"found" => [@found_loan], "nearest" => []}})) == {0, "EX-36: Loan\n"},
+             "nor does it say how many cannot be compared where the service compared none"
+    end
+
+    test "ends with how many standing records cannot be compared by meaning yet" do
+      # UI-157 §5, §6: The reply that lists the records a search finds
+      assert searched(["loan"], %{"found" => [@found_loan], "without_vector" => 272}) ==
+               {0, "EX-36: Loan\n\n272 of 272 standing records cannot be compared by meaning yet: search again later.\n"}
+
+      # UI-157 §2, §4, §6: The reply that lists the records a search finds
+      assert searched(["prolong"], %{"nearest" => [@near_twice], "without_vector" => 3}) ==
+               {0, "No standing record holds prolong.\n\nNearest in meaning, though they may not bear on the search:\nEX-12: A loan renews twice\n\n" <>
+                 "3 of 272 standing records cannot be compared by meaning yet: search again later.\n"}
+    end
+
+    test "under --json gives the value the service answered with, on one line" do
+      answer = %{"found" => [], "nearest" => [@near_renew], "without_vector" => 0, "standing" => 1}
+      {0, line} = CLI.run(["--json", "search", "prolong"], fake([], {200, answer}))
+      # IO-179: recs-db's answer under --json
+      assert String.ends_with?(line, "}\n") and JSON.decode!(line) == answer
     end
   end
 
@@ -2270,7 +2321,7 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["search" | Enum.map(words, &inspect/1)], " ")
 
         # UI-126 §4: The reply recs-db gives when it is called wrongly
-        # BR-248: A search finds each record holding any one of its words, whole
+        # BR-281: A search finds by its words each record that holds any of them
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search" | words], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search needs a word.', then the list"
@@ -2282,7 +2333,7 @@ defmodule RecsDb.CLITest do
 
     test "a byte that is not UTF-8 alone, ends with status 2, saying search needs a word, then the list, without asking the service" do
       # UI-126 §4: The reply recs-db gives when it is called wrongly
-      # BR-248: A search finds each record holding any one of its words, whole
+      # BR-281: A search finds by its words each record that holds any of them
       # IO-182 §2: Exit statuses and streams of recs-db
       assert CLI.run(["search", <<0xE9>>], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
              "search <<0xE9>> ends 2 with 'search needs a word.', then the list"
@@ -2308,12 +2359,12 @@ defmodule RecsDb.CLITest do
 
   describe "a search for a word of any script" do
     test "is sent to the service" do
-      for {word, path} <- [{"é", "/search?q=%C3%A9"}, {"٣", "/search?q=%D9%A3"}] do
-        # BR-248: A search finds each record holding any one of its words, whole
+      for {word, path} <- [{"é", "/search?q=%C3%A9&nearest=true"}, {"٣", "/search?q=%D9%A3&nearest=true"}] do
+        # BR-281: A search finds by its words each record that holds any of them
         # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json", "search", word], fake([], {200, []})) == {0, "[]\n"}, "--json search #{word} ends 0 with the service's answer"
-        # BR-248: A search finds each record holding any one of its words, whole
+        # BR-281: A search finds by its words each record that holds any of them
         assert_received {:request, :get, ^path, nil}, "search #{word} asks the service for #{path}"
       end
     end
@@ -2926,7 +2977,7 @@ defmodule RecsDb.CLITest do
 
       calls = [
         {"--json", ["proposals"], "[]\n", {:get, "/proposals"}},
-        {"--all", ["search", "loan"], "No record holds loan.\n", {:get, "/search?q=loan&all=true"}},
+        {"--all", ["search", "loan"], "No record holds loan.\n", {:get, "/search?q=loan&all=true&nearest=true"}},
         {"--proposed", ["projection", "UC"], "No use case is proposed.\n", {:get, "/projections/UC?proposed=true"}},
         {"--dry-run", ["propose", path], "The change would be applied; nothing was written.\n", {:post, "/changes"}}
       ]
@@ -2935,7 +2986,7 @@ defmodule RecsDb.CLITest do
         said = Enum.join(argv, " ")
 
         # UI-112 §2: The reply that lists a projection's records
-        # UI-118 §3: The reply that lists the records a search finds
+        # UI-157 §3: The reply that lists the records a search finds
         # UI-124: The reply recs-db gives to a dry run nothing refuses
         # UI-126: The reply recs-db gives when it is called wrongly
         # IO-179: recs-db's answer under --json
@@ -3118,7 +3169,7 @@ defmodule RecsDb.CLITest do
       for limit <- [["--limit", "0"], ["--limit", "-1"], ["--limit=-1"]], flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search", "loan" | limit], " ")
 
-        # UI-118: The reply that lists the records a search finds
+        # UI-157: The reply that lists the records a search finds
         # UI-126 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search", "loan" | limit], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
@@ -3130,11 +3181,11 @@ defmodule RecsDb.CLITest do
     end
 
     test "given a limit of 1, send it to the service" do
-      # UI-118: The reply that lists the records a search finds
+      # UI-157: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["--json", "search", "loan", "--limit", "1"], fake([], {200, []})) == {0, "[]\n"}, "--json search loan --limit 1 ends 0 with the service's answer"
-      # UI-118: The reply that lists the records a search finds
-      assert_received {:request, :get, "/search?q=loan&limit=1", nil}, "search loan --limit 1 asks the service for one record"
+      # UI-157: The reply that lists the records a search finds
+      assert_received {:request, :get, "/search?q=loan&limit=1&nearest=true", nil}, "search loan --limit 1 asks the service for one record"
     end
 
     test "given an empty argument for an identifier, end 2 with the sentence that the command was given the wrong arguments, then the list, sending no request" do
@@ -3238,9 +3289,9 @@ defmodule RecsDb.CLITest do
     test "which the list gives a command that reads are sent to the service" do
       calls = [
         {["show", "EX-5", "--as-of", @version], "/records/EX-5?as_of=#{@asked_version}"},
-        {["search", "loan", "--all"], "/search?q=loan&all=true"},
-        {["search", "loan", "--limit", "5"], "/search?q=loan&limit=5"},
-        {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}"},
+        {["search", "loan", "--all"], "/search?q=loan&all=true&nearest=true"},
+        {["search", "loan", "--limit", "5"], "/search?q=loan&limit=5&nearest=true"},
+        {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}&nearest=true"},
         {["uses", "EX-5", "--all"], "/records/EX-5/uses?all=true"},
         {["uses", "EX-5", "--as-of", @version], "/records/EX-5/uses?as_of=#{@asked_version}"},
         {["cites", "EX-5", "--as-of", @version], "/records/EX-5/cites?as_of=#{@asked_version}"},

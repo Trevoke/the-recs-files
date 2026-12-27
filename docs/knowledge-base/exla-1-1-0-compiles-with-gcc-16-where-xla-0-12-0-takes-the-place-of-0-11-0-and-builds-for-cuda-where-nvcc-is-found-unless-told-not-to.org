@@ -1,0 +1,52 @@
+#+TITLE: EXLA 1.1.0 compiles with GCC 16 where xla 0.12.0 takes the place of 0.11.0, and builds for CUDA where nvcc is found unless told not to
+
+*What it establishes.* EXLA 1.1.0 asks for =xla ~> 0.11.0=, whose header GCC
+does not compile. Given =xla= 0.12.0 with =override: true=, it compiles with g++
+16.2.1 with no file changed, and runs a Qwen3 through Bumblebee. Where =nvcc=
+is on the PATH it builds its own library for CUDA, though =XLA_TARGET=cpu=, and
+that library does not load; =EXLA_CPU_ONLY=1= keeps it from that. The same small
+Qwen3 runs with no EXLA at all, on Nx's own evaluator.
+
+*On the sources.* Runs of 2026-12-27: Linux x86-64, g++ 16.2.1, Erlang/OTP
+28.3, Elixir 1.19.5, bumblebee 0.8.0, nx 1.1.0, exla 1.1.0. It goes on from
+"F2LLM-v2-1.7B run from Elixir gives the vectors PyTorch gives, and embeds 267
+records in 7 minutes on a processor", which changed the header by hand. That
+F2LLM's vectors are the same with xla 0.12.0 was not seen: its weights were no
+longer on the machine.
+
+* With xla 0.12.0
+
+#+begin_src elixir
+[{:bumblebee, "0.8.0"}, {:exla, "1.1.0"}, {:xla, "0.12.0", override: true}]
+#+end_src
+
+=XLA_TARGET=cpu EXLA_CPU_ONLY=1 mix deps.compile= compiled every library, on 8
+threads, in under a minute, the downloads done.
+
+* With nvcc on the PATH
+
+Without =EXLA_CPU_ONLY= the compiler is given =-DCUDA_ENABLED= and =nvcc= is run.
+The application then does not start:
+
+#+begin_example
+** (Mix) Could not start application exla: EXLA.Application.start(:normal, []) returned an error: shutdown: failed to start child: EXLA.Logger
+        ** (UndefinedFunctionError) function EXLA.NIF.start_log_sink/1 is undefined (module EXLA.NIF is not available)
+#+end_example
+
+=mix deps.compile exla --force= with =EXLA_CPU_ONLY=1= is not enough after that:
+the files compiled before are kept in =deps/exla/cache=, which has to be removed
+first.
+
+* A small Qwen3 stands in for a large one, with EXLA or without it
+
+A folder with a =config.json= of =Qwen3Model= (16 numbers to a vector, two
+blocks, a vocabulary of 64), a =model.safetensors= that holds one of its
+weights, and a =tokenizer.json= of a dozen words is loaded with
+=Bumblebee.load_model({:local, folder})=, which draws the weights that are
+missing at random, and says so. Loading it, compiling it for two lengths and
+making three vectors took, in milliseconds:
+
+| Compiler                                             | All of it |
+|------------------------------------------------------+-----------|
+| =EXLA=                                               | 2,213     |
+| =Nx.Defn.Evaluator=, on =Nx.BinaryBackend=           | 60        |
