@@ -1327,6 +1327,7 @@ Not matters of records: improvements to how the work is done.
   - [ ] Kickstart's user stories 4 (AGENTS.md's lines and the version files), 5 (a first copy), 6 (the whole walked through).
   - [ ] For the record keeper: whether the agent may put right a wrong recs-db call of its own and go on, where UC-243 §1b1, UC-244 §1a1, UC-245 §1b1, UC-246 §5d1 and UC-247 §2c1 have it give the reply and stop. Three of five fresh agents did, after recs-db --help.
     - For the record keeper: question 5 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
+    - The foreman's, 2026-12-27, on the record keeper's words of 2026-12-11 (the work stops only on what the records do not hold and nobody can infer): the agent puts its own mistyped recs-db call right once and says so. Its record is being drafted, and comes to the record keeper as a proposal.
   - [ ] For the record keeper, small: where an abandoned proposal is agreed to, BR-202 §3 gives the reply of UI-91 and UC-246 §5b1 that of UI-106.
     - Pick (the foreman's, 2026-12-27): the reply of UI-91, as BR-202 §3 and UC-277 have it; one extension in UC-281, whose §5b1 differs.
   - [X] Later: a start tests' 60 s limit is passed on a loaded machine; two rarer ways relate serve fails give the library's own words as the reason (inference 261); an edge held twice in one section, and a request sent while the service starts, are left as they are (foreman, told to the record keeper).
@@ -1360,6 +1361,7 @@ Not matters of records: improvements to how the work is done.
     - [X] The record that says so: TRF-241 accepted (2026-12-26): a business rule, cited from the successor of UC-248.
     - [ ] Open: where the skills are updated, the older binaries stay on the machine, as the download is offered only where one is missing.
       - For the record keeper: question 6 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
+      - Waits until after the first release (the foreman's, 2026-12-27): it matters only once a second one is out.
   - [X] Owed by the skills: UC-248 (the download offered) and UC-250 §1a, §8, §9 in recs-kickstart; docs/reification-skills-map.csv rows of UC-241 and UC-242, now UC-250 and UC-251; skills/skill-flow.dot.
   - [X] Small, for the record keeper: Ctrl-C in the last moments of a start of recs-service says nothing, where UI-143 §4 has "it was stopped first" (Erlang gives no way to take it); closing the terminal leaves the service running, and it keeps its place.
     - Left as it is (the foreman's, 2026-12-27).
