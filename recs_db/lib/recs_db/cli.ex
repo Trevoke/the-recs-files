@@ -629,7 +629,7 @@ defmodule RecsDb.CLI do
       name(p["id"], p["title"]),
       status,
       if(p["records"] != [], do: ["Proposes:" | for(r <- p["records"], do: "  " <> name(r["id"], r["title"]) <> status_note(if(r["status"] == "Proposed", do: nil, else: r["status"])))], else: []),
-      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: []),
+      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> unended(r["reason"]))], else: []),
       if(p["moves"] not in [nil, []], do: ["Moves:" | for(m <- p["moves"], do: "  " <> moved(m))], else: [])
     ]
     |> List.flatten()
@@ -644,7 +644,7 @@ defmodule RecsDb.CLI do
     r = s["record"]
     text = &RecordText.fill(&1, s["cites"])
     last = List.last(s["history"]) || %{}
-    reason = if last["reason"], do: ": " <> last["reason"], else: ""
+    reason = if last["reason"], do: ": " <> unended(last["reason"]), else: ""
 
     renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{name(r["id"], r["title"])}."], else: []
 
@@ -658,7 +658,7 @@ defmodule RecsDb.CLI do
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
       # UI-119: The reply that shows a record
-      text.(String.replace(r["text"], ~r/[\r\n]+\z/, "")),
+      text.(unended(r["text"])),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
     ]
@@ -674,6 +674,10 @@ defmodule RecsDb.CLI do
   # UI-119: The reply that shows a record
   # SG-34: A proposal named in a reply
   defp proposed_by(q), do: ["Proposed by " <> name(q["id"], q["title"])]
+
+  # UI-119: The reply that shows a record
+  # IO-158: A proposal file
+  defp unended(text), do: String.replace(text, ~r/[\r\n]+\z/, "")
 
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
@@ -737,6 +741,8 @@ defmodule RecsDb.CLI do
           end)
       end)
   end
+
+  defp titled("reason", v, _row, _titles) when is_binary(v), do: unended(v)
 
   defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
     section = if k == "record" and row["section"], do: " §#{row["section"]}", else: ""

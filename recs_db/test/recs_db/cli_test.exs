@@ -1105,6 +1105,18 @@ defmodule RecsDb.CLITest do
     assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:11\n"
   end
 
+  # IO-158: A proposal file
+  # IO-190 §refused: The service's answer to a record change
+  test "a refusal gives a retirement's reason without the line end that ends it, and its other line ends as they are" do
+    for {reason, given} <- [{"Gone.\n", "Gone."}, {"Gone.", "Gone."}, {"Sent by email,\n\nand by no broker.\n", "Sent by email,\n\nand by no broker."}] do
+      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
+      {1, out} = CLI.run(["accept", "TRF-7"], fake([{{:post, "/changes"}, {409, refused}}]))
+
+      assert out == "The service refused the change:\n  a_proposal_retires_only_a_standing_record\n    reason: #{given}, retired: EX-4, status: Retired\n",
+             "the row goes on after the reason #{inspect(reason)}: #{inspect(out)}"
+    end
+  end
+
   # BR-217 §1: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a handle names it by its handle and title, and points at the line of its heading" do
     path = copy("define-a-quote")
@@ -1713,6 +1725,17 @@ defmodule RecsDb.CLITest do
 
     {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
     assert out == "TRF-14: Define a quote\nOpen\nProposes:\n  UL-36: Quote\nRetires:\n  ADR-4: Serve over HTTP, because Gone.\n"
+  end
+
+  # IO-158: A proposal file
+  test "proposal gives each retirement's reason without the line end that ends it" do
+    p = %{"id" => "TRF-14", "title" => "Serve over MCP", "status" => nil, "history" => [], "records" => [],
+          "retires" => [%{"id" => "ADR-4", "title" => "Serve over HTTP", "reason" => "Sent by email,\nand by no broker.\n"}, %{"id" => "ADR-5", "title" => "Serve over gRPC", "reason" => "Gone.\n"}]}
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
+
+    assert out == "TRF-14: Serve over MCP\nOpen\nRetires:\n  ADR-4: Serve over HTTP, because Sent by email,\nand by no broker.\n  ADR-5: Serve over gRPC, because Gone.\n",
+           "no empty line follows a reason: #{inspect(out)}"
   end
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
@@ -2440,6 +2463,15 @@ defmodule RecsDb.CLITest do
                 uses EX-36: Loan
                 """},
              "show EX-13 gives each field, 'Proposed by EXP-9: Renew loans for a fixed period' with no status, 'Interest i1 (Borrower): ...', each step, 'Extension 2a: The [[EX-36][loan]] is reserved', then each edge"
+    end
+
+    test "show of a retired record gives the reason without the line end that ends it" do
+      retired = put_in(@backups_retired, ["history", Access.at(2), "reason"], "Nightly backups are no longer promised,\nand none is made.\n")
+      {0, out} = CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9"}, {200, retired}}]))
+
+      # UI-119 §2: The reply that shows a record
+      assert out =~ "Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised,\nand none is made.\n\n** Context\n",
+             "one empty line, the one before the text, follows the reason: #{inspect(out)}"
     end
 
     test "show of a retired record says the reason it was retired on its status line" do
