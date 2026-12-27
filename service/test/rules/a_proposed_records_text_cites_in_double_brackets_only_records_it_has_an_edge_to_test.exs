@@ -106,7 +106,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
     for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
 
-    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "cited_sections" => []})})
 
     # DD-63: Identifier
     assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),
