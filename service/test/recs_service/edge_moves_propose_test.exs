@@ -57,6 +57,32 @@ defmodule RecsService.EdgeMovesProposeTest do
              propose(w, [renew_successor(), draft("UC", "?return2", %{"supersedes" => ["UC-2"]})], moves: [return_move()])
   end
 
+  # BR-209 §2: A successor replaces only a standing record
+  # UC-243 §2a, §2a1: Send a proposal
+  # IO-190 §refused: The service's answer to a record change
+  test "a proposal is refused where another superseded its record and moved the edge it moves, naming that successor", %{writer: w} do
+    _ = library!(w)
+    %{"?renew2" => mara} = standing!(w, renew_successor(), moves: [return_move()])
+
+    {answer, refusals} = propose(w, renew_successor(), moves: [return_move()])
+    assert answer == :refused, "the proposal is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert %{rows: [%{"record" => "?renew2", "superseded" => "UC-1", "status" => "Superseded", "successors" => [^mara]}]} =
+             Enum.find(refusals, &(&1.rule == "supersedes_standing"))
+  end
+
+  # BR-209 §2: A successor replaces only a standing record
+  # UC-243 §2a, §2a1: Send a proposal
+  test "a proposal is refused where another superseded its record and the one whose edge it moves", %{writer: w} do
+    _ = library!(w)
+    return = draft("UC", "?return2", %{"supersedes" => ["UC-2"]})
+    _ = standing!(w, [renew_successor(), return])
+
+    {answer, refusals} = propose(w, renew_successor(), moves: [return_move()])
+    assert answer == :refused, "the proposal is refused, and not #{answer}: #{inspect(refusals)}"
+    assert Enum.any?(refusals, &(&1.rule == "supersedes_standing")), "the refusal names the rule on a record that no longer stands"
+  end
+
   # BR-223: No citation joins a missing record or section
   # IO-190: The service's answer to a record change
   test "a move to a section its successor lacks is refused", %{writer: w} do

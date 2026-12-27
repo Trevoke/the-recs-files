@@ -93,6 +93,49 @@ defmodule RecsService.EdgeMovesReviseTest do
              revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-2"]})]})
   end
 
+  # UC-199 §4a: Revise a proposal
+  # BR-209: A successor replaces only a standing record
+  # IO-190 §refused: The service's answer to a record change
+  test "a revision is refused where another superseded the record and moved the edge the proposal moves", %{writer: w} do
+    %{"?renew2" => mara} = standing!(w, renew_successor(), moves: [return_move()])
+    revised = renew_successor(%{"id" => "UC-3"}) |> Map.delete("handle")
+
+    {answer, refusals} = revise(w, "TRF-2", %{"records" => [revised]})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert %{rows: [%{"record" => "UC-3", "superseded" => "UC-1", "status" => "Superseded", "successors" => [^mara]}]} =
+             Enum.find(refusals, &(&1.rule == "supersedes_standing"))
+  end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-209: A successor replaces only a standing record
+  test "a revision of the title alone is refused so too, and one that takes the successor out is not", %{writer: w} do
+    %{"?renew2" => mara} = standing!(w, renew_successor(), moves: [return_move()])
+
+    {answer, refusals} = revise(w, "TRF-2", %{"title" => "Renew for a week"})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: "supersedes_standing", rows: [%{"record" => "UC-3", "superseded" => "UC-1", "successors" => [^mara]}]}] = refusals
+
+    {answer, errors} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
+    assert answer == :malformed, "the move of the record taken out is told, and not #{answer}: #{inspect(errors)}"
+  end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-210: A proposal retires only a standing record
+  test "a revision of the title alone is refused where a record the proposal retires no longer stands", %{writer: w} do
+    _ = standing!(w, use_case_leading_to([draft("ADR", "?http")], "?lend") ++ [draft("ADR", "?http")])
+    {:ok, _} = revise(w, "TRF-2", %{"retires" => [%{"id" => "ADR-1", "reason" => "Gone."}]})
+    :ok = retire!(w, "ADR-1", "Mara's reason.")
+    _ = standing!(w, draft("UC", "?return2", %{"supersedes" => ["UC-2"]}))
+
+    {answer, refusals} = revise(w, "TRF-2", %{"title" => "Renew for a week"})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: "a_proposal_retires_only_a_standing_record", rows: [%{"proposal" => "TRF-2", "retired" => "ADR-1", "reason" => "Mara's reason."}]}] =
+             refusals
+  end
+
   # IO-160: A revision file
   test "a revision of the title alone keeps the moves", %{writer: w, conn: c} do
     {:ok, _} = revise(w, "TRF-2", %{"title" => "Renew loans for a fixed period"})

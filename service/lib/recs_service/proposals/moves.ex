@@ -18,32 +18,26 @@ defmodule RecsService.Proposals.Moves do
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
-    check_held(tx, id, length(moves))
-    unmoved
+    {unmoved, check_held(tx, id, length(moves))}
   end
 
   # DD-58: Edge move
   # BR-225: A proposal moves each standing record's edge to what it supersedes
-  def check(_tx, [], _withdrawn, _place), do: :ok
+    def check(tx, moves, withdrawn, {label, offset}) do
+    moves
+    |> Enum.with_index(offset)
+    |> Enum.flat_map(fn {m, i} ->
+      cond do
+        not standing?(tx, m["record"]) or m["record"] in withdrawn ->
+          [%{at: "#{label}[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
 
-  def check(tx, moves, withdrawn, {label, offset}) do
-    errors =
-      moves
-      |> Enum.with_index(offset)
-      |> Enum.flat_map(fn {m, i} ->
-        cond do
-          not standing?(tx, m["record"]) or m["record"] in withdrawn ->
-            [%{at: "#{label}[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
+        not holds_edge?(tx, m) ->
+          [%{at: "#{label}[#{i}].edge", problem: "the record does not hold the edge"}]
 
-          not holds_edge?(tx, m) ->
-            [%{at: "#{label}[#{i}].edge", problem: "the record does not hold the edge"}]
-
-          true ->
-            []
-        end
-      end)
-
-    if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
+        true ->
+          []
+      end
+    end)
   end
 
   defp standing?(tx, id) do
@@ -96,22 +90,13 @@ defmodule RecsService.Proposals.Moves do
   # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6: Proposal
   defp check_held(tx, id, sent) do
-    case held(tx, id) do
-      [] ->
-        :ok
+    held = held(tx, id)
+    withdrawn = withdrawn(tx, id)
+    {unsent, sent} = Enum.split(held, length(held) - sent)
 
-      held ->
-        withdrawn = withdrawn(tx, id)
-        {unsent, sent} = Enum.split(held, length(held) - sent)
-
-        check(tx, unsent, withdrawn, {"proposal.moves", 0})
-        check(tx, sent, withdrawn, {"change.moves", 0})
-
-        errors =
-          successor_errors(tx, id, unsent, {"proposal.moves", 0}) ++ successor_errors(tx, id, sent, {"change.moves", 0})
-
-        if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
-    end
+    with [] <- check(tx, unsent, withdrawn, {"proposal.moves", 0}),
+         [] <- check(tx, sent, withdrawn, {"change.moves", 0}),
+         do: successor_errors(tx, id, unsent, {"proposal.moves", 0}) ++ successor_errors(tx, id, sent, {"change.moves", 0})
   end
 
   def records(tx, id) do

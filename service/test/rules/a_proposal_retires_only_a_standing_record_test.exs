@@ -32,6 +32,19 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
     assert {:refused, [%{rule: @rule, rows: [%{"status" => "Superseded", "version" => ^v, "successors" => ["ADR-2"]}]}]} = agree(w, ola)
   end
 
+  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-190 §proposal, §refused: The service's answer to a record change
+  # BR-210: A proposal retires only a standing record
+  test "a refused proposal gives no number of its own, and a refused agreement gives the proposal's", %{writer: w} do
+    _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
+    {:ok, %{proposal: ola}} = propose(w, [], retiring("ADR-1"))
+    :ok = retire!(w, "ADR-1", "Mara's reason.")
+
+    assert {:refused, [%{rule: @rule, rows: [%{"proposal" => made}]}]} = propose(w, [], retiring("ADR-1"))
+    assert made == nil, "the answer to a proposal that was not made gives no proposal, and not #{inspect(made)}"
+    assert {:refused, [%{rule: @rule, rows: [%{"proposal" => ^ola}]}]} = agree(w, ola)
+  end
+
   # BR-210: A proposal retires only a standing record
   test "a successor itself superseded since still counts as the successor", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
