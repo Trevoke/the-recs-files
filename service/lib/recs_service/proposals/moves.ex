@@ -23,7 +23,7 @@ defmodule RecsService.Proposals.Moves do
 
   # DD-58: Edge move
   # BR-225: A proposal moves each standing record's edge to what it supersedes
-    def check(tx, moves, withdrawn, {label, offset}) do
+  def check(tx, moves, withdrawn, {label, offset}) do
     moves
     |> Enum.with_index(offset)
     |> Enum.flat_map(fn {m, i} ->
