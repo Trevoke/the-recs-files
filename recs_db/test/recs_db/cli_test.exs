@@ -1403,7 +1403,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-281 §5: Agree to a proposal
+  # UC-289 §5: Agree to a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
@@ -1412,7 +1412,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-281 §6: Agree to a proposal
+  # UC-289 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1428,7 +1428,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-281 §6: Agree to a proposal
+  # UC-289 §6: Agree to a proposal
   test "accept prints a term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1446,7 +1446,7 @@ defmodule RecsDb.CLITest do
     assert out == "The change would be applied; nothing was written.\n"
   end
 
-  # UC-281 §5b1: Agree to a proposal
+  # UC-289 §5b1: Agree to a proposal
   # BR-202 §3: A proposal is accepted or abandoned once
   test "a refused accept prints the title of the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "title" => "A proposal is accepted or abandoned once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
@@ -1539,7 +1539,7 @@ defmodule RecsDb.CLITest do
     worktree
   end
 
-  # UC-281 §8, §8b, §8c: Agree to a proposal
+  # UC-289 §8, §8b, §8c: Agree to a proposal
   test "check copy asks the service of the copy at records/store of the worktree, from its root or a folder under it, and says what it finds" do
     why = "Failed to clone database: storage error: key must be a string at line 1 column 1"
 
@@ -1569,7 +1569,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-281 §8c: Agree to a proposal
+  # UC-289 §8c: Agree to a proposal
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   # IO-182 §1: Exit statuses and streams of recs-db
   test "check copy asks the service of a copy that has lost its manifest.json, and says why it cannot be read" do
@@ -1584,7 +1584,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-281 §8a: Agree to a proposal
+  # UC-289 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0: Exit statuses and streams of recs-db
@@ -1674,14 +1674,14 @@ defmodule RecsDb.CLITest do
 
         # IO-182 §0: Exit statuses and streams of recs-db
         assert status == 0, "#{said} ends 0"
-        # UC-281 §5: Agree to a proposal
+        # UC-289 §5: Agree to a proposal
         assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
-        # UC-281 §5: Agree to a proposal
+        # UC-289 §5: Agree to a proposal
         assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
         reply
       end
 
-    # UC-281 §5: Agree to a proposal
+    # UC-289 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
