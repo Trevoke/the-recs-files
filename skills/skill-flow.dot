@@ -23,7 +23,7 @@ digraph skill_flow {
   subgraph cluster_step1 {
     label="(1) records congruent and complete enough"; style=filled; color="#eef3fb";
     "recs-brainstorming" [step=1, label="recs-brainstorming\nUC-204 §1, §1a1, §2, §3, §3a\nUC-159 §1, §1a1, §1a2\nUC-189 §1c1, §3b1, §8, §9a1\nUC-288 §11a1"];
-    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-283, UC-192, UC-289)\nUC-287 §2d1 (UC-151)"];
+    "recs-writing-records" [step=1, kb=true, peripheries=2, label="recs-writing-records\nUC-188 §1, §2, §2a1, §2b1, var 1 (UC-176, UC-177)\n(UC-283, UC-192, UC-289)\nUC-287 §2d1 (UC-151), §2e1 (BR-288)"];
   }
 
   subgraph cluster_step2 {
@@ -42,8 +42,8 @@ digraph skill_flow {
     label="(3) carry out the plan"; style=filled; color="#fbf5ea";
     subgraph cluster_carry {
       label="one of"; style=dashed; color="#a08050";
-      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-288 §8 (IO-188, BR-241, BR-243), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
-      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-288 §8 (IO-188, BR-241, BR-243), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
+      "recs-subagent-driven-development" [step=3, label="recs-subagent-driven-development\nUC-288 §8 (IO-188, BR-241, BR-243, BR-287), §8b1a1, §8b1a2\nUC-189 §8, §9a1"];
+      "recs-executing-plans" [step=3, kb=true, peripheries=2, label="recs-executing-plans\nUC-288 §8, var 8 (IO-188, BR-241, BR-243, BR-287), §8a1, §8b1, §8b1a1, §8c1, §8c1a1 (UC-151), §8d1\nUC-189 §8, §9a1"];
     }
     "recs-test-driven-development" [step=3, label="recs-test-driven-development\nUC-288 §8 (BR-237, BR-238, BR-239, BR-242), §8a1, §8b1a1"];
     "recs-systematic-debugging" [step=3, kb=true, peripheries=2, label="recs-systematic-debugging\nUC-288 §8a1 (BR-238), §8a1a1 (UC-151), §9a1 (IO-188), §10a, §11b"];

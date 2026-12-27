@@ -1,13 +1,13 @@
 ---
 name: recs-executing-plans
-description: Use when the next task's plan is written and is to be carried out — for systems that keep records as their source of truth.
+description: Use when the plan of one task was handed to you to carry out, or the next task's plan is written and you have no way to hand work to another agent — for systems that keep records as their source of truth.
 ---
 
 # Executing Plans
 
 ## Overview
 
-Carry out the task's plan in the system's reification modalities, step by step, checking each step against the records it cites, then make the reification reviews of its work. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out and reviewed, with the user story or the epic it ends, and goes on to planning the next task, user story or epic, or, where no epic is left, to merging the reification of the change.
+Carry out the task's plan in the system's reification modalities, step by step, checking each step against the records it cites, then make the reification reviews of its work. Where no one handed you the task and you can hand work to another agent, stop, and use recs-subagent-driven-development in its place: each task is carried out by an agent of its own, and each review is made by another. Change no record, and no word of the plan but its front matter. The work ends once the task is carried out and reviewed, with the user story or the epic it ends, and goes on to planning the next task, user story or epic, or, where no epic is left, to merging the reification of the change.
 
 **Announce at start:** "I'm using the recs-executing-plans skill to carry out the task's plan."
 
