@@ -326,7 +326,7 @@ defmodule RecsService.Proposals do
             do: %{"record" => r["id"], "field" => name}),
       "references" =>
         [%{"record" => proposal, "referenced" => proposal}] ++
-          Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"], "rel" => &1["rel"] || "MOVES"}) ++
+          Enum.map(cites, &%{"record" => &1["from"], "section" => &1["section"], "referenced" => &1["to"], "rel" => &1["rel"] || "MOVES"}) ++
           Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"], "rel" => "SUPERSEDES"}) ++
           Enum.map(retires, &%{"record" => proposal, "referenced" => &1["id"], "rel" => "RETIRES"}) ++
           Enum.map(revised ++ removed ++ unretired, &%{"record" => proposal, "referenced" => &1})

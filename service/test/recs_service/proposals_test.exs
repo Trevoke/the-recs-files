@@ -146,7 +146,7 @@ defmodule RecsService.ProposalsTest do
   test "agreeing to, abandoning or revising a proposal that does not exist is refused, naming it", %{writer: w} do
     for {done, refused} <- [agree: agree(w, "TRF-9"), abandon: abandon(w, "TRF-9"), revise: revise(w, "TRF-9", %{"title" => "Define a loan"})] do
       # BR-264: A record change names only what the records store holds
-      assert refused == {:refused, [%{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-9", "referenced" => "TRF-9", "rel" => nil}]}]},
+      assert refused == {:refused, [%{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-9", "section" => nil, "referenced" => "TRF-9", "rel" => nil}]}]},
              "#{done} of TRF-9 is refused, naming TRF-9"
     end
   end
