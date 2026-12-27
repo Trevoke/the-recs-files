@@ -13,7 +13,7 @@ An accepted record is never edited. Every change to what it says, its title and 
 
 **Announce at start:** "I'm using the recs-writing-records skill to change the records."
 
-Read the records with recs-db: `recs-db show ID` for one record, `recs-db search WORDS` for the records whose title, text or a section holds any one of the words, whole (at most twenty, without saying that more were found; `--limit N` for up to N), `recs-db cited-by ID` for the records with an edge to one. Whatever you ask of recs-db, where it is called wrongly, a file it cannot read included, or the service cannot be reached or fails, give the record keeper its reply, in the words it said, and stop.
+Read the records with recs-db: `recs-db show ID` for one record, `recs-db search WORDS` for the records whose title, text or a section holds any one of the words, whole (at most twenty, without saying that more were found; `--limit N` for up to N), `recs-db cited-by ID` for the records with an edge to one. Whatever you ask of recs-db, where you called it wrongly, a file it cannot read included, put your call right, make it once more, go on, and tell the record keeper which call you put right; where the second call is wrong too, give them its reply, in the words it said, and stop. Where the service cannot be reached or fails, give the record keeper its reply, in the words it said, and stop.
 
 ## The categories
 
