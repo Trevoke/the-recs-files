@@ -31,7 +31,7 @@ its usage. Its read commands:
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
+- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
@@ -60,9 +60,9 @@ the download of both, as `references/the-binaries.md`, in the directory of the
 `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
-the records as they were when it was made, and no record is read from it. One is
-made, in the place of the one before, on the machine the service runs on and while
-it runs, from the root of a git worktree of the repository, with:
+the records as they were when it was made, and no record is read from it.
+`recs-writing-records` says when another is made in its place: on the machine the
+service runs on, while it runs, from the root of the git worktree you work in, with:
 
 ```
 (
@@ -83,7 +83,7 @@ git commit -m "records/store: a copy of the records store" -- records/store
 
 Where the command that starts the service sets `RECS_STORE`, put that setting, as
 it stands there, on a line of its own after the `(`. The command stops at the
-first line that fails: say what it said.
+first line that fails.
 
 A pull, a merge or a checkout that changes the copy changes no record: the records
 are what the service holds, and as it starts it reads the copy only where its
