@@ -76,6 +76,9 @@ RETURN datetime('1969-12-31T23:59:59.5Z') AS t -> [%{"t" => %Boltx.Types.DateTim
 
 * A row of more than one chunk is not read
 
+Boltx does not read it; the service's module puts its chunks together first, as
+[[./bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org][Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one]] says.
+
 The last statement of the script gives a string of 81,600 characters:
 
 #+begin_example

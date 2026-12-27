@@ -4,9 +4,9 @@ defmodule RecsService.Fetch do
 
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   # UI-153: The reply the service gives when it fetches what its binary does not carry
-  def fetch!(%{name: name, address: address} = pinned, folder, opts \\ []) do
-    # UI-154 §14: The reply the service gives when a start fails
-    with {:error, why} <- other_than_lean(folder, pinned.holds), do: not_fetched!(pinned, why)
+  def fetch!(%{name: name} = pinned, folder, opts \\ []) do
+    # UI-158 §14: The reply the service gives when a start fails
+    with {:error, why} <- other_than(pinned, folder), do: not_fetched!(name, pinned.address, why)
 
     IO.binwrite(:stderr, "the service is fetching #{name} before it starts: #{round(pinned.size / 1_000_000)} MB\n")
     silent_for = Keyword.get(opts, :silent_for, @silent_for)
@@ -15,37 +15,64 @@ defmodule RecsService.Fetch do
       :ok ->
         :ok
 
-      # UI-154 §15: The reply the service gives when a start fails
-      {:error, :checksum} ->
+      # UI-158 §15: The reply the service gives when a start fails
+      {:error, address, :checksum} ->
         raise ArgumentError, "#{name}, fetched from #{address}, does not have the checksum this release carries"
 
+      {:error, address, why} ->
+        not_fetched!(name, address, why)
+
       {:error, why} ->
-        not_fetched!(pinned, why)
+        not_fetched!(name, pinned.address, why)
     end
   end
 
-  # UI-154 §14: The reply the service gives when a start fails
-  defp not_fetched!(%{name: name, address: address}, why), do: raise(ArgumentError, "#{name} could not be fetched from #{address}: #{why}")
+  # UI-158 §14: The reply the service gives when a start fails
+  defp not_fetched!(name, address, why), do: raise(ArgumentError, "#{name} could not be fetched from #{address}: #{why}")
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
-  defp other_than_lean(folder, holds) do
+  defp other_than(pinned, folder) do
     with {:ok, [_ | _]} <- File.ls(folder),
-         false <- File.regular?(Path.join(folder, holds)) do
-      {:error, "#{folder} holds something other than Lean"}
+         false <- File.regular?(Path.join(folder, pinned.holds)) do
+      {:error, "#{folder} holds something other than #{pinned.called}"}
     else
       _ -> :ok
     end
   end
 
   defp whole(pinned, part, folder, silent_for) do
-    {packed, unpacked} = {Path.join(part, "packed"), Path.join(part, "unpacked")}
+    fetched = Path.join(part, "unpacked")
 
-    with {:ok, sha256} <- download(pinned.address, packed, silent_for),
-         :ok <- if(sha256 == pinned.sha256, do: :ok, else: {:error, :checksum}),
-         :ok <- named(File.mkdir(unpacked), unpacked),
-         :ok <- unpack(packed, unpacked),
-         :ok <- write_through(unpacked) do
-      put(unpacked, folder, pinned.holds)
+    with :ok <- named(File.mkdir(fetched), fetched),
+         :ok <- into(fetched, pinned, part, silent_for),
+         :ok <- write_through(fetched) do
+      put(fetched, folder, pinned.holds)
+    end
+  end
+
+  defp into(fetched, %{files: files, address: address}, _part, silent_for) do
+    folder = Path.join(fetched, "files")
+
+    with :ok <- named(File.mkdir(folder), folder) do
+      Enum.reduce_while(files, :ok, fn {name, sha256}, :ok ->
+        case checked(address <> name, Path.join(folder, name), sha256, silent_for) do
+          :ok -> {:cont, :ok}
+          refused -> {:halt, refused}
+        end
+      end)
+    end
+  end
+
+  defp into(fetched, %{address: address, sha256: sha256}, part, silent_for) do
+    packed = Path.join(part, "packed")
+    with :ok <- checked(address, packed, sha256, silent_for), do: unpack(packed, fetched)
+  end
+
+  defp checked(address, path, sha256, silent_for) do
+    case download(address, path, silent_for) do
+      {:ok, ^sha256} -> :ok
+      {:ok, _} -> {:error, address, :checksum}
+      {:error, why} -> {:error, address, why}
     end
   end
 
@@ -127,7 +154,7 @@ defmodule RecsService.Fetch do
     _ -> [verify: :verify_peer, cacerts: []]
   end
 
-  # UI-154 §14: The reply the service gives when a start fails
+  # UI-158 §14: The reply the service gives when a start fails
   defp why({:failed_connect, [{:to_address, {host, _}}, {_, _, :nxdomain} | _]}), do: "no address for #{host}"
   defp why({:failed_connect, [_, {_, _, cause} | _]}), do: why(cause)
   defp why({:tls_alert, {_, said}}), do: said |> to_string() |> String.replace(~r/\s+/, " ") |> String.trim()
@@ -144,7 +171,7 @@ defmodule RecsService.Fetch do
       {:ok, tar} = :erl_tar.init({file, context}, :read, &answer/2)
 
       try do
-        # UI-154 §14: The reply the service gives when a start fails
+        # UI-158 §14: The reply the service gives when a start fails
         with {:error, cause} <- :erl_tar.extract(tar, cwd: String.to_charlist(unpacked)), do: {:error, "#{unpacked}: #{:erl_tar.format_error(cause)}"}
       after
         Process.delete(__MODULE__)

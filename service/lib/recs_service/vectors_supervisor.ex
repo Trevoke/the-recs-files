@@ -4,7 +4,7 @@ defmodule RecsService.VectorsSupervisor do
 
   alias RecsService.Vectors
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   # docs/knowledge-base/a-supervisor-gives-up-only-where-more-than-max-restarts-fall-within-max-seconds-so-a-part-whose-starts-each-fail-slowly-is-started-for-ever.org: A supervisor gives up only where more than max_restarts fall within max_seconds, so a part whose starts each fail slowly is started for ever
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts)
 

@@ -62,6 +62,7 @@ defmodule RecsService.RelateCase do
 
     http_port = port_to_answer_at!(env["RECS_PLACE"], folder || dir) || free_port
     if env["HOME"], do: File.mkdir_p!(env["HOME"])
+    if binary && env["HOME"], do: RecsService.TestBinary.put_model(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
     started = Path.join(dir, "started")
@@ -84,7 +85,7 @@ defmodule RecsService.RelateCase do
       "-noshell",
       if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
       Enum.intersperse(paths, " "),
-      "-eval #{quoted(eval)}"
+      "-eval #{quoted("application:set_env(recs_service, model, nil), " <> eval)}"
     ]
 
     # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
@@ -113,7 +114,7 @@ defmodule RecsService.RelateCase do
   # ADR-214 §Consequences: Carry Relate inside the service's binary
   def held_in(home) do
     if RecsService.TestBinary.path() do
-      for put <- ["binaries", "bin"], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
+      for put <- ["binaries", "bin", RecsService.Config.pinned_model().folder], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
       for folder <- [".local/share/the-recs-files", ".local/share", ".local"], do: File.rmdir(Path.join(home, folder))
     end
 
