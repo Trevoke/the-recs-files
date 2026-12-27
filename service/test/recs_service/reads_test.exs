@@ -111,31 +111,31 @@ defmodule RecsService.ReadsTest do
   test "search gives the keys of the sections holding a word in the record's order", %{writer: w, conn: c} do
     seed(w)
     [found] = Enum.filter(Reads.search(c, "new"), &(&1["id"] == @uc))
-    # UI-118: The reply that lists the records a search finds
+    # UI-157: The reply that lists the records a search finds
     assert found["sections"] == ["2", "1a"], "the keys of the sections holding the word come in the record's order"
   end
 
   test "search reads AND between words as a word", %{writer: w, conn: c} do
     seed(w)
-    # BR-248 §1: A search finds each record holding any one of its words, whole
+    # BR-281 §1: A search finds by its words each record that holds any of them
     assert @uc in Enum.map(Reads.search(c, "spelling AND zzzqqq"), & &1["id"]),
            "a search for spelling AND zzzqqq finds the record holding spelling"
   end
 
   test "search reads a trailing * as part of the word", %{writer: w, conn: c} do
     seed(w)
-    # BR-248 §3: A search finds each record holding any one of its words, whole
+    # BR-281 §3: A search finds by its words each record that holds any of them
     refute @uc in Enum.map(Reads.search(c, "spell*"), & &1["id"]),
            "a search for spell* does not find the record holding only spelling"
   end
 
   test "search reads a word in quotes or with a colon as a word", %{writer: w, conn: c} do
     seed(w)
-    # BR-248: A search finds each record holding any one of its words, whole
+    # BR-281: A search finds by its words each record that holds any of them
     # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
     assert @uc in Enum.map(Reads.search(c, ~s("spelling)), & &1["id"]),
            "a search for a word after an unclosed quote finds the record holding the word"
-    # BR-248 §1: A search finds each record holding any one of its words, whole
+    # BR-281 §1: A search finds by its words each record that holds any of them
     # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
     assert @uc in Enum.map(Reads.search(c, ~s("spelling" zzzqqq)), & &1["id"]),
            "a search for a word in quotes and a word no record holds finds the record holding the quoted word"
@@ -146,7 +146,7 @@ defmodule RecsService.ReadsTest do
 
   test "search in upper case finds a record whose title holds the word", %{writer: w, conn: c} do
     seed(w)
-    # BR-248 §2: A search finds each record holding any one of its words, whole
+    # BR-281 §2: A search finds by its words each record that holds any of them
     assert @uc in Enum.map(Reads.search(c, "RENAME"), & &1["id"]),
            "a search for RENAME finds the record titled Rename a term"
   end

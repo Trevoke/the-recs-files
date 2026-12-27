@@ -1,0 +1,39 @@
+The reification is brought up to the records standing at 2026-12-27T15:08:40.601709860Z. The version before, docs/trf/2026-12-27T14:12:38.303048786Z/, has its epics 1 and 2 carried out, reviewed and merged; its epic 3, for `BR-279: A proposed record's text cites the sections its edges mean`, is still to be planned, stays in that folder, and comes after epic 1 of this one. This folder goes on from congruence at fbac2838.
+
+The records since, in one proposal, TRF-264:
+- `BR-280: A search gives up to ten standing records nearest in meaning`, `BR-282: No record change waits for a standing record's vector`, `ADR-216: Embed the records' text with F2LLM-v2-1.7B` and `ADR-217: Keep the standing records' vectors in the records store`, which are new.
+- `BR-281: A search finds by its words each record that holds any of them`, which supersedes BR-248, and `UI-157: The reply that lists the records a search finds`, which supersedes UI-118.
+- `UC-279: Find what a proposal changes`, which supersedes UC-273; `UC-280: Start the records service`, which supersedes UC-274; and `UC-281: Agree to a proposal`, which supersedes UC-276.
+
+What they change:
+- A search gives, after the records that hold its words, the ten standing records nearest in meaning, and says how many cannot be compared yet: BR-280, UI-157.
+- The service makes a vector for each standing record, once it has started and once each record change is written, and nothing waits for it: BR-282. The vectors are in the records store, each number in one byte, and so in each copy of it: ADR-217.
+- The service fetches the model at its first start, as it does Lean, and holds it in memory: ADR-216, `UC-280 §2, §2g, §2g1, §2g1a: Start the records service`.
+- The agent searches in words of its own for what a proposal says: `UC-279 §2: Find what a proposal changes`.
+- BR-281 changes what a search finds by its words in nothing: its sections have the keys BR-248 gave them, as every other section of a successor has the key it had.
+
+The places that cite a withdrawn record, plans under docs/trf and what rework.org, rework-material/ and .claude/skills/ hold left out, at fbac2838:
+- UC-273: 14 rows of docs/reification-skills-map.csv.
+- UC-274: 92 lines of service/, 2 of packaging/, 1 of docs/knowledge-base/ and 13 rows of the map.
+- UC-276: 1 line of README.md, 31 of service/, 14 of recs_db/, 1 of skills/skill-flow.dot and 32 rows of the map.
+- UI-118: 1 line of service/, 13 of recs_db/ and 1 row of the map.
+- BR-248: 6 lines of service/, 7 of recs_db/ and 4 rows of the map.
+
+The epics, in order:
+
+1. The service keeps a vector for each standing record and compares a search with them, given a model, and recs-db lists those nearest in meaning; what cites the withdrawn records cites those that stand: `BR-280: A search gives up to ten standing records nearest in meaning`, `BR-281: A search finds by its words each record that holds any of them`, `BR-282: No record change waits for a standing record's vector`, `UI-157: The reply that lists the records a search finds`, `ADR-217 §Decision, §Consequences: Keep the standing records' vectors in the records store`. No release has a model until epic 2, so merged and released alone it changes nothing a record keeper meets, as inference 611 says.
+2. The service has the model, and a search gives those nearest in meaning: `ADR-216 §Decision, §Consequences: Embed the records' text with F2LLM-v2-1.7B`, `UC-280 §2, §2g, §2g1, §2g1a: Start the records service`, `ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start`, `UI-153: The reply the service gives when it fetches what its binary does not carry`, `UI-154 §14, §15: The reply the service gives when a start fails`, and those of epic 1 again, now on the model itself. It rests on epic 1.
+3. The skills' text has the agent search by what a proposal says, and tells whoever starts a service what it takes: `UC-279 §2: Find what a proposal changes`, `UC-280 §2g1: Start the records service`, `UC-281 §9: Agree to a proposal`. It rests on epic 2.
+
+Epic 1 has one user story, whose reification checks, in epic-1-story-1-checks.md, are the epic's. Epics 2 and 3 are planned in full, with their checks, each once the one before is carried out.
+
+Epic 2 in outline. One question waits for the record keeper: what a start does where the machine has too little memory, inference 622.
+- The library: bumblebee 0.8.0 and exla 1.1.0, with xla 0.12.0 in place of the 0.11.0 it asks for, so that no header is changed by hand, and EXLA_CPU_ONLY=1, since nvcc is on some builders' PATH; both in the knowledge base. That F2LLM's vectors are the same with xla 0.12.0 is seen first, against the similarities of the model's card.
+- EXLA is a dependency of dev and prod alone, so that no run of the suite compiles it, or needs its 162 MB. The suite runs the same code with a Qwen3 of a dozen words on Nx's own evaluator, loaded from a folder of its own in 60 ms: that proves the loading, the end token, the last token's state and what is put before a search. The real model is in few tests set apart, as the binary's are, run by hand on 8 threads of the processor, or on graphics card 1 and never 0. In dev and prod its library is compiled in under a minute, and kept by XLA_CACHE_DIR between worktrees, but not between this machine and the container.
+- The download: three files, model.safetensors (3,441 MB), config.json and tokenizer.json, each at the pinned revision with a checksum of its own, into one folder named for the model and the revision, whole and then renamed. fetch.ex now fetches one archive and unpacks it. One line says it, of the size of all. That httpc follows the redirect of huggingface.co while it streams was seen, on a file of 10 KB. A variable names another folder, as RECS_LEAN_BIN names another Lean, so that no test and no second service of this machine fetches it.
+- The start fetches, then loads the model and makes it ready before it answers, some ten seconds, less with what was compiled kept on disk; no vector is waited for, inference 620.
+- The search beside a record's vector: with one device a search waited 13 seconds for a record of 2,800 tokens. With two it took 1, for no more memory. That takes XLA_FLAGS in the environment of the VM before it starts, which packaging/binary-start.sh can give; run from source, the command in AGENTS.md gives it, which is the record keeper's to agree.
+- The binary: 105 MB more, EXLA's library compiled in the container of packaging/build-erlang.sh, chmod before strip, the licenses of XLA and of the tokenizers' Rust library, and libstdc++.so.6 asked of the machine, which IO-195 §platform does not name: whether that takes a successor is settled then. README and packaging/release.md say what a first start downloads and holds.
+- The live service's own first run: 276 records, a quarter of an hour at half the processor's time, inference 615. Started with `nice -n 19 taskset -c 8-15`, it leaves the other agents half the machine as well; a second start then has nothing to make. The 3.4 GB are fetched beforehand into the folder the start looks in, while the service before still answers. The weights the measurements were made with are no longer on this machine, so they are downloaded once more, for the tests and the live service together.
+
+Epic 3 in outline: recs-writing-records step 7 has the agent search in words of its own for what the proposal says, and read those nearest in meaning as records to open, not as found; the seed of AGENTS.md, and recs-kickstart's reference on the service, say what search gives and what the first start downloads, holds in memory and keeps on disk; the copy the skill has made then holds the vectors, with the command as it is; trials by fresh agents. The line on search in this system's own AGENTS.md is the record keeper's to agree.

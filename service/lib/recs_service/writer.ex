@@ -1,7 +1,7 @@
 defmodule RecsService.Writer do
   use GenServer
 
-  alias RecsService.{Change, DataDescriptions, Relate, Rules}
+  alias RecsService.{Change, DataDescriptions, Relate, Rules, Vectors}
 
   # ADR-205 §Decision: Take each record change's version from Relate's clock
   @stamp """
@@ -32,7 +32,9 @@ defmodule RecsService.Writer do
   end
 
   @impl true
-  def init(opts), do: {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load(), lean: Keyword.get(opts, :lean, [])}}
+  def init(opts) do
+    {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load(), lean: Keyword.get(opts, :lean, []), vectors: Keyword.get(opts, :vectors, Vectors)}}
+  end
 
   @impl true
   def handle_call({:apply_op, change, opts}, _from, state) do
@@ -75,6 +77,9 @@ defmodule RecsService.Writer do
           true -> Map.put(done.answer, :version, version)
         end
       end)
+
+    # BR-282 §1: No record change waits for a standing record's vector
+    with {:ok, _} <- result, do: Vectors.look(state.vectors)
 
     reply =
       case result do
