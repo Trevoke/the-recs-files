@@ -39,10 +39,12 @@ The records store is in <the folder that `docs/records-store.name` names under
 `~/.local/share/the-recs-files/stores/`, outside the repository, or the folder
 the record keeper named for it>.
 
-Run `recs-db` in the git worktree you work in. Where it cannot reach the
-service, give the record keeper its reply and the command that starts it, which
-they run from the root of a git worktree of the repository, in a terminal of
-their own, and wait:
+Run `recs-db` in the git worktree you work in. The system has one service, whoever
+works on it and on whatever machine: a record change one of them agrees to is there
+for the others at once, with nothing to pull. Where `recs-db` cannot reach it, have
+no other started in its place: give the record keeper its reply and the command that
+starts it, which is run on the machine the service runs on, from the root of a git
+worktree of the repository, in a terminal of its own, and wait:
 
 ```
 <`recs-service`; where the record keeper named a folder of their own for the
@@ -57,11 +59,10 @@ Where `recs-db` or `recs-service` is not on this machine, offer the record keepe
 the download of both, as `references/the-binaries.md`, in the directory of the
 `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
-Where `records/store` holds a copy of the records store, whoever clones the
-repository has the records: the service takes them up as it starts. The copy
-holds the records as they were when it was made. One is made, in the place of the
-one before, while the service runs, from the root of a git worktree of the
-repository, with:
+Where `records/store` holds a copy of the records store, it is a backup: it holds
+the records as they were when it was made, and no record is read from it. One is
+made, in the place of the one before, on the machine the service runs on and while
+it runs, from the root of a git worktree of the repository, with:
 
 ```
 (
@@ -84,11 +85,9 @@ Where the command that starts the service sets `RECS_STORE`, put that setting, a
 it stands there, on a line of its own after the `(`. The command stops at the
 first line that fails: say what it said.
 
-Where a pull, a merge or a checkout has changed the copy in the worktree since the
-service started, have the record keeper stop the service and start it again, from
-the root of that git worktree, at once, before you read a record and before a
-proposal is accepted: only as it starts does the service take up what the copy
-holds, and where each holds a record change the other lacks, it refuses to start.
+A pull, a merge or a checkout that changes the copy changes no record: the records
+are what the service holds, and as it starts it reads the copy only where its
+records store is missing. Go on as before, and have no one start it again for that.
 
 ## Records are read through recs-db
 
