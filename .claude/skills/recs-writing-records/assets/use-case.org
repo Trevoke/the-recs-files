@@ -42,4 +42,4 @@
 var 1. <a variation>
 
 ** Business rules
-- <step keys>: [[<identifier or handle of the business rule>]]
+- <step keys>: [[<identifier or handle of the business rule> <§its sections, as the edge has them>]]
