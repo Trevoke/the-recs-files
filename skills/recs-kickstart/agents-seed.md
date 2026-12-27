@@ -55,10 +55,11 @@ said, and the command that starts it, which "This system" gives, to run on the
 machine the service runs on, from the root of a git worktree of the repository, in a
 terminal of its own, and wait.
 
-Say with the command that the first start on a machine downloads Lean, which the
-service needs: 661 MB, 3.3 GB on disk, a minute or two. A later start finds it
-there. Until the service has it, it says that it is fetching it, and `recs-db`
-cannot reach the service: wait.
+Say with the command that a start on a machine that lacks the Lean its release
+pins downloads it, which needs the network: 661 MB, 3.3 GB on disk, a minute or
+two, or as long as the download takes. A later start, another system's service on
+that machine included, finds it there and needs no network. Until the service has
+it, it says that it is fetching it, and `recs-db` cannot reach the service: wait.
 
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
