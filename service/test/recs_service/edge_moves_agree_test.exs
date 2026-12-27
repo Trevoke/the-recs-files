@@ -94,7 +94,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     # UC-278 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: [move.("CALLS", [], []), move.("CITES", ["4"], ["5"]), leading_move(use_case, lend_id, "?lend2")])
-    # UC-276 §5: Agree to a proposal
+    # UC-281 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
 
     # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
@@ -120,7 +120,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     # UC-278 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term, "?loan2")])
-    # UC-276 §5: Agree to a proposal
+    # UC-281 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
     {hold, term, new}
   end
