@@ -88,8 +88,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
 
   # BR-224: A proposed record's text cites only records it has an edge to
   # UL-129: Citation
-  test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
-    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"})
+  test "the one where the text links a page and holds no edge for it", %{writer: w} do
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[https://www.rfc-editor.org/rfc/rfc3339][how a date is written]].\n"})
 
     assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end

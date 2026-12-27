@@ -101,7 +101,8 @@ defmodule RecsDb.CLI do
 
   def usage, do: @usage
 
-  def run(argv, http, folder \\ &File.cwd!/0) do
+  def run(argv, http, folder \\ &File.cwd!/0, place \\ nil) do
+    place = place || fn -> RecsDb.Place.place(folder.()) end
     {flags, args, invalid} = OptionParser.parse(argv, strict: @option_types)
     unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
@@ -111,7 +112,7 @@ defmodule RecsDb.CLI do
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
       not of_their_kind?(args, flags) -> called_wrongly(args)
-      true -> command(args, flags |> Map.new(&given/1) |> Map.put(:folder, folder), answering(http))
+      true -> command(args, flags |> Map.new(&given/1) |> Map.merge(%{folder: folder, place: place}), answering(http))
     end
   end
 
@@ -190,7 +191,7 @@ defmodule RecsDb.CLI do
   defp options([]), do: []
 
   # UI-160 §6: The reply that shows a record
-  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f) ++ [{"led_to_by", true}], &show/1)
+  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f) ++ [{"led_to_by", true}], &show(&1, place(f)))
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
@@ -232,7 +233,7 @@ defmodule RecsDb.CLI do
 
   defp command(["lineage", id], f, http),
     do: held(http, id, f, fn _held -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
-  defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
+  defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context(&1, place(f)))
 
   # DD-54: Category
   # UI-126 §5: The reply recs-db gives when it is called wrongly
@@ -355,7 +356,7 @@ defmodule RecsDb.CLI do
   defp command(["proposal", trf], %{file: path} = f, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
-        case ProposalFile.write_review(path, p) do
+        case ProposalFile.write_review(path, p, place(f)) do
           :ok -> {0, path <> "\n"}
           {:error, message} -> {1, message <> "\n"}
         end
@@ -645,6 +646,12 @@ defmodule RecsDb.CLI do
 
   defp why(_reason), do: why(:eproto)
 
+  # IO-218 §shown: An attachment in a record's text
+  defp place(f) do
+    {:ok, place} = f.place.()
+    place
+  end
+
   defp read_q(f) do
     Enum.flat_map([as_of: "as_of", all: "all"], fn {k, name} ->
       case f[k] do
@@ -739,9 +746,9 @@ defmodule RecsDb.CLI do
   # UI-119 §5: The reply that shows a record
   # ADR-193 §Consequences: Migrate the records once, in place
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  defp show(s) do
+  defp show(s, place) do
     r = s["record"]
-    text = &RecordText.fill(&1, s["cites"])
+    text = &RecordText.fill(&1, s["cites"], place)
     last = List.last(s["history"]) || %{}
     reason = if last["reason"], do: ": " <> unended(last["reason"]), else: ""
 
@@ -752,7 +759,7 @@ defmodule RecsDb.CLI do
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
       # UI-119: The reply that shows a record
-      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{field(r[f])}"),
+      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{RecordText.fill(field(r[f]), [], place)}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
@@ -820,10 +827,10 @@ defmodule RecsDb.CLI do
   end
 
   # UI-179: The reply that shows a use case and the records it has edges to
-  defp context(c) do
+  defp context(c, place) do
     r = c["record"]
     own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
-    text = &RecordText.fill(&1, own)
+    text = &RecordText.fill(&1, own, place)
 
     cited =
       for t <- c["cited"] do
@@ -831,8 +838,8 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"]))),
-          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"])], else: []),
+          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"], place))),
+          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"], place)], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end

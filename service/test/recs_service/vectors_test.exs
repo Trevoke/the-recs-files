@@ -173,6 +173,18 @@ defmodule RecsService.VectorsTest do
   end
 
   describe "the service goes on" do
+    test "where a piece is read of a vector already given up", %{writer: w, conn: c} do
+      ids = loans!(w)
+      vectors = make_vectors(c)
+      assert held?(c, Map.values(ids))
+      send(vectors, {:piece_read, self()})
+      # BR-284: No record change waits for a standing record's vector
+      assert %{"?paid" => paid, "?all" => all} = standing_rules!(w, [rule("?paid", "A fine is paid")])
+      Vectors.look(vectors)
+      assert held?(c, [paid, all | Map.values(ids)]), "the message is passed over, and the next vector is made"
+      assert Process.alive?(vectors), "the part that makes the vectors did not end"
+    end
+
     test "making the next vector after no more than the longest pause, however long one took", %{writer: w, conn: c} do
       loans!(w)
       test = self()

@@ -22,7 +22,7 @@ defmodule RecsService.RelateCase do
 
     conn = start.({RecsService.Relate, relate: relate, name: nil})
     :ok = RecsService.Schema.ensure(conn)
-    writer = start.({RecsService.Writer, conn: conn, name: nil})
+    writer = start.({RecsService.Writer, conn: conn, name: nil, attachments: RecsService.Attachments.folder(store)})
 
     %{conn: conn, writer: writer, relate: relate, store: store}
   end

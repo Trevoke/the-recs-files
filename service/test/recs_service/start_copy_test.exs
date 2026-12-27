@@ -166,6 +166,57 @@ defmodule RecsService.StartCopyTest do
     end
   end
 
+  # BR-293 §5: Every attachment a record points to is kept
+  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  test "a start that takes the copy first takes the attachments beside it, and leaves them there" do
+    base = store_with!([Enum.at(@titles, 0)])
+    name = kept_name("an image", ".png")
+
+    for attachments <- [%{name => "an image"}, %{name => "an image", "notes.txt" => "no attachment", ".gitattributes" => "* -text\n"}] do
+      {folder, copy} = worktree!(base)
+      store = Path.join(beside!(), "store")
+      File.mkdir_p!(copy <> ".attachments")
+      for {file, bytes} <- attachments, do: File.write!(Path.join(copy <> ".attachments", file), bytes)
+
+      assert {:answering, %{http_port: port}} = started = run_service(%{"RECS_STORE" => store}, folder)
+      assert http_get(port, "/attachments/" <> name) =~ ~r/\r\n\r\nan image\z/, "the service gives the image"
+      assert answer(started) =~ rule_id(base), "the copy's rule is given"
+      assert File.ls!(store <> ".attachments") == [name], "the image is beside the records store"
+      assert Map.new(File.ls!(copy <> ".attachments"), &{&1, File.read!(Path.join(copy <> ".attachments", &1))}) == attachments, "what is beside the copy is as it was"
+    end
+  end
+
+  # BR-293 §5: Every attachment a record points to is kept
+  # UI-158: The reply the service gives when a start fails
+  test "a start that cannot take the attachments beside the copy is refused, and makes no records store" do
+    {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
+    store = Path.join(beside!(), "store")
+    File.write!(copy <> ".attachments", "a file in the folder's place")
+    assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) == @did_not_start <> copy <> ".attachments: not a directory"
+    refute File.exists?(store), "no records store is made"
+  end
+
+  # BR-293 §5: Every attachment a record points to is kept
+  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  test "a start takes no attachment that is not as it was sent, says which, and takes the others" do
+    {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
+    store = Path.join(beside!(), "store")
+    {changed, whole} = {kept_name("a,b\n", ".csv"), kept_name("an image", ".png")}
+    File.mkdir_p!(copy <> ".attachments")
+    File.write!(Path.join(copy <> ".attachments", changed), "a,b\r\n")
+    File.write!(Path.join(copy <> ".attachments", whole), "an image")
+
+    %{files: {_, err}} = begun = begin_service(%{"RECS_STORE" => store}, folder)
+    assert {:answering, _} = await_started(begun)
+    assert File.ls!(store <> ".attachments") == [whole], "the changed file is not taken, and the other is"
+
+    # BR-293: Every attachment a record points to is kept
+    assert File.read!(err) =~ "the service did not take #{Path.join(copy <> ".attachments", changed)}: it is not as it was sent\n",
+           "the start says which file it did not take, on one line"
+  end
+
+  defp kept_name(bytes, extension), do: Base.encode16(:crypto.hash(:sha256, bytes), case: :lower) <> extension
+
   # BR-270 §2, §3, §4: A start reads the copy only where the records store is missing
   # UC-285 §3, §4: Start the records service
   test "a records store that is there is started on as it is, and the copy is left as it was, whatever each holds" do

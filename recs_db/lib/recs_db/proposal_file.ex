@@ -11,8 +11,11 @@ defmodule RecsDb.ProposalFile do
 
       outlines = outlines(chunks)
 
+      {items, unread} = with_attachments(items, path)
+
       faults =
-        file_faults(kept) ++
+        unread ++
+          file_faults(kept) ++
           errors([source_record(elem(kept, 0), chunks, outlines)]) ++
           item_faults ++
           added_with_identifier(items) ++
@@ -41,8 +44,11 @@ defmodule RecsDb.ProposalFile do
       {items, item_faults} = items(chunks, :revise)
       outlines = outlines(chunks)
 
+      {items, unread} = with_attachments(items, path)
+
       faults =
-        keyword_faults ++
+        unread ++
+          keyword_faults ++
           errors([revises(kept)]) ++
           item_faults ++
           named_twice(items) ++
@@ -67,6 +73,22 @@ defmodule RecsDb.ProposalFile do
           {:error, RecordInFile.refusal(path, line, message)}
       end
     end
+  end
+
+  # IO-218 §sent, §path: An attachment in a record's text
+  # IO-230 §attachments: A proposal as sent to the service
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp with_attachments(items, path) do
+    Enum.map_reduce(items, [], fn
+      {:record, r}, faults ->
+        read = for {given, line} <- RecordInFile.sent(r), do: {given, line, File.read(Path.expand(given, Path.dirname(path)))}
+        attachments = for {given, _, {:ok, bytes}} <- read, into: %{}, do: {given, Base.encode64(bytes)}
+        unread = for {given, line, {:error, why}} <- read, do: {line, "#{given} is no file recs-db can read: #{:file.format_error(why)}"}
+        {{:record, if(attachments == %{}, do: r, else: Map.put(r, "attachments", attachments))}, faults ++ unread}
+
+      item, faults ->
+        {item, faults}
+    end)
   end
 
   defp outlines(chunks),
@@ -332,13 +354,13 @@ defmodule RecsDb.ProposalFile do
 
   # IO-183: A review file
   # BR-218: recs-db writes a review file whole, at the path asked for
-  def write_review(path, p) do
+  def write_review(path, p, place \\ nil) do
     head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
 
     entries =
       for r <- p["records"],
           not removed?(r, p),
-          do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
+          do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || [], place))
 
     retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
 

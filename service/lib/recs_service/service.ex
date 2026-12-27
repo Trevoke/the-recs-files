@@ -1,5 +1,5 @@
 defmodule RecsService.Service do
-  alias RecsService.{Config, Fetch, Model, Relate, VectorsSupervisor}
+  alias RecsService.{Attachments, Config, Fetch, Model, Relate, VectorsSupervisor}
 
   # UC-285 §2, §2f, §2f1, §2g, §2h, §3: Start the records service
   def children do
@@ -20,7 +20,7 @@ defmodule RecsService.Service do
       # docs/knowledge-base/two-transactions-held-open-at-once-take-two-connections-of-a-pool-and-what-asks-the-same-pool-for-one-meanwhile-waits-until-it-is-dropped.org: Two transactions held open at once take two connections of a pool, and what asks the same pool for one meanwhile waits until it is dropped
       {RecsService.Relate, relate: RecsService.RelateProcess, id: RecsService.CypherReads, name: RecsService.CypherReads, pool_size: 2, queue_target: 20_000, queue_interval: 1_000},
       RecsService.StoreCheck,
-      {RecsService.Writer, conn: RecsService.Relate},
+      {RecsService.Writer, conn: RecsService.Relate, attachments: Attachments.folder(store)},
       %{
         id: Bandit,
         start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model]]},

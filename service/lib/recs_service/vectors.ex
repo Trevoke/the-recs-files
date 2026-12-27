@@ -51,6 +51,9 @@ defmodule RecsService.Vectors do
     end
   end
 
+  # BR-284: No record change waits for a standing record's vector
+  def handle_info({:piece_read, _}, state), do: {:noreply, state}
+
   defp next(%{next: nil} = state, within), do: %{state | next: Process.send_after(self(), :next, within)}
   defp next(state, _within), do: state
 
