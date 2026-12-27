@@ -27,26 +27,27 @@ defmodule RecsService.EdgeMoves do
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   # BR-244: A proposed record's text cites a record with no words of its own
+  # BR-279: A proposed record's text cites the sections its edges mean
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
     sections = record["sections"] || []
     held_spans = verbatim_spans(text, sections)
 
     whole =
-      for {at, name, described, gives_sections} <- scan(text), not in_ranges?(held_spans, at),
-          do: bracket(id, name, nil, described, gives_sections)
+      for {at, name, described, cited_sections} <- scan(text), not in_ranges?(held_spans, at),
+          do: bracket(id, name, nil, described, cited_sections)
 
     held =
       for %{"key" => key} = section <- sections,
-          {_, name, described, gives_sections} <- scan(section["text"] || ""),
-          do: bracket(id, name, key, described, gives_sections)
+          {_, name, described, cited_sections} <- scan(section["text"] || ""),
+          do: bracket(id, name, key, described, cited_sections)
 
     Enum.uniq(whole ++ held)
   end
 
   # IO-164: An edge in a record's text
-  defp bracket(id, name, section, described, gives_sections),
-    do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "gives_sections" => gives_sections}
+  defp bracket(id, name, section, described, cited_sections),
+    do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "cited_sections" => cited_sections}
 
   # BR-244 §2: A proposed record's text cites a record with no words of its own
   defp verbatim_spans(text, sections) do
@@ -71,8 +72,8 @@ defmodule RecsService.EdgeMoves do
     |> Regex.scan(text, return: :index)
     |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
     |> Enum.map(fn
-      [{at, _}, {n, nl}, {_, sl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false, sl > 0}
-      [{at, _}, _, _, {n, nl}, {_, sl} | _] -> {at, binary_part(text, n, nl), true, sl > 0}
+      [{at, _}, {n, nl}, {s, sl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false, sections(binary_part(text, s, sl))}
+      [{at, _}, _, _, {n, nl}, {s, sl} | _] -> {at, binary_part(text, n, nl), true, sections(binary_part(text, s, sl))}
     end)
     |> Enum.filter(fn {_, name, _, _} -> Regex.match?(@name, name) end)
   end

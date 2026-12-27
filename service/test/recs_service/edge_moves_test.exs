@@ -390,7 +390,7 @@ defmodule RecsService.EdgeMovesTest do
   # BR-224 §5: A proposed record's text cites only records it has an edge to
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
-  test "each bracket outside a block is given once, with the section that holds it and whether it has words" do
+  test "each bracket outside a block is given once, with the section that holds it, whether it has words and the sections it cites" do
     record = %{"id" => "UC-5", "text" => "A [[UL-2][loan]] ends.\n1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]], as [[BR-4 §1][the rule]] says.\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
                "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]], as [[BR-4 §1][the rule]] says."}]}
 
@@ -398,12 +398,21 @@ defmodule RecsService.EdgeMovesTest do
     # BR-244: A proposed record's text cites a record with no words of its own
     # IO-164: An edge in a record's text
     assert EdgeMoves.brackets(record) == [
-             %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true, "gives_sections" => false},
-             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true, "gives_sections" => false},
-             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false, "gives_sections" => false},
-             %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true, "gives_sections" => true}
+             %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true, "cited_sections" => []},
+             %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true, "cited_sections" => []},
+             %{"record" => "UC-5", "cited" => "UL-3", "section" => "2", "described" => false, "cited_sections" => []},
+             %{"record" => "UC-5", "cited" => "BR-4", "section" => "2", "described" => true, "cited_sections" => ["1"]}
            ],
-           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words and giving sections"
+           "each bracket outside a block is given once: outside every section with no section, in a section with its key, a citation of sections with words as having words and with the sections it cites"
+  end
+
+  # BR-279 §4: A proposed record's text cites the sections its edges mean
+  # IO-164: An edge in a record's text
+  test "a citation of two sections is given with both, and apart from a citation of one of them" do
+    record = %{"id" => "UI-2", "text" => "See [[ADR-4 §Decision, §Consequences]] and [[ADR-4 §Decision]].\n", "sections" => []}
+
+    assert record |> EdgeMoves.brackets() |> Enum.map(& &1["cited_sections"]) == [["Decision", "Consequences"], ["Decision"]],
+           "the first citation is given with Decision and Consequences, the second with Decision alone"
   end
 
   # BR-224 §5: A proposed record's text cites only records it has an edge to

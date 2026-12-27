@@ -47,6 +47,7 @@ defmodule RecsService.Rules do
     "a_proposed_records_text_cites_in_double_brackets_each_term_it_uses_and_each_use_case_it_calls" =>
       "A proposed record's text cites each term used and use case called",
     "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to" => "A proposed record's text cites only records it has an edge to",
+    "a_proposed_records_text_cites_in_double_brackets_the_sections_its_edges_mean" => "A proposed record's text cites the sections its edges mean",
     "a_record_has_edges_only_to_its_own_category_and_the_categories_its_category_points_to" =>
       "A record has edges only to its category and those it points to",
     "a_term_belongs_to_one_bounded_context" => "A term belongs to one bounded context",
