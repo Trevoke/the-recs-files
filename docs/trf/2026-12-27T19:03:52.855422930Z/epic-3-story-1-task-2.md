@@ -42,7 +42,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
            try: texts[path] = open(path, encoding='utf-8', newline='').read()
            except UnicodeDecodeError: pass
 
-       comment = re.compile(rf'^([ \t]*# )({ID})({SECTIONS}): (.*)$', re.M)
+       comment = re.compile(rf'^([ \t]*(?:#|//) )({ID})({SECTIONS}): (.*)$', re.M)
        ticked = re.compile(rf'(`)({ID})({SECTIONS}): ([^`]*)(?=`)')
        row = re.compile(rf'^()({ID}),([^\n]*?),(?=[^,\n]*,\d+,\d+$)', re.M)
        drawn = re.compile(rf'((?:(?<=\\n)|(?<![\w-])))({ID})\b((?: §[^\s()\\",;:]+(?:, §[^\s()\\",;:]+)*)?)')
@@ -111,6 +111,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
        IO.puts("#{length(files)} files of code compared")
        END
        root=$PWD; (. $P/env.sh; cd recs_db && elixir $P/same.exs $P/before $root $P/files)
+       git diff -U0 -- '*.cypher' '*.yml' '*.sh' '*.c' | grep '^+[^+]' | grep -vE '^\+\s*(#|//) '
        [ -z "$(sort docs/reification-skills-map.csv | uniq -d)" ] || echo "the map holds a row twice" 
 
 5. The suites, for `BR-241: Work is reported done only on checks run after its last change`: `(. $P/env.sh; cd recs_db && MIX_ENV=test own_network mix test 2>&1 | tail -1)` gives "0 failures", and `(first 1; first 5) >$P/suite.sh; bash $P/suite.sh` ends each part so, in the background, with its output in a file of $P.

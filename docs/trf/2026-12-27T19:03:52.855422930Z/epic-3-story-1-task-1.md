@@ -32,15 +32,15 @@ Every command is run in bash from the root of a worktree with the branch trf-202
        records = dict(zip(titles, [('BR-198', 'BR-297'), ('BR-203', 'BR-299'), ('BR-215', 'BR-304')]))
        named = re.compile(r'^\s*(?:test|describe) "')
        message = re.compile(r'^\s+"(?:[^"\\]|\\.)*"[,)]*$')
-       for path in ls('service/*.ex', 'service/*.exs', 'recs_db/*.ex', 'recs_db/*.exs'):
+       for path in ls('service/*.ex', 'service/*.exs', 'service/*.cypher', 'recs_db/*.ex', 'recs_db/*.exs'):
            if ('/test/' in path) != tests: continue
            text = open(path, encoding='utf-8', newline='').read()
            lines = text.split('\n')
            for i, line in enumerate(lines):
                for old, new in titles.items():
-                   if not line.lstrip().startswith('#'): line = line.replace(old, new)
-                   elif line.endswith(old) and re.match(rf'\s*# {records[old][0]}\b', line): line = line.replace(records[old][0], records[old][1], 1).replace(old, new)
-               if line.lstrip().startswith('#'):
+                   if not line.lstrip().startswith(('#', '//')): line = line.replace(old, new)
+                   elif line.endswith(old) and re.match(rf'\s*(?:#|//) {records[old][0]}\b', line): line = line.replace(records[old][0], records[old][1], 1).replace(old, new)
+               if line.lstrip().startswith(('#', '//')):
                    lines[i] = line
                    continue
                if '/test/' in path and 'The one where Ola proposes' not in line and 'Rename a term' not in line and (named.match(line) or message.match(line)): line = said(line)
