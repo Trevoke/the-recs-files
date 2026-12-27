@@ -1,7 +1,7 @@
 defmodule RecsService.Writer do
   use GenServer
 
-  alias RecsService.{Change, DataDescriptions, Relate, Rules, Vectors}
+  alias RecsService.{Attachments, Change, DataDescriptions, Relate, Rules, Vectors}
 
   # ADR-205 §Decision: Take each record change's version from Relate's clock
   @stamp """
@@ -33,7 +33,7 @@ defmodule RecsService.Writer do
 
   @impl true
   def init(opts) do
-    {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load(), lean: Keyword.get(opts, :lean, []), vectors: Keyword.get(opts, :vectors, Vectors)}}
+    {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load(), lean: Keyword.get(opts, :lean, []), vectors: Keyword.get(opts, :vectors, Vectors), attachments: Keyword.get(opts, :attachments)}}
   end
 
   @impl true
@@ -55,7 +55,8 @@ defmodule RecsService.Writer do
         # IO-197 §proposal, §refused: The service's answer to a record change
         handles = if change.op == :propose, do: Map.put(handles, done.answer.proposal, nil), else: handles
 
-        refusals = Rules.check(tx, state.rules, params, handles)
+        records = Map.get(change, :records, [])
+        refusals = Enum.sort_by(Rules.check(tx, state.rules, params, handles) ++ Attachments.check(records, state.attachments), & &1.rule)
 
         # BR-275: A proposal's data descriptions compile, with those that rest on them
         {refusals, uncompiled} =
@@ -74,7 +75,11 @@ defmodule RecsService.Writer do
           # IO-197 §error: The service's answer to a record change
           uncompiled -> Relate.rollback(tx, uncompiled)
           dry_run -> Relate.rollback(tx, {:dry_run, version})
-          true -> Map.put(done.answer, :version, version)
+          # ADR-219 §Consequences: Keep each attachment beside the records store, named by its hash
+          # IO-197 §error: The service's answer to a record change
+          true ->
+            with {:error, why} <- Attachments.keep(records, state.attachments), do: Relate.rollback(tx, why)
+            Map.put(done.answer, :version, version)
         end
       end)
 

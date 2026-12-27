@@ -90,6 +90,11 @@ defmodule RecsDb.RecordInFile do
     Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
   end
 
+  # IO-218 §sent: An attachment in a record's text
+  def sent(record) do
+    for {path, i} <- record.text_lines |> Enum.map(&elem(&1, 0)) |> RecordText.sent(), do: {path, elem(Enum.at(record.text_lines, i), 1) + 1}
+  end
+
   # IO-167: A proposal as sent to the service
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 

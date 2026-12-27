@@ -55,6 +55,7 @@ defmodule RecsService.Rules do
     "belongs_to_runs_from_term_to_bounded_context" => "A file or object not wholly in its form is refused whole",
     "cited_section_exists" => @no_missing_record,
     "citing_section_exists" => @no_missing_record,
+    "every_attachment_a_record_points_to_is_kept" => "Every attachment a record points to is kept",
     "identifier_form" => "Number each category of record, and proposals, in its own sequence",
     "identifier_unique" => @kept_abandoned,
     "no_chain_of_edges_leads_back_to_the_record_it_starts_from" => "No chain of up to eleven edges leads back to its start",

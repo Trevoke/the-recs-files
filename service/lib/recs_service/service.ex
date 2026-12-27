@@ -1,5 +1,5 @@
 defmodule RecsService.Service do
-  alias RecsService.{Config, Fetch, Model, Relate, VectorsSupervisor}
+  alias RecsService.{Attachments, Config, Fetch, Model, Relate, VectorsSupervisor}
 
   # UC-285 §2, §2f, §2f1, §2g, §2h, §3: Start the records service
   def children do
@@ -17,7 +17,7 @@ defmodule RecsService.Service do
       {RecsService.RelateProcess, bin: Config.relate_bin(), bin_as_given: Config.relate_bin_as_given(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
       RecsService.StoreCheck,
-      {RecsService.Writer, conn: RecsService.Relate},
+      {RecsService.Writer, conn: RecsService.Relate, attachments: Attachments.folder(store)},
       %{
         id: Bandit,
         start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model]]},

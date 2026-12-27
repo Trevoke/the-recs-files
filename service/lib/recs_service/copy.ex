@@ -1,5 +1,5 @@
 defmodule RecsService.Copy do
-  alias RecsService.{Config, Relate, RelateProcess, Stamp, Start, StoreCheck}
+  alias RecsService.{Attachments, Config, Relate, RelateProcess, Stamp, Start, StoreCheck}
 
   @holds """
   RETURN EXISTS { MATCH (k:Clock {id: 'recs'}) WHERE k.last = datetime($v) }
@@ -33,7 +33,7 @@ defmodule RecsService.Copy do
         refuse_other_files!(store)
 
       _ when copy != nil ->
-        with_clone(store, copy, fn _cloned -> :ok end, &take(&1, store))
+        with_clone(store, copy, fn _cloned -> :ok end, &take(&1, store, copy))
 
       :cut_short ->
         clear!(store)
@@ -314,7 +314,8 @@ defmodule RecsService.Copy do
   # UC-285 §3a1, §3d, §3d1: Start the records service
   # docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
   # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
-  defp take(clone, store) do
+  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  defp take(clone, store, copy) do
     refuse_unreadable_link!(store)
 
     case holds(store) do
@@ -326,15 +327,16 @@ defmodule RecsService.Copy do
 
       :cut_short ->
         clear!(store)
-        take(clone, store)
+        take(clone, store, copy)
 
       :nothing ->
-        put(clone, store)
+        :ok = Attachments.take!(Attachments.folder(copy), Attachments.folder(store))
+        put(clone, store, copy)
     end
   end
 
   # BR-273 §4: A start takes only a folder not there or empty
-  defp put(clone, store) do
+  defp put(clone, store, copy) do
     place = place(store)
 
     with {:ok, %File.Stat{mode: mode}} <- File.stat(place),
@@ -343,7 +345,7 @@ defmodule RecsService.Copy do
 
     case File.rename(clone, place) do
       :ok -> :ok
-      {:error, cause} when cause in [:eexist, :enotempty] -> take(clone, store)
+      {:error, cause} when cause in [:eexist, :enotempty] -> take(clone, store, copy)
       {:error, cause} -> raise ArgumentError, refusal(store, place, cause)
     end
   end
