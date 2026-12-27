@@ -75,7 +75,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSummary\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
         "** Main success scenario\n1. x\n** Technology and data variations\nvar 1a. Over HTTP.\n"
 
     assert {:ok, _, [interest, _step, variation]} = form("UC", text)
@@ -93,7 +93,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "a field's lines are joined by a space, its backquotes taken out" do
     text =
-      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
+      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
 
     assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
   end
@@ -101,7 +101,7 @@ defmodule RecsDb.RecordTextTest do
   # BR-201 §1: recs-db reads no line of a block as a heading, edge or section
   test "no line of a block is read as a section" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
 
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
@@ -157,8 +157,8 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
-      @head <>
-        "** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
+      String.replace(@head, "\nL\n", "\nSummary\n") <>
+        "** Stakeholders and interests\n- i1. A – wants it.\n** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
 
     assert {:ok, fields, _} = form("UC", text)
 
@@ -210,6 +210,15 @@ defmodule RecsDb.RecordTextTest do
 
       assert {:ok, _, [%{"kind" => "Interest"}, _]} = form("UC", head <> "** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n" <> scenario),
              "one with an interest is read"
+    end
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a level that is none of Summary, User goal and Subfunction is refused at its line" do
+    for level <- ["user goal", "Task"], head = String.replace(@head, ~r/\*\* Level\n.*\n/, "** Level\n#{level}\n") do
+      assert form("UC", head <> "** Main success scenario\n1. x\n") == {:error, 5, "#{level} is no level: Summary, User goal or Subfunction"},
+             "#{level} is refused at the line that gives it"
     end
   end
 

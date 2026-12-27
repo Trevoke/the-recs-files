@@ -1011,7 +1011,8 @@ defmodule RecsDb.RecordText do
   # IO-216: The text of a use case
   # BR-309: A file or object not wholly in its form is refused whole
   defp uc_level(headings, sections) do
-    level = headings |> Enum.find(&(&1.name == "Level")) |> Map.fetch!(:body) |> field_text()
+    body = headings |> Enum.find(&(&1.name == "Level")) |> Map.fetch!(:body)
+    level = field_text(body)
 
     case level do
       "Subfunction" ->
@@ -1023,8 +1024,12 @@ defmodule RecsDb.RecordText do
         interests = Enum.find(headings, %{at: 0}, &(&1.name == "Stakeholders and interests"))
         if Enum.any?(sections, &(&1["kind"] == "Interest")), do: :ok, else: {:error, interests.at, "this use case has no interest, and its level is #{level}"}
 
-      _ ->
+      "" ->
         :ok
+
+      _ ->
+        {_, at, _} = Enum.find(body, &(String.trim(elem(&1, 0)) != ""))
+        {:error, at, "#{level} is no level: Summary, User goal or Subfunction"}
     end
   end
 
