@@ -104,11 +104,15 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     step = "The borrower [[UC-1 §2][renews the loan]]."
 
     # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-279 §3: A proposed record's text cites the sections its edges mean
     assert propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
                                                "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
                                                "cites" => [%{"to" => "UC-1", "rel" => "CALLS", "from" => "3"}]})) ==
-             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]}]},
-           "the proposal is refused for ?return alone, whose step 3 cites a section of UC-1 with words of its own"
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]},
+                         %{rule: "a_proposed_records_text_cites_in_double_brackets_the_sections_its_edges_mean",
+                           title: "A proposed record's text cites the sections its edges mean",
+                           rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1", "cited_sections" => ["2"]}]}]},
+           "the proposal is refused for ?return alone, whose step 3 cites a section of UC-1 with words of its own, and whose edge means the whole of UC-1"
   end
 
   test "a revision whose record cites a business rule with words is refused and leaves the proposal as it was", %{writer: w, conn: c} do
@@ -142,7 +146,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
     for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
 
-    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "cited_sections" => []})})
 
     # DD-63: Identifier
     assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),

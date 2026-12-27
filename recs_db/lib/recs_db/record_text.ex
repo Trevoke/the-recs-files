@@ -37,6 +37,8 @@ defmodule RecsDb.RecordText do
   @adr ["Context", "Decision", "Consequences"]
   @io_list ~r/^Each (rule|member|section|field|exit status):$/
   @io_example ~r/^Example(, [^\r\n]+)?:$/
+  @ui_key ~r/^\d+\. /
+  @ui_condition ~r/^(\d+)\. (.+)$/u
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @io_key_edge ~r/\[\[[^\[\]\r\n]+\](?:\[[^\[\]\r\n]+\])?\]/u
   @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-(?:\d+|\d{8}-[a-z0-9]{4}))$/
@@ -313,6 +315,33 @@ defmodule RecsDb.RecordText do
       {{:error, i, _}, {:error, j, _} = read} when j < i -> read
       {blank, _} -> blank
     end
+  end
+
+  # IO-156: The text of a UI record
+  # BR-229: A file or object not wholly in its form is refused whole
+  def form("UI", lines, _cites) do
+    lines = lines |> Enum.reverse() |> Enum.drop_while(&(&1 == "")) |> Enum.reverse()
+    spans = spans(lines)
+
+    {head, examples} =
+      lines
+      |> io_paragraphs(spans)
+      |> Enum.split_while(fn [{line, _} | _] -> not String.starts_with?(line, "Example") end)
+
+    opens =
+      case examples do
+        [[{_, at} | _] | _] -> at
+        [] -> length(lines)
+      end
+
+    conditions = ui_conditions(head, spans)
+
+    [ui_opening(lines), io_one_blank(Enum.take(lines, opens), spans), conditions, ui_example(opens, lines, spans)]
+    |> Enum.filter(&match?({:error, _, _}, &1))
+    |> Enum.min_by(&elem(&1, 1), fn ->
+      {:ok, sections} = conditions
+      {:ok, %{}, sections}
+    end)
   end
 
   def form(_kind, _lines, _cites), do: {:ok, %{}, []}
@@ -628,6 +657,121 @@ defmodule RecsDb.RecordText do
               next -> {:ok, next}
             end
         end
+    end
+  end
+
+  # IO-156: The text of a UI record
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp ui_opening(lines) do
+    first = List.first(lines, "")
+
+    cond do
+      lines == [] ->
+        {:error, 0, "this UI record's text is empty"}
+
+      first == "" ->
+        {:error, 0, "this line is blank where the text opens with who gives the reply and when"}
+
+      Regex.match?(@ui_key, first) or String.starts_with?(first, "Example") ->
+        {:error, 0, "this line opens no text that says who gives the reply and when"}
+
+      true ->
+        :ok
+    end
+  end
+
+  # IO-156: The text of a UI record
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp ui_conditions(paragraphs, spans) do
+    Enum.reduce_while(paragraphs, {:ok, []}, fn [{first, at} | _] = paragraph, {:ok, sections} ->
+      if at > 0 and Regex.match?(@ui_key, first) do
+        case ui_sections(paragraph, sections) do
+          {:ok, sections} -> {:cont, {:ok, sections}}
+          error -> {:halt, error}
+        end
+      else
+        case Enum.find(tl(paragraph), fn {line, i} -> Regex.match?(@ui_key, line) and not in_block?(spans, i) end) do
+          nil -> {:cont, {:ok, sections}}
+          {_, i} -> {:halt, {:error, i, "this condition follows a line that is none, with no blank line between"}}
+        end
+      end
+    end)
+  end
+
+  # IO-156: The text of a UI record
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp ui_sections(paragraph, before) do
+    Enum.reduce_while(paragraph, {:ok, before}, fn {line, i}, {:ok, sections} ->
+      next = Integer.to_string(length(sections) + 1)
+
+      case Regex.run(@ui_condition, line) do
+        [_, ^next, text] ->
+          {:cont, {:ok, sections ++ [%{"kind" => "Section", "key" => next, "text" => text}]}}
+
+        [_, key, _] ->
+          {:halt, {:error, i, "this condition's key is #{key} where the next number is #{next}"}}
+
+        nil ->
+          {:halt, {:error, i, ~s(this line is no condition: a number, ". " and its text, on one line)}}
+      end
+    end)
+  end
+
+  # IO-156: The text of a UI record
+  # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp ui_example(at, lines, _spans) when at >= length(lines),
+    do: {:error, 0, "this UI record's text has no example"}
+
+  defp ui_example(at, lines, spans) do
+    [opener | rest] = Enum.drop(lines, at)
+
+    cond do
+      not String.starts_with?(opener, "Example") ->
+        {:error, at, "this paragraph is no example, and the examples come last"}
+
+      not Regex.match?(@io_example, opener) ->
+        {:error, at, io_example_out_of_form(opener)}
+
+      rest == [] ->
+        {:error, at, "this example shows no reply"}
+
+      hd(rest) != "" ->
+        {:error, at + 1, "this line follows the line opening the example with no blank line between"}
+
+      true ->
+        {from, shown_lines} = ui_after_blanks(at + 2, Enum.drop(rest, 1))
+        with {:ok, shown} <- io_shown(from, shown_lines, spans), do: ui_next_example(shown, lines, spans)
+    end
+  end
+
+  # IO-156: The text of a UI record
+  defp ui_after_blanks(at, lines) do
+    {blank, rest} = Enum.split_while(lines, &(&1 == ""))
+    if rest != [] and io_shown_line?(hd(rest)), do: {at + length(blank), rest}, else: {at, lines}
+  end
+
+  # IO-156: The text of a UI record
+  # IO-107: A block in a record's text
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp ui_next_example(shown, lines, spans) do
+    {from, block?} =
+      case shown do
+        {:block, e} -> {e, true}
+        {:indented, i} -> {i, false}
+      end
+
+    next =
+      Enum.find(from..(length(lines) - 1)//1, fn i ->
+        line = Enum.at(lines, i)
+        line != "" and (block? or not io_shown_line?(line))
+      end)
+
+    cond do
+      next == nil -> :ok
+      Enum.at(lines, next - 1) != "" -> {:error, next, "this line follows the text the example shows with no blank line between"}
+      block? and next > from + 1 -> {:error, from + 1, io_second_blank()}
+      true -> ui_example(next, lines, spans)
     end
   end
 

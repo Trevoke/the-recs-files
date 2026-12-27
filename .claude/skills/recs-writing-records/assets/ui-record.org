@@ -9,9 +9,9 @@
 
 1. Where <a condition>, say '<the words>'.
 
-The reply's exit status and stream are as [[<I/O record>]] gives.
+The reply's exit status and stream are as [[<I/O record> <§its sections, as the edge has them>]] gives.
 
-Each <thing> in it is written as [[<style guide record>]] gives.
+Each <thing> in it is written as [[<style guide record> <§its sections, as the edge has them>]] gives.
 
 Example:
 
