@@ -1,51 +1,89 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.2
 
-- The agent cites a record to the record keeper in its title's exact words,
-  with any section between the number and the title, in backticks, and on one
-  line (`F-20261024-5tt7: The agent cites a record to the record keeper in its title's exact words`).
-  The seed says so with one example per kind of sentence where citations were
-  shortened, and the skills' example citations are whole and in backticks.
-- The seed and `recs-writing-records` say that a new record is written to disk
-  as Proposed and committed before it is shown for agreement, as
-  `UW-20261014-8c8f: Create a record` orders it.
-- The evals run in Claude Code on a Claude subscription, beside pi.
-- A new eval case, `citing-records-to-the-record-keeper`: six questions on one
-  fixture, four to tune the wording against and two held out, scored by
-  `npm run score:citations`.
-- A record names another record by an org link to its file, its description
-  the number and title
-  (`ADR-20261026-y9zt: A record names another record by an org link to its file`); a
-  successor's `:SUPERSEDES:` line holds one link per record it supersedes, a
-  comma and a space between them.
-- The seed and `recs-writing-records` show the lines org reads whole — a
-  heading, a property, a projection line, a link — with good and bad examples
-  (`ADR-20261015-0v6s: Records are written in org`).
-- A new eval case, `superseding-two-features`, and checks on every case that
-  writes records: org lines whole, records named by links, links resolving.
-- A new record's identifier is its category's prefix, the UTC date it was
-  drafted and four random Crockford base32 characters, `ADR-20261026-kzx5`,
-  drawn by a command in a POSIX shell or PowerShell
-  (`ADR-20261026-77gd: Identify a record by the date it was drafted and four random characters`,
-  `F-20261026-tacr: A record is written with its identifier and its line in its projection`).
-  A project's numbered records keep their numbers, and the checks read both
-  forms. This project's own records are re-identified.
+The records are no longer org files in the repository. A system's records are
+kept in a records store, a graph database, behind a service, and are read and
+changed with a program, `recs-db`. Nothing carries the records of v1.0.0-beta
+over: see "If you have records of v1.0.0-beta" below.
 
-### Eval results
+### The records
 
-Claude Code, Claude Sonnet 5.5, with the skills installed.
+- A system has one service, whoever works on it, usually at
+  `http://127.0.0.1:4790`; `docs/records-service.place` names another place. The
+  service keeps the records store outside the repository, in a folder under
+  `~/.local/share/the-recs-files/stores/` that `docs/records-store.name` names.
+- Use cases (UC) stand at the center, and cite the other records: business rules
+  (BR), user interfaces (UI), style guides (SG), I/O formats (IO), data
+  descriptions (DD), performance records (PERF), architectural decisions (ADR),
+  terms (UL) and bounded contexts (BC). Features, user workflows and the message
+  catalog are gone. The vision is still a file, `docs/vision.org`.
+- The records change through a proposal, which may hold several records. The
+  service gives each record its identifier, and refuses a proposal that breaks
+  one of the rules it holds; the records stand once the record keeper agrees.
+- A copy of the records store is committed in the repository, at `records/store`,
+  as a backup. A new service starts from it only where the records store is
+  missing.
 
-| Case | Runs passing |
-|---|---|
-| citing-records-to-the-record-keeper, held-out questions | 7/12 (0/12 before), 0.12 faults per citation (0.78 before) |
-| proposing-a-record | 12/12; with the org-line examples 6/6; with the dated identifier 3/3 (0/3 before, each drafting `ADR-4`), every run drawing it by command |
-| superseding-two-features, rejecting-a-proposed-record, with the dated identifier | 2/2 each |
-| superseding-two-features | 6/6 |
-| rejecting-a-proposed-record | 3/3 |
-| choosing-a-realization-modality | 3/3 |
-| planning-without-a-realization-modality | 3/3 |
-| starting-records-from-a-realization | 3/3 |
+### The programs
+
+`recs-db` and `recs-service`, the service, are files of the
+[release](https://github.com/Trevoke/the-recs-files/releases/tag/v1.0.0-beta.2),
+and are not in the skills' package. They run on x86-64 Linux with glibc 2.39 or
+later and `libgcc_s.so.1`, and need nothing else installed: the service carries
+its database, [Relate](https://github.com/relatedb/relate) 1.2.0. Where they are
+missing, the agent shows you the command that downloads them, and runs it once
+you agree.
+
+### The skills
+
+- `recs-kickstart` starts the records of a system that has none. It asks whether
+  to start the service where none answers, then settles with you the vision, the
+  system's `AGENTS.md`, and its first use cases, one proposal at a time.
+- `recs-writing-records` proposes, supersedes and retires records through
+  `recs-db`.
+- The development flow starts from the records that changed: the new
+  `recs-finding-the-change` finds them and each place that cites a withdrawn one;
+  the plans, in epics, user stories and tasks, are kept under `docs/trf/`; and
+  the new `recs-reification-checks` writes checks from the records alone, and
+  runs them on the merged work.
+- `recs-requesting-code-review` and the agent `recs-code-reviewer` are replaced by
+  `recs-reviewing-code`. `recs-verification-before-completion` is gone: its checks
+  are part of `recs-finishing-a-development-branch`.
+- What was called a realization is now a reification, and a project a system.
+
+### If you have records of v1.0.0-beta
+
+- These skills do not read your org files as records. To go on with those as they
+  are, stay on v1.0.0-beta.
+- To move, ask for `recs-kickstart`. It reads the old files as it reads any docs,
+  and draws new records from them, which you agree to one use case at a time. It
+  covers the heart of the system and what you are working on, not every old
+  record, and leaves the old files where they are.
+- The new records are numbered from 1 again. An `ADR-1` or a `UL-1` that your code
+  cites from before may then name another record. Kickstart changes no code: it
+  lists such comments for you to direct.
+- Kickstart puts its own text in your `AGENTS.md` in place of the old. Rules you
+  added among the old text may go with it: read what its draft removes before you
+  agree.
+- If you copied the skills by hand, delete the old `recs-*` folders and
+  `recs-code-reviewer.md` before you copy the new ones.
+
+### What does not work, or is not known to
+
+- There are no programs for macOS, Windows or arm64, and without them these
+  skills cannot be used.
+- A start of a system's records has been tried in parts, not yet from the download
+  to the last step.
+- Nothing moves a system to a later release: the agent offers the download only
+  where a program is missing, and does not replace an older one.
+- The service asks nobody who they are: whoever can reach its place can read and
+  change the records.
+- No skill says what to do where git finds a conflict in `records/store`.
+- Nothing compiles the Lean code of a data description, and a performance record
+  has no template yet.
+- The evals have not been run on these skills, so there are no results here. Their
+  cases were written for records kept as org files.
 
 ## 1.0.0-beta — 2026-10-16
 
