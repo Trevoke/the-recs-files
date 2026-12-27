@@ -3,12 +3,12 @@ defmodule RecsService.RelateSocket do
   def close({transport, socket}), do: transport.close(socket)
 
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
-  # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: Boltx 0.0.6 cuts a datetime to six digits as it reads a record, and hands each record whole to the socket module of its client first
+  # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-row-and-hands-each-row-whole-to-the-socket-module-of-its-client-first.org: Boltx 0.0.6 cuts a datetime to six digits as it reads a row, and hands each row whole to the socket module of its client first
   def recv({transport, socket}, length, timeout) do
     with {:ok, bytes} <- transport.recv(socket, length, timeout), do: {:ok, versions_as_strings(bytes)}
   end
 
-  # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a record as its length
+  # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-row-and-hands-each-row-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a row as its length
   defp versions_as_strings(<<0xB1, 0x71, values::binary>> = message) do
     if binary_part(message, byte_size(message), -2) == <<0, 0>>, do: walk(values, <<0xB1, 0x71>>), else: message
   end

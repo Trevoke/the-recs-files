@@ -318,7 +318,8 @@ defmodule RecsDb.ProposalFile do
          written = Enum.join(out, "\n"),
          true <- written != contents,
          :ok <- writable(path),
-         :ok <- replace(path, written) do
+         {:ok, %{mode: mode}} <- File.stat(path),
+         :ok <- replace(path, written, Bitwise.band(mode, 0o7777)) do
       :ok
     else
       # BR-221: recs-db writes the identifiers the service drew into the file
@@ -394,10 +395,14 @@ defmodule RecsDb.ProposalFile do
     with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
   end
 
-  defp replace(path, contents) do
+  # BR-221: recs-db writes the identifiers the service drew into the file
+  defp replace(path, contents, mode \\ nil) do
     temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
 
-    with :ok <- File.write(temporary, contents),
+    with :ok <- File.touch(temporary),
+         :ok <- give_mode(temporary, mode && 0o600),
+         :ok <- File.write(temporary, contents),
+         :ok <- give_mode(temporary, mode),
          :ok <- File.rename(temporary, path) do
       :ok
     else
@@ -406,6 +411,9 @@ defmodule RecsDb.ProposalFile do
         error
     end
   end
+
+  defp give_mode(_path, nil), do: :ok
+  defp give_mode(path, mode), do: File.chmod(path, mode)
 
   defp pair_line({line, i}, st, proposal, ids, spans) do
     block = RecsDb.RecordText.in_block?(spans, i)

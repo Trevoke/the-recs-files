@@ -374,6 +374,63 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "See [[UC-3]].\n2. As [[UC-1]] says.\n"
   end
 
+  # IO-181 §Section: The text of an I/O record
+  defp io(entries, sections),
+    do: %{text: Enum.map_join(entries, &(&1 <> "\n")), sections: Enum.map(sections, fn {k, s} -> %{"key" => k, "text" => s} end), fields: %{}}
+
+  @cites %{"from" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => []}
+
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  test "the sections an entry of two or three keys gives, each with one text, are one place of the text, and each is rewritten" do
+    for keys <- [~w(first last), ~w(handle kind text)] do
+      record = io(["- #{Enum.join(keys, ", ")}: As [[UC-1]] gives."], Enum.map(keys, &{&1, "As [[UC-1]] gives."}))
+      {r, places} = EdgeMoves.rewrite(record, @cites, [])
+      assert r.text == "- #{Enum.join(keys, ", ")}: As [[UC-3]] gives.\n"
+      assert Enum.map(r.sections, & &1["text"]) == Enum.map(keys, fn _ -> "As [[UC-3]] gives." end)
+      # ADR-191 §Consequences: Keep a node for each move of an edge
+      assert Enum.map(places, & &1.key) == ["" | Enum.map(keys, &("section:" <> &1))]
+    end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  test "a move held by one key of an entry rewrites the entry's one text, and the text of each of its sections" do
+    record = io(["- first, last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
+    {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "last"}, ["last"])
+    assert r.text == "- first, last: As [[UC-3]] gives.\n"
+    assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-3]] gives.", "As [[UC-3]] gives."]
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  test "two entries with one text are two places, and a section's move rewrites its own alone" do
+    record = io(["- first: As [[UC-1]] gives.", "- last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
+    {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "last"}, ["first", "last"])
+    assert r.text == "- first: As [[UC-1]] gives.\n- last: As [[UC-3]] gives.\n"
+    assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-1]] gives.", "As [[UC-3]] gives."]
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  test "an entry's second key keeps the entry's place where a later entry ends with the same words" do
+    record = io(["- [[UL-9][due date]], day: As [[UC-1]] gives.", "- c: More. As [[UC-1]] gives."],
+                [{"due-date", "As [[UC-1]] gives."}, {"day", "As [[UC-1]] gives."}, {"c", "More. As [[UC-1]] gives."}])
+    {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "c"}, ["c"])
+    assert r.text == "- [[UL-9][due date]], day: As [[UC-1]] gives.\n- c: More. As [[UC-3]] gives.\n"
+    assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-1]] gives.", "As [[UC-1]] gives.", "More. As [[UC-3]] gives."]
+  end
+
+  # BR-279: A proposed record's text cites the sections its edges mean
+  # IO-181 §Section: The text of an I/O record
+  test "brackets gives no citation outside every section where an entry of two keys is followed by one ending with the same words" do
+    text = "- first, last: As [[UC-1]] gives.\n- c: See [[UC-2]]. As [[UC-1]] gives.\n"
+    sections = [%{"key" => "first", "text" => "As [[UC-1]] gives."}, %{"key" => "last", "text" => "As [[UC-1]] gives."}, %{"key" => "c", "text" => "See [[UC-2]]. As [[UC-1]] gives."}]
+
+    assert %{"id" => "IO-2", "text" => text, "sections" => sections} |> EdgeMoves.brackets() |> Enum.map(& &1["section"]) == ["first", "last", "c", "c"],
+           "each citation is given with its section, and none with no section"
+  end
+
   # IO-164: An edge in a record's text
   test "a described citation is not the edge of a move that names sections" do
     text = "The library [[UL-13][lent]] it.\n"

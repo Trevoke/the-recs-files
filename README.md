@@ -3,8 +3,8 @@
 Skills for working with an AI agent on a codebase whose records are the
 source of truth.
 
-`docs/vision.org` says what the project is for and whom it serves: the record
-keeper, the person or team whose job is to manage a project's records.
+`docs/vision.org` says what the system is for and whom it serves: the record
+keeper, the person or team whose job is to manage a system's records.
 
 > **Rework in progress:** the records are moving to a use-case-first shape,
 > stored in Relate. `rework.org` holds the record keeper's rulings for it.
@@ -13,10 +13,10 @@ keeper, the person or team whose job is to manage a project's records.
 
 ## The idea
 
-A project keeps **records**: short statements of what its system does and
+A system keeps **records**: short statements of what it does and
 why, each about one thing, with an identifier and a title that states its
 substance. The records are the source of truth for the **reification**. In
-this project the reification is skill text: the `recs-*` skills under
+this system the reification is skill text: the `recs-*` skills under
 `skills/`, checked by the evals under `evals/`. The record keepers are the
 source of truth for the records: a record changes only at their direction.
 
@@ -71,7 +71,7 @@ one start, and the file is then not read. A start whose place is taken, by a
 service already running or by anything else, is refused, in one line that
 gives the place and says where to name another.
 
-This project commits a copy of its records store at `records/store`, made with
+This system commits a copy of its records store at `records/store`, made with
 `relate clone` while the service runs; `AGENTS.md` gives the command. A start
 reads the copy only where the records store is missing: the copy then becomes the
 records store, or, where the repository holds no copy, an empty one is made.
@@ -162,8 +162,8 @@ The records that govern this are the use cases, starting from
 
 ## The skills
 
-- `recs-kickstart`: start here in an existing project. It writes a first
-  slice of records with the record keeper's agreement, and the project's
+- `recs-kickstart`: start here in an existing system. It writes a first
+  slice of records with the record keeper's agreement, and the system's
   AGENTS.md from `skills/recs-kickstart/agents-seed.md`.
 - `recs-writing-records`: creates, supersedes and retires a record, and
   sweeps an agreed term across the codebase.
@@ -174,10 +174,10 @@ The records that govern this are the use cases, starting from
   `recs-finishing-a-development-branch`: the
   development flow, from brainstorming to a reification of the records.
 
-The skills are generic: a project's own facts live in its AGENTS.md.
+The skills are generic: a system's own facts live in its AGENTS.md.
 
 `workflows/skills-realization/` holds the `recs-skills-*` flow for changing
-this project's own skill text; its README says how to set it up.
+this system's own skill text; its README says how to set it up.
 
 ## Installing
 
@@ -192,12 +192,12 @@ tag publishes them, once the release of that tag is made:
 | Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
 
 Elsewhere, copy (or link) `skills/recs-*` into a directory the harness reads
-skills from. Then open a project and ask for `recs-kickstart`.
+skills from. Then open your system's repository and ask for `recs-kickstart`.
 
 ## Other directories
 
 - `rework.org`: the record keeper's rulings for the ongoing rework.
-- `docs/knowledge-base/`: what the project has established about its sources
+- `docs/knowledge-base/`: what the system has established about its sources
   and its tools, each entry with where it came from.
 - `CONTRIBUTING.md`: writing and testing a skill, running the evals, and
   releasing.

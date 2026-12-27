@@ -131,6 +131,29 @@ defmodule RecsService.EdgeMovesAgreeTest do
     end
   end
 
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  test "agreeing moves an edge a record holds whose entry of two keys gives two sections with one text", %{writer: w, conn: c} do
+    seed_bounded_context(c)
+    loan = term("?loan", %{"title" => "Loan"})
+    entry = "The day the [[?loan][loan]] is due, as [[?loan]] says."
+    sections = for key <- ~w(first last), do: %{"kind" => "Section", "key" => key, "text" => entry}
+    holder = draft("IO", "?slip", %{"title" => "A loan slip", "text" => "Each member:\n- first, last: #{entry}\n", "sections" => sections, "cites" => [%{"to" => "?loan", "rel" => "USES"}]})
+    %{"?loan" => term_id, "?slip" => hold, "?use-case" => use_case} = standing!(w, [loan, holder] ++ use_case_leading_to([loan, holder]))
+
+    successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term_id]})
+    move = %{"record" => hold, "edge" => %{"to" => term_id, "rel" => "USES", "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
+
+    # UC-278 §2: Send a proposal
+    {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term_id, "?loan2")])
+    # UC-289 §5: Agree to a proposal
+    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    assert text_of(c, hold) == "Each member:\n- first, last: The day the [[#{new}][loan]] is due, as [[#{new}]] says.\n", "no citation of #{term_id} is left"
+  end
+
   defp text_of(conn, id) do
     {:ok, %{record: %{"text" => text}}} = Reads.show(conn, id)
     text

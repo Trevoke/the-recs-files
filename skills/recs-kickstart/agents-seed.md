@@ -36,14 +36,14 @@ record keeper's direction, through `recs-writing-records`. Push only what "This 
 The records are kept in the records store, behind the system's service, and read
 with `recs-db`; run with no arguments it prints its usage. Its read commands:
 
-- `show ID`: a record, its text and its status.
+- `show ID`: a record, its text, its status and the use cases nearest to it that lead to it.
 - `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
+- `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run, the standing records that cite one no longer standing or that no use case leads to, and whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 

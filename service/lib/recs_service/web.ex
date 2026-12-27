@@ -64,8 +64,11 @@ defmodule RecsService.Web do
     {id, former} = Reads.resolve(o.relate, id)
 
     case Reads.show(o.relate, id, read_opts(conn)) do
-      {:ok, shown} when is_nil(former) -> reply(conn, 200, shown)
-      {:ok, shown} -> reply(conn, 200, Map.put(shown, :renumbered_from, former))
+      {:ok, shown} ->
+        # UI-160 §6: The reply that shows a record
+        shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
+        reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
+
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
     end
   end
@@ -159,8 +162,11 @@ defmodule RecsService.Web do
     end
   end
 
-  defp route(conn, "GET", ["checks", "citations"], o),
-    do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
+  # UI-161: The reply that says what a check of the citations finds
+  defp route(conn, "GET", ["checks", "citations"], o) do
+    opts = read_opts(conn)
+    reply(conn, 200, %{edges: Reads.check_citations(o.relate, opts), not_led_to: Reads.not_led_to(o.relate, opts)})
+  end
 
   # UC-289 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks

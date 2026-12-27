@@ -1,0 +1,65 @@
+#+TITLE: The terms are listed one bounded context at a time
+#+SOURCE_RECORD: ?list
+#+PROPOSAL: TRF-274
+
+* ?list The reply that lists a projection's records
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-112
+:CITES: SG-31; IO-179; IO-182; DD-54
+:USES: UL-100; UL-107; UL-126; UL-128; UL-130; UL-133; UL-141; UL-15
+:IDENTIFIER: UI-164
+:END:
+The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-107][category]] lists it, one [[UL-141][record]] to a line, in the order of the numbers of their [[UL-126][identifiers]], lowest first: each record's [[UL-128][record name]]. It lists the [[UL-133][standing]] records, or, asked for them, the [[UL-130][proposed]] ones. Say '[record name of the record]'.
+
+The [[UL-15][terms]] are listed one bounded context at a time. Asked for the projection of the terms with no bounded context, the reply lists the bounded contexts that stand, each with how many terms of it do; asked for it with a bounded context, by its [[UL-126][identifier]], it lists the terms of that one, as it lists the records of any other category. Say '[record name of the bounded context] ([number of its terms] terms)'.
+
+1. Where no record of the category stands, say 'No [category] stands.'
+2. Where the proposed records are asked for and no record of the category is proposed, say 'No [category] is proposed.'
+3. Where the proposed terms are asked for, list them all at once, of whatever bounded context, unless one is given.
+4. Where no term of the bounded context given stands, say 'No term of [record name of the bounded context] stands.'
+5. Where no bounded context has the identifier given, say 'no bounded context [identifier]'.
+
+Each category in it is named in words as [[DD-54]] gives them.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[IO-179]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-31]] gives.
+
+Example:
+
+    EX-29: Serve the catalogue over HTTP
+    EX-78: Serve the catalogue over gRPC
+
+Example, where the terms are asked for with no bounded context:
+
+    EX-2: Lending (3 terms)
+
+Example, where they are asked for with one:
+
+    EX-23: Renewal
+    EX-36: Loan
+    EX-37: Due date
+
+Example, where no term of it stands:
+
+    No term of EX-2: Lending stands.
+
+Example, where no bounded context has the identifier given:
+
+    no bounded context EX-99
+
+Example, where no record of the category stands:
+
+    No performance record stands.
+
+Example, where the proposed records are asked for and no record of the category is proposed:
+
+    No use case is proposed.
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CITES: UI-112 from 3 to ?list
+:END:

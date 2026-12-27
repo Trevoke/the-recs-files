@@ -50,20 +50,51 @@ defmodule RecsService.EdgeMoves do
     do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "cited_sections" => cited_sections}
 
   # BR-244 §2: A proposed record's text cites a record with no words of its own
-  defp verbatim_spans(text, sections) do
-    {spans, _} =
-      Enum.flat_map_reduce(sections, 0, fn section, cursor ->
-        s = section["text"] || ""
-        rest = binary_part(text, cursor, byte_size(text) - cursor)
+  defp verbatim_spans(text, sections), do: text |> places(sections) |> Enum.reject(&is_nil/1)
 
-        case s != "" and :binary.match(rest, s) do
-          {at, len} -> {[{cursor + at, cursor + at + len}], cursor + at + len}
-          _ -> {[], cursor}
+  # IO-181 §Section: The text of an I/O record
+  defp places(text, sections) do
+    {places, _} =
+      Enum.map_reduce(sections, {0, nil}, fn section, {cursor, before} ->
+        s = section["text"] || ""
+
+        case place(text, s, section["key"], cursor, before) do
+          {a, b} -> {{a, b}, {max(cursor, b), {s, a, b}}}
+          nil -> {nil, {cursor, before}}
         end
       end)
 
-    spans
+    places
   end
+
+  # IO-181 §Section: The text of an I/O record
+  defp place(_, "", _, _, _), do: nil
+
+  defp place(text, s, key, cursor, before) do
+    shared = with {^s, a, b} <- before, do: {a, b}, else: (_ -> nil)
+
+    if shared && key in entry_keys(text, elem(shared, 0)) do
+      shared
+    else
+      case :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
+        {a, len} -> {a, a + len}
+        :nomatch -> shared
+      end
+    end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  defp entry_keys(text, at) do
+    line = text |> binary_part(0, at) |> String.split("\n") |> List.last()
+
+    case Regex.run(~r/^- (.+?):\s*$/u, line) do
+      [_, keys] -> keys |> String.replace(~r/\[\[[^\[\]]*\]\[([^\[\]]*)\]\]/u, "\\1") |> String.split(",") |> Enum.map(&entry_key/1)
+      nil -> []
+    end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  defp entry_key(written), do: written |> String.trim() |> String.downcase() |> String.replace(~r/ +/, "-")
 
   defp scan(text) do
     ranges = blocks(text)
@@ -213,17 +244,10 @@ defmodule RecsService.EdgeMoves do
   end
 
   defp section_spans(%{text: text, sections: sections}) do
-    {spans, _} =
-      Enum.map_reduce(sections, 0, fn %{"key" => k, "text" => s}, cursor ->
-        rest = binary_part(text, cursor, byte_size(text) - cursor)
-
-        case :binary.match(rest, s) do
-          {at, len} -> {{k, cursor + at, cursor + at + len}, cursor + at + len}
-          :nomatch -> raise ArgumentError, "a section is a verbatim span of the record's text"
-        end
-      end)
-
-    spans
+    Enum.zip_with(sections, places(text, sections), fn
+      %{"key" => k}, {a, b} -> {k, a, b}
+      _, nil -> raise ArgumentError, "a section is a verbatim span of the record's text"
+    end)
   end
 
   defp held_spans(spans, %{"from" => nil}, holders, _), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}

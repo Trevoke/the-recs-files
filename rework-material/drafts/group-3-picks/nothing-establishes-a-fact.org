@@ -1,0 +1,36 @@
+#+TITLE: The agent adds nothing to the knowledge base where nothing establishes a fact
+#+SOURCE_RECORD: ?fact
+
+* ?fact Add a fact to the knowledge base
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-151
+:CITES: ADR-184 §Context from 2
+:USES: UL-144; UL-110 from 1; UL-118 from 1; UL-110 from 2; UL-122 from 2; UL-110 from 1a1; UL-122 from 1a1; UL-144 from 1a1
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] establishes a fact about a [[UL-118][system's]] subject or its tools, by a run or from a source.
+2. The [[UL-110][agent]] adds the fact to the [[UL-122][knowledge base]], with where it came from and, where it can be run, the code that shows it and its output, as [[ADR-184 §Context]] gives.
+
+** Extensions
+1a. No run and no source establishes the fact:
+    1a1. The [[UL-110][agent]] adds nothing to the [[UL-122][knowledge base]], rests nothing on the fact, and tells the [[UL-144][record keeper]] what it looked for and where; the use case succeeds.
+
+* Move UC-287 Draft a record in its category's form
+:PROPERTIES:
+:CALLS: UC-151 from 2d1 to ?fact
+:END:
+
+* Move UC-288 Reify a change in the system's reification modalities
+:PROPERTIES:
+:CALLS: UC-151 from 3b1 to ?fact; UC-151 from 8a1a1 to ?fact; UC-151 from 8c1a1 to ?fact
+:END:
