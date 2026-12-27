@@ -10,6 +10,8 @@
 
        recs-service
 
-   Wait until they say what became of it. A start that fails says why, in words that open "the service did not start:". Ask for all it said, and go by its words, and no others: what they say to do is done, and the service started again; where they say nothing to do, stop.
+   Tell them, before they run it, that the first start on a machine downloads Lean, which the service needs: 661 MB, 3.3 GB on disk, a minute or two, as long as the download takes. A later start finds it there, and needs no network. The service says that it is fetching it, and answers once it has it.
+
+   Wait until they say what became of it. A start that fails says why, in words that open "the service did not start:". Ask for all it said, and go by its words, and no others: what they say to do is done, and the service started again; where they say nothing to do, stop. Where they say that Lean could not be fetched, the record keeper puts right what kept it, such as no network or no room on disk, and starts the service again. Where they say that it does not have its checksum, they start it again, once, and put no other Lean in its place.
 
 Where the record keeper names another place for the service than `http://127.0.0.1:4790`, write it to docs/records-service.place, and commit that file alone: one line, of `http://`, the name or the IPv4 address of the machine the service runs on, `:`, and a port from 1 to 65535, such as `http://127.0.0.1:4800`. Never pick one yourself.
