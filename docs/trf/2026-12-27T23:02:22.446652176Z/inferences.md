@@ -1,0 +1,5 @@
+890. The notices go inside the service's binary, in licenses/xla/ and licenses/tokenizers/, and not beside it: `IO-198: The files of a release of the recs files` gives a release two binaries and their checksums, and no other file. Relate's are inside it already.
+891. They are texts of this repository, gathered once, and not at each build: gathering them asks for some forty archives, one of 320 MB. So that they do not outlive what they are of, the build stops where service/mix.lock names another version of xla or tokenizers than their first line.
+892. The notices of XLA may name more than its library holds: what its headers or symbols show, and not less. A notice too many harms no one.
+893. Lean and the model are fetched from where their makers put them, and no copy of ours is given to anyone, so they ask for no notice here, as inference 580 has it of Lean.
+894. castore's cacerts.pem is Mozilla's, under the MPL 2.0, and neither it nor castore says so. The service goes by the machine's certificates, but castore is a library of Rustler Precompiled's and its file is in the binary, so the binary says what it is under, with the text of the license.
