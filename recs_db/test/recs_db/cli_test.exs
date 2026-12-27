@@ -834,8 +834,8 @@ defmodule RecsDb.CLITest do
     # BR-229: A file or object not wholly in its form is refused whole
     # UC-278 §1a1: Send a proposal
     # UI-125: The reply recs-db gives when it refuses a file
-    assert out == "#{given}:25: this line opens no \"Format: \", where the form is given after the decision and a blank line\n",
-           "the file is refused at the grammar's line, 25, by its path as given, saying what that line holds"
+    assert out == "#{given}:27: this line opens no \"Format: \", where the form is given after the decision and a blank line\n",
+           "the file is refused at the grammar's line, 27, by its path as given, saying what that line holds"
 
     # UC-278 §1a1: Send a proposal
     # UI-125: The reply recs-db gives when it refuses a file
@@ -848,9 +848,9 @@ defmodule RecsDb.CLITest do
 
   test "a proposal file whose I/O record is out of its form only in a list is refused at that list's line and not sent" do
     for {{from, to}, line, sentence} <- [
-          {@each_part, 31, "this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status"},
-          {@second_barcode, 34, "barcode is the key of an earlier entry"},
-          {@shelf_marks, 35, "shelf-mark is the key of an earlier entry"}
+          {@each_part, 33, "this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status"},
+          {@second_barcode, 36, "barcode is the key of an earlier entry"},
+          {@shelf_marks, 37, "shelf-mark is the key of an earlier entry"}
         ] do
       path = lending_with(from, to)
       written = File.read!(path)
@@ -879,18 +879,18 @@ defmodule RecsDb.CLITest do
 
   test "a proposal file whose I/O record has an entry-key out of its grammar is refused at that entry's line and not sent" do
     for {{from, to}, line, sentence} <- [
-          {{@due, "- due [[EX-3 §2]]: the day the book is due back. It has no default.\n"}, 33,
+          {{@due, "- due [[EX-3 §2]]: the day the book is due back. It has no default.\n"}, 35,
            "this entry's key holds a cites edge, where a key holds only a uses edge"},
-          {{@barcode, "- due [[EX-3 §2]]: the book's barcode. It has no default.\n"}, 32,
+          {{@barcode, "- due [[EX-3 §2]]: the book's barcode. It has no default.\n"}, 34,
            "this entry's key holds a cites edge, where a key holds only a uses edge"},
-          {{@due, "- due]: the day the book is due back. It has no default.\n"}, 33, "this entry's key holds a \"]\" outside a uses edge"},
-          {{@due, "- [[EX-37][Due, date]]: the day the book is due back. It has no default.\n"}, 33,
+          {{@due, "- due]: the day the book is due back. It has no default.\n"}, 35, "this entry's key holds a \"]\" outside a uses edge"},
+          {{@due, "- [[EX-37][Due, date]]: the day the book is due back. It has no default.\n"}, 35,
            "this entry's key holds a uses edge whose words hold \",\""},
-          {{@due, "- [[EX-37][Due: date]]: the day the book is due back. It has no default.\n"}, 33,
+          {{@due, "- [[EX-37][Due: date]]: the day the book is due back. It has no default.\n"}, 35,
            "this entry's key holds a uses edge whose words hold \":\""},
-          {{@due, "-  due: the day the book is due back. It has no default.\n"}, 33, "this entry's key opens with a space"},
-          {{@due, "- due : the day the book is due back. It has no default.\n"}, 33, "this entry's key ends with a space"},
-          {{@due, @due <> "- Due: the day the copy is due back. It has no default.\n"}, 34, "due is the key of an earlier entry"}
+          {{@due, "-  due: the day the book is due back. It has no default.\n"}, 35, "this entry's key opens with a space"},
+          {{@due, "- due : the day the book is due back. It has no default.\n"}, 35, "this entry's key ends with a space"},
+          {{@due, @due <> "- Due: the day the copy is due back. It has no default.\n"}, 36, "due is the key of an earlier entry"}
         ] do
       path = lending_with(from, to)
       written = File.read!(path)
@@ -922,8 +922,8 @@ defmodule RecsDb.CLITest do
     {checked_status, checked} = CLI.run(["check", "form", given], fake([]))
     # UI-125: The reply recs-db gives when it refuses a file
     # BR-229: A file or object not wholly in its form is refused whole
-    assert checked == "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n",
-           "check form refuses the file at line 33, saying what that line holds"
+    assert checked == "#{given}:35: this entry's key holds a cites edge, where a key holds only a uses edge\n",
+           "check form refuses the file at line 35, saying what that line holds"
 
     # UC-278 §1a1: Send a proposal
     # UI-125: The reply recs-db gives when it refuses a file
@@ -948,8 +948,8 @@ defmodule RecsDb.CLITest do
     given = as_given(path)
 
     refusal =
-      "#{given}:33: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
-        "#{given}:33: this entry's key holds a uses edge whose words open or end with a space\n"
+      "#{given}:35: this entry's key holds a cites edge, where a key holds only a uses edge\n" <>
+        "#{given}:35: this entry's key holds a uses edge whose words open or end with a space\n"
 
     for args <- [["propose", given], ["--json", "propose", given], ["check", "form", given], ["--json", "check", "form", given]] do
       err =
@@ -960,7 +960,7 @@ defmodule RecsDb.CLITest do
           # IO-181: The text of an I/O record
           # UC-278 §1a1: Send a proposal
           assert out == refusal,
-                 "#{Enum.join(args, " ")} answers the two lines at line 33, one for each thing the entry's keys hold out of their form, each once, and none for line 34"
+                 "#{Enum.join(args, " ")} answers the two lines at line 35, one for each thing the entry's keys hold out of their form, each once, and none for line 36"
 
           # IO-182 §1: Exit statuses and streams of recs-db
           assert status == 1, "#{Enum.join(args, " ")} ends with status 1"
@@ -1016,13 +1016,13 @@ defmodule RecsDb.CLITest do
   test "a proposal file refused for its I/O record's form is refused alike by its absolute path, under --json and on check form" do
     {from, to} = @each_part
     path = lending_with(from, to)
-    refusal = "#{path}:31: this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status\n"
+    refusal = "#{path}:33: this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status\n"
 
     {status, out} = CLI.run(["propose", path], fake([]))
     # UI-125: The reply recs-db gives when it refuses a file
     # UC-278 §1a1: Send a proposal
     # BR-229: A file or object not wholly in its form is refused whole
-    assert out == refusal, "the file named by its absolute path is refused at line 31 by that absolute path"
+    assert out == refusal, "the file named by its absolute path is refused at line 33 by that absolute path"
 
     # UC-278 §1a1: Send a proposal
     # UI-125: The reply recs-db gives when it refuses a file
@@ -2926,7 +2926,7 @@ defmodule RecsDb.CLITest do
 
       # BR-221 §1: recs-db writes the identifiers the service drew into the file
       assert File.read!(path) ==
-               "#+TITLE: Renew loans for a fixed period\n#+SOURCE_RECORD: ?renew\n#+PROPOSAL: TRF-8\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:IDENTIFIER: UC-40\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n5. The library refuses a reserved book.\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 §4 from 2 to ?renew §5\n:END:\n",
+               "#+TITLE: Renew loans for a fixed period\n#+SOURCE_RECORD: ?renew\n#+PROPOSAL: TRF-8\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:IDENTIFIER: UC-40\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Stakeholders and interests\n- i1. Borrower – wants to keep a book no one has reserved.\n** Main success scenario\n5. The library refuses a reserved book.\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 §4 from 2 to ?renew §5\n:END:\n",
              "recs-db writes #+PROPOSAL: TRF-8 under the source record's line and :IDENTIFIER: UC-40 into the edges of ?renew, and changes nothing else in the file"
     end
 
