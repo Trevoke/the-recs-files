@@ -1,0 +1,77 @@
+#+TITLE: No level of F2LLM-v2-1.7B's similarity parts the records that bear on a search from those that do not
+
+*What it establishes.* Among this system's 272 standing records, the record a
+search is about can lie further from it than the nearest record lies from a
+search that has nothing to do with the records, or that is no word at all. Any
+cut-off that keeps out the second keeps out many of the first.
+
+*On the sources.* A run of 2026-12-27: =codefuse-ai/F2LLM-v2-1.7B= at
+=c5650fe0573b810008b5fbf79f51ff9bfa1f2e83=, in PyTorch 2.16.0 in bf16 on a
+graphics card, each record's title and text as one document, each link reduced
+to its words or its target, and before each search the instruction of the
+model's card. The 42 searches, and the one record each of the first 22 is
+about, were chosen by the agent that made the run, before it saw a result.
+
+* The two kinds of search overlap
+
+| Searches                                      | Nearest record, lowest | mean  | highest |
+|-----------------------------------------------+------------------------+-------+---------|
+| 22 on a standing record, in other words       | 0.168                  | 0.343 | 0.528   |
+| 14 on nothing the records hold                | 0.038                  | 0.156 | 0.278   |
+| 6 of no word                                  | 0.147                  | 0.199 | 0.323   |
+
+The record searched for was among the ten nearest in 18 of the 22, at
+similarities from 0.168 up. The nearest record to "invoice" is at 0.278 and to
+"renewl" at 0.323; the nearest to "programming language for the backend", the
+decision to write the service in Elixir, is at 0.168. The mean similarity
+between two standing records is 0.30.
+
+* The searches
+
+"Right" is the place of the record the search is about among the 272, then its
+similarity.
+
+| Search | Kind | Nearest | Tenth | Right | At |
+|--------+------+---------+-------+-------+----|
+| undo a decision | other words | 0.436 | 0.266 | 6 | 0.284 |
+| swap out an old rule for a new one | other words | 0.471 | 0.375 | 2 | 0.425 |
+| throw away a draft before anyone approves it | other words | 0.432 | 0.320 | 3 | 0.406 |
+| sign off on a change | other words | 0.476 | 0.381 | 22 | 0.329 |
+| boot the server for the first time | other words | 0.329 | 0.263 | 3 | 0.305 |
+| backup of the database in version control | other words | 0.365 | 0.289 | 7 | 0.306 |
+| lowercase versus uppercase names | other words | 0.343 | 0.164 | 6 | 0.205 |
+| synonym | other words | 0.342 | 0.253 | 1 | 0.342 |
+| port already in use | other words | 0.333 | 0.164 | 12 | 0.153 |
+| theorem prover version | other words | 0.307 | 0.201 | 54 | 0.135 |
+| timestamp of an edit | other words | 0.528 | 0.316 | 2 | 0.462 |
+| offline machine without internet | other words | 0.175 | 0.112 | 1 | 0.175 |
+| programming language for the backend | other words | 0.168 | 0.110 | 1 | 0.168 |
+| loops between documents | other words | 0.331 | 0.251 | 1 | 0.331 |
+| comments in source files | other words | 0.520 | 0.264 | 1 | 0.52 |
+| clarify something ambiguous with the user | other words | 0.304 | 0.221 | 7 | 0.238 |
+| telemetry | other words | 0.205 | 0.168 | 1 | 0.205 |
+| rollback after a crash halfway | other words | 0.231 | 0.189 | 1 | 0.231 |
+| install the software | other words | 0.219 | 0.073 | 1 | 0.219 |
+| dangling reference | other words | 0.385 | 0.281 | 4 | 0.3 |
+| bootstrap documentation from existing code | other words | 0.246 | 0.186 | 5 | 0.198 |
+| stale link to a replaced document | other words | 0.400 | 0.302 | 63 | 0.202 |
+| chocolate cake recipe | nothing here | 0.180 | 0.153 |  |  |
+| football results | nothing here | 0.196 | 0.151 |  |  |
+| mortgage interest rate | nothing here | 0.100 | 0.086 |  |  |
+| photosynthesis in desert plants | nothing here | 0.038 | 0.013 |  |  |
+| guitar chords | nothing here | 0.131 | 0.106 |  |  |
+| payroll tax | nothing here | 0.073 | 0.031 |  |  |
+| shipping address of a customer | nothing here | 0.183 | 0.127 |  |  |
+| volcano | nothing here | 0.211 | 0.113 |  |  |
+| CSS flexbox | nothing here | 0.164 | 0.100 |  |  |
+| kidney transplant | nothing here | 0.160 | 0.118 |  |  |
+| weather tomorrow in Oslo | nothing here | 0.104 | 0.067 |  |  |
+| invoice | nothing here | 0.278 | 0.204 |  |  |
+| password reset email | nothing here | 0.114 | 0.070 |  |  |
+| horse | nothing here | 0.256 | 0.148 |  |  |
+| zzz | no word | 0.195 | 0.105 |  |  |
+| qwxzpt | no word | 0.163 | 0.107 |  |  |
+| renewl | no word | 0.323 | 0.240 |  |  |
+| asdf jkl | no word | 0.190 | 0.153 |  |  |
+| flurbish the gronk | no word | 0.147 | 0.106 |  |  |
+| xk7 | no word | 0.176 | 0.135 |  |  |
