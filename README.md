@@ -95,7 +95,8 @@ the copy as it was, whatever each holds.
 Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
 Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
 a C++ compiler, the libraries `mix deps.get`, run in `service/`, puts in
-`service/deps`, the network the first time, for XLA (162 MB), and Relate 1.2.0,
+`service/deps`, the network the first time, for XLA (162 MB) and the tokenizers
+library from GitHub, and Relate 1.2.0,
 `relate-linux-amd64` of the v1.2.0 release at
 https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
 `RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
@@ -154,7 +155,7 @@ the model F2LLM-v2-1.7B, on the machine's processor:
 To run the service from this repository, run `mix deps.get` in `service/` first, and
 again where `service/mix.lock` has changed. The first start after that compiles
 the libraries, which takes a minute or two and a C++ compiler, and downloads XLA,
-162 MB, into `~/.cache/xla`.
+162 MB, into `~/.cache/xla`, and the tokenizers library, from GitHub.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
