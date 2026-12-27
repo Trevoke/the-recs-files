@@ -1,0 +1,293 @@
+#+TITLE: What recs-db shows of a record cited as a whole, of one term, and of a proposed record no longer standing
+#+SOURCE_RECORD: ?context
+#+PROPOSAL: TRF-278
+
+* ?context The reply that shows a use case and the records it has edges to
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-168
+:CITES: UI-160; SG-31; IO-182; ?json
+:USES: UL-15; UL-128; UL-133; UL-141; UL-142; UL-143
+:IDENTIFIER: UI-171
+:END:
+The reply recs-db gives when asked for the context of a use case gives its [[UL-128][record name]], its text and each of its [[UL-143][sections]], as [[UI-160]] gives them, then each [[UL-141][record]] it has an [[UL-142][edge]] to: its record name, where in the use case the edges to it go from, with each section of the record they mean, and those sections, or, where one of the edges means the whole record, its text; then the record name of each [[UL-15][term]] that record uses. Say, for each record, '[record name]', '  cited from [key of each section the edges go from] [each section they mean]', with '; ' between two, '  [Step, Extension, Variation, Interest, Example, Violation, Requirement or Section] [key]: [text of the section]', and '  uses [record name of the term]'.
+
+1. Where the whole use case holds the edge, say 'the record' in place of the key.
+2. Where the use case, or a record it has an edge to, does not [[UL-133][stand]], say ' ([status])' after its record name.
+3. Where no record holds the identifier, say 'no record [identifier]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each record name in it is written as [[SG-31]] gives.
+
+Example:
+
+#+begin_example
+    EX-52: Find a loan
+
+    ** Main success scenario
+    1. The librarian scans the [[EX-7][book]].
+    2. The library shows the loan, as [[EX-53]] gives.
+
+    Step 1: The librarian scans the [[EX-7][book]].
+    Step 2: The library shows the loan, as [[EX-53]] gives.
+
+    EX-7: Book
+      cited from 1
+      A copy the library lends.
+
+    EX-53: The loan screen
+      cited from 2
+      The loan screen shows the [[EX-36][loan]] and the day it is due back.
+      uses EX-36: Loan
+#+end_example
+
+Example, where the whole use case holds the edge, and what it names does not stand:
+
+    EX-14: Overdue (Superseded)
+      cited from the record
+
+Example, where no record holds the identifier:
+
+    no record EX-99
+
+* ?projection The reply that lists a projection's records
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-164
+:CITES: SG-31; IO-182; ?json; DD-54
+:USES: UL-15; UL-100; UL-107; UL-126; UL-128; UL-130; UL-133; UL-141
+:IDENTIFIER: UI-172
+:END:
+The reply recs-db gives when asked for the [[UL-100][projection]] of a [[UL-107][category]] lists it, one [[UL-141][record]] to a line, in the order of the numbers of their [[UL-126][identifiers]], lowest first: each record's [[UL-128][record name]]. It lists the [[UL-133][standing]] records, or, asked for them, the [[UL-130][proposed]] ones. Say '[record name of the record]'.
+
+The [[UL-15][terms]] are listed one bounded context at a time. Asked for the projection of the terms with no bounded context, the reply lists the bounded contexts that stand, each with how many terms of it do; asked for it with a bounded context, by its [[UL-126][identifier]], it lists the terms of that one, as it lists the records of any other category. Say '[record name of the bounded context] ([number of its terms] terms)'.
+
+1. Where no record of the category stands, say 'No [category] stands.'
+2. Where the proposed records are asked for and no record of the category is proposed, say 'No [category] is proposed.'
+3. Where the proposed terms are asked for, list them all at once, of whatever bounded context, unless one is given.
+4. Where no term of the bounded context given stands, say 'No term of [record name of the bounded context] stands.'
+5. Where no bounded context has the identifier given, say 'no bounded context [identifier]'.
+6. Where one term of a bounded context stands, say '(1 term)' in place of '([number of its terms] terms)'.
+
+Each category in it is named in words as [[DD-54]] gives them.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-31]] gives.
+
+Example:
+
+    EX-29: Serve the catalogue over HTTP
+    EX-78: Serve the catalogue over gRPC
+
+Example, where the terms are asked for with no bounded context:
+
+    EX-2: Lending (3 terms)
+
+Example, where one term of it stands:
+
+    EX-2: Lending (1 term)
+
+Example, where they are asked for with one:
+
+    EX-23: Renewal
+    EX-36: Loan
+    EX-37: Due date
+
+Example, where no term of it stands:
+
+    No term of EX-2: Lending stands.
+
+Example, where no bounded context has the identifier given:
+
+    no bounded context EX-99
+
+Example, where no record of the category stands:
+
+    No performance record stands.
+
+Example, where the proposed records are asked for and no record of the category is proposed:
+
+    No use case is proposed.
+
+* ?json recs-db's answer under --json
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-214
+:USES: UL-141
+:IDENTIFIER: IO-215
+:END:
+Under --json, recs-db writes the answer the service gave it as JSON, one value on one line, and an answer of its own in the words it gives without --json.
+
+Format: JSON (RFC 8259), for what recs-db writes to standard output under --json.
+
+The writer:
+- writes the value the service answered with, each object's members as the service names them, then a line feed, whether the service did what it was asked, refused it, or holds no such [[UL-141][record]];
+- writes a line of recs-db's own that goes with the service's answer, as the one that names a file left as it was, after that value, on a line of its own, in the words it gives without --json;
+- writes an answer recs-db gives without the service, such as a file it refuses for its form, or a file it cannot write, in the words it gives without --json.
+
+Example:
+
+    $ recs-db --json projection BR
+    [{"id":"EX-6","title":"A late book is fined"},{"id":"EX-12","title":"A loan renews twice"}]
+
+The projection of the business rules, as the service gave it: one JSON array on one line, each record an object of its identifier and its title.
+
+Example, a proposal made whose file recs-db cannot write into:
+
+    $ recs-db --json propose proposals/loan.org
+    {"abandoned":[],"ids":{"?loan":"EX-36"},"proposal":"EXP-7","title":"Define a loan","version":"2026-12-06T09:58:01.204117350Z"}
+    EXP-7: Define a loan was proposed, and proposals/loan.org was left as it was
+
+The first line is the service's answer, as JSON; the second is recs-db's own, in words.
+
+Example, a file recs-db refuses:
+
+    $ recs-db --json propose proposals/loan.org
+    proposals/loan.org:14: USE is no edge name recs-db reads
+
+recs-db refuses the file before it sends it, so the answer is recs-db's own, in the words it gives without --json.
+
+* ?proposal The reply recs-db gives when asked for a proposal
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-167
+:CITES: SG-31; SG-34; IO-182; IO-183; ?json
+:USES: UL-73; UL-127; UL-128; UL-130; UL-132; UL-135; UL-138; UL-139; UL-140; UL-141; UL-142; UL-133 from 2
+:IDENTIFIER: UI-173
+:END:
+The reply recs-db gives when asked for a [[UL-73][proposal]] names it by its [[UL-127][identifier]] and [[UL-138][title]], says whether it is open, or when it was [[UL-132][accepted]] or [[UL-140][abandoned]], then lists, one to a line, the [[UL-141][records]] it [[UL-130][proposes]], those it [[UL-135][retires]], with the reason, and the [[UL-142][edges]] it moves. Say '[identifier and title of the proposal]', 'Open' or '[Accepted | Abandoned] at [version]', then, under 'Proposes:', '  [record name]', under 'Retires:', '  [record name], because [reason]', and under 'Moves:', '  [record name of the record that has the edge], at [key of the section that holds it], [name of the edge] [identifier of what it names] [each section it means]: [title of what it names], which moves to [identifier of the successor] [each section it moves to]: [title of the successor]'.
+
+1. Where the proposal proposes no record, retires none or moves no edge, leave out that heading with it.
+2. Where a record it proposes was [[UL-139][abandoned]], or no longer [[UL-133][stands]], say ' ([status])' at the end of its line.
+3. Where the whole record holds the edge, leave out ', at [key of the section that holds it]'.
+4. Where the proposal is asked for in a file, recs-db writes the file as [[IO-183]] gives, and the reply is the path of the file alone.
+5. Where recs-db cannot write that file, say 'cannot write [path of the file, as given]: [why, as the system says it]'.
+6. Where no proposal has the identifier, say 'no proposal [identifier]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-31]] gives, and the proposal's identifier and title as [[SG-34]] gives.
+
+Example:
+
+    EXP-9: Renew loans for a fixed period
+    Open
+    Proposes:
+      EX-13: Renew a loan
+    Moves:
+      EX-5: Return a book, at 2, cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan
+
+Example, where the proposal only retires a record, and is accepted:
+
+    EXP-11: Stop sending overdue notices over pub/sub
+    Accepted at 2026-12-06T09:58:01.204117350Z
+    Retires:
+      EX-4: Use pub/sub for overdue notices, because Overdue notices are sent by email.
+
+Example, where a revision abandoned a record of the proposal:
+
+    EXP-7: Define a loan
+    Open
+    Proposes:
+      EX-36: Loan
+      EX-37: Due date (Abandoned)
+
+Example, where the proposal is asked for in a file:
+
+    /tmp/define-a-loan.org
+
+Example, where recs-db cannot write that file:
+
+    cannot write reviews/define-a-loan.org: no such file or directory
+
+Example, where no proposal has the identifier:
+
+    no proposal EXP-99
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CITES: UI-164 from 3 to ?projection
+:END:
+
+* Move UC-294 Review a proposal
+:PROPERTIES:
+:CITES: UI-167 from 3 to ?proposal
+:END:
+
+* Move UC-295 Settle a change to the system
+:PROPERTIES:
+:CITES: UI-168 from 2 to ?context
+:END:
+
+* Move UI-117 The reply that lists the records a record supersedes and its successors
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-123 The reply recs-db gives when a proposal is made
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-124 The reply recs-db gives to a dry run nothing refuses
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-125 The reply recs-db gives when it refuses a file
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-147 The reply that lists a record's edges
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-148 The reply that lists the records with an edge to a record
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-150 The reply that says whether the copy holds a record change the records store lacks
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-157 The reply that lists the records a search finds
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-160 The reply that shows a record
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-161 The reply that says what a check of the citations finds
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-162 The reply that says which data descriptions Lean does not compile
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-166 The reply recs-db gives when a proposal is accepted or abandoned
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:
+
+* Move UI-170 The reply recs-db gives when the service refuses a record change
+:PROPERTIES:
+:CITES: IO-214 to ?json
+:END:

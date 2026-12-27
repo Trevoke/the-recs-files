@@ -34,6 +34,16 @@ defmodule RecsService.Lean do
     end
   end
 
+  # UI-162: The reply that says which data descriptions Lean does not compile
+  def version(opts \\ []) do
+    bin = Keyword.get_lazy(opts, :bin, &Config.lean_bin/0)
+
+    case System.cmd(bin, ["--version"], stderr_to_stdout: true) do
+      {said, 0} -> {:ok, said |> String.replace(~r/\ALean \(version ([^,)]+)[,)].*\z/s, "\\1") |> String.trim()}
+      {said, status} -> {:error, "Lean did not say its version: it ended with status #{status}: #{String.trim(said)}"}
+    end
+  end
+
   defp in_folder(fun) do
     folder = Path.join(System.tmp_dir!(), "recs-lean-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower))
     File.mkdir!(folder)
