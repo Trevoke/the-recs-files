@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: 8c05e69a4e3207d95ef3528237f78e0cea9cf6dd
 ---
 The user stories of epic 3 of epics.md. Its records are those standing at 2026-12-27T20:00:17.571217205Z, as inference 679 says.
 
