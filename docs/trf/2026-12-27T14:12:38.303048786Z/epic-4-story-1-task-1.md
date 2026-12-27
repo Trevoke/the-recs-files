@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: db1b720d4ff7123f4b4e2758587de9ac75485bc1
 ---
 Every command is run in bash from the root of a worktree of its own, on a branch off congruence once epic 3 of this folder is merged there, in one shell. P is a new folder of your scratchpad, made with `mktemp -d`, exported, and removed at the end. `block N` prints the patch step N holds; run it as the step says, so that nothing is copied by hand. service/deps is in place, and RECS_RELATE_BIN and RECS_LEAN_BIN, exported, name the relate and the Lean of the main checkout or of ~/.local/share/the-recs-files. The service at 127.0.0.1:4790 is only read: never stop or start it. Nothing is pushed or merged. Where a check does not say what its step has it say, stop and say so. These two lines come first:
 
