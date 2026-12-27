@@ -577,7 +577,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-268 §6, §6a: Agree to a proposal
+  # UC-271 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(

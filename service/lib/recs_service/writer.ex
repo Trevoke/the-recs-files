@@ -56,7 +56,7 @@ defmodule RecsService.Writer do
         refusals = Rules.check(tx, state.rules, params, handles)
 
         cond do
-          # UC-243 §2a, §2a1: Send a proposal
+          # UC-270 §2a, §2a1: Send a proposal
           # UC-199 §4a: Revise a proposal
           malformed != [] and not Enum.any?(refusals, &(&1.rule in @before_a_move)) -> Relate.rollback(tx, {:malformed, malformed})
           refusals != [] -> Relate.rollback(tx, {:refused, refusals})
