@@ -19,6 +19,15 @@ defmodule RecsService.Web do
     route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
+    error -> failed(conn, :error, error, Plug.Exception.status(error), Exception.message(error), __STACKTRACE__)
+  catch
+    :exit, why -> failed(conn, :exit, why, 500, Exception.format_exit(why), __STACKTRACE__)
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  defp failed(conn, kind, reason, status, why, stack) do
+    reply(conn, status, %{"error" => why})
+    :erlang.raise(kind, reason, stack)
   end
 
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond

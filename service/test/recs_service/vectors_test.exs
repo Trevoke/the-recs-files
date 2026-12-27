@@ -94,6 +94,44 @@ defmodule RecsService.VectorsTest do
     end
   end
 
+  describe "a vector that is none" do
+    for {how, given, why} <- [
+          {"is not a number", quote(do: fn numbers -> [:nan | tl(numbers)] end), "one of its numbers is :nan"},
+          {"is infinite", quote(do: fn numbers -> [:infinity | tl(numbers)] end), "one of its numbers is :infinity"},
+          {"has more numbers than the records store takes", quote(do: fn _ -> List.duplicate(1.0, 5_000) end), "4096"}
+        ] do
+      test "as it #{how}, passes its record over, and each behind it is made", %{writer: w, conn: c} do
+        ids = loans!(w)
+        given = unquote(given)
+
+        logged =
+          capture_log(fn ->
+            make_vectors(c, given: fn text, numbers -> if text =~ "late", do: given.(numbers), else: numbers end)
+            # BR-284: No record change waits for a standing record's vector
+            assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
+          end)
+
+        assert logged =~ ~r/the vector of #{ids["?late"]} was not made: .*#{unquote(why)}/, "the log says why"
+      end
+    end
+  end
+
+  # BR-284: No record change waits for a standing record's vector
+  test "what makes a vector ends with whoever asked for it", %{writer: w, conn: c} = ctx do
+    loans!(w)
+    hold = until_told()
+    vectors = make_vectors(c, ask: fn _ -> hold.() end)
+    assert_receive {:held, of_record}, 5_000
+    {asking, _} = spawn_monitor(fn -> search(ctx, "loan", "", TestModel.model(ask_search: fn _ -> hold.() end)) end)
+    assert_receive {:held, of_search}, 5_000
+
+    for {asked, made} <- [{vectors, of_record}, {asking, of_search}] do
+      ended = Process.monitor(made)
+      Process.exit(asked, :kill)
+      assert_receive {:DOWN, ^ended, _, _, :killed}, 5_000, "it goes on for no one"
+    end
+  end
+
   describe "the service goes on" do
     test "making the next vector after no more than the longest pause, however long one took", %{writer: w, conn: c} do
       loans!(w)
@@ -354,7 +392,7 @@ defmodule RecsService.VectorsTest do
       ids = loans!(w)
       make_vectors(c)
       assert held?(c, Map.values(ids))
-      model = TestModel.model(within: 300, ask_search: unquote(search))
+      model = TestModel.model(search_within: 300, ask_search: unquote(search))
 
       logged =
         capture_log(fn ->

@@ -20,6 +20,13 @@ defmodule RecsService.RelateTest do
     assert [%{"n" => 1}] = rows!(c, "MATCH (p:Probe) RETURN count(p) AS n")
   end
 
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  test "of twice as many who ask as there are connections, each waits for one, and none is refused", %{conn: c} do
+    taken = fn -> DBConnection.run(c, fn _ -> Process.sleep(300) end) end
+    asking = for _ <- connections() ++ connections(), do: Task.async(fn -> for _ <- 1..6, do: taken.() end)
+    assert asking |> Task.await_many(30_000) |> List.flatten() |> Enum.all?(&(&1 == :ok))
+  end
+
   @integers [0, 1, -1, -16, -17, 127, 128, -128, -129, 32_767, 32_768, -32_768, -32_769, 2_147_483_647, 2_147_483_648, -2_147_483_648, -2_147_483_649, 9_223_372_036_854_775_807]
 
   test "a value that is no datetime with an offset is read as it is, beside one that is", %{conn: c} do
@@ -82,10 +89,10 @@ defmodule RecsService.RelateTest do
       connections = connections()
 
       for refused <- [&Relate.query(&1, unquote(cypher)), &Reads.read(&1, unquote(cypher))] do
-        assert [{:error, _}, {:error, _}] = on_every_connection(c, refused)
+        assert Enum.all?(on_every_connection(c, refused), &match?({:error, _}, &1))
 
         # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
-        assert [{:ok, [%{"n" => 1}]}, {:ok, [%{"n" => 1}]}] == on_every_connection(c, &Relate.query(&1, "RETURN 1 AS n")),
+        assert Enum.map(connections, fn _ -> {:ok, [%{"n" => 1}]} end) == on_every_connection(c, &Relate.query(&1, "RETURN 1 AS n")),
                "each connection answers the read after the refused statement"
       end
 
@@ -112,7 +119,7 @@ defmodule RecsService.RelateTest do
                end)
 
       # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
-      assert [[%{"n" => 0}], [%{"n" => 0}]] == on_every_connection(c, &rows!(&1, "MATCH (p:Probe) RETURN count(p) AS n")),
+      assert Enum.map(connections, fn _ -> [%{"n" => 0}] end) == on_every_connection(c, &rows!(&1, "MATCH (p:Probe) RETURN count(p) AS n")),
              "nothing the transaction wrote, before the refused statement or after it, is in the store"
 
       assert connections == connections(), "the connections' processes are the same"
