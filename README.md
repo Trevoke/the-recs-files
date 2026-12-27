@@ -140,7 +140,8 @@ put that place in the command.
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals` and `proposal`. It writes
 with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
-checks with `check form FILE` and `check citations`.
+checks with `check form FILE`, `check citations`, `check compile` and
+`check copy`.
 
 ## Changing the records
 
@@ -156,7 +157,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-283: Create a proposal`,
-`UC-278: Send a proposal` and `UC-281: Agree to a proposal`. Read them with
+`UC-278: Send a proposal` and `UC-289: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills

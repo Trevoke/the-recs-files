@@ -34,6 +34,8 @@ defmodule RecsDb.CLI do
     check form FILE     the proposal file propose would send, as a dry run
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
+    check compile       standing data descriptions the service's Lean does not
+                        compile
     check copy          whether the copy at records/store holds a record
                         change the records store lacks
 
@@ -76,6 +78,7 @@ defmodule RecsDb.CLI do
     "retire" => [:reason, :title],
     "check form" => [],
     "check citations" => [:as_of],
+    "check compile" => [],
     "check copy" => []
   }
   @commands for {command, _} <- @options, do: hd(String.split(command))
@@ -283,7 +286,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-281 §5, §6: Agree to a proposal
+  # UC-289 §5, §6: Agree to a proposal
   # UC-277 §2: Abandon a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
@@ -349,7 +352,21 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-281 §8, §8a: Agree to a proposal
+  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  # UI-162: The reply that says which data descriptions Lean does not compile
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  defp command(["check", "compile"], f, http) do
+    case http.(:get, "/checks/compile", nil) do
+      {:ok, 200, %{"not_compiled" => not_compiled} = answer} ->
+        {if(not_compiled == [], do: 0, else: 1), if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: compiled(answer))}
+
+      other ->
+        failed(other, f)
+    end
+  end
+
+  # UC-289 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0, §1: Exit statuses and streams of recs-db
@@ -633,6 +650,17 @@ defmodule RecsDb.CLI do
 
     name(r["from"], r["title"]) <> at <> ", cites " <> r["to"] <> sections(r["sections"]) <> ": " <>
       r["to_title"] <> " (#{r["status"]}#{succ})"
+  end
+
+  # UI-162 §1, §2, §3: The reply that says which data descriptions Lean does not compile
+  # SG-31: A record name in a reply recs-db gives
+  defp compiled(%{"standing" => 0}), do: "No data description stands.\n"
+  defp compiled(%{"lean" => lean, "not_compiled" => []}), do: "Lean #{lean} compiles every standing data description.\n"
+
+  defp compiled(%{"lean" => lean, "not_compiled" => not_compiled}) do
+    Enum.map_join(not_compiled, "", fn d ->
+      "Lean #{lean} does not compile #{name(d["id"], d["title"])}:\n" <> Enum.map_join(d["says"], "", &"  #{one_line(&1)}\n")
+    end)
   end
 
   defp status_note("Accepted"), do: ""
