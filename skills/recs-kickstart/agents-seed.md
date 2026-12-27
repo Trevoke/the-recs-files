@@ -141,7 +141,7 @@ Cite a record this way:
 
 - A citation is the record name, with every section the sentence means after
   the identifier, each written out with its key, in the record's order, in
-  backticks, on one line: `X-8 §2, §3a: Frobnicate a widget`. A term is given
+  backticks, on one line: `X-8 §2, §3a: Frobnicate a widget`. A UL term is given
   with its bounded context after its citation: `X-40: Widget` (Workshop).
 - The first time a reply refers to a record or a section, other than in the
   words the record keeper used for it, it cites it; a reply is everything you
@@ -176,7 +176,7 @@ The question narrows its context layer by layer, each your best understanding,
 so the record keeper can refute that layer or answer it, and stops at the layer
 the question is about: the vision, quoted; each use case the situation is in,
 by its step or extension, or that none holds it; the bounded context and each
-term; the business rule, the heart of the question — which rule, how you
+UL term; the business rule, the heart of the question — which rule, how you
 understand it to apply, where you are unsure, marked "(candidate)" where no
 standing rule holds it; then, as far as they matter, the I/O, UI and data
 description records that bear. Then one question card, which illustrates the
@@ -215,7 +215,7 @@ Question: at the Then, (a) or (b)?
 Also open: no record says how long a reservation holds a widget.
 ```
 
-Good, for a question about what a term means:
+Good, for a question about what a UL term means:
 ```
 The vision: "Every workshop knows which widgets it can frobnicate today."
 
@@ -244,12 +244,12 @@ Where they refute a layer, find that layer again from what they said, and each
 layer below it, and bring the question again.
 Where they pick a situation listed as open, frame it.
 
-## No new term without agreement
+## No new UL term without agreement
 
-Never write a new term into any file — a record, a design document, a sketch, a
+Never write a new UL term into any file — a record, a design document, a sketch, a
 comment — before the record keeper has agreed to that specific word. Propose
-candidates built from terms the ubiquitous language already defines, none
-spelled like a term of its bounded context, each marked "(candidate)", and wait.
+candidates built from UL terms the ubiquitous language already defines, none
+spelled like a UL term of its bounded context, each marked "(candidate)", and wait.
 
 # How to work on the reification
 

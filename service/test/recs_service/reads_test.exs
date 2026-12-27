@@ -95,7 +95,7 @@ defmodule RecsService.ReadsTest do
              Reads.cited_by(c, @rule)
   end
 
-  test "uses gives the records that use a term", %{writer: w, conn: c} do
+  test "uses gives the records that use a UL term", %{writer: w, conn: c} do
     seed(w)
     assert [%{"from" => @rule, "title" => "A term is defined once"}] = Reads.uses(c, @term)
   end
@@ -407,11 +407,11 @@ defmodule RecsService.ReadsTest do
     assert [%{"from" => "UC-2", "to" => "UI-1", "section" => "1"}] = Reads.check_citations(c)
   end
 
-  describe "check_citations on a use of a term" do
+  describe "check_citations on a use of a UL term" do
     @t1 "UL-1"
     @t2 "UL-2"
 
-    test "a use of a superseded term with a standing successor is stale", %{writer: w, conn: c} do
+    test "a use of a superseded UL term with a standing successor is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
@@ -421,7 +421,7 @@ defmodule RecsService.ReadsTest do
                Reads.check_citations(c)
     end
 
-    test "a use of a term superseded twice is stale", %{writer: w, conn: c} do
+    test "a use of a UL term superseded twice is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
@@ -433,7 +433,7 @@ defmodule RecsService.ReadsTest do
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
-    test "a use of a term whose successor is retired is stale", %{writer: w, conn: c} do
+    test "a use of a UL term whose successor is retired is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"text" => "A [[#{@t1}][term]].", "cites" => [%{"to" => @t1, "rel" => "USES"}]})
@@ -447,7 +447,7 @@ defmodule RecsService.ReadsTest do
              ] = Reads.check_citations(c)
     end
 
-    test "a citation of a superseded term is still stale", %{writer: w, conn: c} do
+    test "a citation of a superseded UL term is still stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
       rule = draft("BR", "?rule", %{"cites" => [%{"to" => @t1, "rel" => "CITES"}]})
@@ -455,7 +455,7 @@ defmodule RecsService.ReadsTest do
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
 
-    test "a use of a proposed term is stale as before", %{writer: w, conn: c} do
+    test "a use of a proposed UL term is stale as before", %{writer: w, conn: c} do
       t1 = term("?t1")
       {:ok, _} = propose(w, [t1 | use_case_leading_to([t1])])
       seed_record(c, @rule, "BR", 8)

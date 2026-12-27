@@ -13,10 +13,10 @@ defmodule RecsService.RulesTest do
     assert Rules.title("identifier_unique", %{}) == "An abandoned record keeps its text and its identifier"
     # BR-229: A file or object not wholly in its form is refused whole
     assert Rules.title("retirement_gives_reason", %{}) == "A file or object not wholly in its form is refused whole"
-    # BR-203: A term belongs to one bounded context
-    assert Rules.title("a_term_belongs_to_one_bounded_context", %{}) == "A term belongs to one bounded context"
-    # BR-215: No two terms of one bounded context are spelled alike
-    assert Rules.title("no_two_terms_of_one_bounded_context_are_spelled_alike", %{}) == "No two terms of one bounded context are spelled alike"
+    # BR-299: A UL term belongs to one bounded context
+    assert Rules.title("a_term_belongs_to_one_bounded_context", %{}) == "A UL term belongs to one bounded context"
+    # BR-304: No two UL terms of one bounded context are spelled alike
+    assert Rules.title("no_two_terms_of_one_bounded_context_are_spelled_alike", %{}) == "No two UL terms of one bounded context are spelled alike"
     # BR-275: A proposal's data descriptions compile, with those that rest on them
     assert Rules.title(@compile_rule, %{}) == "A proposal's data descriptions compile, with those that rest on them"
   end

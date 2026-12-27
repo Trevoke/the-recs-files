@@ -7,12 +7,12 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
 
   # BR-227: A record has edges only to its category and those it points to
   # ADR-162 §Decision: Each term and each bounded context is a record of its own
-  test "takes a bounded context record and a term that belongs to it", %{writer: w} do
+  test "takes a bounded context record and a UL term that belongs to it", %{writer: w} do
     assert {:ok, _} = propose(w, [draft("BC", "?bc"), draft("UL", "?ul", belongs("?bc")) | use_case_leading_to([draft("UL", "?ul")])])
   end
 
   # ADR-162 §Consequences: Each term and each bounded context is a record of its own
-  test "shows a term's bounded context by its edge", %{writer: w, conn: c} do
+  test "shows a UL term's bounded context by its edge", %{writer: w, conn: c} do
     %{"?bc" => "BC-1", "?ul" => "UL-1"} =
       standing!(w, [draft("BC", "?bc"), draft("UL", "?ul", belongs("?bc")) | use_case_leading_to([draft("UL", "?ul")])])
 
@@ -23,7 +23,7 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
 
   # BR-229: A file or object not wholly in its form is refused whole
   # DD-61: Edge
-  test "refuses a belongs-to edge from a record that is not a term", %{writer: w} do
+  test "refuses a belongs-to edge from a record that is not a UL term", %{writer: w} do
     assert ["belongs_to_runs_from_term_to_bounded_context"] ==
              broken_rules(propose(w, [draft("BC", "?bc"), draft("BC", "?other", belongs("?bc")) | use_case_leading_to([draft("BC", "?bc"), draft("BC", "?other")])]))
   end
@@ -36,7 +36,7 @@ defmodule RecsService.Rules.BelongsToRunsFromTermToBoundedContextTest do
   end
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  test "revising a term replaces its belongs-to edge", %{writer: w, conn: c} do
+  test "revising a UL term replaces its belongs-to edge", %{writer: w, conn: c} do
     {:ok, %{proposal: "TRF-1"}} =
       propose(w, [draft("BC", "?bc1"), draft("BC", "?bc2"), draft("UL", "?ul", belongs("?bc1")) | use_case_leading_to([draft("UL", "?ul"), draft("BC", "?bc1"), draft("BC", "?bc2")])])
 

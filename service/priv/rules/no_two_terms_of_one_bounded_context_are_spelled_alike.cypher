@@ -1,4 +1,4 @@
-// BR-215: No two terms of one bounded context are spelled alike
+// BR-304: No two UL terms of one bounded context are spelled alike
 // ADR-162 §Decision: Each term and each bounded context is a record of its own
 MATCH (p:Proposal {id: $proposal})
 CALL (p) {

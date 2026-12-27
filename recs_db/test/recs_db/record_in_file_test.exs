@@ -51,7 +51,7 @@ defmodule RecsDb.RecordInFileTest do
            ]
   end
 
-  test "a term's bounded context is a BELONGS_TO edge" do
+  test "a UL term's bounded context is a BELONGS_TO edge" do
     {:ok, r} =
       read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
 

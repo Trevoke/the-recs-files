@@ -334,7 +334,7 @@ defmodule RecsService.EdgeMovesTest do
 
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   # IO-164: An edge in a record's text
-  test "a uses edge's move rewrites a citation with no words where the record holds no edge of another kind to the term" do
+  test "a uses edge's move rewrites a citation with no words where the record holds no edge of another kind to the UL term" do
     text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
     {r, places} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, @uses, [], false, [])
     assert r.text == "As [[UL-130]] says, the library [[UL-130][lent]] it.\n"
@@ -344,7 +344,7 @@ defmodule RecsService.EdgeMovesTest do
 
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   # IO-164: An edge in a record's text
-  test "a cites edge's move rewrites a citation with words where the record holds no uses or calls edge to the term, and keeps its words" do
+  test "a cites edge's move rewrites a citation with words where the record holds no uses or calls edge to the UL term, and keeps its words" do
     text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
     {r, _} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, %{@uses | "rel" => "CITES"}, [], false, [])
     assert r.text == "As [[UL-130]] says, the library [[UL-130][lent]] it.\n"

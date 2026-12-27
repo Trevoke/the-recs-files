@@ -53,7 +53,7 @@ defmodule RecsService.Rules.AProposalsRecordsRestOnlyOnStandingRecordsAndOnOneAn
   end
 
   # BR-220 §5: A proposal's records rest only on standing ones and one another
-  test "the one where a term Mara's use case uses is superseded first", %{writer: w} do
+  test "the one where a UL term Mara's use case uses is superseded first", %{writer: w} do
     proposal = term("?proposal")
     _ = standing!(w, [proposal | use_case_leading_to([proposal])])
     {:ok, %{proposal: mara}} = propose(w, uc_citing("UL-1", "USES", "2"))

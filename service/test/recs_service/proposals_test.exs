@@ -274,7 +274,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   # UC-289 §6: Agree to a proposal
-  test "an agreement answers each term that belongs to a bounded context it superseded", %{writer: w} do
+  test "an agreement answers each UL term that belongs to a bounded context it superseded", %{writer: w} do
     _ = standing!(w, [draft("BC", "?old") | use_case_leading_to([draft("BC", "?old")])])
 
     {:ok, %{proposal: p}} =
@@ -364,7 +364,7 @@ defmodule RecsService.ProposalsTest do
            "an abandonment answers the records it abandons by their category's prefix"
   end
 
-  # BR-198: A proposed record's text cites each term used and use case called
+  # BR-297: A proposed record's text cites each UL term used and use case called
   test "a field that is empty, whatever its empty form, is not given to the rules", %{} do
     record = %{"id" => "UC-1", "fields" => %{"actor" => "Borrower", "a" => "", "b" => [], "c" => nil, "d" => %{}}, "cites" => [], "supersedes" => [], "text" => "", "sections" => []}
 

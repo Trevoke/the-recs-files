@@ -28,14 +28,14 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal is refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
   end
 
-  test "the one where a term is cited with the word its sentence says", %{writer: w} do
+  test "the one where a UL term is cited with the word its sentence says", %{writer: w} do
     loan = term("?loan", %{"title" => "Loan"})
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     due = term("?due-date", %{"title" => "Due date", "text" => "The day a [[UL-1][loan]] ends.\n", "cites" => [%{"to" => "UL-1", "rel" => "USES"}]})
 
     # BR-244 §3: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?due-date" => "UL-2"}}}, propose(w, [due | use_case_leading_to([due])])),
-           "the proposal of the term citing UL-1, which it uses, with the word loan is made"
+           "the proposal of the UL term citing UL-1, which it uses, with the word loan is made"
   end
 
   test "the one where the words are inside a block", %{writer: w} do
@@ -58,7 +58,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal is refused for ?fine alone, whose step 2 cites a section of BR-1 with words of its own"
   end
 
-  test "a bracket with words outside every section, for a term only a section uses, is made", %{writer: w} do
+  test "a bracket with words outside every section, for a UL term only a section uses, is made", %{writer: w} do
     loan = term("?loan", %{"title" => "Loan"})
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     example = "The one where a [[UL-1][loan]] ends late"
@@ -71,7 +71,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "the proposal of the rule whose Rule paragraph cites UL-1 with words, which only its example 1 uses, is made"
   end
 
-  test "a bracket with words outside every section, for a term no section uses, is refused naming no section", %{writer: w} do
+  test "a bracket with words outside every section, for a UL term no section uses, is refused naming no section", %{writer: w} do
     loan = term("?loan", %{"title" => "Loan"})
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     late = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "Rule: A [[UL-1][loan]] ended late is fined.\n\n1. The one where a book is late\n",
@@ -130,7 +130,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "UC-2 is as it was proposed"
   end
 
-  test "a term cited with words by a record holding no uses edge to it is refused by BR-224's rule and BR-244's", %{writer: w} do
+  test "a UL term cited with words by a record holding no uses edge to it is refused by BR-224's rule and BR-244's", %{writer: w} do
     loan = term("?loan", %{"title" => "Loan"})
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     due = term("?due-date", %{"title" => "Due date", "text" => "The day a [[UL-1][loan]] ends.\n"})

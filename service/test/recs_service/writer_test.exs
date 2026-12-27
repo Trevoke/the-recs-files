@@ -269,7 +269,7 @@ defmodule RecsService.WriterTest do
   end
 
   # IO-167: A proposal as sent to the service
-  test "a citation may be a use of a term, a call or an import", %{writer: w, conn: c} do
+  test "a citation may be a use of a UL term, a call or an import", %{writer: w, conn: c} do
     %{"?ul" => "UL-1", "?uc" => "UC-1", "?dd" => "DD-1"} =
       standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd") | use_case_leading_to([term("?ul"), draft("DD", "?dd")])])
 

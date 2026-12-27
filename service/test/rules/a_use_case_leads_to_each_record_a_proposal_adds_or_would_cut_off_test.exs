@@ -17,7 +17,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-274 §1: A use case leads to each record a proposal adds or would cut off
     assert match?({:ok, %{ids: %{"?late" => "BR-1", "?overdue" => "UL-1", "?fine2" => "UC-2"}}},
                   propose(w, [fined, term("?overdue", %{"title" => "Overdue"}), Map.put(successor, "supersedes", ["UC-1"])])),
-           "the proposal of the rule, the term it uses and the successor citing the rule is made"
+           "the proposal of the rule, the UL term it uses and the successor citing the rule is made"
   end
 
   test "the one where no use case leads to a new rule", %{writer: w} do
@@ -82,7 +82,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
            "the proposal is made, BR-1, which it retires, needing no use case that leads to it"
   end
 
-  test "the one where the retired rule has the only edge to a term", %{writer: w, conn: c} do
+  test "the one where the retired rule has the only edge to a UL term", %{writer: w, conn: c} do
     seed_bounded_context(c)
     fined = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "A book kept [[?overdue][overdue]] is fined.",
                                    "cites" => [%{"to" => "?overdue", "rel" => "USES"}]})
@@ -122,7 +122,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
            "the proposal of the successor moving the Subfunction use case's edge to it is made"
   end
 
-  test "a use case leads to each term that a record it leads to uses", %{writer: w, conn: c} do
+  test "a use case leads to each UL term that a record it leads to uses", %{writer: w, conn: c} do
     seed_bounded_context(c)
     fined = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "A book kept [[?overdue][overdue]] is fined.",
                                    "cites" => [%{"to" => "?overdue", "rel" => "USES"}]})
@@ -130,10 +130,10 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     # BR-274: A use case leads to each record a proposal adds or would cut off
     assert match?({:ok, %{ids: %{"?late" => "BR-1", "?overdue" => "UL-1", "?use-case" => "UC-1"}}},
                   propose(w, [fined, term("?overdue", %{"title" => "Overdue"}) | use_case_leading_to([fined])])),
-           "the proposal of the rule, the term only it uses and the use case citing the rule is made"
+           "the proposal of the rule, the UL term only it uses and the use case citing the rule is made"
   end
 
-  test "a proposal retiring a rule alone is refused, naming the term only that rule uses", %{writer: w, conn: c} do
+  test "a proposal retiring a rule alone is refused, naming the UL term only that rule uses", %{writer: w, conn: c} do
     seed_bounded_context(c)
     fined = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "A book kept [[?overdue][overdue]] is fined.",
                                    "cites" => [%{"to" => "?overdue", "rel" => "USES"}]})

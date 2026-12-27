@@ -38,7 +38,7 @@ defmodule RecsService.MigrationRunTest do
     assert [%{"last" => ^clock}] = rows!(c, "MATCH (k:Clock) RETURN toString(k.last) AS last")
   end
 
-  test "every standing term belongs to its bounded context, and the sequences go on from the last number", %{conn: c, writer: w} do
+  test "every standing UL term belongs to its bounded context, and the sequences go on from the last number", %{conn: c, writer: w} do
     seed!(c)
     {:ok, _} = migrate!(c)
     assert [%{"bc" => "BC-1"}] = rows!(c, "MATCH (:Record {id: 'UL-1'})-[:BELONGS_TO]->(b) RETURN b.id AS bc")

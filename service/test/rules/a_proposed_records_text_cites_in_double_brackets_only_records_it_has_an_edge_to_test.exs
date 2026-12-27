@@ -19,7 +19,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   end
 
   # BR-224 §1: A proposed record's text cites only records it has an edge to
-  test "the one where the term cited is one of the record's edges", %{writer: w} do
+  test "the one where the UL term cited is one of the record's edges", %{writer: w} do
     q = quote!(w)
 
     expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n",
@@ -28,7 +28,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end
 
-  test "the one where the record holds no edge to the term its text cites", %{writer: w} do
+  test "the one where the record holds no edge to the UL term its text cites", %{writer: w} do
     q = quote!(w)
 
     expiry = term("?expiry", %{"title" => "Expiry date", "text" => "The last day on which a [[#{q}][quote]] can be accepted.\n"})
@@ -39,7 +39,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
              {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own", title: "A proposed record's text cites a record with no words of its own",
                            rows: [%{"record" => "?expiry", "section" => nil, "cited" => q}]},
                          %{rule: @rule, title: "A proposed record's text cites only records it has an edge to", rows: [%{"record" => "?expiry", "cited" => q}]}]},
-           "the proposal is refused for ?expiry alone, as it has no edge to the term its text cites and as it cites that term with words of its own"
+           "the proposal is refused for ?expiry alone, as it has no edge to the UL term its text cites and as it cites that UL term with words of its own"
   end
 
   # BR-224 §3: A proposed record's text cites only records it has an edge to

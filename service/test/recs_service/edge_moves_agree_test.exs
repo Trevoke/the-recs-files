@@ -62,7 +62,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-277: A proposal moves each standing record's edge to what it supersedes
-  test "agreeing rewrites a citation with no words of a term the record only uses", %{writer: w, conn: c} do
+  test "agreeing rewrites a citation with no words of a UL term the record only uses", %{writer: w, conn: c} do
     {hold, term, successor} = held_term!(w, c, "A [[?loan][loan]] is one, as [[?loan]] says.", "USES")
 
     # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
@@ -71,7 +71,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-277: A proposal moves each standing record's edge to what it supersedes
-  test "agreeing rewrites a citation with words beside a cites edge to the same term", %{writer: w, conn: c} do
+  test "agreeing rewrites a citation with words beside a cites edge to the same UL term", %{writer: w, conn: c} do
     {hold, term, successor} = held_term!(w, c, "As [[?loan]] says.", "CITES", "As [[?loan]] says, a [[?loan][loan]] is one.")
 
     # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
@@ -226,7 +226,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   end
 
   # BR-277: A proposal moves each standing record's edge to what it supersedes
-  test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
+  test "a UL term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
     loan = draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})
     _ = standing!(w, [draft("BC", "?bc"), loan | use_case_leading_to([loan])])
 
@@ -265,7 +265,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   # IO-164: An edge in a record's text
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Consequences: Keep a node for each move of an edge
-  test "a uses edge moves to the term's successor, and its citation in the text keeps its words", %{writer: w, conn: c} do
+  test "a uses edge moves to the UL term's successor, and its citation in the text keeps its words", %{writer: w, conn: c} do
     bc = standing!(w, [draft("BC", "?bc") | use_case_leading_to([draft("BC", "?bc")])])["?bc"]
     belongs = [%{"to" => bc, "rel" => "BELONGS_TO"}]
     lending = draft("UL", "?lend", %{"title" => "Lend", "cites" => belongs})
@@ -291,7 +291,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   # IO-164: An edge in a record's text
   # IO-126: A record in a file
-  test "a proposed term's text keeps the words of a described edge to a term of the same proposal", %{writer: w, conn: c} do
+  test "a proposed UL term's text keeps the words of a described edge to a UL term of the same proposal", %{writer: w, conn: c} do
     ids =
       standing!(w, [
         draft("BC", "?bc"),

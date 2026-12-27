@@ -713,7 +713,7 @@ defmodule RecsDb.CLITest do
   # IO-164: An edge in a record's text
   # IO-126: A record in a file
   # BR-229 §1: A file or object not wholly in its form is refused whole
-  test "recs-db sends a proposal file whose record's text gives words for a term its edges use" do
+  test "recs-db sends a proposal file whose record's text gives words for a UL term its edges use" do
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
     edge = "[[EX-36][loan]]"
     path = copy("define-a-quote", [{":BELONGS_TO: EX-2", ":BELONGS_TO: EX-2\n:USES: EX-36"}, {@quote_text, "valid for the #{edge}."}])
@@ -1506,7 +1506,7 @@ defmodule RecsDb.CLITest do
   end
 
   # UC-289 §6: Agree to a proposal
-  test "accept prints a term's bounded context edge as belongs to it" do
+  test "accept prints a UL term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
       "attention" => [%{"id" => "BC-1", "title" => "Core domain", "status" => "Superseded",
@@ -2681,7 +2681,7 @@ defmodule RecsDb.CLITest do
       end
     end
 
-    test "show leaves that line out of a term, a bounded context, a record that did not stand, and a use case of a user's goal no other leads to" do
+    test "show leaves that line out of a UL term, a bounded context, a record that did not stand, and a use case of a user's goal no other leads to" do
       renew = %{"id" => "EX-3", "title" => "Renew a loan", "edges" => 1}
 
       for {record, leading, status} <- [
