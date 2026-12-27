@@ -994,4 +994,100 @@ defmodule RecsDb.RecordTextTest do
              "#{opener}, the text's last line, is refused at its own line as having nothing under it"
     end
   end
+
+  @renewal_refused """
+  The reply the library's desk gives a borrower whose renewal it refuses names the book and the day it is due back. Say '[title of the book] cannot be renewed; it is due back on [due date].'
+
+  1. Where another borrower has reserved the book, say 'Another borrower has reserved it.'
+  2. Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'
+
+  It then ends as [[EX-31 §2]] gives.
+
+  Each due date in it is written as [[EX-20]] gives.
+
+  Example:
+
+      Dune cannot be renewed; it is due back on 4 June 2027. Ask at the desk for help.
+
+  Example, where another borrower has reserved the book:
+
+      Dune cannot be renewed; it is due back on 4 June 2027. Another borrower has reserved it. Ask at the desk for help.
+  """
+
+  test "a UI record's conditions are its sections, each keyed by its number, its text the rest of its line" do
+    # IO-156: The text of a UI record
+    assert form("UI", @renewal_refused) ==
+             {:ok, %{},
+              [
+                %{"kind" => "Section", "key" => "1", "text" => "Where another borrower has reserved the book, say 'Another borrower has reserved it.'"},
+                %{
+                  "kind" => "Section",
+                  "key" => "2",
+                  "text" => "Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'"
+                }
+              ]},
+           "the sections are §1 and §2, each with the text after its number"
+  end
+
+  defp ui(head, examples \\ "Example:\n\n    z\n"), do: form("UI", head <> "\n\n" <> examples)
+
+  test "a UI record with no conditions has no sections" do
+    # IO-156: The text of a UI record
+    assert ui("The desk's reply. Say 'Yes.'\nIt is one line.\n\nIt is as [[EX-22]] gives.") == {:ok, %{}, []},
+           "a text of an opening and prose is read with no section"
+  end
+
+  test "a UI record's conditions in two paragraphs are numbered on" do
+    # IO-156: The text of a UI record
+    assert {:ok, %{}, [%{"key" => "1"}, %{"key" => "2"}, %{"key" => "3"}]} = ui("R.\n\n1. a.\n2. b.\n\nProse.\n\n3. c."),
+           "the condition after the prose is §3"
+  end
+
+  test "no section is read from a UI record's example or from a line inside a block" do
+    # IO-156: The text of a UI record
+    # BR-201: recs-db reads no line of a block as a heading, edge or section
+    assert ui("R.\n#+begin_example\n1. x\n#+end_example", "Example:\n\n    1. y\n\n    2. z\n\nExample, in a block:\n\n#+begin_example\n1. x\n\nz\n#+end_example\n") ==
+             {:ok, %{}, []},
+           "no numbered line of a block or of an example is a section"
+  end
+
+  test "a UI record's example may show its reply after more than one blank line" do
+    # IO-156: The text of a UI record
+    assert ui("R.", "Example:\n\n\n    z\n\nExample, again:\n\n\n\n    y\n") == {:ok, %{}, []},
+           "the blank lines before the text each example shows are taken"
+  end
+
+  test "a UI record's text out of its form is refused at the first line that is out of it" do
+    example = "Example:\n\n    z"
+
+    for {text, at, sentence} <- [
+          {"", 0, "this UI record's text is empty"},
+          {"\nR.\n\n" <> example, 0, "this line is blank where the text opens with who gives the reply and when"},
+          {"1. a.\n\n" <> example, 0, "this line opens no text that says who gives the reply and when"},
+          {example, 0, "this line opens no text that says who gives the reply and when"},
+          {"R.\n1. a.\n\n" <> example, 1, "this condition follows a line that is none, with no blank line between"},
+          {"R.\n\nProse.\n1. a.\n\n" <> example, 3, "this condition follows a line that is none, with no blank line between"},
+          {"R.\n\n1. a.\n3. b.\n\n" <> example, 3, "this condition's key is 3 where the next number is 2"},
+          {"R.\n\n1. a.\n1. b.\n\n" <> example, 3, "this condition's key is 1 where the next number is 2"},
+          {"R.\n\n01. a.\n\n" <> example, 2, "this condition's key is 01 where the next number is 1"},
+          {"R.\n\n1. a,\n   on two lines.\n\n" <> example, 3, ~s(this line is no condition: a number, ". " and its text, on one line)},
+          {"R.\n\n1. \n\n" <> example, 2, ~s(this line is no condition: a number, ". " and its text, on one line)},
+          {"R.\n\n\n1. a.\n\n" <> example, 2, "this line is blank where a paragraph opens: one blank line parts two paragraphs"},
+          {"R.\n\n1. a.", 0, "this UI record's text has no example"},
+          {"R.\n\nExample: z", 2, ~s(this line holds text after "Example:")},
+          {"R.\n\nExample:", 2, "this example shows no reply"},
+          {"R.\n\nExample:\n    z", 3, "this line follows the line opening the example with no blank line between"},
+          {"R.\n\nExample:\n\nz", 4, "this line is no text the example shows: that is indented four spaces or in a block"},
+          {"R.\n\nExample:\n\n    z\ny", 5, "this line follows the text the example shows with no blank line between"},
+          {"R.\n\nExample:\n\n    z\n\n1. a.", 6, "this paragraph is no example, and the examples come last"},
+          {"R.\n\nExample:\n\n#+begin_example\nz\n#+end_example\n\n\nExample:\n\n    z", 8,
+           "this line is blank where a paragraph opens: one blank line parts two paragraphs"},
+          {"R.\n\n1. a.\n3. b.\n\nExample: z", 3, "this condition's key is 3 where the next number is 2"}
+        ] do
+      # IO-156: The text of a UI record
+      # UI-125: The reply recs-db gives when it refuses a file
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("UI", text) == {:error, at, sentence}, "#{inspect(text)} is refused at line #{at}, saying #{inspect(sentence)}"
+    end
+  end
 end

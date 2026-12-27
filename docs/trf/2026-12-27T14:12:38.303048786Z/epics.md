@@ -37,6 +37,8 @@ The epics, in order:
 
 3. The service refuses a proposed record whose text cites, in double brackets, other sections than its edge means, for `BR-279: A proposed record's text cites the sections its edges mean` and `UC-278 §2b1: Send a proposal`. It rests on epics 1 and 2, and is outlined below; it is planned in full, with its reification checks, once they are carried out.
 
+4. recs-db reads the conditions of a UI record as its sections, for `IO-156: The text of a UI record`, `IO-126: A record in a file` and `BR-229: A file or object not wholly in its form is refused whole`: a fault found while epic 3 was carried out, since `BR-279: A proposed record's text cites the sections its edges mean` cannot hold condition by condition in a record with no sections. It rests on epic 3, and is planned in epic-4.md, one user story, whose reification checks are the epic's.
+
 Each of the first two has one user story, whose reification checks, in epic-1-story-1-checks.md and epic-2-story-1-checks.md, are the epic's.
 
 One part of epic 2 waits for the record keeper: how the agent's reply names the step the work goes back to, as inference 604 says.

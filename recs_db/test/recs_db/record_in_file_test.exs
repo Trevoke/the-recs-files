@@ -39,7 +39,7 @@ defmodule RecsDb.RecordInFileTest do
   test "each edge becomes the record's cites and supersedes, sections without their §, the section after from" do
     {:ok, r} =
       read(
-        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UI\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
+        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: SG\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
       )
 
     assert r["supersedes"] == ["EX-3", "EX-4"]
@@ -68,7 +68,7 @@ defmodule RecsDb.RecordInFileTest do
   # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "the text runs to the next heading outside a block, its trailing blank lines left out" do
     text =
-      "* ?screen The review screen\n:PROPERTIES:\n:KIND: UI\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
+      "* ?screen The review screen\n:PROPERTIES:\n:KIND: SG\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
         "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
 
     {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
@@ -178,7 +178,7 @@ defmodule RecsDb.RecordInFileTest do
   test "a handle in the text that heads no record of the file is refused at its line, but not inside a block" do
     rs =
       records(
-        "* ?e E\n:PROPERTIES:\n:KIND: UI\n:END:\n#+begin_src html\n<a href=\"?q\">\n#+end_src\nSee [[?quote]].\n"
+        "* ?e E\n:PROPERTIES:\n:KIND: SG\n:END:\n#+begin_src html\n<a href=\"?q\">\n#+end_src\nSee [[?quote]].\n"
       )
 
     assert {:error, "f.org:8: ?quote heads no record of this file"} =
@@ -339,5 +339,21 @@ defmodule RecsDb.RecordInFileTest do
     # BR-229: A file or object not wholly in its form is refused whole
     assert refused(text) == "f.org:5: this I/O record's text has no decision",
            "the record with no text is refused at line 5, where its text would open, as having no decision"
+  end
+
+  test "a UI record's conditions are read as its sections, and one of them holds the edge that names it after from" do
+    {:ok, r} =
+      read(
+        "* ?renewal-refused The reply that tells a borrower a renewal is refused\n:PROPERTIES:\n:KIND: UI\n:USES: EX-36 from 1\n:END:\n" <>
+          "The library's desk refuses a renewal. Say 'No.'\n\n1. Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'\n\nExample:\n\n    No.\n"
+      )
+
+    # IO-126: A record in a file
+    # IO-156: The text of a UI record
+    # IO-167: A proposal as sent to the service
+    assert {r["sections"], r["cites"]} ==
+             {[%{"kind" => "Section", "key" => "1", "text" => "Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'"}],
+              [%{"to" => "EX-36", "rel" => "USES", "from" => "1"}]},
+           "the record is sent with §1, which holds the uses edge"
   end
 end
