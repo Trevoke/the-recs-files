@@ -124,6 +124,38 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, [%{at: "change.op"}]} = Change.parse_op(%{"op" => "accept", "id" => "UL-3"})
   end
 
+  test "a revision that names a record twice, in what it replaces, retires, moves an edge of and removes, is out of its form at the second" do
+    loan = Map.put(draft(nil), "id", "UL-3")
+    retirement = %{"id" => "UL-3", "reason" => "No longer said."}
+    move = %{"record" => "UL-3", "edge" => %{"to" => "UL-9", "rel" => "USES"}, "successor" => "?n"}
+
+    for {op, at} <- [
+          {%{"records" => [loan], "remove" => ["UL-4", "UL-3"]}, "change.remove[1]"},
+          {%{"records" => [loan, loan]}, "change.records[1]"},
+          {%{"records" => [loan], "retires" => [retirement]}, "change.retires[0]"},
+          {%{"retires" => [retirement], "remove" => ["UL-3"]}, "change.remove[0]"},
+          {%{"records" => [Map.put(draft("?n"), "supersedes", ["UL-9"])], "moves" => [move], "remove" => ["UL-3"]}, "change.remove[0]"},
+          {%{"remove" => ["UL-3", "UL-3"]}, "change.remove[1]"}
+        ] do
+      # IO-203: A revision file
+      # IO-191: A revision as sent to the service
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert Change.parse_op(Map.merge(%{"op" => "revise", "proposal" => "TRF-2"}, op)) ==
+               {:malformed, [%{at: at, problem: "a revision names a record once"}]},
+             "#{inspect(Map.keys(op))} is refused at #{at}, and nowhere else"
+    end
+  end
+
+  test "a revision moves several edges of one record" do
+    move = &%{"record" => "UL-3", "edge" => %{"to" => &1, "rel" => "USES"}, "successor" => "?n"}
+
+    # IO-203: A revision file
+    # IO-191: A revision as sent to the service
+    assert {:ok, %{moves: [_, _]}} =
+             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "records" => [Map.put(draft("?n"), "supersedes", ["UL-8", "UL-9"])], "moves" => [move.("UL-8"), move.("UL-9")]}),
+           "the two moves of edges of UL-3 name it once"
+  end
+
   defp succ(handle, supersedes), do: Map.merge(draft(handle), %{"kind" => "UC", "supersedes" => supersedes})
 
   defp mv(overrides \\ %{}),
