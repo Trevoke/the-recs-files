@@ -144,6 +144,18 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     end
   end
 
+  test "sound data descriptions are let through where the folder for temporary files holds a colon", %{writer: w} do
+    before = System.get_env("TMPDIR")
+    folder = Path.join(make_folder!("recs-lean-test"), "a:b")
+    File.mkdir!(folder)
+    on_exit(fn -> if before, do: System.put_env("TMPDIR", before), else: System.delete_env("TMPDIR") end)
+    System.put_env("TMPDIR", folder)
+
+    # BR-275: A proposal's data descriptions compile, with those that rest on them
+    assert match?({:ok, _}, propose(w, led([described("?loan-id", @loan_id), described("?lasting", @lasting, ["?loan-id"])]))),
+           "the one that imports the other is proposed with it"
+  end
+
   # BR-275: A proposal's data descriptions compile, with those that rest on them
   # IO-190 §error: The service's answer to a record change
   describe "where Lean" do

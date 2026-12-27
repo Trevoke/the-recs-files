@@ -13,6 +13,9 @@ An =import= is read from the file of its name, =.olean=, in a folder of
 name may hold a hyphen, between "«" and "»". Where the file is not there, lean
 says "unknown module prefix", then names the folders it looked in.
 
+=LEAN_PATH= is split at each colon, so a folder whose path holds one is not
+found under that path. =LEAN_PATH=.=, with =lean= run in the folder, finds it.
+
 lean runs what an =#eval= holds as it compiles, writing files where it says so,
 and an endless one keeps it running until it is ended.
 
@@ -60,6 +63,29 @@ EX-57.olean
 0
 written
 124
+#+end_example
+
+* A folder whose path holds a colon
+
+#+begin_src sh
+mkdir -p 'a:b' && cd 'a:b'
+printf 'structure LoanId where\n  number : Nat\n' >EX-57.lean
+printf 'import «EX-57»\nstructure Renewal where\n  loan : LoanId\n' >EX-58.lean
+LEAN_PATH=$PWD lean -o EX-57.olean EX-57.lean; echo "$?"
+LEAN_PATH=$PWD lean EX-58.lean; echo "$?"
+LEAN_PATH=. lean EX-58.lean; echo "$?"
+#+end_src
+
+#+begin_example
+0
+EX-58.lean:1:0: error: unknown module prefix 'EX-57'
+
+No directory 'EX-57' or file 'EX-57.olean' in the search path entries:
+[the folder up to the colon]
+b
+[Lean]/lib/lean
+1
+0
 #+end_example
 
 * How long it takes

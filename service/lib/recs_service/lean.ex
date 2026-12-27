@@ -44,7 +44,7 @@ defmodule RecsService.Lean do
 
   defp run(bin, name, folder, until) do
     args = @options ++ ["-o", name <> ".olean", name <> ".lean"]
-    env = [{~c"LEAN_PATH", String.to_charlist(folder)}]
+    env = [{~c"LEAN_PATH", ~c"."}]
     port = Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args, cd: folder, env: env])
     os_pid = with {:os_pid, os_pid} <- Port.info(port, :os_pid), do: os_pid
 
