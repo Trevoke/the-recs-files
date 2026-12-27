@@ -483,6 +483,17 @@ defmodule RecsService.ReadsTest do
     assert [%{"id" => @term}] = cited["uses"]
   end
 
+  test "context gives a record an edge means as a whole by its text, whatever sections another edge means", %{writer: w, conn: c} do
+    rule = draft("BR", "?rule", %{"title" => "A loan renews twice", "text" => "Rule: A loan renews twice.\n\n1. The one where Ola renews", "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where Ola renews"}]})
+    step = fn n, sections -> %{"to" => "?rule", "from" => n, "sections" => sections} end
+    renew = draft("UC", "?uc", %{"title" => "Renew a loan", "fields" => %{"level" => "User goal"}, "text" => "1. As [[?rule §1]] gives.\n2. As [[?rule]] gives.", "sections" => [%{"kind" => "Step", "key" => "1", "text" => "As [[?rule §1]] gives."}, %{"kind" => "Step", "key" => "2", "text" => "As [[?rule]] gives."}], "cites" => [step.("1", ["1"]), step.("2", [])]})
+    standing!(w, [rule, renew])
+
+    assert {:ok, %{cited: [cited]}} = Reads.context(c, "UC-1")
+    # UI-179: The reply that shows a use case and the records it has edges to
+    assert {cited["sections"], cited["text"]} == {[], "Rule: A loan renews twice.\n\n1. The one where Ola renews"}, "the rule is given by its text, and by no section apart from it"
+  end
+
   test "context gives each cited record the edges of its own, with their titles", %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)
