@@ -1,5 +1,5 @@
 #!/bin/sh
-# IO-195 §platform: The files of a release of the recs files
+# IO-198 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
 # ADR-214 §Consequences: Carry Relate inside the service's binary
 # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
@@ -18,9 +18,9 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
     ours=/root/.local/share/the-recs-files
     cd /root
 
-    # UC-280 §2g, §2g1, §2g1a: Start the records service
+    # UC-282 §2g, §2g1, §2g1a: Start the records service
     # UI-153: The reply the service gives when it fetches what its binary does not carry
-    # UI-154 §14: The reply the service gives when a start fails
+    # UI-158 §14: The reply the service gives when a start fails
     recs-service >first.said 2>&1; ended=$?
     cat first.said
     version=$(sed -n "1s/^the service is fetching Lean \([0-9.]*\) before it starts: [0-9]* MB$/\1/p" first.said)

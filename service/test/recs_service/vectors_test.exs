@@ -71,7 +71,7 @@ defmodule RecsService.VectorsTest do
         logged =
           capture_log(fn ->
             vectors = make_vectors(c, ask: fn text -> if text =~ "late", do: fail.() end)
-            # BR-282: No record change waits for a standing record's vector
+            # BR-284: No record change waits for a standing record's vector
             assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
             assert Process.alive?(vectors), "the part that makes the vectors did not end"
           end)
@@ -86,7 +86,7 @@ defmodule RecsService.VectorsTest do
       logged =
         capture_log(fn ->
           make_vectors(c, within: 300, ask: fn text -> if text =~ "late", do: Process.sleep(:infinity) end)
-          # BR-282: No record change waits for a standing record's vector
+          # BR-284: No record change waits for a standing record's vector
           assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
         end)
 
@@ -101,7 +101,7 @@ defmodule RecsService.VectorsTest do
       slow = fn _ -> send(test, {:at, System.monotonic_time(:millisecond)}) && Process.sleep(400) end
       start_supervised!({Vectors, conn: c, model: TestModel.model(ask: slow), pause_at_most: 20}, id: :vectors)
       [one, two] = for _ <- 1..2, do: assert_receive({:at, _}, 5_000) |> elem(1)
-      # BR-282: No record change waits for a standing record's vector
+      # BR-284: No record change waits for a standing record's vector
       assert two - one < 700, "the next is begun soon after the one before is made, and not after #{two - one} ms"
     end
 
@@ -116,7 +116,7 @@ defmodule RecsService.VectorsTest do
           Process.exit(first, :kill)
           Process.sleep(150)
           assert Process.whereis(Vectors) == nil, "it is not started again at once"
-          # BR-282: No record change waits for a standing record's vector
+          # BR-284: No record change waits for a standing record's vector
           assert wait_until(fn -> Process.whereis(Vectors) not in [nil, first] end), "it is started again"
         end)
 
@@ -133,7 +133,7 @@ defmodule RecsService.VectorsTest do
       {:ok, _} = agree(w, second)
       {:ok, _} = agree(w, first)
       make_vectors(c, ask: telling(until_told()))
-      # BR-282: No record change waits for a standing record's vector
+      # BR-284: No record change waits for a standing record's vector
       assert hd(asked!(1)) in ["Proposed first", "Title of ?a"], "a record of the proposal accepted last"
     end
 
@@ -142,7 +142,7 @@ defmodule RecsService.VectorsTest do
       new = rule("?new", "A fine is paid")
       {:ok, _} = propose(w, [new, use_case_leading_to(new)] |> List.flatten())
 
-      # BR-282 §2, §5: No record change waits for a standing record's vector
+      # BR-284 §2, §5: No record change waits for a standing record's vector
       make_vectors(c)
       assert held?(c, Map.values(ids)), "each standing record has a vector, and no proposed one"
     end
@@ -154,10 +154,10 @@ defmodule RecsService.VectorsTest do
       assert held?(c, ["UC-1", "UC-2"]), "both standing records have a vector"
       {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
 
-      # BR-282 §1: No record change waits for a standing record's vector
+      # BR-284 §1: No record change waits for a standing record's vector
       assert {:ok, %{version: _}} = agree(w, "TRF-2"), "the service answers that the proposal is accepted while no vector is made"
       for _ <- 1..2, do: asked!(1) && go()
-      # BR-282 §1: No record change waits for a standing record's vector
+      # BR-284 §1: No record change waits for a standing record's vector
       assert held?(c, ["UC-2", "UC-3"]), "the successor has a vector, and what it superseded has none"
     end
 
@@ -166,11 +166,11 @@ defmodule RecsService.VectorsTest do
       make_vectors(c, ask: telling())
       assert asked!(2) == ["Renew a loan", "Return a book"]
       {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
-      # BR-282 §5: No record change waits for a standing record's vector
+      # BR-284 §5: No record change waits for a standing record's vector
       refute_receive {:asked, _}, 300, "a proposal made has no vector made"
       {:ok, _} = agree(w, "TRF-2")
 
-      # BR-282 §1, §4: No record change waits for a standing record's vector
+      # BR-284 §1, §4: No record change waits for a standing record's vector
       assert asked!(2) == ["Renew a loan", "Return a book"], "the vectors of the successor and of the record whose text cites it are made"
       refute_receive {:asked, _}, 300, "no other vector is made"
     end
@@ -184,7 +184,7 @@ defmodule RecsService.VectorsTest do
       :ok = stop_supervised(:vectors)
       make_vectors(c, ask: telling())
 
-      # BR-282 §3: No record change waits for a standing record's vector
+      # BR-284 §3: No record change waits for a standing record's vector
       refute first in asked!(map_size(ids) - 1), "the vector made before the stop is not made again"
       assert held?(c, Map.values(ids)), "each standing record has a vector"
       refute_receive {:asked, _}, 300, "no vector is made twice"
@@ -201,7 +201,7 @@ defmodule RecsService.VectorsTest do
           held?(c, Map.values(ids))
         end)
 
-      # BR-282: No record change waits for a standing record's vector
+      # BR-284: No record change waits for a standing record's vector
       assert done == {:ok, true}, "each vector is written before the record change is, and the record change is written"
       assert [%{"text" => "It is not so."}] = rows!(c, "MATCH (r:Record {id: 'BR-1'}) RETURN r.text AS text")
     end
@@ -236,7 +236,7 @@ defmodule RecsService.VectorsTest do
       assert logged =~ "the vector of #{ids["?late"]} was not made: no room"
       :counters.add(fails, 1, 1)
       %{"?paid" => paid, "?all" => all} = standing_rules!(w, [rule("?paid", "A fine is paid")])
-      # BR-282: No record change waits for a standing record's vector
+      # BR-284: No record change waits for a standing record's vector
       assert held?(c, [paid, all | Map.values(ids)]), "the vector that was not made is made"
     end
   end
@@ -366,7 +366,7 @@ defmodule RecsService.VectorsTest do
     end
   end
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   test "the service answers and writes a record change however often what makes the vectors ends", ctx do
     loans!(ctx.writer)
     dir = make_folder!("recs-test-killed")
@@ -418,8 +418,8 @@ defmodule RecsService.VectorsTest do
     reply
   end
 
-  # UC-280 §4: Start the records service
-  # BR-282 §2: No record change waits for a standing record's vector
+  # UC-282 §4: Start the records service
+  # BR-284 §2: No record change waits for a standing record's vector
   test "a service with a model answers before it has made a vector for the records of its store", ctx do
     loans!(ctx.writer)
     store = Path.join(make_folder!("recs-test-clone"), "store")

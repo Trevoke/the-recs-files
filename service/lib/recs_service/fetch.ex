@@ -5,7 +5,7 @@ defmodule RecsService.Fetch do
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   # UI-153: The reply the service gives when it fetches what its binary does not carry
   def fetch!(%{name: name, address: address} = pinned, folder, opts \\ []) do
-    # UI-154 §14: The reply the service gives when a start fails
+    # UI-158 §14: The reply the service gives when a start fails
     with {:error, why} <- other_than_lean(folder, pinned.holds), do: not_fetched!(pinned, why)
 
     IO.binwrite(:stderr, "the service is fetching #{name} before it starts: #{round(pinned.size / 1_000_000)} MB\n")
@@ -15,7 +15,7 @@ defmodule RecsService.Fetch do
       :ok ->
         :ok
 
-      # UI-154 §15: The reply the service gives when a start fails
+      # UI-158 §15: The reply the service gives when a start fails
       {:error, :checksum} ->
         raise ArgumentError, "#{name}, fetched from #{address}, does not have the checksum this release carries"
 
@@ -24,7 +24,7 @@ defmodule RecsService.Fetch do
     end
   end
 
-  # UI-154 §14: The reply the service gives when a start fails
+  # UI-158 §14: The reply the service gives when a start fails
   defp not_fetched!(%{name: name, address: address}, why), do: raise(ArgumentError, "#{name} could not be fetched from #{address}: #{why}")
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
@@ -127,7 +127,7 @@ defmodule RecsService.Fetch do
     _ -> [verify: :verify_peer, cacerts: []]
   end
 
-  # UI-154 §14: The reply the service gives when a start fails
+  # UI-158 §14: The reply the service gives when a start fails
   defp why({:failed_connect, [{:to_address, {host, _}}, {_, _, :nxdomain} | _]}), do: "no address for #{host}"
   defp why({:failed_connect, [_, {_, _, cause} | _]}), do: why(cause)
   defp why({:tls_alert, {_, said}}), do: said |> to_string() |> String.replace(~r/\s+/, " ") |> String.trim()
@@ -144,7 +144,7 @@ defmodule RecsService.Fetch do
       {:ok, tar} = :erl_tar.init({file, context}, :read, &answer/2)
 
       try do
-        # UI-154 §14: The reply the service gives when a start fails
+        # UI-158 §14: The reply the service gives when a start fails
         with {:error, cause} <- :erl_tar.extract(tar, cwd: String.to_charlist(unpacked)), do: {:error, "#{unpacked}: #{:erl_tar.format_error(cause)}"}
       after
         Process.delete(__MODULE__)

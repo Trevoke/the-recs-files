@@ -293,7 +293,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   def standing(conn) do
     Relate.query(conn, """
     MATCH (r:Record)

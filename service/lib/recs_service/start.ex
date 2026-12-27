@@ -13,8 +13,8 @@ defmodule RecsService.Start do
   @impl :gen_event
   def init(_), do: {:ok, []}
 
-  # UC-280 §1a, §1a1: Start the records service
-  # UI-154 §4: The reply the service gives when a start fails
+  # UC-282 §1a, §1a1: Start the records service
+  # UI-158 §4: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   @impl :gen_event
   def handle_event(:sigterm, _), do: end_start(@stopped_first)
@@ -23,8 +23,8 @@ defmodule RecsService.Start do
   @impl :gen_event
   def handle_call(_, state), do: {:ok, :ok, state}
 
-  # UC-280 §1a, §1a1, §4a, §4a1: Start the records service
-  # UI-154: The reply the service gives when a start fails
+  # UC-282 §1a, §1a1, §4a, §4a1: Start the records service
+  # UI-158: The reply the service gives when a start fails
   # IO-185 §1: Exit status and stream of a start that fails
   # docs/knowledge-base/an-application-that-halts-the-vm-as-its-start-fails-leaves-no-report-of-the-runtimes-or-mixs-and-a-primary-filter-holds-back-what-its-children-log.org: An application that halts the VM as its start fails leaves no report of the runtime's or Mix's, and a primary filter holds back what its children log
   # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
@@ -72,7 +72,7 @@ defmodule RecsService.Start do
     end
   end
 
-  # UI-154: The reply the service gives when a start fails
+  # UI-158: The reply the service gives when a start fails
   # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
   defp fail(reason) do
     {:ok, _} = System.trap_signal(:sigterm, fn -> Process.sleep(:infinity) end)
@@ -118,7 +118,7 @@ defmodule RecsService.Start do
     System.halt(1)
   end
 
-  # UI-154: The reply the service gives when a start fails
+  # UI-158: The reply the service gives when a start fails
   def reason({:shutdown, {:failed_to_start_child, _child, reason}}), do: reason(reason)
   def reason({:refused, place, cause}), do: RecsService.Service.refusal(place, cause)
   def reason({:relate_serve_exited, status, _output}), do: "relate serve ended with exit status #{status}"
@@ -133,7 +133,7 @@ defmodule RecsService.Start do
 
   defp relate_reason(output), do: RecsService.RelateProcess.cause(output) || "relate serve did not answer"
 
-  # UI-154: The reply the service gives when a start fails
+  # UI-158: The reply the service gives when a start fails
   # UI-145: The reply a running service gives when it cannot come back
   # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
   defp first_line("connection not available and request was dropped from queue" <> _), do: "relate serve did not answer"

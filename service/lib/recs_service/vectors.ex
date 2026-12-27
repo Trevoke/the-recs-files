@@ -9,7 +9,7 @@ defmodule RecsService.Vectors do
   @pause_at_most 5_000
   @given_up_after 120_000
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
       nil -> GenServer.start_link(__MODULE__, opts)
@@ -17,7 +17,7 @@ defmodule RecsService.Vectors do
     end
   end
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   def look(vectors), do: GenServer.cast(vectors, :look)
 
   @impl true
@@ -29,7 +29,7 @@ defmodule RecsService.Vectors do
   @impl true
   def handle_cast(:look, state), do: {:noreply, next(%{state | failed: []}, 0)}
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   @impl true
   def handle_info(:next, state) do
     state = %{state | next: nil}
@@ -53,7 +53,7 @@ defmodule RecsService.Vectors do
   defp next(%{next: nil} = state, within), do: %{state | next: Process.send_after(self(), :next, within)}
   defp next(state, _within), do: state
 
-  # BR-282 §1, §3, §4, §5: No record change waits for a standing record's vector
+  # BR-284 §1, §3, §4, §5: No record change waits for a standing record's vector
   defp make_one(%{conn: conn, model: model, failed: failed}) do
     with {:ok, standing} <- Reads.standing(conn),
          {:ok, held} <- held(conn, model),
@@ -78,7 +78,7 @@ defmodule RecsService.Vectors do
     end
   end
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   defp numbers(model, of, text) do
     within = Map.get(model, :within, @given_up_after)
     {pid, monitor} = spawn_monitor(fn -> exit({:said, said(of, text)}) end)
@@ -121,7 +121,7 @@ defmodule RecsService.Vectors do
     with {:ok, _} <- Relate.query(conn, cypher, params), do: :made
   end
 
-  # BR-282 §1: No record change waits for a standing record's vector
+  # BR-284 §1: No record change waits for a standing record's vector
   defp remove(conn, held, standing) do
     case Map.keys(held) -- Enum.map(standing, & &1["id"]) do
       [] -> :ok
@@ -140,10 +140,10 @@ defmodule RecsService.Vectors do
     with {:ok, rows} <- Relate.query(conn, cypher, Map.put(params, :model, model.name)), do: {:ok, Map.new(rows, &{&1["record"], &1})}
   end
 
-  # BR-282 §4: No record change waits for a standing record's vector
+  # BR-284 §4: No record change waits for a standing record's vector
   defp made_from(model, record), do: :crypto.hash(:sha256, [model.name, 0, text(record)]) |> Base.encode16(case: :lower)
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   # IO-164: An edge in a record's text
   defp text(record), do: record["title"] <> "\n" <> Regex.replace(~r/\[\[([^\[\]]+)\](?:\[([^\[\]]+)\])?\]/, record["text"] || "", fn _, to, words -> if words == "", do: to, else: words end)
 
