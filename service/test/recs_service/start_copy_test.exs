@@ -170,9 +170,9 @@ defmodule RecsService.StartCopyTest do
   # ADR-220 §Decision: Copy the records store with relate clone while the service runs
   test "a start that takes the copy first takes the attachments beside it, and leaves them there" do
     base = store_with!([Enum.at(@titles, 0)])
-    name = String.duplicate("a", 64) <> ".png"
+    name = kept_name("an image", ".png")
 
-    for attachments <- [%{name => "an image"}, %{name => "an image", "notes.txt" => "no attachment"}] do
+    for attachments <- [%{name => "an image"}, %{name => "an image", "notes.txt" => "no attachment", ".gitattributes" => "* -text\n"}] do
       {folder, copy} = worktree!(base)
       store = Path.join(beside!(), "store")
       File.mkdir_p!(copy <> ".attachments")
@@ -195,6 +195,27 @@ defmodule RecsService.StartCopyTest do
     assert refused_line!(run_service(%{"RECS_STORE" => store}, folder)) == @did_not_start <> copy <> ".attachments: not a directory"
     refute File.exists?(store), "no records store is made"
   end
+
+  # BR-293 §5: Every attachment a record points to is kept
+  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  test "a start takes no attachment that is not as it was sent, says which, and takes the others" do
+    {folder, copy} = worktree!(store_with!([Enum.at(@titles, 0)]))
+    store = Path.join(beside!(), "store")
+    {changed, whole} = {kept_name("a,b\n", ".csv"), kept_name("an image", ".png")}
+    File.mkdir_p!(copy <> ".attachments")
+    File.write!(Path.join(copy <> ".attachments", changed), "a,b\r\n")
+    File.write!(Path.join(copy <> ".attachments", whole), "an image")
+
+    %{files: {_, err}} = begun = begin_service(%{"RECS_STORE" => store}, folder)
+    assert {:answering, _} = await_started(begun)
+    assert File.ls!(store <> ".attachments") == [whole], "the changed file is not taken, and the other is"
+
+    # BR-293: Every attachment a record points to is kept
+    assert File.read!(err) =~ "the service did not take #{Path.join(copy <> ".attachments", changed)}: it is not as it was sent\n",
+           "the start says which file it did not take, on one line"
+  end
+
+  defp kept_name(bytes, extension), do: Base.encode16(:crypto.hash(:sha256, bytes), case: :lower) <> extension
 
   # BR-270 §2, §3, §4: A start reads the copy only where the records store is missing
   # UC-285 §3, §4: Start the records service

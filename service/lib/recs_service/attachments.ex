@@ -69,7 +69,7 @@ defmodule RecsService.Attachments do
   # BR-293 §1: Every attachment a record points to is kept
   # ADR-219 §Consequences: Keep each attachment beside the records store, named by its hash
   def keep(records, folder) do
-    for r <- records, {name, bytes} <- r["attachments"], path(folder, name) == nil, do: put!(folder, name, &File.write(&1, bytes, [:sync]))
+    for r <- records, {name, bytes} <- r["attachments"], not as_sent?(folder, name), do: put!(folder, name, &File.write(&1, bytes, [:sync]))
     :ok
   rescue
     error in ArgumentError -> {:error, error.message}
@@ -79,12 +79,43 @@ defmodule RecsService.Attachments do
   # BR-293 §5: Every attachment a record points to is kept
   def take!(from, folder) do
     case File.ls(from) do
-      {:ok, names} -> for name <- names, name =~ @kept_name, path(folder, name) == nil, do: put!(folder, name, &File.cp(Path.join(from, name), &1))
+      {:ok, names} -> for name <- names, name =~ @kept_name, not as_sent?(folder, name), do: take_one!(Path.join(from, name), folder, name)
       {:error, :enoent} -> []
       {:error, cause} -> RelateProcess.refuse!(from, cause)
     end
 
     :ok
+  end
+
+  # BR-293: Every attachment a record points to is kept
+  # ADR-219 §Decision: Keep each attachment beside the records store, named by its hash
+  defp as_sent?(folder, name) do
+    with path when path != nil <- path(folder, name), {:ok, bytes} <- File.read(path) do
+      name(name, bytes) == name
+    else
+      _ -> false
+    end
+  end
+
+  # BR-293 §5: Every attachment a record points to is kept
+  defp take_one!(file, folder, name) do
+    case File.read(file) do
+      {:ok, bytes} ->
+        if name(name, bytes) == name,
+          do: put!(folder, name, &File.write(&1, bytes, [:sync])),
+          else: say(["the service did not take ", file, ": it is not as it was sent\n"])
+
+      {:error, cause} ->
+        RelateProcess.refuse!(file, cause)
+    end
+  end
+
+  # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
+  defp say(line) do
+    [encoding: encoding] = :standard_error |> :io.getopts() |> Keyword.take([:encoding])
+    :ok = :io.setopts(:standard_error, encoding: :latin1)
+    IO.binwrite(:stderr, line)
+    :io.setopts(:standard_error, encoding: encoding)
   end
 
   # ADR-219 §Consequences: Keep each attachment beside the records store, named by its hash

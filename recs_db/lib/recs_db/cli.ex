@@ -716,7 +716,7 @@ defmodule RecsDb.CLI do
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
       # UI-119: The reply that shows a record
-      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{field(r[f])}"),
+      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{RecordText.fill(field(r[f]), [], place)}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",

@@ -172,4 +172,17 @@ defmodule RecsService.AttachmentsTest do
       assert {refused.status, JSON.decode!(refused.resp_body)} == {503, %{"error" => "the change is larger than 100 MB: send its attachments in more than one proposal"}}
     end
   end
+
+  # BR-293 §1, §2: Every attachment a record points to is kept
+  # ADR-219 §Decision: Keep each attachment beside the records store, named by its hash
+  test "a true file sent again takes the place of one kept under its name that is not as it was sent" do
+    folder = Path.join(make_folder!("recs-test-attachments"), "store.attachments")
+    File.mkdir_p!(folder)
+    File.write!(Path.join(folder, @name), "changed")
+
+    assert Attachments.keep([%{"attachments" => %{@name => @png}}], folder) == :ok
+    # BR-293: Every attachment a record points to is kept
+    assert File.read!(Path.join(folder, @name)) == @png, "the file is as it was sent"
+    assert File.ls!(folder) == [@name], "nothing else is left"
+  end
 end

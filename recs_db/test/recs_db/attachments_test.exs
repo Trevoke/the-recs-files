@@ -101,6 +101,16 @@ defmodule RecsDb.AttachmentsTest do
     assert length(String.split(out, @shown)) == 4, "the text, the section and the record it cites give it so"
   end
 
+  # UI-181: The reply that shows a record
+  # IO-218 §shown: An attachment in a record's text
+  test "show gives an attachment in a field of a use case as its address at the service too" do
+    record = %{"id" => "UC-3", "kind" => "UC", "title" => "Show the renewal", "text" => "x\n", "scope" => "The desk, #{@kept}"}
+    shown = %{"record" => record, "status" => "Accepted", "sections" => [], "history" => [%{"status" => "Accepted", "at" => "V"}], "supersedes" => [], "cites" => [], "proposals" => []}
+
+    assert {0, out} = CLI.run(["show", "UC-3"], fn _, _, _ -> {:ok, 200, JSON.encode!(shown)} end, &File.cwd!/0, fn -> {:ok, @place} end)
+    assert out =~ "scope: The desk, #{@shown}\n", "the field's line gives the address"
+  end
+
   # IO-220: A review file
   # IO-218 §shown: An attachment in a record's text
   test "a review file gives each attachment as its address at the service" do
