@@ -11,7 +11,8 @@ so each does so there under every locale: it answers nothing and does not end.
 *From a run.* On 2026-12-26, Erlang/OTP 28.3, Linux x86-64; =timeout= sends a
 SIGTERM after 5 s and a SIGKILL a second later, which gives status 137. The two
 binaries, built at 409c3646 and started in such a folder, still ran after 10 s,
-and after a SIGTERM too, under =LC_ALL=C= and under =LC_ALL=C.UTF-8=.
+and after a SIGTERM too, under =LC_ALL=C= and under =LC_ALL=C.UTF-8=. The =erl= in
+the script below is Erlang's own, not a version manager's shim.
 
 #+begin_src sh
 mkdir -p "$(printf 'caf\351')"; cd "$(printf 'caf\351')"
