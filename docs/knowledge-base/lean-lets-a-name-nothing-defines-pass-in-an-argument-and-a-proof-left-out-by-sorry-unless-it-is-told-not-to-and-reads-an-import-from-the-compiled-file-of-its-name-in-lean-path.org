@@ -1,0 +1,70 @@
+#+TITLE: lean lets a name nothing defines pass in an argument, and a proof left out by sorry, unless it is told not to, and reads an import from the compiled file of its name in LEAN_PATH
+
+*What it establishes.* =lean= (4.37.1) takes a name nothing defines, where it
+stands in an argument of a definition, for a variable of its own, and compiles
+the file; =-DautoImplicit=false= has it say that the name is unknown, and end
+with 1. A proof left out by =sorry= is a warning, and the status 0; =-E hasSorry=
+makes that one warning an error, and leaves the others as they are, that of a
+variable no declaration uses among them. A field's type that nothing defines is
+an error either way.
+
+An =import= is read from the file of its name, =.olean=, in a folder of
+=LEAN_PATH=, which =lean -o= writes, and writes only where the file compiles; the
+name may hold a hyphen, between "«" and "»". Where the file is not there, lean
+says "unknown module prefix", then names the folders it looked in.
+
+lean runs what an =#eval= holds as it compiles, writing files where it says so,
+and an endless one keeps it running until it is ended.
+
+*On the sources.* =lean --help= (4.37.1): "-E, --error=kind  report Lean messages
+of kind as errors"; under =--json=, which writes each message as an object on a
+line of its own, the kind of that warning is given as "hasSorry". Runs on Linux
+on 2026-12-27. Not run on macOS.
+
+#+begin_src sh
+printf 'structure LoanId where\n  number : Nat\n' >EX-57.lean
+printf 'import «EX-57»\n\nstructure Renewal where\n  loan : LoanId\n\ndef late (r : Renewl) : Nat := 1\n\ntheorem kept : 1 = 2 := by\n  sorry\n' >EX-58.lean
+export LEAN_PATH=$PWD
+lean EX-58.lean; echo "$?"
+lean -o EX-57.olean EX-57.lean; echo "$?"
+lean EX-58.lean; echo "$?"
+lean -DautoImplicit=false -E hasSorry -o EX-58.olean EX-58.lean; echo "$?"; ls *.olean
+printf '#eval IO.FS.writeFile "written" "x"\n' >EX-59.lean
+lean EX-59.lean; echo "$?"; ls written
+printf 'partial def on (n : Nat) : Nat := on (n + 1)\n#eval on 0\n' >EX-60.lean
+timeout 20 lean EX-60.lean; echo "$?"
+#+end_src
+
+#+begin_example
+EX-58.lean:1:0: error: unknown module prefix 'EX-57'
+
+No directory 'EX-57' or file 'EX-57.olean' in the search path entries:
+[the folder]
+[Lean]/lib/lean
+1
+0
+EX-58.lean:6:10: warning: Variable name `r` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _r
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+EX-58.lean:8:8: warning: declaration uses `sorry`
+0
+EX-58.lean:6:14: error(lean.unknownIdentifier): Unknown identifier `Renewl`
+
+Note: It is not possible to treat `Renewl` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+EX-58.lean:8:8: error: declaration uses `sorry`
+1
+EX-57.olean
+0
+written
+124
+#+end_example
+
+* How long it takes
+
+Runs on this machine on 2026-12-27, imports written from their edges: the eight
+standing data descriptions of the recs files compile in 0.8 to 0.9 s one after
+another. A dry run that supersedes one six others rest on takes the
+service 1.6 s, the other write rules with it; the script is not kept.
