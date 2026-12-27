@@ -34,3 +34,12 @@ A later epic, outlined and not planned here, as the text of the skills goes thro
    docs/reification-skills-map.csv follows each.
 
 What remains of earlier folders stays as docs/trf/2026-12-27T06:10:37.369041517Z/epics.md lists it. In a checks file written before, a check that has Lean at ~/.local/share/the-recs-files/lean/ gives way to those here.
+
+Epic 3 is planned now, with the evals set aside by the record keeper: as a reification of the records, with checks and trials by fresh agents, in the form of epic 3 of docs/trf/2026-12-27T02:24:12.525213737Z/epics.md. No record stands at one version and not the other since the version this folder is named for. Its user stories are not those of the outline:
+
+3. The skills say what the records now say, in three user stories, each with its reification checks, in epic-3-story-1-checks.md, epic-3-story-2-checks.md and epic-3-story-3-checks.md, which together are the epic's. It rests on epics 1 and 2, which are merged.
+   1. The first start downloads Lean: the outline's 4.
+   2. The edges that move, and an edge two sections hold: the outline's 1 and 2, with checks 20 and 21 of epic-1-story-1-checks.md.
+   3. A data description that does not compile, for `BR-275: A proposal's data descriptions compile, with those that rest on them` and `UC-272 §2b: Draft a record in its category's form`, which the outline did not hold.
+
+The outline's 3, how a reply to a refusal names its business rule, is left out: its records are with the record keeper. skills/skill-flow.dot needs no change: no skill calls another anew, and the records its nodes cite stand.

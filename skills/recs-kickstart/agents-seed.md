@@ -55,11 +55,20 @@ said, and the command that starts it, which "This system" gives, to run on the
 machine the service runs on, from the root of a git worktree of the repository, in a
 terminal of its own, and wait.
 
+Say with the command that a start on a machine that lacks the Lean its release
+pins downloads it, which needs the network: 661 MB, 3.3 GB on disk, a minute or
+two, or as long as the download takes. A later start, another system's service on
+that machine included, finds it there and needs no network. Until the service has
+it, it says that it is fetching it, and `recs-db` cannot reach the service: wait.
+
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
 them give the folder the service started on before, and no other; otherwise they
-move those files to another folder and start it again. Where it says anything else
-about how to start, that is what they do; where it names nothing to put right, stop.
+move those files to another folder and start it again. Where it says that Lean could
+not be fetched, they put right what kept it, such as no network or no room on disk, and
+start it again. Where it says that Lean does not have its checksum, they start it again,
+once, and put no other Lean in its place. Where it says anything else about how to
+start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
 offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
