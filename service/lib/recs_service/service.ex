@@ -93,8 +93,11 @@ defmodule RecsService.Service do
 
   defp bandit(place, ip, web, transport_options) do
     options = [transport_options: transport_options]
+    # BR-281: A search finds by its words each record that holds any of them
+    # docs/knowledge-base/relate-1-2-0-refuses-a-full-text-query-of-more-than-1024-clauses-and-bandit-a-request-line-longer-than-10000-bytes-unless-told-a-longer-one.org: Relate 1.2.0 refuses a full-text query of more than 1,024 clauses, and Bandit a request line longer than 10,000 bytes unless told a longer one
+    lines = [max_request_line_length: 4_000_000]
 
-    case Bandit.start_link(plug: {RecsService.Web, web}, ip: ip, port: place.port, thousand_island_options: options) do
+    case Bandit.start_link(plug: {RecsService.Web, web}, ip: ip, port: place.port, thousand_island_options: options, http_1_options: lines) do
       {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) -> {:error, cause}
       other -> other
     end
