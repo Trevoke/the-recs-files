@@ -1,6 +1,8 @@
 defmodule RecsService.EdgeMovesReviseTest do
   use RecsService.RelateCase, async: false
 
+  @rule "a_move_of_an_edge_acts_on_a_standing_record"
+
   defp held(c, p),
     do: rows!(c, """
         MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
@@ -95,6 +97,58 @@ defmodule RecsService.EdgeMovesReviseTest do
 
   # UC-199 §4a: Revise a proposal
   # BR-209: A successor replaces only a standing record
+  test "a revision of the title alone is refused where the record superseded has fallen and the proposal holds no move", %{writer: w} do
+    {:ok, %{proposal: ola}} = propose(w, renew_successor())
+    %{"?mara" => mara} = standing!(w, renew_successor(%{"handle" => "?mara"}), moves: [return_move(%{"successor" => "?mara"})])
+
+    {answer, refusals} = revise(w, ola, %{"title" => "Renew for a week"})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+    assert [%{rule: "supersedes_standing", rows: [%{"record" => "UC-4", "superseded" => "UC-1", "successors" => [^mara]}]}] = refusals
+
+    {answer, made} = revise(w, ola, %{"records" => [draft("UC", "?lend")], "remove" => ["UC-4"]})
+    assert answer == :ok, "a revision that takes the successor out is made, and not #{answer}: #{inspect(made)}"
+  end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-210: A proposal retires only a standing record
+  test "a revision of the title alone is refused where the record retired has fallen and the proposal holds no move", %{writer: w} do
+    _ = standing!(w, use_case_leading_to([draft("ADR", "?http")], "?lend") ++ [draft("ADR", "?http")])
+    {:ok, %{proposal: ola}} = propose(w, draft("UC", "?fine"), retires: [%{"id" => "ADR-1", "reason" => "Gone."}])
+    :ok = retire!(w, "ADR-1", "Mara's reason.")
+
+    {answer, refusals} = revise(w, ola, %{"title" => "Fine a late book"})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: "a_proposal_retires_only_a_standing_record", rows: [%{"proposal" => ^ola, "retired" => "ADR-1", "reason" => "Mara's reason."}]}] =
+             refusals
+
+    {answer, made} = revise(w, ola, %{"remove" => ["ADR-1"]})
+    assert answer == :ok, "a revision that takes the retirement out is made, and not #{answer}: #{inspect(made)}"
+  end
+
+  # BR-202 §4: A proposal is accepted or abandoned once
+  test "a revision of an accepted proposal that holds a move is refused, naming the agreement", %{writer: w} do
+    {:ok, %{version: v}} = agree(w, "TRF-2")
+
+    {answer, refusals} = revise(w, "TRF-2", %{"title" => "Renew for a week"})
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: "a_proposal_is_accepted_or_abandoned_once", rows: [%{"proposal" => "TRF-2", "status" => "Accepted", "version" => ^v}]}] = refusals
+  end
+
+  # BR-264 §4: A record change names only what the records store holds
+  test "a revision that supersedes and retires records the store lacks is refused, naming each", %{writer: w} do
+    {answer, refusals} =
+      revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-98"]})], "retires" => [%{"id" => "UC-99", "reason" => "Gone."}]})
+
+    assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert %{rows: [%{"record" => "?r", "referenced" => "UC-98"}, %{"record" => "TRF-2", "referenced" => "UC-99"}]} =
+             Enum.find(refusals, &(&1.rule == "referenced_record_exists"))
+  end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-209: A successor replaces only a standing record
   # IO-190 §refused: The service's answer to a record change
   test "a revision is refused where another superseded the record and moved the edge the proposal moves", %{writer: w} do
     %{"?renew2" => mara} = standing!(w, renew_successor(), moves: [return_move()])
@@ -132,7 +186,8 @@ defmodule RecsService.EdgeMovesReviseTest do
     {answer, refusals} = revise(w, "TRF-2", %{"title" => "Renew for a week"})
     assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
 
-    assert [%{rule: "a_proposal_retires_only_a_standing_record", rows: [%{"proposal" => "TRF-2", "retired" => "ADR-1", "reason" => "Mara's reason."}]}] =
+    assert [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "status" => "Superseded"}]},
+            %{rule: "a_proposal_retires_only_a_standing_record", rows: [%{"proposal" => "TRF-2", "retired" => "ADR-1", "reason" => "Mara's reason."}]}] =
              refusals
   end
 
