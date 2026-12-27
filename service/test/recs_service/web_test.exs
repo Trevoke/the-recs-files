@@ -620,7 +620,7 @@ defmodule RecsService.WebTest do
     # UC-304 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
     # UC-304 §var 2: Send a proposal
-    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no term"
+    assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no UL term"
     # UC-304 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
 

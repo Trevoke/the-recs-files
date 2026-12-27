@@ -130,7 +130,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
            "UC-2 is as it was proposed"
   end
 
-  test "a UL term cited with words by a record holding no uses edge to it is refused by BR-224's rule and BR-244's", %{writer: w} do
+  test "a UL term cited with words by a record holding no uses edge to it is refused for the words and for the missing edge", %{writer: w} do
     loan = term("?loan", %{"title" => "Loan"})
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     due = term("?due-date", %{"title" => "Due date", "text" => "The day a [[UL-1][loan]] ends.\n"})
