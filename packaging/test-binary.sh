@@ -69,7 +69,7 @@ the service did not start: MODEL could not be fetched from ADDRESS: no address f
     for name in erlang-otp openssl gcc unicode elixir the-recs-files; do
       for folder in $ours/binaries/*; do [ -n "$(ls $folder/licenses/$name)" ] || lacks="$lacks $name"; done
     done
-    for name in "$@" fine xla plug/LICENSE-plug_multipart; do
+    for name in "$@" fine xla xla/THIRDPARTY-NOTICES tokenizers/THIRDPARTY-NOTICES castore/NOTICE-cacerts plug/LICENSE-plug_multipart; do
       case $name in fine | xla | */*) ;; *) [ -d $ours/binaries/recs-service-*/lib/$name-[0-9]* ] || continue ;; esac
       [ -n "$(ls $ours/binaries/recs-service-*/licenses/$name)" ] || lacks="$lacks $name"; done
     for name in LICENSE THIRDPARTY-NOTICES.md; do [ -s $ours/binaries/recs-service-*/relate/$name ] || lacks="$lacks relate/$name"; done
