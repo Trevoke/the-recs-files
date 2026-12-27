@@ -26,6 +26,10 @@ defmodule RecsService.Relate do
           refusal = DBConnection.ConnectionError.exception(message: RecsService.Relate.describe(error), severity: :debug)
           {:disconnect, refusal, state}
 
+        # docs/knowledge-base/relate-closes-the-connection-of-a-statement-that-deletes-what-an-earlier-one-of-its-transaction-made.org: Relate closes the connection of a statement that deletes what an earlier one of its transaction made
+        {:error, _closed} ->
+          {:disconnect, DBConnection.ConnectionError.exception(message: "Relate closed the connection", severity: :debug), state}
+
         answer ->
           answer
       end

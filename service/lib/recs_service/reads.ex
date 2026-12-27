@@ -35,7 +35,7 @@ defmodule RecsService.Reads do
       rows(
         conn,
         """
-        MATCH (r:Record)-[:EDGE_MOVE]->(m:EdgeMove) WHERE m.at > datetime($p)#{where}
+        MATCH (r:Record)-[:EDGE_MOVE]->(m:EdgeMove) WHERE m.at > datetime($p) AND r.recorded_at <= datetime($p)#{where}
         RETURN r.id AS record, m {.*, at: toString(m.at)} AS m
         """,
         Map.put(params, :p, p(opts))
@@ -835,13 +835,87 @@ defmodule RecsService.Reads do
     end
   end
 
-  def read(conn, cypher, params \\ %{}) do
+  # BR-290 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all
+  # docs/knowledge-base/relate-refuses-no-record-change-and-turns-no-read-beside-an-open-transaction-and-writes-none-of-it-before-its-commit.org: Relate refuses no record change and turns no read beside an open transaction, and writes none of it before its commit
+  def read(conn, cypher, params \\ %{}, opts \\ []) do
     case Relate.transaction(conn, fn tx ->
+           leave_what_stands(tx, opts)
            Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})
          end) do
       {:error, {:rows, rows}} -> {:ok, rows}
       {:error, {:relate, message}} -> {:error, message}
       {:error, other} -> {:error, inspect(other)}
     end
+  end
+
+  # BR-290 §1, §2, §3: A read with Cypher finds only records that stand, unless asked for all
+  # docs/knowledge-base/relate-closes-the-connection-of-a-statement-that-deletes-what-an-earlier-one-of-its-transaction-made.org: Relate closes the connection of a statement that deletes what an earlier one of its transaction made
+  defp leave_what_stands(tx, opts) do
+    turned = for {id, moves} <- moves_after(tx, opts, :all), do: stood_then(tx, id, moves, opts)
+    turned_edges = Enum.flat_map(turned, & &1.edges)
+    version = %{p: p(opts)}
+
+    Relate.query!(tx, "MATCH (r:Record) #{status_of("r", "status")} SET r.status = status", version)
+
+    if opts[:as_of] do
+      Relate.query!(tx, "UNWIND $edges AS was MATCH (src)-[e]->() WHERE elementId(src) = was.src AND elementId(e) = was.e DELETE e", %{edges: turned_edges})
+      Relate.query!(tx, "MATCH (n:StatusChange|EdgeMove) WHERE n.at > datetime($p) DETACH DELETE n", version)
+      Relate.query!(tx, "MATCH (q:Proposal) WHERE q.recorded_at > datetime($p) DETACH DELETE q", version)
+    end
+
+    Relate.query!(tx, """
+    MATCH (r:Record) WHERE #{if opts[:all], do: "r.status IS NULL", else: "coalesce(r.status, '') <> 'Accepted'"}
+    OPTIONAL MATCH (r)-[:HAS_SECTION|STATUS_CHANGE|EDGE_MOVE]->(held)
+    DETACH DELETE held, r
+    """)
+
+    for {rel, edges} <- Enum.group_by(turned_edges, & &1["rel"]) do
+      Relate.query!(
+        tx,
+        """
+        UNWIND $edges AS was
+        MATCH (src) WHERE elementId(src) = was.src
+        MATCH (t:Record {id: was.to})
+        CREATE (src)-[:#{rel} {sections: was.sections}]->(t)
+        """,
+        %{edges: edges}
+      )
+    end
+
+    if turned != [] do
+      Relate.query!(tx, "UNWIND $records AS was MATCH (r:Record {id: was.id}) SET r += was.said", %{records: for(was <- turned, do: Map.take(was, [:id, :said]))})
+
+      Relate.query!(
+        tx,
+        "UNWIND $sections AS was MATCH (:Record {id: was.id})-[:HAS_SECTION]->(s:Section {key: was.key}) SET s.text = was.text",
+        %{sections: Enum.flat_map(turned, & &1.sections)}
+      )
+    end
+  end
+
+  # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+  # ADR-191 §Consequences: Keep a node for each move of an edge
+  defp stood_then(tx, id, moves, opts) do
+    now = state(tx, id)
+
+    edges =
+      rows(
+        tx,
+        """
+        MATCH (:Record {id: $id})-[:HAS_SECTION*0..1]->(src)-[e]->(t:Record) WHERE type(e) IN $rels
+        RETURN elementId(src) AS src, elementId(e) AS e, type(e) AS rel, t.id AS to, e.sections AS sections,
+               CASE WHEN src:Section THEN src.key ELSE null END AS from
+        """,
+        %{id: id, rels: @citing}
+      )
+
+    {stood, record} = EdgeMoves.undo(edges, now, moves, p(opts))
+
+    %{
+      id: id,
+      said: Map.put(record.fields, "text", record.text),
+      edges: for({edge, was} <- Enum.zip(edges, stood), edge != was, do: was),
+      sections: for({section, was} <- Enum.zip(now.sections, record.sections), section != was, do: Map.put(was, "id", id))
+    }
   end
 end

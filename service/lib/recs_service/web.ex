@@ -199,8 +199,11 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["read"], o) do
     case conn.body_params do
-      %{"cypher" => cypher} when is_binary(cypher) ->
-        case Reads.read(o.relate, cypher, Map.get(conn.body_params, "params", %{})) do
+      # BR-290: A read with Cypher finds only records that stand, unless asked for all
+      %{"cypher" => cypher} = asked when is_binary(cypher) ->
+        as_of = if is_binary(asked["as_of"]), do: Reads.in_utc(o.relate, asked["as_of"])
+
+        case Reads.read(o.relate, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true) do
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
           {:error, message} -> reply(conn, 400, %{"error" => message})
         end

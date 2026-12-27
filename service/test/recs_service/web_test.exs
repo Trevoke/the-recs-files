@@ -193,7 +193,7 @@ defmodule RecsService.WebTest do
   end
 
   defp read!(ctx, cypher, params \\ %{}) do
-    assert {200, %{"rows" => rows}} = call(ctx, :post, "/read", %{"cypher" => cypher, "params" => params})
+    assert {200, %{"rows" => rows}} = call(ctx, :post, "/read", %{"cypher" => cypher, "params" => params, "all" => true})
     rows
   end
 

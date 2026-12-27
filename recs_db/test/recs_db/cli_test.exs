@@ -1706,6 +1706,25 @@ defmodule RecsDb.CLITest do
   test "read sends Cypher and prints the rows as JSON" do
     {0, out} = CLI.run(["read", "MATCH (r:Record) RETURN count(r) AS n"], fake([]) |> always(200, %{"rows" => [%{"n" => 3}]}))
     assert JSON.decode!(out) == [%{"n" => 3}]
+    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    assert_received {:request, :post, "/read", asked} when asked == %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"}, "asked for no version and not for all, it sends the query alone"
+  end
+
+  test "read asks the service for every record under --all, and for the records as they stood under --as-of" do
+    for {options, more} <- [
+          {["--all"], %{"all" => true}},
+          {["--as-of", "2026-12-10"], %{"as_of" => "2026-12-10"}},
+          {["--all", "--as-of", "2026-12-10 09:58z"], %{"all" => true, "as_of" => "2026-12-10 09:58Z"}}
+        ],
+        flags <- [[], ["--json"]] do
+      # UI-165 §1: The reply recs-db gives to a read with Cypher
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["read", "RETURN 1" | options], fake([], {200, %{"rows" => []}})) == {0, "[]\n"}, "read #{Enum.join(flags ++ options, " ")} that finds nothing says []"
+      assert_received {:request, :post, "/read", asked}
+      # BR-290 §2, §3: A read with Cypher finds only records that stand, unless asked for all
+      # IO-213 §offset: A time given to recs-db
+      assert asked == Map.put(more, "cypher", "RETURN 1"), "it sends #{inspect(more)} with the query"
+    end
   end
 
   test "a service that does not answer is named with its address" do
@@ -1810,6 +1829,10 @@ defmodule RecsDb.CLITest do
     # IO-182 §1: Exit statuses and streams of recs-db
     assert CLI.run(["read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"},
            "read of a statement the service refuses ends 1 with the service's reason alone"
+
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert CLI.run(["--json", "read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"}, "and the same under --json"
   end
 
   test "show names each proposal that proposes the record, with no status, and no proposal that no longer would retire it" do
@@ -3188,7 +3211,7 @@ defmodule RecsDb.CLITest do
         {["proposals"], []},
         {["proposal", "TRF-7"], ["--file"]},
         {["projection", "UL", "EX-2"], ["--proposed", "--as-of"]},
-        {["read", "RETURN 1"], []},
+        {["read", "RETURN 1"], ["--all", "--as-of"]},
         {["propose", proposing], ["--dry-run"]},
         {["supersede", superseding], ["--dry-run"]},
         {["revise", revising], ["--dry-run"]},
@@ -3234,7 +3257,7 @@ defmodule RecsDb.CLITest do
             {"since", ["VERSION", "[--as-of VERSION]"]},
             {"proposals", []},
             {"proposal", ["TRF-N", "[--file PATH]"]},
-            {"read", ["CYPHER"]},
+            {"read", ["CYPHER", "[--all]", "[--as-of STAMP]"]},
             {"propose", ["FILE", "[--dry-run]"]},
             {"supersede", ["FILE", "[--dry-run]"]},
             {"revise", ["FILE", "[--dry-run]"]},
@@ -3415,7 +3438,7 @@ defmodule RecsDb.CLITest do
           {args, query} <- [{["since", time], "since=#{asked}"} | for([command | _] = args when command != "read" <- taking_as_of(), do: {args ++ ["--as-of", time], "as_of=#{asked}"})] do
         said = Enum.join(["--json" | args], " ")
 
-        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-213: A time given to recs-db
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
         # UI-126: The reply recs-db gives when it is called wrongly

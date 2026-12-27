@@ -1,0 +1,24 @@
+#+TITLE: Two transactions held open at once take both of the service's connections, and what asks for one meanwhile is dropped after some two seconds
+
+*What it establishes.* =RecsService.Relate= keeps two connections to =relate
+serve=, and a record change, a read and a read with Cypher each take one of
+them. A read with Cypher holds its connection for as long as its query runs.
+Beside one such read, another read and a record change are answered. While two
+are held, a third thing that asks for a connection waits some one to two
+seconds and then fails with "connection not available and request was dropped
+from queue". A read with Cypher ran its transaction over the same two
+connections before it took out the records that do not stand, too.
+
+*On the sources.* A run on Linux on 2026-12-27, Relate 1.2.0, on a clone of
+this system's records store, the machine under a load of 23: slow reads of
+=UNWIND range(1, $n) AS x WITH count(x) AS n RETURN n=, some 6 s each, and
+1.5 s after they begin, a read of the clock and a dry run of a proposal.
+
+| Slow reads open | Another read              | A record change           |
+|-----------------+---------------------------+---------------------------|
+|               1 | answered in 5 ms          | answered in 230 ms        |
+|               2 | dropped after 2,412 ms    | failed after 1,998 ms     |
+|               3 | dropped after 892 ms      | failed after 2,000 ms     |
+
+A read the transaction's limit of 60 s cuts off leaves the records store as it
+was, seen at once and after the store is closed and opened again.

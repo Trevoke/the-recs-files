@@ -24,7 +24,9 @@ defmodule RecsDb.CLI do
     proposal TRF-N [--file PATH]
                         a proposal, its records and retirements by name; with
                         --file, each record's text too, written to PATH
-    read CYPHER
+    read CYPHER [--all] [--as-of STAMP]
+                        what a query finds in the records that stand, or with
+                        --all in every record, each with its status property
   write (one record change each):
     propose FILE [--dry-run]
                         a proposal file
@@ -74,7 +76,7 @@ defmodule RecsDb.CLI do
     "since" => [:as_of],
     "proposals" => [],
     "proposal" => [:file],
-    "read" => [],
+    "read" => [:all, :as_of],
     "propose" => [:dry_run],
     "supersede" => [:dry_run],
     "revise" => [:dry_run],
@@ -280,9 +282,11 @@ defmodule RecsDb.CLI do
   end
 
   defp command(["read", cypher], f, http) do
-    case http.(:post, "/read", %{"cypher" => cypher}) do
+    # BR-290: A read with Cypher finds only records that stand, unless asked for all
+    case http.(:post, "/read", Map.new([{"cypher", cypher} | read_q(f)])) do
       {:ok, 200, %{"rows" => rows}} -> {0, JSON.encode!(rows) <> "\n"}
-      other -> failed(other, f)
+      # UI-165 §2: The reply recs-db gives to a read with Cypher
+      other -> failed(other)
     end
   end
 
