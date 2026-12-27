@@ -1,0 +1,570 @@
+#+TITLE: A refusal names the business rule by its title alone
+#+SOURCE_RECORD: ?refusal
+#+PROPOSAL: TRF-262
+
+* ?refusal The reply that says why a write rule refused a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-106
+:CITES: UI-96; SG-28; SG-37
+:USES: UL-76; UL-102; UL-103; UL-110; UL-128; UL-129; UL-130; UL-141; UL-142; UL-143; UL-144
+:IDENTIFIER: UI-155
+:END:
+The [[UL-110][agent's]] reply to the [[UL-144][record keeper]] when a write rule refuses a [[UL-103][record change]] of theirs gives, for each rule that refused, the rule by the [[UL-102][title]] alone of the business rule, or of the architectural decision, it holds, then each thing it found, one to a line, each [[UL-141][record]] by its [[UL-128][record name]] and each [[UL-143][section]] by its [[UL-129][citation]]. Say '[title of the business rule or architectural decision] refuses this change:' and, for each finding, '- [what the rule found]'.
+
+1. Where a finding names a record the refused record change [[UL-130][proposes]] under a [[UL-76][handle]], it names that record by its handle and its title, and a section of it as [[SG-37]] gives.
+2. Where a finding names a move of an [[UL-142][edge]], it names the edge by its name, the section that holds it, by its citation, and what the edge names and where it would move, each by its citation. Say '- the move of the [name of the edge] edge of [citation of the section that holds it] from [citation of what it names] to [citation of where it would move]'.
+
+It then says what became of the record change, and ends with the step the work goes back to, as [[UI-96]] gives at 1 and 2.
+
+Each citation in it is written as [[SG-28]] gives.
+
+Example:
+
+    `No citation joins a missing record or section` refuses this change:
+    - `EX-53: The loan screen` cites `EX-59 §7: Lend a book`, which has no step 7.
+
+    The records are as they were. Back to `EX-3 §4: Renew a loan`.
+
+Example, where a finding names a record the refused record change proposes:
+
+    `A proposed record's text cites only records it has an edge to` refuses this change:
+    - `?renew §3: Renew a loan` cites `EX-15: Renew a loan for a fixed period`, and `?renew: Renew a loan` has no edge to it.
+
+    The records are as they were. Back to `EX-59 §2: Lend a book`.
+
+Example, where a finding names a move:
+
+    `A proposal moves each standing record's edge to what it supersedes` refuses this change:
+    - the move of the CITES edge of `EX-5 §2: Return a book` from `EX-3 §4: Renew a loan` to `EX-13 §5: Renew a loan`
+
+    The change is left as it was proposed. Back to `EX-3 §4: Renew a loan`.
+
+* ?answer The service's answer to a record change
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-190
+:CITES: IO-157; IO-158; IO-167; IO-191; IO-192; ADR-151 §Decision; ADR-169 §Decision; ADR-186 §Decision
+:USES: UL-71; UL-73; UL-76; UL-103; UL-126; UL-127; UL-129; UL-130; UL-132; UL-133; UL-135; UL-136; UL-138; UL-139; UL-141; UL-142; UL-102
+:IDENTIFIER: IO-197
+:END:
+The service answers a [[UL-103][record change]] sent to it, whether a [[UL-73][proposal]], a revision, an agreement or an abandonment, with its [[UL-71][version]], the proposal's [[UL-127][identifier]] and [[UL-138][title]], the [[UL-126][identifier]] it drew for each [[UL-76][handle]], each [[UL-141][record]] it [[UL-139][abandoned]], and, for an agreement, what now needs attention.
+
+Format: JSON (RFC 8259), for the body of the service's answer to [[IO-167]], [[IO-191]] and [[IO-192]], one object of content type application/json. The HTTP status tells which object it is:
+
+    200  {"version": version, "proposal": proposal-identifier, "title": string, "ids": {handle: identifier, ...},
+          "abandoned": [{"id": identifier, "title": string}, ...],
+          "attention": [{"id": identifier, "title": string, "status": string,
+                         "records": [{"id": identifier, "title": string, "rel": string, "section": string or null}, ...],
+                         "proposals": [{"id": proposal-identifier, "title": string}, ...]}, ...]}
+    200  {"version": version, "dry_run": true}
+    400  {"malformed": [{"at": string, "problem": string}, ...]}
+    409  {"refused": [{"rule": string, "title": string, "rows": [{column: value, ...}, ...]}, ...]}
+    503  {"error": string}
+
+proposal-identifier and identifier are as [[IO-157]] gives them.
+
+Each member:
+- [[UL-71][version]]: the version of the [[UL-103][record change]], as [[ADR-151 §Decision]] gives it: a time in UTC, RFC 3339, to the nanosecond, e.g. "2026-12-03T14:24:27.171941374Z".
+- [[UL-73][proposal]]: the [[UL-127][identifier]] the service drew for the proposal, or of the proposal revised, agreed to or abandoned, TRF, "-" and a number, as [[ADR-186 §Decision]] gives, e.g. "TRF-7".
+- [[UL-138][title]]: the proposal's title, as it was sent, or as the revision leaves it; for an agreement or an abandonment, as the proposal holds it.
+- ids: each [[UL-76][handle]] of the proposal, or of the records the revision adds, with the identifier the service drew for its [[UL-141][record]]. Empty for an agreement and an abandonment.
+- abandoned: each record the revision removed from the proposal, or each record the abandoned proposal [[UL-130][proposed]], which the service marked [[UL-139][abandoned]]: id, its identifier; title, its title. Empty for a proposal and an agreement.
+- attention: each record the agreement [[UL-136][superseded]] or [[UL-135][retired]] that a [[UL-133][standing record]] or an open proposal still has, or holds a record that has, an [[UL-142][edge]] to: id, title and status, the record's own; records, each such standing record, once for each edge, with rel, the edge's kind, and section, the key of the section that holds it, null where the whole record does; proposals, each such open proposal. Only the answer to an agreement has it.
+- dry_run: true: the service checked the change and wrote nothing; version is the one the change would have taken.
+- malformed: each place where the object does not hold the form of [[IO-167]], [[IO-191]] or [[IO-192]], or where a move the proposal already holds can no longer be made: at, the member's path from "change", e.g. "change.records[0].handle", or, for a move the proposal holds and the object does not, its path from "proposal", counted from 0 in the order the proposal holds its moves, e.g. "proposal.moves[0]"; problem, what is wrong there.
+- refused: each write rule that refused the change, as [[ADR-169 §Decision]] gives, once for each business rule it holds that the change breaks: rule, the write rule's name; title, the [[UL-102][title]] of that business rule, or, where the change breaks none it holds, of the architectural decision it holds; rows, what it found, each row an object of the rule's own columns, each value in it that is an identifier the service drew for a handle of the proposal written as that handle.
+- error: why the service could not apply the change.
+Only a 200 without dry_run makes the record change; every other answer writes nothing.
+
+Example, made:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {"?loan": "EX-36"}, "abandoned": []}
+
+The service made the proposal EXP-7, Define a loan, under that version, and drew EX-36 for the record drafted as ?loan.
+
+Example, revised:
+
+    {"version": "2026-12-06T09:58:01.204117350Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {"?due-date": "EX-37"}, "abandoned": []}
+
+The service revised EXP-7, Define a loan, under that version, and drew EX-37 for the record the revision adds, drafted as ?due-date.
+
+Example, revised, where the revision removes a record:
+
+    {"version": "2026-12-06T09:58:01.204117350Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {}, "abandoned": [{"id": "EX-36", "title": "Loan"}]}
+
+The service revised EXP-7 under that version, and marked EX-36, Loan, which the revision removed, abandoned.
+
+Example, agreed to:
+
+    {"version": "2026-12-07T08:12:40.551203981Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {}, "abandoned": [],
+     "attention": [{"id": "EX-4", "title": "Use pub/sub for overdue notices", "status": "Retired",
+                    "records": [{"id": "EX-5", "title": "Return a book", "rel": "CITES", "section": "4"}], "proposals": []}]}
+
+The service [[UL-132][accepted]] EXP-7, which retired EX-4, under that version; step 4 of EX-5 still cites EX-4, and no open proposal has an edge to it.
+
+Example, abandoned:
+
+    {"version": "2026-12-07T08:12:40.551203981Z", "proposal": "EXP-7", "title": "Define a loan", "ids": {}, "abandoned": [{"id": "EX-36", "title": "Loan"}]}
+
+The service marked EXP-7, and EX-36, Loan, which it proposed, abandoned under that version.
+
+Example, checked only:
+
+    {"version": "2026-12-03T14:24:27.171941374Z", "dry_run": true}
+
+The proposal would be made under that version; nothing was written, and no identifier was drawn.
+
+Example, a refusal:
+
+    {"refused": [{"rule": "a_proposal_retires_only_a_standing_record",
+                  "title": "A proposal retires only a standing record",
+                  "rows": [{"proposal": "EXP-7", "retired": "EX-4", "status": "Retired", "version": "2026-11-30T09:12:00.000000000Z", "reason": "Overdue notices are sent by email."}]}]}
+
+The proposal would [[UL-135][retire]] EX-4, which another change retired under that version, for that reason; nothing was written.
+
+Example, a refusal naming a record of the proposal:
+
+    {"refused": [{"rule": "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+                  "title": "A proposal's records rest only on standing ones and one another",
+                  "rows": [{"record": "?renew", "section": "3", "rel": "CITES", "cited": "EX-3", "status": "Superseded", "version": "2026-11-30T09:12:00.000000000Z", "reason": null, "successors": ["EX-15"], "proposal": null}]}]}
+
+The use case drafted as ?renew would [[UL-129][cite]], at its step 3, EX-3, which another change [[UL-136][superseded]] by EX-15 under that version; the row names the use case by its handle, and recs-db points at its heading in the proposal file, as [[IO-158]] gives; nothing was written.
+
+Example, a move the proposal holds that can no longer be made:
+
+    {"malformed": [{"at": "proposal.moves[0]", "problem": "the record holds the edge and the successor stands"}]}
+
+EXP-9 was agreed to, and the first move it holds is of an edge its record no longer has; problem says what should hold there, and nothing was written.
+
+* ?example Name only the knowledge base's made-up records in an example
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-200
+:CITES: ADR-171 §Consequences from Context
+:USES: UL-73 from Context; UL-121 from Context; UL-141 from Context; UL-73 from Decision; UL-102 from Decision; UL-103 from Decision; UL-121 from Decision; UL-122 from Decision; UL-126 from Decision; UL-127 from Decision; UL-128 from Decision; UL-141 from Decision; UL-50 from Consequences; UL-73 from Consequences; UL-121 from Consequences; UL-126 from Consequences; UL-142 from Consequences
+:IDENTIFIER: ADR-215
+:END:
+** Context
+Every example in the skills is invented, as [[ADR-171 §Consequences]] gives, and an example or a sample in a [[UL-141][record's]] text names invented records too. An example that names a record of the [[UL-121][records store]], or a [[UL-73][proposal]] the records store drew, reads as that record or proposal; and where two examples give one identifier to two made-up records, a reader cannot tell which one each means.
+** Decision
+We will name, in an example or a sample in a [[UL-141][record's]] text, only the made-up records the [[UL-122][knowledge base]] gives under "Each made-up record an example names has one identifier, one title and one category", each by the [[UL-126][identifier]] and the [[UL-102][title]] it gives there, and an example's [[UL-73][proposal]] by an [[UL-127][identifier]] of "EXP", "-" and a number. Where no made-up record can fill a role in an example, only a [[UL-141][record]] of the [[UL-121][records store]], as only a business rule of the records store can refuse a [[UL-103][record change]] in an example of the reply that says why, the example names that record by its [[UL-128][record name]], or by its title alone where that is how the reply names it, and every other record it names is a made-up one.
+** Consequences
+One identifier names one made-up record in every example, and no example reads as a record or a [[UL-73][proposal]] of the [[UL-121][records store]] but one that names it for a role only it can fill. The record that holds such an example takes a [[UL-50][successor]] when the record it names by its [[UL-126][identifier]] does, or when a title it names a record by is no longer that record's, as no move of an [[UL-142][edge]] rewrites an example.
+
+* ?reply The reply recs-db gives when the service refuses a record change
+:PROPERTIES:
+:KIND: UI
+:CITES: ?answer; SG-28; SG-31; SG-34; IO-179; IO-182
+:USES: UL-73; UL-76; UL-102; UL-103; UL-121; UL-127; UL-128; UL-129; UL-130; UL-138; UL-141; UL-143
+:IDENTIFIER: UI-156
+:END:
+The reply recs-db gives when the service refuses a [[UL-103][record change]] says that it was refused, then gives each rule that refused it, by the [[UL-102][title]] the service gives with it, as [[?answer]] gives, and, under the rule, each thing it found, one to a line, as the fields the service gives. Say 'The service refused the change:', then, for each rule, '  [title of the business rule or architectural decision]', then, for each thing it found, '    [name of the field]: [what the field holds]', with ', ' between two fields.
+
+1. The rules, and the things each found, come in the order the service gives them, and the fields of one thing in the order of their names.
+2. A field that holds nothing is left out, such as the one for the [[UL-73][proposal]] where the refused record change was to make it.
+3. A field that holds several things gives them in the order the service gives them, with ', ' between two.
+4. A field that names a [[UL-141][record]] gives its [[UL-128][record name]], or, for one the record change [[UL-130][proposes]] under a [[UL-76][handle]], its handle and its title in the same shape, as [[SG-31]] gives; one that names a proposal gives its [[UL-127][identifier]] and its [[UL-138][title]], as [[SG-34]] gives. A record or a proposal the [[UL-121][records store]] does not hold is given as the service names it.
+5. Where a thing was found in a [[UL-143][section]] of the record, the section is written in the record's name, as [[SG-28]] gives a section in a [[UL-129][citation]].
+6. What a field holds is given on one line: each line end in it, with the spaces and line ends around it, is written as one space, and one that ends it is left out.
+7. Where recs-db points at a line of the file it sent, the line is given under the thing found, once, in the order of the fields that name what it heads. Say '      [path of the file, as given]:[number of the line]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[IO-179]] gives.
+
+Example:
+
+    The service refused the change:
+      A proposal retires only a standing record
+        reason: Overdue notices are sent by email., retired: EX-4: Use pub/sub for overdue notices, status: Retired, version: 2026-11-30T09:12:00.000000000Z
+          proposals/broker.org:7
+
+Example, where the thing found is a move of an edge:
+
+    The service refused the change:
+      A proposal moves each standing record's edge to what it supersedes
+        edge_sections: 4, record: EX-3 §2: Renew a loan, rel: CITES, section: 2, sections: 5, status: Superseded, successor: ?lend: Lend a book, successors: EX-15: Renew a loan for a fixed period, to: EX-59: Lend a book, version: 2026-11-30T09:12:00.000000000Z
+          proposals/lend.org:5
+
+Example, where what Lean says runs over several lines:
+
+    The service refused the change:
+      A proposal's data descriptions compile, with those that rest on them
+        record: ?renewal: Renewal, says: 8:17: Type mismatch loan has type LoanId but is expected to have type Nat
+          proposals/renewal.org:5
+
+* ?points recs-db points the service's refusal at the named record's heading
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-217
+:CITES: BR-229; IO-158; ?answer; ?reply
+:USES: UL-73; UL-76; UL-126; UL-135; UL-141; UL-129 from 1; UL-136 from 1
+:IDENTIFIER: BR-278
+:END:
+Rule: Where the service refuses a [[UL-73][proposal]] with a finding that names a [[UL-76][handle]] of it, or the [[UL-126][identifier]] of a [[UL-141][record]] it [[UL-135][retires]], as [[?answer]] gives, recs-db points at the line of that record's heading in the proposal file, as [[IO-158]] gives the file and [[?reply]] the reply, the line given as [[BR-229]] gives it.
+
+1. The one where the refusal names a handle
+Given line 5 of Ola's proposal file proposals/renew.org heads the use case drafted as ?renew, whose step 3 [[UL-129][cites]] EX-3
+  And another change has since [[UL-136][superseded]] EX-3
+When Ola sends the proposal, and the service refuses it, naming ?renew
+Then recs-db points at proposals/renew.org:5
+
+2. The one where the refusal names a retired record
+Given line 7 of Ola's proposal file proposals/broker.org reads "* Retire EX-4 Use pub/sub for overdue notices"
+  And another change has since retired EX-4
+When Ola sends the proposal, and the service refuses it, naming EX-4
+Then recs-db points at proposals/broker.org:7
+
+* ?send Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-270
+:CITES: BR-201 from 1; BR-206 from 1; BR-259 from 1; BR-266 from 1; IO-158 from 1; IO-160 from 1; IO-167 from 1; IO-191 from 1; BR-221 from 2; BR-265 from 2; UI-92 from 2; UI-123 from 2; BR-204 from 1a1; BR-229 from 1a1; BR-230 from 1a1; UI-125 from 1a1; UI-126 from 1b1; UI-93 from 1c1; IO-183 from 1c1; BR-209 from 2a1; BR-210 from 2a1; ?points from 2a2; UI-97 from 2a2; BR-152 from 2b1; BR-196 from 2b1; BR-198 from 2b1; BR-203 from 2b1; BR-205 from 2b1; BR-211 from 2b1; BR-215 from 2b1; ?points from 2b1; BR-220 from 2b1; BR-223 from 2b1; BR-224 from 2b1; BR-226 from 2b1; BR-227 from 2b1; BR-244 from 2b1; BR-264 from 2b1; BR-274 from 2b1; BR-275 from 2b1; BR-277 from 2b1; ?refusal from 2b1; UI-151 from 2c1; BR-221 from var 2; UI-124 from var 2; ADR-169 §Consequences from var 2; ?reply from 2a1; ?reply from 2b
+:USES: UL-50; UL-73; UL-75; UL-133; UL-141; UL-142; UL-144; UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-110 from 1; UL-141 from 1; UL-142 from 1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-110 from 1a1; UL-144 from 1a1; UL-110 from 1b1; UL-144 from 1b1; UL-73 from 1c; UL-110 from 1c; UL-73 from 1c1; UL-79 from 1c1; UL-110 from 1c1; UL-138 from 1c1; UL-73 from 1c1a; UL-110 from 1c1a; UL-144 from 1c1a; UL-73 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-141 from 2a; UL-73 from 2a1; UL-110 from 2a2; UL-133 from 2a2; UL-141 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-144 from 2b1; UL-110 from 2c1; UL-144 from 2c1; UL-73 from var 2; UL-110 from var 2
+:IDENTIFIER: UC-275
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-158]] and [[IO-167]] give, or the revision of an open proposal, as [[IO-160]] and [[IO-191]] give: each [[UL-141][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-142][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file; recs-db answers as [[UI-123]] gives for a proposal, and as [[UI-92]] gives for a revision.
+
+** Extensions
+1a. recs-db refuses the file:
+    1a1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-125]] gives; the use case fails.
+1b. recs-db is called wrongly:
+    1b1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+1c. The [[UL-110][agent]] sent the [[UL-73][proposal]], or the revision, before, and the service failed:
+    1c1. The [[UL-110][agent]] validates that no open [[UL-73][proposal]] was made from the file, from the [[UL-138][title]] and the [[UL-79][source record]] of each, as [[UI-93]] gives them, or, for a revision, that the open proposal does not hold what the file changes, as [[IO-183]] gives it; back to 1.
+        1c1a. The [[UL-73][proposal]] was made, or revised, from the file: the [[UL-110][agent]] names it to the [[UL-144][record keeper]], and does not send the file again; the use case succeeds.
+2a. A [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]], as [[?reply]] gives.
+    2a2. The [[UL-110][agent]] names the [[UL-141][record]] and the change that took it out of [[UL-133][standing]], as [[UI-97]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]], as [[?reply]] gives:
+    2b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[?refusal]] gives; the use case fails.
+2c. The service cannot be reached, or fails:
+    2c1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+
+** Technology and data variations
+var 2. The [[UL-110][agent]] sends the [[UL-73][proposal]] as a dry run: the system answers as it would at 2, 2a and 2b, and makes, revises and writes nothing, as [[ADR-169 §Consequences]] gives; where nothing refuses it, recs-db answers as [[UI-124]] gives.
+
+** Business rules
+- 1: [[BR-201]]; [[BR-206]]; [[BR-259]]; [[BR-266]]
+- 1a1: [[BR-229]]; [[BR-204]]; [[BR-230]]
+- 2: [[BR-221]]; [[BR-265]]
+- 2a1: [[BR-209]]; [[BR-210]]
+- 2a2: [[?points]]
+- 2b1: [[BR-264]]; [[BR-223]]; [[BR-152]]; [[BR-196]]; [[BR-205]]; [[BR-220]]; [[BR-211]]; [[BR-227]]; [[BR-226]]; [[BR-274]]; [[BR-275]]; [[BR-224]]; [[BR-244]]; [[BR-198]]; [[BR-215]]; [[BR-203]]; [[?points]]; [[BR-277]]
+- var 2: [[BR-221]]
+
+* ?agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-271
+:CITES: BR-232 from 2; UI-99 from 2; IO-192 from 5; ADR-191 §Decision from 5; ADR-204 §Decision from 5; UI-150 from 8; ADR-203 §Decision from 9; BR-209 from 5a1; BR-210 from 5a1; BR-152 from 5b1; BR-196 from 5b1; BR-202 from 5b1; BR-215 from 5b1; BR-264 from 5b1; BR-274 from 5b1; BR-275 from 5b1; BR-277 from 5b1; ?refusal from 5b1; BR-220 from 5c1; UI-126 from 5d1; UI-151 from 5e1; UI-151 from 6b1; UI-149 from var 6; ?reply from 5a1; ?reply from 5b; ?reply from 5c1
+:USES: UL-73 from i1; UL-132 from i1; UL-133 from i2; UL-141 from i2; UL-141 from i3; UL-141 from i4; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-144 from 2; UL-144 from 3; UL-110 from 4; UL-133 from 4; UL-73 from 5; UL-132 from 5; UL-73 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-141 from 6; UL-142 from 6; UL-110 from 7; UL-144 from 7; UL-103 from 8; UL-110 from 8; UL-118 from 8; UL-121 from 8; UL-110 from 9; UL-118 from 9; UL-121 from 9; UL-144 from 9; UL-73 from 1a; UL-73 from 1b; UL-144 from 1b; UL-144 from 1b1; UL-73 from 3a; UL-144 from 3a; UL-73 from 3b; UL-144 from 3b; UL-73 from 3c; UL-144 from 3c; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-132 from 4a1; UL-144 from 4a1; UL-144 from 4a2; UL-73 from 4a2a; UL-132 from 4a2a; UL-144 from 4a2a; UL-73 from 5a; UL-133 from 5a; UL-135 from 5a; UL-141 from 5a; UL-110 from 5b1; UL-144 from 5b1; UL-144 from 5b2; UL-73 from 5c; UL-133 from 5c; UL-141 from 5c; UL-142 from 5c; UL-110 from 5c2; UL-141 from 5c2; UL-142 from 5c2; UL-144 from 5c2; UL-73 from 5c3; UL-144 from 5c3; UL-110 from 5d1; UL-144 from 5d1; UL-110 from 5e1; UL-144 from 5e1; UL-73 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-141 from 6a; UL-142 from 6a; UL-110 from 6b1; UL-144 from 6b1; UL-118 from 8a; UL-103 from 8b; UL-121 from 8b; UL-110 from 8b1; UL-144 from 8b1; UL-110 from 8c1; UL-144 from 8c1; UL-110 from 8d1; UL-144 from 8d1; UL-110 from 9a1; UL-144 from 9a1; UL-73 from var 6; UL-110 from var 6; UL-133 from var 6; UL-141 from var 6; UL-142 from var 6
+:CALLS: UC-187 from 4; UC-186 from 1b1; UC-199 from 3a; ?abandon from 3b; UC-189 from 4a1; UC-199 from 4a2; UC-199 from 5b2; UC-199 from 5c3
+:IDENTIFIER: UC-276
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to be [[UL-132][accepted]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-133][stand]] that was agreed against [[UL-141][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up as they were last agreed to, and not to have to remember a copy.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the [[UL-73][proposal]], as [[UI-99]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-144][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]].
+5. The system [[UL-132][accepts]] the [[UL-73][proposal]] whole, the agreement sent to it as [[IO-192]] gives, as [[ADR-204 §Decision]] and [[ADR-191 §Decision]] give.
+6. The system gives the [[UL-110][agent]] each [[UL-133][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]].
+7. The [[UL-110][agent]] shows the [[UL-144][record keeper]] what now needs attention.
+8. The system says to the [[UL-110][agent]] that the copy at =records/store= in the [[UL-118][system's]] repository holds no [[UL-103][record change]] the [[UL-121][records store]] lacks, as [[UI-150]] gives.
+9. The [[UL-110][agent]] copies the [[UL-121][records store]] to =records/store= in the [[UL-118][system's]] repository, in place of the copy there, as [[ADR-203 §Decision]] gives, commits the copy, and tells the [[UL-144][record keeper]].
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+3a. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+3b. The [[UL-144][record keeper]] [[?abandon][abandons the proposal]]; the use case fails.
+3c. The [[UL-144][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-132][accept]] it as it stands, with what it found.
+    4a2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+        4a2a. The [[UL-144][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-141][record]] the [[UL-73][proposal]] supersedes or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    5a1. The system refuses the acceptance, as [[?reply]] gives; back to 4.
+5b. A write rule refuses the acceptance, as [[?reply]] gives:
+    5b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[?refusal]] gives.
+    5b2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5c. A [[UL-141][record]] of the [[UL-73][proposal]] has an [[UL-142][edge]] to a record that no longer [[UL-133][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance, as [[?reply]] gives.
+    5c2. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each [[UL-142][edge]] that refused it and what the [[UL-141][records]] now say of the record it names.
+    5c3. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5d. recs-db is called wrongly:
+    5d1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+5e. The service cannot be reached, or fails:
+    5e1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+6a. No [[UL-133][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]]: continue at 8.
+6b. The service cannot be reached, or fails, here or at 8:
+    6b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case succeeds.
+8a. The [[UL-118][system's]] repository holds no copy: the use case succeeds.
+8b. The copy there holds a [[UL-103][record change]] the [[UL-121][records store]] lacks:
+    8b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] that the copy holds a record change their records store lacks; the use case succeeds.
+8c. The copy there cannot be read:
+    8c1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] why; the use case succeeds.
+8d. The service runs on another machine:
+    8d1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that no copy was made; the use case succeeds.
+9a. The copying or the commit fails:
+    9a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case succeeds.
+
+** Technology and data variations
+var 6. The [[UL-110][agent]] asks for each [[UL-142][edge]] of a [[UL-133][standing record]] to a [[UL-141][record]] that no longer [[UL-133][stands]], whatever [[UL-73][proposal]] took it out of standing: the system gives them, as [[UI-149]] gives.
+
+** Business rules
+- 2: [[BR-232]]
+- 5a1: [[BR-209]]; [[BR-210]]
+- 5b1: [[BR-264]]; [[BR-152]]; [[BR-196]]; [[BR-202]]; [[BR-277]]; [[BR-215]]; [[BR-274]]; [[BR-275]]
+- 5c1: [[BR-220]]
+
+* ?abandon Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-247
+:CITES: BR-213 from 2; IO-192 from 2; BR-152 from 2a; BR-196 from 2a; BR-202 from 2a; UI-91 from 2a; BR-264 from 2b; ?refusal from 2b; UI-126 from 2c1; UI-151 from 2d1; ?reply from 2a; ?reply from 2b
+:USES: UL-73; UL-130; UL-133; UL-135; UL-139; UL-140; UL-141; UL-144; UL-73 from i1; UL-132 from i1; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-73 from 2; UL-130 from 2; UL-139 from 2; UL-140 from 2; UL-141 from 2; UL-73 from 1a; UL-144 from 1a; UL-144 from 1a1; UL-110 from 2a; UL-144 from 2a; UL-73 from 2b; UL-110 from 2b; UL-121 from 2b; UL-144 from 2b; UL-110 from 2c1; UL-144 from 2c1; UL-110 from 2d1; UL-144 from 2d1
+:CALLS: UC-186 from 1a1
+:IDENTIFIER: UC-277
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-73][proposal]] they will not agree to closed, so that it is never [[UL-132][accepted]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] which [[UL-73][proposal]] to abandon.
+2. The system marks the [[UL-73][proposal]] [[UL-140][Abandoned]], and every [[UL-141][record]] it [[UL-130][proposes]] [[UL-139][Abandoned]], the abandonment sent to it as [[IO-192]] gives.
+
+** Extensions
+1a. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+2a. A write rule refuses it, as [[?reply]] gives: the [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-91]] gives; the use case fails.
+2b. The [[UL-121][records store]] does not hold the [[UL-73][proposal]], as [[?reply]] gives: the [[UL-110][agent]] tells the [[UL-144][record keeper]] so, as [[?refusal]] gives; the use case fails.
+2c. recs-db is called wrongly:
+    2c1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+2d. The service cannot be reached, or fails:
+    2d1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+
+** Business rules
+- 2: [[BR-213]]
+- 2a: [[BR-152]]; [[BR-196]]; [[BR-202]]
+- 2b: [[BR-264]]
+
+* Move BR-152 Only a proposed or an accepted record changes status
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-196 One status change per record per record change
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal
+:END:
+
+* Move BR-198 A proposed record's text cites each term used and use case called
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 4 to ?refusal; UI-106 from 5 to ?refusal; UI-106 from 6 to ?refusal
+:END:
+
+* Move BR-202 A proposal is accepted or abandoned once
+:PROPERTIES:
+:CITES: UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-203 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 5 to ?refusal
+:END:
+
+* Move BR-205 A proposed record belongs to one proposal
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal
+:END:
+
+* Move BR-209 A successor replaces only a standing record
+:PROPERTIES:
+:CITES: UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-210 A proposal retires only a standing record
+:PROPERTIES:
+:CITES: UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-211 A proposal has a title
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal
+:END:
+
+* Move BR-215 No two terms of one bounded context are spelled alike
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 4 to ?refusal; UI-106 from 6 to ?refusal; UI-106 from 7 to ?refusal
+:END:
+
+* Move BR-220 A proposal's records rest only on standing ones and one another
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 7 to ?refusal
+:END:
+
+* Move BR-221 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:CITES: IO-190 to ?answer
+:END:
+
+* Move BR-223 No citation joins a missing record or section
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-224 A proposed record's text cites only records it has an edge to
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-190 to ?answer
+:END:
+
+* Move BR-244 A proposed record's text cites a record with no words of its own
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal
+:END:
+
+* Move BR-264 A record change names only what the records store holds
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 4 to ?refusal
+:END:
+
+* Move BR-274 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 6 to ?refusal; UI-106 from 8 to ?refusal
+:END:
+
+* Move BR-275 A proposal's data descriptions compile, with those that rest on them
+:PROPERTIES:
+:CITES: UI-106 to ?refusal
+:END:
+
+* Move BR-277 A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:CITES: UI-106 from 2 to ?refusal; UI-106 from 3 to ?refusal; UI-106 from 5 to ?refusal; UI-106 from 9 to ?refusal; UI-106 from 10 to ?refusal
+:END:
+
+* Move IO-155 The text of a style guide record
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-156 The text of a UI record
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-161 The text of an architectural decision
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-162 The text of a use case
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-165 The text of a data description
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-166 The text of a ubiquitous language record
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-169 The text of a business rule
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move IO-181 The text of an I/O record
+:PROPERTIES:
+:CITES: ADR-200 to ?example
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-270 from 5 to ?send
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-270 from 5 to ?send
+:END:
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:CALLS: UC-271 from 2 to ?agree; UC-271 from 2b1 to ?agree
+:END:
+
+* Move UC-193 Create a proposal
+:PROPERTIES:
+:CALLS: UC-270 from 7 to ?send
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-270 from 4 to ?send
+:END:
