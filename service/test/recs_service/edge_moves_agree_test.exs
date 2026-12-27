@@ -46,7 +46,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     # UC-278 §2: Send a proposal
     assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
-    # UC-281 §5: Agree to a proposal
+    # UC-289 §5: Agree to a proposal
     assert {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
@@ -94,7 +94,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     # UC-278 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: [move.("CALLS", [], []), move.("CITES", ["4"], ["5"]), leading_move(use_case, lend_id, "?lend2")])
-    # UC-281 §5: Agree to a proposal
+    # UC-289 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
 
     # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
@@ -122,13 +122,36 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
       # UC-278 §2: Send a proposal
       {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: given ++ [leading_move(use_case, lend_id, "?lend2")])
-      # UC-281 §5: Agree to a proposal
+      # UC-289 §5: Agree to a proposal
       {:ok, _} = agree(w, p)
 
       # BR-279: A proposed record's text cites the sections its edges mean
       assert text_of(c, hold_id) == "Ola [[#{new}][lends]] books, as [[#{new}]] says.\n2. It is done, as [[#{new} §7]] says.\n",
              "the citation outside every section is of #{new} whole, and the step's is of its section 7"
     end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  test "agreeing moves an edge a record holds whose entry of two keys gives two sections with one text", %{writer: w, conn: c} do
+    seed_bounded_context(c)
+    loan = term("?loan", %{"title" => "Loan"})
+    entry = "The day the [[?loan][loan]] is due, as [[?loan]] says."
+    sections = for key <- ~w(first last), do: %{"kind" => "Section", "key" => key, "text" => entry}
+    holder = draft("IO", "?slip", %{"title" => "A loan slip", "text" => "Each member:\n- first, last: #{entry}\n", "sections" => sections, "cites" => [%{"to" => "?loan", "rel" => "USES"}]})
+    %{"?loan" => term_id, "?slip" => hold, "?use-case" => use_case} = standing!(w, [loan, holder] ++ use_case_leading_to([loan, holder]))
+
+    successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term_id]})
+    move = %{"record" => hold, "edge" => %{"to" => term_id, "rel" => "USES", "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
+
+    # UC-278 §2: Send a proposal
+    {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term_id, "?loan2")])
+    # UC-289 §5: Agree to a proposal
+    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    assert text_of(c, hold) == "Each member:\n- first, last: The day the [[#{new}][loan]] is due, as [[#{new}]] says.\n", "no citation of #{term_id} is left"
   end
 
   defp text_of(conn, id) do
@@ -150,7 +173,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     # UC-278 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term, "?loan2")])
-    # UC-281 §5: Agree to a proposal
+    # UC-289 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
     {hold, term, new}
   end
@@ -182,7 +205,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = Reads.check_citations(c)
   end
 
-  # UC-281 §6: Agree to a proposal
+  # UC-289 §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
@@ -289,7 +312,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-281 §i1, §5: Agree to a proposal
+  # UC-289 §i1, §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")

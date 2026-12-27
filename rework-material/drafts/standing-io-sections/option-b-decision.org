@@ -1,0 +1,71 @@
+#+TITLE: The I/O records accepted before recs-db sent their sections are given them once, in place, their text unchanged (candidate)
+#+SOURCE_RECORD: ?io-sections-in-place
+
+* ?io-sections-in-place Give the accepted I/O records their sections once, in place
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-180 §Decision; ADR-176 §Decision, §Consequences; ADR-193 §Consequences; ADR-197 §Decision; ADR-196 §Consequences
+:USES: UL-141; UL-143; UL-131; UL-133; UL-142; UL-71; UL-50; UL-136; UL-126; UL-103; UL-73; UL-144
+:END:
+** Context
+The form of an I/O [[UL-141][record's]] text makes each entry key of its lists a [[UL-143][section]], and [[ADR-180 §Decision]] holds each section as a node of its own, held by its record. recs-db has sent no section of an I/O record, so the records store holds none: measured on 2026-12-16, 22 I/O records [[UL-133][stand]], 18 of them with entries, 101 sections in all, and none of them held; each [[UL-142][edge]] an entry of theirs holds is held by the whole record. Every change to what an [[UL-131][accepted]] record says [[UL-136][supersedes]] it, as [[ADR-176 §Decision]] gives, and its status and where its edges point are the only things about it that change once it is written, as [[ADR-176 §Consequences]] gives; the migration departed from both once, and is no precedent, as [[ADR-193 §Consequences]] gives.
+
+The 18 records could each be superseded by a [[UL-50][successor]] whose text is the one accepted, which recs-db then sends with its sections: 18 new [[UL-126][identifiers]], 76 edges of 26 other standing records moved to the successors, and every place in the reification that cites the 18 brought up to them. Or the sections the accepted text already gives could be written onto each of the 18 where it stands, once, its text, title, identifier and status left as they are.
+** Decision
+We will write, once, a [[UL-143][section]] node for each entry key of each [[UL-133][standing]] I/O [[UL-141][record's]] lists, as the form of an I/O record's text gives, read from its text as it was [[UL-131][accepted]], held by that record, and have each [[UL-142][edge]] that one section's entry holds start from that section, under one [[UL-71][version]] of its own, as [[ADR-197 §Decision]] gives, with no [[UL-73][proposal]]; the records' text, [[UL-126][identifiers]], titles and statuses are left as they are.
+** Consequences
+This departs once from [[ADR-176 §Consequences]], as it changes accepted [[UL-141][records]] in more than their status and where their [[UL-142][edges]] point; after it, as before, every change to what an accepted record says [[UL-136][supersedes]] it, and this is no precedent. No word of any record changes, and no edge to an I/O record moves. Read as of a [[UL-71][version]] before this one, as [[ADR-196 §Consequences]] gives, an I/O record shows no sections, as it did then. The [[UL-103][record change]] carries no proposal, so no proposal names it; the [[UL-144][record keeper]] names it by its version. An I/O record proposed after it is given its sections as recs-db sends it.
+
+* ?send-a-proposal Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-200
+:CITES: BR-201 from 1; BR-206 from 1; IO-158 from 1; IO-160 from 1; IO-167 from 1; BR-204 from 1a1; BR-229 from 1a1; BR-230 from 1a1; UI-101 from 1a1; BR-221 from 2; BR-209 from 2a1; BR-210 from 2a1; BR-217 from 2a2; UI-97 from 2a2; BR-152 from 2b1; BR-196 from 2b1; BR-198 from 2b1; BR-203 from 2b1; BR-205 from 2b1; BR-211 from 2b1; BR-215 from 2b1; BR-217 from 2b1; BR-220 from 2b1; BR-222 from 2b1; BR-223 from 2b1; BR-224 from 2b1; BR-225 from 2b1; BR-226 from 2b1; BR-227 from 2b1; UI-106 from 2b1; ADR-180 §Decision from 2; ?io-sections-in-place §Decision from 2
+:USES: UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-110 from 1; UL-141 from 1; UL-142 from 1; UL-110 from 1a1; UL-144 from 1a1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-73 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-141 from 2a; UL-73 from 2a1; UL-110 from 2a2; UL-133 from 2a2; UL-141 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-144 from 2b1; UL-50; UL-73; UL-75; UL-133; UL-141; UL-142; UL-144; UL-143 from 2; UL-141 from 2; UL-131 from 2
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-158]] and [[IO-167]] give, or the revision of an open proposal, as [[IO-160]] gives: each [[UL-141][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-142][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it, storing each [[UL-143][section]] its [[UL-141][records']] text gives, as [[ADR-180 §Decision]] gives, and those of the I/O records [[UL-131][accepted]] before recs-db sent them, as [[?io-sections-in-place §Decision]] gives, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file.
+
+** Extensions
+1a. recs-db refuses the file:
+    1a1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-101]] gives; the use case fails.
+2a. A [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]].
+    2a2. The [[UL-110][agent]] names the [[UL-141][record]] and the change that took it out of [[UL-133][standing]], as [[UI-97]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]]:
+    2b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-106]] gives; the use case fails.
+
+** Business rules
+- 1: [[BR-201]]; [[BR-206]]
+- 1a1: [[BR-229]]; [[BR-204]]; [[BR-230]]
+- 2: [[BR-221]]
+- 2a1: [[BR-209]]; [[BR-210]]
+- 2a2: [[BR-217]]
+- 2b1: [[BR-223]]; [[BR-152]]; [[BR-196]]; [[BR-205]]; [[BR-220]]; [[BR-211]]; [[BR-227]]; [[BR-226]]; [[BR-222]]; [[BR-224]]; [[BR-198]]; [[BR-215]]; [[BR-203]]; [[BR-217]]; [[BR-225]]
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-200 from 5 to ?send-a-proposal
+:END:
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-200 from 5 to ?send-a-proposal
+:END:
+* Move UC-193 Create a proposal
+:PROPERTIES:
+:CALLS: UC-200 from 7 to ?send-a-proposal
+:END:
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-200 from 4 to ?send-a-proposal
+:END:

@@ -1,0 +1,109 @@
+#+TITLE: A read with Cypher finds the records that stand, or that stood at a version
+#+SOURCE_RECORD: ?read
+#+PROPOSAL: TRF-275
+
+* ?read A read with Cypher finds only records that stand, unless asked for all
+:PROPERTIES:
+:KIND: BR
+:USES: UL-121; UL-141; UL-133; UL-71; UL-143; UL-142; UL-136 from 1; UL-110 from 1
+:IDENTIFIER: BR-290
+:END:
+Rule: A read of the [[UL-121][records store]] with Cypher, asked through recs-db, finds the [[UL-141][records]] that [[UL-133][stand]], or that stood at the [[UL-71][version]] asked for, with their text, their [[UL-143][sections]] and their [[UL-142][edges]] as they were then, and no other record, whatever the query says; asked for all, it finds every record, each with its status. It writes nothing, whatever the query says.
+
+1. The one where the query names no status
+Given `EX-3: Renew a loan` is [[UL-136][superseded]] by `EX-13: Renew a loan`
+When Ola's [[UL-110][agent]] reads each use case titled Renew a loan, with Cypher that says nothing of status
+Then it finds `EX-13: Renew a loan` alone
+
+2. The one where the records are asked for as of an earlier version
+Given `EX-3: Renew a loan` stood until `EX-13: Renew a loan` superseded it on 11 December 2026
+When the agent reads them so as of 10 December 2026
+Then it finds `EX-3: Renew a loan` alone, with the edges to it that were moved since
+
+3. The one where all are asked for
+Given `EX-3: Renew a loan` is superseded by `EX-13: Renew a loan`
+When the agent reads them so, asking for all
+Then it finds both, each with its status
+
+4. The one where the query would write
+Given `EX-36: Loan` stands
+When the agent sends a query that sets its title
+Then the [[UL-121][records store]] is as it was
+
+* ?rows The reply recs-db gives to a read with Cypher
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-182
+:USES: UL-121
+:IDENTIFIER: UI-165
+:END:
+The reply recs-db gives to a read of the [[UL-121][records store]] with Cypher is what the query found, as JSON on one line: an array of its rows, each an object of the names the query returns. Say '[the rows]'.
+
+1. Where the query finds nothing, say '[]'.
+2. Where Relate refuses the query, say '[why, as Relate says it, on as many lines]'.
+
+The reply's exit status and stream are as [[IO-182]] gives: the answer to a query Relate refuses is no.
+
+Under --json, the reply is the same.
+
+Example:
+
+    [{"id":"EX-13","title":"Renew a loan"}]
+
+Example, where the query finds nothing:
+
+    []
+
+Example, where Relate refuses the query:
+
+    syntax error: parse error: unexpected token "RETRUN"
+      MATCH (n:Record) RETRUN n
+                       ^
+
+* ?learn Learn what the system does in a situation
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-175
+:CITES: UI-105 from 3; UI-105 from 2c1; ?rows from 2; ?read from 2
+:USES: UL-103; UL-118; UL-129; UL-133; UL-144; UL-110 from i1; UL-133 from i1; UL-129 from i2; UL-141 from i2; UL-143 from i2; UL-141 from i3; UL-110 from 1; UL-118 from 1; UL-144 from 1; UL-110 from 2; UL-133 from 2; UL-143 from 2; UL-110 from 3; UL-118 from 3; UL-129 from 3; UL-133 from 3; UL-133 from 2a; UL-110 from 2a1; UL-118 from 2a1; UL-144 from 2a1; UL-133 from 2b; UL-110 from 2b1; UL-144 from 2b1; UL-118 from 2c; UL-110 from 2c1; UL-142 from 2
+:CALLS: UC-189 from 2a1; UC-189 from 2b1
+:IDENTIFIER: UC-291
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to learn what the system does in a situation.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it.
+
+** Success guarantee
+The record keeper knows what the system does in the situation, from the standing records that settle it, each cited, or from their own ruling where none does.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to learn what the system does from the [[UL-133][standing records]], not from what the [[UL-110][agent]] assumes.
+- i2. Record keeper – wants each [[UL-141][record]] the answer rests on [[UL-129][cited]], with the [[UL-143][sections]] that settle it, to check the answer against them.
+- i3. Record keeper – wants each question the situation raises brought to them answerable from their own [[UL-141][records]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] what the [[UL-118][system]] does in a situation.
+2. The [[UL-110][agent]] finds the [[UL-133][standing records]] that bear on the situation, and the [[UL-143][sections]] of each that do, by their words, their meaning, their [[UL-142][edges]] or, where none of those asks what it needs, a read with Cypher, which recs-db answers as [[?rows]] gives.
+3. The [[UL-110][agent]] answers what the [[UL-118][system]] does in the situation, [[UL-129][citing]] each [[UL-133][standing record]] that settles it, as [[UI-105]] gives.
+
+** Extensions
+2a. No [[UL-133][standing record]] settles the situation:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] what the [[UL-118][system]] does in it, and the [[UL-144][record keeper]] rules; the use case succeeds.
+2b. The [[UL-133][standing records]] that bear on the situation contradict one another:
+    2b1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which of them holds in the situation, and the [[UL-144][record keeper]] rules; the use case succeeds.
+2c. The situation is outside the [[UL-118][system]]:
+    2c1. The [[UL-110][agent]] says so, as [[UI-105]] gives; the use case succeeds.
+
+** Business rules
+- 2: [[?read]]

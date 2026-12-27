@@ -1,0 +1,65 @@
+#+TITLE: Relate gives every standing record of 279, with the records its edges name, in 18 ms, and asked backwards from one record takes from 3 to 170
+
+*What it establishes.* Which use cases lead to a record is found on this
+system's own records store either by one query that gives each standing record
+and the records its edges name, walked outside Relate, or by asking Relate for
+the records with an edge to one, then for those with an edge to these, until
+there are no more. The first takes the same for every record. The second takes
+as long as many records lead there: less than the first for most, and ten
+times as long for a term that nearly every record uses.
+
+*On the sources.* A run on 2026-12-27 on Linux, of Boltx 0.0.6 against
+=relate serve= 1.2.0, on a clone of =records/store= as of TRF-269, with 1,464
+records, 279 of them standing; the machine was in other use, its load near 25 on 16
+threads. Each time is the middle one of seven, after a first run. =R= names
+=.relate/bin/relate=, =store= the clone, and the script, =edges.exs=, was run from
+=service/=.
+
+#+begin_src sh
+$R serve --database store --bolt 18377 --auth none &
+mix run --no-start edges.exs 18377
+#+end_src
+
+#+begin_src elixir
+Logger.configure(level: :none)
+{:ok, _} = Application.ensure_all_started(:boltx)
+[port] = System.argv()
+{:ok, c} = Boltx.start_link(uri: "bolt://127.0.0.1:#{port}", auth: [username: "neo4j", password: "none"], pool_size: 1)
+ask = fn cypher, params -> Boltx.query!(c, cypher, params).results end
+edges = "[:CITES|USES|CALLS|IMPORTS|BELONGS_TO]"
+
+time = fn name, f ->
+  f.()
+  [_, _, _, middle | _] = Enum.sort(for _ <- 1..7, do: elem(:timer.tc(f), 0))
+  IO.puts("#{name}: #{Float.round(middle / 1000, 1)} ms, #{f.()} records")
+end
+
+whole = """
+MATCH (r:Record)-[:STATUS_CHANGE]->(s:StatusChange) WITH r, s ORDER BY s.at DESC
+WITH r, head(collect(s.status)) AS status WHERE status = 'Accepted'
+OPTIONAL MATCH (r)-[:HAS_SECTION*0..1]->()-#{edges}->(t:Record)
+RETURN r.id AS id, collect(DISTINCT t.id) AS to
+"""
+
+back = """
+UNWIND $from AS id MATCH (:Record {id: id})<-#{edges}-()<-[:HAS_SECTION*0..1]-(r:Record)
+CALL (r) { MATCH (r)-[:STATUS_CHANGE]->(s:StatusChange) RETURN s.status AS status ORDER BY s.at DESC LIMIT 1 }
+WITH r, status WHERE status = 'Accepted' RETURN DISTINCT r.id AS id
+"""
+
+walk = fn walk, from, seen ->
+  next = for(%{"id" => id} <- ask.(back, %{from: from}), id not in seen, do: id)
+  if next == [], do: length(seen), else: walk.(walk, next, seen ++ next)
+end
+
+time.("every standing record and the records its edges name", fn -> length(ask.(whole, %{})) end)
+for id <- ~w(BR-274 IO-206 ADR-176 UL-141), do: time.("the standing records that lead to #{id}, asked one edge further at a time", fn -> walk.(walk, [id], [id]) end)
+#+end_src
+
+#+begin_example
+every standing record and the records its edges name: 18.2 ms, 279 records
+the standing records that lead to BR-274, asked one edge further at a time: 2.6 ms, 12 records
+the standing records that lead to IO-206, asked one edge further at a time: 6.5 ms, 55 records
+the standing records that lead to ADR-176, asked one edge further at a time: 16.2 ms, 123 records
+the standing records that lead to UL-141, asked one edge further at a time: 171.2 ms, 267 records
+#+end_example

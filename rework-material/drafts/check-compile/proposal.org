@@ -1,0 +1,204 @@
+#+TITLE: A newer Lean never stops the service, and recs-db names each standing data description it does not compile
+#+SOURCE_RECORD: ?rule
+#+PROPOSAL: TRF-270
+
+* ?rule A newer Lean never stops the service from starting
+:PROPERTIES:
+:KIND: BR
+:CITES: ADR-213 §Decision; IO-207; ?reply; BR-275
+:USES: UL-133; UL-73; UL-130 from 2; UL-50 from 2; UL-129 from 2
+:IDENTIFIER: BR-286
+:END:
+Rule: The service starts whether or not the Lean its release pins, as [[ADR-213 §Decision]] gives, compiles the Lean file of each [[UL-133][standing]] data description, as [[IO-207]] gives it. One that no longer compiles stands as it did: the service names it to whoever asks which do not compile, as [[?reply]] gives, and refuses for it only a [[UL-73][proposal]], as [[BR-275]] gives.
+
+1. The one where a newer release's Lean compiles one no more
+Given the data description `EX-57: Loan id` compiled with the Lean of the release Ola's service was of
+  And the Lean of a newer release does not compile it
+When Ola starts the service of the newer release
+Then the service starts, and `EX-57: Loan id` stands
+
+2. The one where a proposal does not touch it
+Given Ola's service runs with a Lean that does not compile the standing data description `EX-57: Loan id`
+When Ola [[UL-130][proposes]] the business rule `EX-12: A loan renews twice` and a [[UL-50][successor]] of `EX-3: Renew a loan` that [[UL-129][cites]] it
+Then the system proposes them, and says nothing of `EX-57: Loan id`
+
+3. The one where a proposed data description rests on it
+Given Ola's service runs with a Lean that does not compile the standing data description `EX-57: Loan id`
+When Ola proposes the data description drafted as ?renewal, which imports `EX-57: Loan id`
+Then the system refuses the proposal, as ?renewal does not compile either
+
+* ?reply The reply that says which data descriptions Lean does not compile
+:PROPERTIES:
+:KIND: UI
+:CITES: DD-63; IO-182; IO-179; SG-31
+:USES: UL-133; UL-128
+:IDENTIFIER: UI-162
+:END:
+The reply recs-db gives when asked, with check compile, whether the [[UL-133][standing]] data descriptions compile with the Lean the service runs lists each that does not, one that another imports before the one that imports it, and otherwise in the order of their identifiers, as [[DD-63]] gives it: its [[UL-128][record name]], then what Lean says of it, each thing on a line of its own. Say 'Lean [version] does not compile [record name]:' and, for each thing Lean says, '  [line]:[column]: [what Lean says]'.
+
+1. Where Lean compiles every standing data description, say 'Lean [version] compiles every standing data description.'
+2. Where no data description stands, say 'No data description stands.'
+3. What Lean says is given on one line: each line end in it, with the spaces and line ends around it, is written as one space.
+
+The reply's exit status and stream are as [[IO-182]] gives: a data description that does not compile is something the check finds.
+
+Under --json, the reply is as [[IO-179]] gives.
+
+Each record name in it is written as [[SG-31]] gives.
+
+Example:
+
+    Lean 4.37.1 does not compile EX-57: Loan id:
+      4:12: Unknown identifier `Natural`
+
+Example, where Lean compiles every standing data description:
+
+    Lean 4.37.1 compiles every standing data description.
+
+Example, where no data description stands:
+
+    No data description stands.
+
+* ?newer Take the recs-db and the service of a newer release
+:PROPERTIES:
+:KIND: UC
+:CITES: ?reply from 5; UI-126 from 4a1; UI-151 from 4b1; ?reply from 5a1; ?rule from 3
+:USES: UL-110 from i1; UL-133 from i2; UL-141 from i3; UL-73 from i3; UL-144 from 1; UL-110 from 1; UL-110 from 2; UL-144 from 3; UL-110 from 4; UL-133 from 4; UL-110 from 4a1; UL-144 from 4a1; UL-110 from 4b1; UL-144 from 4b1; UL-133 from 5a; UL-110 from 5a2; UL-136 from 5a2; UL-144 from 5a3; UL-144 from 5a3a
+:CALLS: UC-252 from 2; ?start from 3; UC-189 from 5a2; UC-176 from 5a3
+:IDENTIFIER: UC-284
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants the recs-db and the service of the newer release their agent's skills are of.
+
+** Minimal guarantee
+Each standing record stands as it did, but for a record change the record keeper agrees to.
+
+** Success guarantee
+recs-db and the service are of the release the agent's skills are of, and the record keeper knows each standing data description its Lean does not compile.
+
+** Stakeholders and interests
+- i1. Record keeper – wants recs-db and the service to do what their [[UL-110][agent's]] skills say.
+- i2. Record keeper – wants no [[UL-133][standing record]] changed by a newer release.
+- i3. Record keeper – wants to know which of their [[UL-141][records]] the newer release's Lean does not compile before a [[UL-73][proposal]] is refused for one.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for the recs-db and the service of the release the agent's skills are of.
+2. The [[UL-110][agent]] [[UC-252][downloads both]].
+3. The [[UL-144][record keeper]] stops the service that runs, and [[?start][starts the one downloaded]].
+4. The [[UL-110][agent]] asks the system whether the [[UL-133][standing]] data descriptions compile.
+5. The system says that each does, as [[?reply]] gives.
+
+** Extensions
+4a. recs-db is called wrongly:
+    4a1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+4b. The service cannot be reached, or fails:
+    4b1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+5a. A [[UL-133][standing]] data description does not compile:
+    5a1. The system names each that does not, with what Lean says of it, as [[?reply]] gives.
+    5a2. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether to [[UL-136][supersede]] each with one that compiles.
+    5a3. The [[UL-144][record keeper]] [[UC-176][supersedes them]]; the use case succeeds.
+        5a3a. The [[UL-144][record keeper]] leaves one as it is: the use case succeeds.
+
+** Technology and data variations
+var 3. Where the service runs on another machine, the service is downloaded, stopped and started there.
+
+** Business rules
+- 3: [[?rule]]
+
+* ?start Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-282
+:CITES: BR-269 from 1; BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-259 from 2; BR-261 from 2; ADR-216 §Decision from 2; BR-270 from 3; BR-256 from 4; BR-263 from 4; BR-267 from 4; BR-284 from 4; BR-256 from 1a1; UI-158 from 1a1; BR-254 from 2a; BR-252 from 2a1; UI-135 from 2a1; UI-158 from 2b1; BR-254 from 2c1; UI-158 from 2c1; UI-158 from 2d1; BR-261 from 2e1; UI-158 from 2e1; UI-158 from 2f1; UI-153 from 2g1; ADR-213 §Decision from 2g1; UI-158 from 2g1a; BR-283 from 2h1; UI-158 from 2h1; BR-270 from 3a1; BR-273 from 3a1; BR-272 from 3b1; UI-158 from 3c1; BR-273 from 3d1; UI-158 from 3d1; UI-158 from 4a1; ?rule from 4
+:USES: UL-118 from i1; UL-141 from i1; UL-103 from i2; UL-121 from i3; UL-141 from i3; UL-118 from 1; UL-144 from 1; UL-121 from 2; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-144 from 1b; UL-144 from 1b1; UL-121 from 3a; UL-121 from 3a1; UL-121 from 3b; UL-121 from 3b1; UL-121 from 3c; UL-121 from 3d; UL-121 from 4a
+:CALLS: UC-252 from 1b1
+:IDENTIFIER: UC-285
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change the records store it writes held, or, where that was missing, every one the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants the [[UL-141][records]] back from the copy where the [[UL-121][records store]] is missing.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, the place it answers at, the Lean its release pins, and the model its release pins, as [[ADR-216 §Decision]] gives.
+3. The system finds the [[UL-121][records store]] it writes in that folder.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[UI-158]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[UI-158]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[UI-158]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[UI-158]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[UI-158]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[UI-158]] gives; the use case fails.
+2g. The Lean its release pins, or the model, is not on the machine:
+    2g1. The system says of each that is not there that it fetches it, as [[UI-153]] gives, fetches it and checks it, as [[ADR-213 §Decision]] gives; continue at 3.
+        2g1a. One of them cannot be fetched, or fails its check: the system refuses to start, as [[UI-158]] gives; the use case fails.
+2h. Less memory is free than the service takes at most with the model:
+    2h1. The system refuses to start, as [[UI-158]] gives, and fetches nothing; the use case fails.
+3a. That folder holds no [[UL-121][records store]] and no other file, and a copy is at =records/store= in the worktree:
+    3a1. The system makes the copy the [[UL-121][records store]] it writes; continue at 4.
+3b. That folder holds no [[UL-121][records store]] and no other file, and the worktree holds no copy:
+    3b1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3c. That folder holds no [[UL-121][records store]], and the copy cannot be read:
+    3c1. The system refuses to start, as [[UI-158]] gives, and leaves the copy as it was; the use case fails.
+3d. That folder holds no [[UL-121][records store]] but other files:
+    3d1. The system refuses to start, as [[UI-158]] gives, and leaves the folder as it was; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[UI-158]] gives; the use case fails.
+
+** Business rules
+- 1: [[BR-269]]
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 2h1: [[BR-283]]
+- 3, 3a1: [[BR-270]]
+- 3a1, 3d1: [[BR-273]]
+- 3b1: [[BR-272]]
+- 1a1, 4: [[BR-256]]
+- 4: [[?rule]]; [[BR-263]]; [[BR-267]]; [[BR-284]]
+
+* Move UC-269 Start a system's records from its reification
+:PROPERTIES:
+:CALLS: UC-282 from 4a3 to ?start
+:END:

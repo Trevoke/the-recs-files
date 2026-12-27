@@ -1,0 +1,215 @@
+#+TITLE: Each interest of a use case serves the vision
+#+SOURCE_RECORD: ?vision
+#+PROPOSAL: TRF-279
+
+* ?vision Each interest of a use case serves the vision
+:PROPERTIES:
+:KIND: BR
+:CITES: ?use-case-text; BR-274
+:USES: UL-133; UL-141; UL-110 from 1
+:IDENTIFIER: BR-292
+:END:
+Rule: Each interest in a [[UL-133][standing]] use case serves the vision: what the stakeholder wants is part of what the vision's one sentence promises, or of a need the vision says it meets. A use case of level Subfunction holds no interest, as [[?use-case-text]] gives, and serves those of the use cases that call it. As a use case leads to each other [[UL-141][record]], as [[BR-274]] gives, each record is then there for the vision.
+
+1. The one where an interest serves the vision's sentence
+Given the lending library's vision says "Every library knows which books it can lend today."
+  And Ola asks the [[UL-110][agent]] for `EX-59: Lend a book`, with the interest "Librarian: wants the book out on loan from the moment it is lent."
+When the agent weighs the interest against the vision
+Then it serves the vision, as a library that has not put a book out on loan takes it for one it can lend
+
+2. The one where an interest serves a need
+Given the vision says it meets the need of "Finding a book, where the shelf and the list disagree"
+  And Ola asks the agent for `EX-5: Return a book`, with the interest "Librarian: wants to know which shelf the book went back to."
+When the agent weighs the interest against the vision
+Then it serves the vision, as it is part of that need
+
+3. The one where an interest serves nothing in the vision
+Given the vision's sentence and its needs say nothing of what borrowers read next
+  And Ola asks the agent for `EX-5: Return a book`, with the interest "Borrower: wants to hear of new books like the one they return."
+When the agent weighs the interest against the vision
+Then it serves nothing in the vision, and the agent asks Ola whether the interest goes or the vision changes
+
+4. The one where a subfunction serves its callers' interests
+Given `EX-52: Find a loan` is a use case of level Subfunction, which `EX-3: Renew a loan` calls
+When the agent weighs `EX-52: Find a loan` against the vision
+Then it looks to the interests of `EX-3: Renew a loan`, as `EX-52: Find a loan` holds none
+
+* ?use-case-text The text of a use case
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-205
+:CITES: IO-107; IO-206; ADR-215
+:USES: UL-129; UL-141; UL-142; UL-143
+:IDENTIFIER: IO-216
+:END:
+A use case's text gives its fields and [[UL-143][sections]] by its section headings and the keys of its lines.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-141][record]] whose KIND is UC. h2 is "** ". A block is as [[IO-107]] gives it, and no line inside one is read by this grammar. A [[UL-129][citation]] in the text is one of the record's [[UL-142][edges]], written as [[IO-206]] gives it.
+
+    uc-text       = 1*section
+    section       = h2 section-name LF body
+    section-name  = "Primary actor" / "Scope" / "Level" / "Precondition"
+                    / "Trigger" / "Minimal guarantee" / "Success guarantee"
+                    / "Stakeholders and interests" / "Main success scenario"
+                    / "Extensions" / "Technology and data variations" / "Business rules"
+    body          = *line           ; every line up to the next h2 line or the end of the text
+    interest      = "- " interest-key ". " stakeholder " – " text LF
+    interest-key  = "i" 1*DIGIT
+    step          = *SP step-key ". " text LF
+    step-key      = 1*DIGIT *(1*%x61-7A 1*DIGIT)
+    extension     = *SP extension-key ". " text LF
+    extension-key = step-key 1*%x61-7A
+    variation     = "var " variation-key ". " text LF
+    variation-key = 1*DIGIT *%x61-7A *"'"
+
+Each field:
+- actor: "Primary actor". It has no default.
+- scope: "Scope". It has no default.
+- level: "Level". It has no default.
+- precondition: "Precondition". Absent, the use case has none.
+- trigger: "Trigger", the event that starts the use case. Absent, the use case has none.
+- minimal_guarantee: "Minimal guarantee". Absent, none.
+- success_guarantee: "Success guarantee". Absent, none.
+Each field is the body of its [[UL-143][section]], its lines joined by a space and its backquotes taken out.
+
+A use case whose level is "Subfunction" holds no "Stakeholders and interests", "Trigger", "Minimal guarantee" or "Success guarantee" section. One whose level is "Summary" or "User goal" holds at least one interest.
+
+Each section:
+- Interest: each interest line of "Stakeholders and interests"; its key, its stakeholder and its text.
+- Step: each step line of "Main success scenario", and each step line of "Extensions" whose key ends in a digit.
+- Extension: each extension line of "Extensions", whose key ends in a letter; its text without a final colon.
+- Variation: each variation line of "Technology and data variations", its key "var" and the key written after it.
+"Business rules" is text only: each citation it shows is a CITES edge, written as [[IO-206]] gives it and in the record's edges.
+
+The writer:
+- titles the record with the goal of its primary actor, as "Renew a loan";
+- writes the sections in the order of section-name, and a step or extension under the one it belongs to, indented four spaces to each level;
+- names only made-up records in an example or a sample, as [[ADR-215]] gives.
+
+Example, org:
+
+    ** Primary actor
+    Record keeper
+
+    ** Scope
+    The recs files
+
+    ** Level
+    User goal
+
+    ** Trigger
+    A record keeper sends a proposal for review.
+
+    ** Stakeholders and interests
+    - i1. Record keeper – wants to read the proposal before it is agreed to.
+
+    ** Main success scenario
+    1. The record keeper asks the agent for a proposal.
+    2. The agent shows the record keeper the proposal.
+
+    ** Extensions
+    2a. The proposal does not stand:
+        2a1. The agent says so; the use case fails.
+
+The fields actor, scope, level and trigger, "A record keeper sends a proposal for review."; the Interest i1 of the stakeholder Record keeper; Step 1, Step 2, the Extension 2a, "The proposal does not stand", and Step 2a1.
+
+Example, refused:
+
+    ** Actor
+    Record keeper
+
+    ** Scope
+    The recs files
+
+"Actor" is no section-name, so the text is out of the form at its first line, where "** Primary actor" would open.
+
+* ?draft Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-287
+:CITES: IO-102 from 1; IO-155 from 1; IO-166 from 1; IO-181 from 1; IO-200 from 1; IO-204 from 1; ?use-case-text from 1; IO-207 from 1; IO-209 from 1; BR-181 from 2; BR-199 from 2; BR-216 from 2; BR-228 from 2; BR-231 from 2; BR-233 from 2; BR-275 from 2b; IO-207 from 2b; BR-215 from 2c; BR-288 from 2e; BR-288 from 2e1; ?vision from 2f
+:USES: UL-144; UL-107 from 1; UL-110 from 1; UL-141 from 1; UL-107 from 2; UL-110 from 2; UL-141 from 2; UL-15 from 2a; UL-141 from 2a; UL-15 from 2a1; UL-110 from 2a1; UL-144 from 2a1; UL-73 from 2a2; UL-110 from 2a2; UL-141 from 2a2; UL-141 from 2b; UL-110 from 2b1; UL-141 from 2b1; UL-144 from 2b1; UL-15 from 2c; UL-141 from 2c; UL-15 from 2c1; UL-110 from 2c1; UL-141 from 2c1; UL-144 from 2c1; UL-118 from 2d; UL-122 from 2d; UL-141 from 2d; UL-110 from 2d1; UL-110 from 2e1; UL-144 from 2e2; UL-50 from 2e2a; UL-133 from 2e2a; UL-144 from 2e2a; UL-141 from var 2; UL-144 from var 2; UL-141 from var 2'; UL-110 from var 2b; UL-144 from var 2b; UL-141 from 2f; UL-110 from 2f1
+:CALLS: UC-296 from 2a1; UC-296 from 2c1; UC-151 from 2d1; UC-296 from 2e1; UC-296 from 2f1
+:IDENTIFIER: UC-303
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-110][agent]] the template and the examples for the [[UL-141][record's]] [[UL-107][category]], whose form [[?use-case-text]], [[IO-209]], [[IO-204]], [[IO-207]], [[IO-181]], [[IO-102]], [[IO-166]], [[IO-155]] or [[IO-200]] gives.
+2. The [[UL-110][agent]] drafts the [[UL-141][record]] in its [[UL-107][category's]] form from them.
+
+** Extensions
+2a. The [[UL-141][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-110][agent]] [[UC-296][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-110][agent]] drafts its ubiquitous language [[UL-141][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-141][record]] is a data description whose Lean, as [[IO-207]] gives it, does not compile:
+    2b1. The [[UL-110][agent]] shows the [[UL-144][record keeper]] each [[UL-141][record]] that does not compile; back to 2.
+2c. The [[UL-141][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-110][agent]] [[UC-296][asks the record keeper]] which word names the [[UL-141][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+2d. The [[UL-141][record]] rests on a fact about the [[UL-118][system's]] subject or its tools that no heading of the [[UL-122][knowledge base]] establishes:
+    2d1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 2.
+2e. The draft uses a word in a second meaning within one bounded context:
+    2e1. The [[UL-110][agent]] [[UC-296][asks the record keeper]] whether the word may keep each meaning it has there.
+    2e2. The [[UL-144][record keeper]] lets it keep them; back to 2.
+        2e2a. The [[UL-144][record keeper]] gives one meaning another word: back to 2, the draft saying that word, with a [[UL-50][successor]] for each [[UL-133][standing record]] that uses the first word in that meaning.
+2f. The [[UL-141][record]] is a use case with an interest that serves nothing in the vision:
+    2f1. The [[UL-110][agent]] [[UC-296][asks the record keeper]] whether the interest goes or the vision changes; back to 2.
+
+** Technology and data variations
+var 2. The [[UL-144][record keeper]] drafts the [[UL-141][record]] by hand, from the same template and examples.
+var 2'. The [[UL-141][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-144][record keeper]] compiles it on their side, the [[UL-110][agent]] helping.
+
+** Business rules
+- 2: [[BR-216]]; [[BR-181]]; [[BR-231]]; [[BR-199]]; [[BR-228]]; [[BR-233]]
+- 2b: [[BR-275]]
+- 2c: [[BR-215]]
+- 2f: [[?vision]]
+- 2e, 2e1: [[BR-288]]
+
+* Move BR-201 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:CITES: IO-205 to ?use-case-text
+:END:
+
+* Move BR-216 Behaviour two or more use cases share is a subfunction each calls
+:PROPERTIES:
+:CITES: IO-205 from 1 to ?use-case-text
+:END:
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-205 to ?use-case-text
+:END:
+
+* Move BR-262 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-205 to ?use-case-text
+:END:
+
+* Move IO-199 A record in a file
+:PROPERTIES:
+:CITES: IO-205 to ?use-case-text
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-287 from 3 to ?draft; UC-287 from 3a1 to ?draft
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-287 from 2 to ?draft
+:END:
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CALLS: UC-287 from 4 to ?draft
+:END:

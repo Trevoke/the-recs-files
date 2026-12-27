@@ -15,7 +15,7 @@ Until the system's AGENTS.md says how to talk to the record keeper, do it as `ag
 
 ## The Flow
 
-Before anything else, see that `command -v recs-db` names it: the records are read and changed with it. Where it is missing, offer the record keeper the download of it and the service, as `references/the-binaries.md` says; where they are not put in place, stop. Make each commit below on the branch that a rule for merging in the system's AGENTS.md asks for.
+Before anything else, see that `command -v recs-db` names it: the records are read and changed with it. Where it is missing, offer the record keeper the download of it and the service, as `references/the-binaries.md` says; where they are not put in place, stop. Make each commit below on the branch that a rule for merging in the system's AGENTS.md asks for. Push none of them unless that AGENTS.md or the record keeper says to, and say at the end that they are not pushed.
 
 1. **Read what the system holds,** before you ask anything of it: its AGENTS.md, README and docs, any record of a decision among them, its history, the bodies of the commits included, and its reification. Where the repository holds more than one system, ask the record keeper which one's records to start. Then dispatch two subagents in parallel, with the texts of `entry-point-analyzer-prompt.md` and `history-analyzer-prompt.md`. Open each file and line, and each commit, that a claim of theirs cites before the claim reaches the record keeper: a subagent's report is not evidence.
 2. **The reification modalities.** Before any other question about the system, ask the record keeper to choose its reification modalities, one or several: the forms its reification takes, such as code or skills. Where its AGENTS.md already names them, ask the record keeper to confirm them instead, and to choose where they do not. Files already in the system are not a choice.
@@ -30,7 +30,7 @@ Before anything else, see that `command -v recs-db` names it: the records are re
    - Draw it from what the system holds, as the table below says, and ask the record keeper for the rest.
    - Show them the use case's steps and extensions, and beside each step the titles of the records it names, before you write those records out.
    - The record keeper changes the standing records with it: the use case and the records its steps name, the terms and bounded contexts they need among them, go in one proposal, as a use case has to lead to each record a proposal adds. Begin the next once they have agreed to this one.
-   - An architectural decision goes in one proposal with the successor of the use case whose step cites it; one proposal may hold several.
+   - An architectural decision goes in one proposal with the successor of the use case whose step cites it, or of the record that says what holds, where it says why; one proposal may hold several.
 9. **Hand over the follow-ups.** Kickstart writes records, their copy in the repository, AGENTS.md, the version files, `.gitignore` and the knowledge base, and no code, test or comment, even where the record keeper agrees to the change. List every change the records now call for (renames, reworded messages, comments that contradict a record or point at none, missing tests) for the record keeper to direct through recs-writing-records and the development flow.
 
 ## What Comes From Where
@@ -55,5 +55,5 @@ Before anything else, see that `command -v recs-db` names it: the records are re
 | "The comment explains it" | A comment is a claim to check. It may be out of date. |
 | "While I'm here, let me record the rest of the system" | The rest of the records come later, each with the change that needs it. |
 | "The record keeper agreed, so I'll fix the code now" | Nothing in the reification changes here. List the change for the record keeper to direct. |
-| "It happens at night, so that is an architectural decision" | When something happens is a step or a trigger of a use case, and what bounds it is a business rule. Only a pattern the reification follows, and why, is an architectural decision. |
+| "It happens at night, so that is an architectural decision" | When something happens is a step or a trigger of a use case, and what bounds it is a business rule. Only what those who use the system cannot observe, how its inside is built or why it was made this way, is an architectural decision. |
 | "I only removed a sentence from the seed" | A removal is a change. Show it. |

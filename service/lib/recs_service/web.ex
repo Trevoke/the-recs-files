@@ -1,7 +1,7 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{CheckCopy, Reads, Vectors, Writer}
+  alias RecsService.{CheckCopy, DataDescriptions, Reads, Vectors, Writer}
 
   @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
 
@@ -10,7 +10,8 @@ defmodule RecsService.Web do
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
       store: Keyword.get(opts, :store),
-      model: Keyword.get(opts, :model)
+      model: Keyword.get(opts, :model),
+      lean: Keyword.get(opts, :lean, [])
     }
   end
 
@@ -72,8 +73,11 @@ defmodule RecsService.Web do
     {id, former} = Reads.resolve(o.relate, id)
 
     case Reads.show(o.relate, id, read_opts(conn)) do
-      {:ok, shown} when is_nil(former) -> reply(conn, 200, shown)
-      {:ok, shown} -> reply(conn, 200, Map.put(shown, :renumbered_from, former))
+      {:ok, shown} ->
+        # UI-160 §6: The reply that shows a record
+        shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
+        reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
+
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
     end
   end
@@ -167,15 +171,26 @@ defmodule RecsService.Web do
     end
   end
 
-  defp route(conn, "GET", ["checks", "citations"], o),
-    do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
+  # UI-161: The reply that says what a check of the citations finds
+  defp route(conn, "GET", ["checks", "citations"], o) do
+    opts = read_opts(conn)
+    reply(conn, 200, %{edges: Reads.check_citations(o.relate, opts), not_led_to: Reads.not_led_to(o.relate, opts)})
+  end
 
-  # UC-281 §8, §8b, §8c: Agree to a proposal
+  # UC-289 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do
       copy when is_binary(copy) and copy != "" -> reply(conn, 200, CheckCopy.check(o.relate, o.store, copy))
       _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
+    end
+  end
+
+  # UC-284 §4, §4b: Take the recs-db and the service of a newer release
+  defp route(conn, "GET", ["checks", "compile"], o) do
+    case DataDescriptions.check_standing(o.relate, o.lean) do
+      {:ok, answer} -> reply(conn, 200, answer)
+      {:error, why} -> reply(conn, 503, %{"error" => why})
     end
   end
 

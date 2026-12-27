@@ -34,6 +34,8 @@ defmodule RecsDb.CLI do
     check form FILE     the proposal file propose would send, as a dry run
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
+    check compile       standing data descriptions the service's Lean does not
+                        compile
     check copy          whether the copy at records/store holds a record
                         change the records store lacks
 
@@ -76,6 +78,7 @@ defmodule RecsDb.CLI do
     "retire" => [:reason, :title],
     "check form" => [],
     "check citations" => [:as_of],
+    "check compile" => [],
     "check copy" => []
   }
   @commands for {command, _} <- @options, do: hd(String.split(command))
@@ -166,17 +169,23 @@ defmodule RecsDb.CLI do
   # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
     given =~ ~r/\A(?!\d{4}-\d\z)\d{4}(-?(0[1-9]|1[0-2]|[0-2]\d\d|3[0-5]\d|36[0-6]|W(([0-4]\d|5[0-3])(-?\d)?|\d(-\d)?))|-\d\d?-\d\d?|\d{4})?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-](0\d|1[0-8])(:?\d\d)?|[+-]\d(:\d\d)?)?\z/ and
-      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d))/, given, capture: :all_but_first) do
+      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d)|-?(\d{3})(?!\d)|-?(W)(\d\d?))/, given, capture: :all_but_first) do
         nil -> true
+        [year, "W", week] -> String.to_integer(week) in 1..weeks(String.to_integer(year))
+        [year, day] -> String.to_integer(day) in 1..if(Calendar.ISO.leap_year?(String.to_integer(year)), do: 366, else: 365)
         day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
       end
   end
+
+  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: It refuses a day of the year, or a week, that the year does not have
+  defp weeks(year), do: {year, 12, 28} |> :calendar.iso_week_number() |> elem(1)
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
   defp options([cmd | _]), do: Map.get(@options, cmd, [])
   defp options([]), do: []
 
-  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f), &show/1)
+  # UI-160 §6: The reply that shows a record
+  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f) ++ [{"led_to_by", true}], &show/1)
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
@@ -277,7 +286,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-281 §5, §6: Agree to a proposal
+  # UC-289 §5, §6: Agree to a proposal
   # UC-277 §2: Abandon a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
@@ -325,17 +334,39 @@ defmodule RecsDb.CLI do
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
-  # UI-149 §3: The reply that lists each edge to a record that no longer stands
+  # UI-161 §3, §4: The reply that says what a check of the citations finds
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
-      {:ok, 200, rows} when is_map_key(f, :json) -> {if(rows == [], do: 0, else: 1), JSON.encode!(rows) <> "\n"}
-      {:ok, 200, []} -> {0, "Every standing record cites only standing records.\n"}
-      {:ok, 200, rows} -> {1, lines(rows, &stale/1)}
-      other -> failed(other, f)
+      {:ok, 200, %{"edges" => edges, "not_led_to" => not_led_to} = found} ->
+        said =
+          [
+            if(edges == [], do: "Every standing record cites only standing records.\n", else: lines(edges, &stale/1)),
+            if(not_led_to == [], do: "A use case leads to every standing record.\n", else: lines(not_led_to, &"No use case leads to #{name(&1["id"], &1["title"])}."))
+          ]
+
+        {if(edges == [] and not_led_to == [], do: 0, else: 1), if(is_map_key(f, :json), do: JSON.encode!(found) <> "\n", else: Enum.join(said, "\n"))}
+
+      other ->
+        failed(other, f)
     end
   end
 
-  # UC-281 §8, §8a: Agree to a proposal
+  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  # UI-162: The reply that says which data descriptions Lean does not compile
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  defp command(["check", "compile"], f, http) do
+    case http.(:get, "/checks/compile", nil) do
+      {:ok, 200, %{"not_compiled" => not_compiled} = answer} ->
+        {if(not_compiled == [], do: 0, else: 1), if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: compiled(answer))}
+
+      other ->
+        failed(other, f)
+    end
+  end
+
+  # UC-289 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0, §1: Exit statuses and streams of recs-db
@@ -621,6 +652,17 @@ defmodule RecsDb.CLI do
       r["to_title"] <> " (#{r["status"]}#{succ})"
   end
 
+  # UI-162 §1, §2, §3: The reply that says which data descriptions Lean does not compile
+  # SG-31: A record name in a reply recs-db gives
+  defp compiled(%{"standing" => 0}), do: "No data description stands.\n"
+  defp compiled(%{"lean" => lean, "not_compiled" => []}), do: "Lean #{lean} compiles every standing data description.\n"
+
+  defp compiled(%{"lean" => lean, "not_compiled" => not_compiled}) do
+    Enum.map_join(not_compiled, "", fn d ->
+      "Lean #{lean} does not compile #{name(d["id"], d["title"])}:\n" <> Enum.map_join(d["says"], "", &"  #{one_line(&1)}\n")
+    end)
+  end
+
   defp status_note("Accepted"), do: ""
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
@@ -674,12 +716,30 @@ defmodule RecsDb.CLI do
       # UI-119: The reply that shows a record
       text.(unended(r["text"])),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
-      if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
+      if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: []),
+      led_to_by(s)
     ]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
+
+  # UI-160 §8: The reply that shows a record
+  defp led_to_by(%{"status" => status}) when status != "Accepted", do: []
+  defp led_to_by(%{"record" => %{"kind" => kind}}) when kind in ~w(UL BC), do: []
+  defp led_to_by(%{"led_to_by" => [], "record" => %{"kind" => "UC", "level" => level}}) when level in ["User goal", "Summary"], do: []
+  # UI-160 §7: The reply that shows a record
+  defp led_to_by(%{"led_to_by" => []}), do: ["", "No use case leads to it."]
+
+  # UI-160 §6: The reply that shows a record
+  # SG-31: A record name in a reply recs-db gives
+  defp led_to_by(%{"led_to_by" => [%{"edges" => fewest} | _] = leading}) do
+    {nearest, others} = Enum.split_while(leading, &(&1["edges"] == fewest))
+    more = if others == [], do: "", else: " and #{length(others)} more"
+    ["", "Led to by " <> Enum.map_join(nearest, ", ", &name(&1["id"], &1["title"])) <> more]
+  end
+
+  defp led_to_by(_shown), do: []
 
   # UI-119 §3: The reply that shows a record
   defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]

@@ -12,10 +12,11 @@ goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
 record keeper's direction, through `recs-writing-records`.
 
-## The reification modality
+## The reification modalities
 
-This system's reification modality is `skills`: the `recs-*` skills under
-`skills/`, checked by the evals under `evals/`.
+This system's reification modalities are `skills`: the `recs-*` skills under
+`skills/`, checked by the evals under `evals/`; and `code`: the records service
+under `service/` and `recs-db` under `recs_db/`, checked by their tests.
 
 ## The records store (`recs-db`)
 
@@ -232,3 +233,8 @@ no `recs-*` counterpart and are used as-is. A new record, a successor, a
 retirement and a rename go through `recs-writing-records`.
 
 Writing and testing a skill is covered in `CONTRIBUTING.md`.
+
+# Pushing
+
+Push merged changes, each copy of the records store and what is committed with
+them to `origin/congruence`, and to no other branch.

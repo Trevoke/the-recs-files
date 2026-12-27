@@ -1,0 +1,149 @@
+#+TITLE: The placement tests are seven, and the first that holds gives the category
+#+SOURCE_RECORD: ?place
+#+PROPOSAL: TRF-267
+
+* ?place The first placement test that holds gives a record its category
+:PROPERTIES:
+:KIND: BR
+:CITES: BR-227; BR-228
+:USES: UL-107; UL-129; UL-141; ?tests
+:IDENTIFIER: BR-285
+:END:
+Rule: What is to be recorded is split first where it holds two decisions, as [[BR-228]] gives, each of which could change while the other does not, among them why one way was taken over another that would work, with what it costs, beside what now holds; the very words a person reads, or the very way something is written for a program to read, inside a rule or a step; and what a word means, beside what is said with it. What only completes the rest stays with it: a condition, an exception, what becomes of whatever breaks a rule; and a reason that weighs no other way makes no record. Each [[UL-141][record]] then goes in the [[UL-107][category]] of the first of the [[?tests][placement tests]] that holds of it, asked in this order: (1) it says what a word means: a ubiquitous language record; or what one part of the work, with a language of its own, is there for: a bounded context; (2) it says what someone, or the system, does to reach a goal, step after step, or what is done when a step goes otherwise, as when a wait runs out: a use case; (3) it says what a person is shown: what a reply or a screen tells them, or a part of one, a UI record; how one building block looks or is worded, whatever reply or screen it stands in, a style guide record; (4) it is something those who use the system cannot observe, how the inside is built, or why it was made this way and not another: an architectural decision; (5) it says how a file, a text or a message is written, what stands in it, in what order and with what marks: an I/O record; or which parts one thing has, however it is written, and what each may hold: a data description; (6) it says how long a use case may take to reach its goal, or how often it happens: a performance record; (7) otherwise, it says what must hold, or what follows from what, on every occasion and between one thing and another: a business rule. Where why a way was taken is split from what now holds, the record of what holds [[UL-129][cites]] the architectural decision, where its category points to one, as [[BR-227]] gives, and the architectural decision does not cite it.
+
+1. The one where a word is given its meaning
+Given Ola says that a loan is a book in a borrower's hands until the day it is due back
+When the agent places it
+Then the first test holds: it is a ubiquitous language record, titled Loan
+
+2. The one where a wait runs out
+Given Ola says that where the card reader has not answered within thirty seconds, the librarian takes the payment in cash
+When the agent places it
+Then the second test holds: it is an extension of the use case `EX-70: Take a payment`, and no performance record, as it says what is done and not how long a payment may take
+
+3. The one where a step holds the words a person reads
+Given Ola says that where a book is reserved the librarian refuses to lend it, and that the borrower reads "Another borrower has reserved this book."
+When the agent places it
+Then it is split: the refusal is an extension of the use case `EX-59: Lend a book`, and the words are a UI record, which that extension cites
+
+4. The one where a date looks the same wherever it is shown
+Given Ola says that a date on any screen or receipt is written as the day, the month's name and the year
+When the agent places it
+Then the third test holds: it is a style guide record
+
+5. The one where no one who uses the system sees which way was taken
+Given Ola says that the catalogue is held in memory and not read from disk for each search, which answers faster and makes a start slower
+When the agent places it
+Then the fourth test holds, of the choice and of its reason alike: it is one architectural decision
+
+6. The one where the usual case is set
+Given Ola says that a loan lasts 14 days unless the librarian sets another day
+When the agent places it
+Then none of the first six tests holds: it is a business rule
+
+7. The one where a line is written for a program to read
+Given Ola says that each line of a loan slip is the book's barcode, a space and the day the book is due back, which the desk's scanner reads
+When the agent places it
+Then the fifth test holds: it is an I/O record
+
+8. The one where a thing's parts are given
+Given Ola says that a loan has a book, a borrower, a first day and a last day, and that its last day is never before its first
+When the agent places it
+Then the fifth test holds: it is a data description, as it says nothing of how a loan is written
+
+9. The one where it is said how often something happens
+Given Ola says that about four hundred loans are renewed a day, most of them in the hour after the library opens
+When the agent places it
+Then the sixth test holds: it is a performance record
+
+10. The one where what now holds is told with why
+Given Ola says that every change to a loan makes a new loan and leaves the old one as it was, and that this was taken over changing the loan in place, which is simpler, so that what a loan said before can still be read
+When the agent places it
+Then it is split: that every change makes a new loan is a business rule, as a librarian who changes a loan meets it, and why that way was taken, with what it costs, is an architectural decision
+  And the business rule cites the architectural decision
+
+11. The one where two decisions share a sentence
+Given Ola says that a loan renews twice, and that the renewals are counted in a number on the loan and not each kept as an entry, which takes less room and loses the day each was made
+When the agent places it
+Then it is split: that a loan renews twice is a business rule, and how renewals are counted, with why, is an architectural decision
+
+12. The one where a reason weighs no other way
+Given Ola says that a loan of a reserved book is not renewed, because another borrower is waiting for it
+When the agent places it
+Then it is one record, a business rule, and the reason makes no record of its own
+
+* ?tests Placement tests
+:PROPERTIES:
+:KIND: UL
+:SUPERSEDES: UL-83
+:BELONGS_TO: BC-8
+:USES: UL-107; UL-141
+:IDENTIFIER: UL-154
+:END:
+The questions, asked in a set order, that settle a [[UL-141][record's]] [[UL-107][category]].
+
+* ?create Create a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-193
+:CITES: ADR-183 §Context from 2; BR-207 from 3; BR-232 from 3; UI-112 from 3; ADR-183 §Context from 4; BR-274 from 5; ADR-183 §Context from 6; ?place from 2
+:USES: UL-50; UL-73; UL-130; UL-133; UL-141; UL-142; UL-144; UL-68 from i1; UL-107 from i1; UL-141 from i1; UL-144 from i2; UL-141 from i3; UL-110 from 1; UL-144 from 1; ?tests from 2; UL-107 from 2; UL-110 from 2; UL-107 from 3; UL-110 from 3; UL-133 from 3; UL-107 from 4; UL-110 from 4; UL-141 from 4; UL-50 from 5; UL-110 from 5; UL-141 from 5; UL-73 from 6; UL-110 from 6; UL-110 from 7; ?tests from 2a; UL-107 from 2a; UL-107 from 2a1; UL-110 from 2a1; UL-144 from 2a1; UL-133 from 3a; UL-110 from 3a1; UL-136 from 3a1; UL-141 from 3a1; UL-144 from 3a1; UL-131 from 3a2; UL-141 from 3a2; UL-144 from 3a2; UL-141 from 3a2a; UL-144 from 3a2a; UL-141 from 5a; UL-110 from 5a1; UL-144 from 5a1; UL-136 from 5b; UL-141 from 5b; UL-73 from 7a; UL-133 from 7a; UL-136 from 7a; UL-141 from 7a; UL-73 from 7b
+:CALLS: UC-272 from 4; UC-279 from 6; UC-278 from 7; UC-189 from 2a1; UC-189 from 3a1; UC-176 from 3a2; UC-189 from 5a1
+:IDENTIFIER: UC-283
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal is made: the record proposed, with a successor proposed for each record it changes, and each edge it moves.
+
+** Stakeholders and interests
+- i1. Record keeper – wants what they mean drafted as a [[UL-141][record]] in its [[UL-107][category's]] form, with every sentence it [[UL-68][invalidates]] found.
+- i2. Record keeper – wants no other [[UL-144][record keeper's]] change lost or overwritten.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] what is to be recorded.
+2. The [[UL-110][agent]] places it in a [[UL-107][category]] by the [[?tests][placement tests]], as [[ADR-183 §Context]] gives.
+3. The [[UL-110][agent]] validates that no [[UL-133][standing record]] already decides it, from the [[UL-133][standing records]] of its [[UL-107][category]], as [[UI-112]] gives.
+4. The [[UL-110][agent]] [[UC-272][drafts the record in its category's form]], as [[ADR-183 §Context]] gives.
+5. The [[UL-110][agent]] finds the use case that governs the [[UL-141][record]] and drafts that use case's [[UL-50][successor]], citing the record at the step that governs it.
+6. The [[UL-110][agent]] [[UC-279][finds what the proposal changes]], as [[ADR-183 §Context]] gives.
+7. The [[UL-110][agent]] [[UC-278][sends the proposal]].
+
+** Extensions
+2a. The [[?tests][placement tests]] do not settle the [[UL-107][category]]:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-107][category]] it goes in, with what each test found; continue at 3.
+3a. A [[UL-133][standing record]] already decides it:
+    3a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether to [[UL-136][supersede]] that [[UL-141][record]].
+    3a2. The [[UL-144][record keeper]] [[UC-176][supersedes the accepted record]]; the use case succeeds.
+        3a2a. The [[UL-144][record keeper]] leaves that [[UL-141][record]] as it is: the use case fails.
+5a. No use case governs the [[UL-141][record]]:
+    5a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which use case governs it; back to 5.
+5b. The use case that governs the [[UL-141][record]] already leads to the record it [[UL-136][supersedes]]: continue at 6.
+7a. The [[UL-73][proposal]] is refused because a [[UL-141][record]] it [[UL-136][supersedes]] no longer [[UL-133][stands]]: back to 3.
+7b. A write rule refuses the [[UL-73][proposal]]: back to 4.
+
+** Business rules
+- 2: [[?place]]
+- 3: [[BR-207]]; [[BR-232]]
+- 5: [[BR-274]]
+
+* Move ADR-183 Ship the recs files as skills
+:PROPERTIES:
+:USES: UL-83 from Context to ?tests
+:END:
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:CALLS: UC-193 from 1 to ?create
+:END:

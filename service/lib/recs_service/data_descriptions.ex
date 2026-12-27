@@ -1,5 +1,5 @@
 defmodule RecsService.DataDescriptions do
-  alias RecsService.{Lean, Ordering, Relate, Rules}
+  alias RecsService.{Lean, Ordering, Reads, Relate, Rules}
 
   @rule "a_proposals_data_descriptions_compile_with_those_that_rest_on_them"
 
@@ -30,6 +30,35 @@ defmodule RecsService.DataDescriptions do
   end
 
   def check(_tx, _params, _handles, _lean), do: {:ok, []}
+
+  @check_within 100_000
+  @now %{"version" => "9999-12-31T23:59:59.999999999Z", "proposal" => "", "supersedes" => [], "retires" => [], "moves" => []}
+
+  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  # UI-162 §1, §2: The reply that says which data descriptions Lean does not compile
+  def check_standing(conn, lean \\ []) do
+    all = held(conn, @now)
+    titles = for %{"id" => id, "title" => title} <- Reads.projection(conn, "DD"), is_map_key(all, id), into: %{}, do: {id, title}
+    # DD-63: Identifier
+    ordered = in_order(all, titles |> Map.keys() |> Enum.sort_by(&Ordering.key/1))
+    lean = Keyword.put_new(lean, :within, @check_within)
+
+    with false <- titles == %{},
+         {:ok, said} <- ordered |> Enum.map(&{&1, all[&1].lean}) |> Lean.compile(lean),
+         {:ok, version} <- Lean.version(lean) do
+      not_compiled =
+        for id <- ordered,
+            is_map_key(titles, id),
+            says = if(all[id].block?, do: said[id], else: ["its text holds no Lean block"]),
+            says != [],
+            do: %{"id" => id, "title" => titles[id], "says" => says}
+
+      {:ok, %{"standing" => map_size(titles), "lean" => version, "not_compiled" => not_compiled}}
+    else
+      true -> {:ok, %{"standing" => 0, "lean" => nil, "not_compiled" => []}}
+      {:error, why} -> {:error, why}
+    end
+  end
 
   defp resting(tx, %{"proposal" => proposal, "op" => op} = params) do
     proposing? =

@@ -94,7 +94,7 @@ defmodule RecsService.WebTest do
              call(ctx, :get, "/records/BR-1/context")
 
     assert {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/search?q=term")
-    assert {200, []} = call(ctx, :get, "/checks/citations")
+    assert {200, %{"edges" => [], "not_led_to" => []}} = call(ctx, :get, "/checks/citations")
   end
 
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
@@ -473,7 +473,7 @@ defmodule RecsService.WebTest do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
 
-  # UC-281 §6: Agree to a proposal
+  # UC-289 §6: Agree to a proposal
   test "an agreement's answer carries what now needs attention", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
