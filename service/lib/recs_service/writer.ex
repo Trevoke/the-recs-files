@@ -12,6 +12,10 @@ defmodule RecsService.Writer do
   RETURN toString(t) AS t
   """
 
+  # BR-209 §2, §3: A successor replaces only a standing record
+  # BR-210 §2, §3: A proposal retires only a standing record
+  @no_longer_stands ["supersedes_standing", "a_proposal_retires_only_a_standing_record"]
+
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
       nil -> GenServer.start_link(__MODULE__, opts)
@@ -38,16 +42,26 @@ defmodule RecsService.Writer do
         [%{"t" => t}] = Relate.query!(tx, @stamp, %{"step" => :rand.uniform(1_000_000_000)})
         version = RecsService.Stamp.nine(t)
         done = RecsService.Proposals.write(tx, change, version)
+        malformed = Map.get(done, :malformed, [])
         unmatched = Map.get(done, :unmatched, [])
         params = Map.merge(done.params, %{"stamp" => version, "version" => version})
 
         handles = Map.new(done.answer.ids, fn {handle, id} -> {id, handle} end)
 
-        case Rules.check(tx, state.rules, params, handles) do
-          [] when unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
-          [] when dry_run -> Relate.rollback(tx, {:dry_run, version})
-          [] -> Map.put(done.answer, :version, version)
-          refusals -> Relate.rollback(tx, {:refused, refusals})
+        # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+        # IO-190 §proposal, §refused: The service's answer to a record change
+        handles = if change.op == :propose, do: Map.put(handles, done.answer.proposal, nil), else: handles
+
+        refusals = Rules.check(tx, state.rules, params, handles)
+
+        cond do
+          # UC-243 §2a, §2a1: Send a proposal
+          # UC-199 §4a: Revise a proposal
+          malformed != [] and not Enum.any?(refusals, &(&1.rule in @no_longer_stands)) -> Relate.rollback(tx, {:malformed, malformed})
+          refusals != [] -> Relate.rollback(tx, {:refused, refusals})
+          unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
+          dry_run -> Relate.rollback(tx, {:dry_run, version})
+          true -> Map.put(done.answer, :version, version)
         end
       end)
 

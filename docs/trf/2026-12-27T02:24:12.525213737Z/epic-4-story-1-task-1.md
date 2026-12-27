@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 2288d3c369fcdb1bb7e631a7885a0be730843b24
 ---
 Every command is run in bash from the root of a worktree with the branch trf-2026-12-27-two-faults in it, in one shell. P is a new folder of ~/.cache/the-recs-files-build/, made with `mktemp -d ~/.cache/the-recs-files-build/XXXXXX`, exported, and removed at the end. `block N` prints the script step N holds, so that nothing is copied by hand; run it as the step says. The service at 127.0.0.1:4790 is only read: never stop or start it, and signal no process you did not start. Nothing is published, pushed, or copied to .claude/skills/. Every run of tests is in a network, a HOME and a TMPDIR of its own, for `BR-247: Reification checks run on a records store of their own`, so that none reaches port 4790 of the machine or the record keeper's folders. Where a check does not say what its step has it say, stop and say so. These two lines come first:
 

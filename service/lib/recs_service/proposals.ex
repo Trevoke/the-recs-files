@@ -9,7 +9,7 @@ defmodule RecsService.Proposals do
     ids = draw(tx, c.records)
     records = Enum.map(c.records, &Handles.bind(&1, ids))
     moves = Moves.bind(c.moves, ids)
-    Moves.check(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]), {"change.moves", 0})
+    malformed = Moves.check(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]), {"change.moves", 0})
 
     Relate.query!(
       tx,
@@ -25,6 +25,7 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: trf, title: c.title, ids: ids, abandoned: []},
+      malformed: malformed,
       params: params(trf, "propose", records, [], [], c.retires, moves: moves)
     }
   end
@@ -72,7 +73,10 @@ defmodule RecsService.Proposals do
     set_retires(tx, id, c.retires)
 
     moves = Moves.bind(c.moves, ids)
-    unmoved = Moves.revise(tx, id, moves, c.remove)
+    {unmoved, malformed} = Moves.revise(tx, id, moves, c.remove)
+
+    # UC-199 §4a: Revise a proposal
+    {retires, whole} = if malformed == [], do: {c.retires, []}, else: whole(tx, id)
 
     title =
       case Relate.query!(tx, "MATCH (p:Proposal {id: $id}) RETURN p.title AS title", %{id: id}) do
@@ -82,10 +86,10 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: ids, abandoned: abandoned},
+      malformed: malformed,
       params:
-        params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- (unretired ++ unmoved), c.retires,
-          unretired: unretired,
-          moves: moves
+        params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- (unretired ++ unmoved), retires,
+          [unretired: unretired, moves: moves] ++ whole
         )
     }
   end
@@ -170,6 +174,34 @@ defmodule RecsService.Proposals do
       answer: %{proposal: id, title: title, ids: %{}, abandoned: abandoned},
       params: params(id, "abandon", [], [], [], [], supersedes: [])
     }
+  end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-202 §4: A proposal is accepted or abandoned once
+  defp whole(tx, id) do
+    retires =
+      Relate.query!(
+        tx,
+        """
+        MATCH (p:Proposal {id: $id})-[e:RETIRES]->(r:Record)
+        WHERE NOT EXISTS { MATCH (p)-[:STATUS_CHANGE]->(:StatusChange) }
+        RETURN r.id AS id, e.reason AS reason ORDER BY #{RecsService.Ordering.cypher("r.id")}
+        """,
+        %{id: id}
+      )
+
+    supersedes =
+      Relate.query!(
+        tx,
+        """
+        MATCH (:Proposal {id: $id})-[:PROPOSES]->(n:Record)-[:SUPERSEDES]->(o:Record)
+        WHERE NOT EXISTS { MATCH (n)-[:STATUS_CHANGE]->(x:StatusChange) WHERE x.status <> 'Proposed' }
+        RETURN n.id AS new, o.id AS old
+        """,
+        %{id: id}
+      )
+
+    {retires, [supersedes: supersedes]}
   end
 
   defp abandon_records(tx, id, only, version) do
