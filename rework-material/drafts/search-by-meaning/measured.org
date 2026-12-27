@@ -1,0 +1,186 @@
+#+TITLE: F2LLM-v2-1.7B from Elixir, measured before search by meaning is built
+
+*When and where.* Run on 2026-12-27 between 00:50 and 02:00. Linux x86-64, glibc 2.44, AMD Ryzen 7 7700X (8 cores, 16 threads), 125 GiB of memory, two NVIDIA GeForce RTX 4060 Ti of 8,188 MiB, driver 620.85.02; only the second card was used. Erlang/OTP 28.3, Elixir 1.19.5. Every run on the processor was held to 8 threads (=nice taskset -c 0-7=) on a machine doing other work at the same time, so an idle machine would be somewhat faster; how much was not measured.
+
+*Versions.* bumblebee 0.8.0, nx 1.1.0, exla 1.1.0, axon 0.9.0, tokenizers 0.5.2, fine 0.2.0, xla 0.11.0 (EXLA 1.1.0 asks for =~> 0.11.0=, not the later 0.12.0). Reference: PyTorch 2.16.0+cu132, transformers 5.27.1, sentence-transformers 6.3.0. Model: =codefuse-ai/F2LLM-v2-1.7B= at =c5650fe0573b810008b5fbf79f51ff9bfa1f2e83=; =model.safetensors= is 3,441,183,720 bytes, sha256 =d7b3a59e154c8a8e131d69f020727ba33c73a301abcb9a07e4a39cca7bacd33c=.
+
+*The texts.* The 267 records standing that day, read with =./recs-db --json show=: title, line end, text, each link reduced to its description, or to its target where it has none. 429,555 characters, 111,730 tokens. The scripts were thrown away with their folder; what matters of them is below.
+
+* EXLA 1.1.0 does not compile with GCC until two lines of an XLA header are changed
+
+EXLA compiles a library of its own as it is installed. With g++ 16.2.1 it stops:
+
+#+begin_example
+cache/xla_extension/include/xla/tsl/concurrency/future.h:1443:57: error: no declaration matches 'tsl::Future<...> tsl::Future<T>::Flatten() const &'
+#+end_example
+
+The fault is in xla 0.11.0. Its fix, [[https://github.com/elixir-nx/xla/pull/136][elixir-nx/xla pull 136]], is in xla 0.12.0, which EXLA 1.1.0 does not accept; the pull says GCC 13.3, 14.4, 15.2 and 16.2 all fail without it. Two ways past it were run:
+
+- the fix's two lines changed in the unpacked header, before EXLA compiles: compiles and runs with g++ 16.2.1 and with 13.3.0 (Ubuntu 24.04). Everything below was built so.
+- clang++ 23.1.5 on the header as published: =exla_client.cc=, which g++ refuses, compiles. The whole library was not built with clang.
+
+#+begin_src sh
+f=deps/exla/cache/xla_extension/include/xla/tsl/concurrency/future.h
+sed -i -e '/^  template <typename U = T, std::enable_if_t<internal::IsFuture<U>::value &&$/{n;s/!is_move_only>/!internal::IsMoveOnly<T>::value>/}' \
+  -e 's/!Future<T>::is_move_only>\*>/!internal::IsMoveOnly<T>::value>*>/' "$f"
+#+end_src
+
+EXLA unpacks the archive only where =deps/exla/cache/xla_snapshot.txt= does not hold the archive's path; unpacking it by hand and writing that file lets the header be changed first.
+
+EXLA keeps the library it compiled under =XLA_CACHE_DIR= (else =~/.cache/xla=), by the versions of Elixir, ERTS, xla and exla and a checksum of its sources (its =mix.exs=). The compiler and the glibc are not in that name, so a build in a container that shares the folder takes the library built outside it.
+
+* Bumblebee loads F2LLM-v2-1.7B at a pinned revision, and its vectors are PyTorch's
+
+#+begin_src elixir
+repo = {:hf, "codefuse-ai/F2LLM-v2-1.7B", revision: "c5650fe0573b810008b5fbf79f51ff9bfa1f2e83"}
+{:ok, info} = Bumblebee.load_model(repo, type: :bf16, backend: {EXLA.Backend, client: :host})
+{:ok, tokenizer} = Bumblebee.load_tokenizer(repo)
+serving = Bumblebee.Text.text_embedding(info, tokenizer,
+  output_attribute: :hidden_state, output_pool: :last_token_pooling, embedding_processor: :l2_norm,
+  compile: [batch_size: 1, sequence_length: [64, 256, 1024, 3072]], defn_options: [compiler: EXLA])
+#+end_src
+
+No =architecture:= is needed: the model's =config.json= names =Qwen3Model=. With =offline: true= it loads from the folder it was fetched into (=BUMBLEBEE_CACHE_DIR=, 3.3 GB).
+
+What the model card asks for: the last token's state, L2 normalised; the end token =<|im_end|>= (151645), which its tokenizer adds; before a query, and before no record, =Instruct: Given a question, retrieve passages that can help answer the question.\nQuery: =. Bumblebee's tokenizer adds the end token too, and keeps it where a text is cut to the length:
+
+#+begin_example
+one two: [603, 1378, 151645, 151643, 151643, 151643, 151643, 151643]
+one two three four five six seven eight nine ten: [603, 1378, 2326, 3040, 4236, 4743, 8094, 151645]
+#+end_example
+
+Cosine with transformers in f32 on the processor, one text at a time:
+
+| Text        | Tokens | PyTorch bf16, card | EXLA f32, processor | EXLA bf16, processor | EXLA bf16, card |
+|-------------+--------+--------------------+---------------------+----------------------+-----------------|
+| card query  |     28 |           0.998736 |            1.000000 |             0.999039 |        0.999247 |
+| card doc 1  |     33 |           0.998927 |            1.000000 |             0.998822 |        0.999198 |
+| card doc 2  |     33 |           0.998927 |            1.000000 |             0.998925 |        0.999278 |
+| card doc 3  |     16 |           0.998960 |            1.000000 |             0.998936 |        0.999386 |
+| card doc 4  |     46 |           0.999017 |            1.000000 |             0.998737 |        0.999313 |
+| query 1     |     32 |           0.998864 |            1.000000 |             0.998805 |        0.999190 |
+| query 2     |     28 |           0.999001 |            1.000000 |             0.998860 |        0.999193 |
+| =UL-141=    |     13 |           0.999161 |            1.000000 |             0.999007 |        0.999406 |
+| =BR-266=    |    438 |           0.998448 |            1.000000 |             0.998317 |        0.999040 |
+| =UC-244=    |    686 |           0.998199 |            1.000000 |             0.998503 |        0.998992 |
+| =ADR-208=   |    618 |           0.998240 |            1.000000 |             0.998254 |        0.998788 |
+| =UI-99=     |   1712 |           0.998745 |            1.000000 |             0.998499 |        0.998971 |
+| =IO-181=    |   1985 |           0.998289 |            1.000000 |             0.998141 |        0.998831 |
+| =IO-188=    |   2815 |           0.998493 |            1.000000 |             0.998378 |        0.998910 |
+
+"card" in the first column is the model card, whose query and documents these are; it gives their similarities as 0.6735, 0.8418, 0.7513, 0.8602. EXLA in f32 gives 0.6736, 0.8427, 0.7494, 0.8601. sentence-transformers in bf16 on the card gives the third column to within 0.00001.
+
+So bf16 costs about 0.001 of cosine, in PyTorch as in EXLA. Over all 267 records, against EXLA in f32:
+
+#+begin_example
+all_cpu_f32 all_cpu_bf16 cosine min 0.9973 mean 0.9986 ten nearest shared 0.987 first the same 0.985
+all_cpu_f32 all_gpu_b1 cosine min 0.9982 mean 0.9991 ten nearest shared 0.989 first the same 0.981
+#+end_example
+
+"Ten nearest shared": for each record, how much of its ten nearest others is the same in both. Vectors made in bf16 on the card and in f32 on a processor therefore rank records nearly alike.
+
+* On a processor a query takes 0.2 s and all 267 standing records 7 minutes
+
+EXLA's =host= client, 8 threads, one text at a time, records sorted by length, compiled for the lengths 128, 256, 384, 512, 768, 1024, 1536, 2048 and 3072 (and 64 for the queries where said).
+
+|                                                 | bf16              | f32       |
+|-------------------------------------------------+-------------------+-----------|
+| Load the weights from disk, already read once   | 2.1 to 2.8 s      | 2.9 to 3.5 s |
+| Compile the nine lengths                        | 6.9 s             | 8.6 s     |
+| One query of about 30 tokens, padded to 64      | 0.19 to 0.22 s    | 0.44 to 0.49 s |
+| First query after the start                     | 0.35 to 0.66 s    | 0.71 s    |
+| All 267 standing records                        | 434.6 s, 0.61 a second | 581.2 s, 0.46 a second |
+| Memory held (VmRSS)                             | 4.2 GiB           | 7.3 GiB   |
+| Memory at its peak (VmHWM)                      | 6.6 GiB           | 9.0 GiB   |
+
+- With 4 threads, bf16, queries padded to 128: a query 0.47 s; 34 records at 0.43 a second (0.56 with 8 threads).
+- With =XLA_FLAGS=--xla_cpu_max_isa=AVX2=, meant to stand for a processor without AVX-512, queries padded to 128: a query 0.34 s in bf16 and 0.57 s in f32; the 34 records at 0.55 and 0.42 a second. That the flag took hold was not checked by other means.
+- PyTorch on the same 8 threads, without padding: a query 0.13 s in bf16 and 0.25 s in f32; the 34 records at 1.05 and 0.53 a second. EXLA is about half as fast in bf16.
+- Loading right after the download took 71 s, the download with it.
+
+=defn_options: [compiler: EXLA, cache: PATH]= keeps what was compiled on disk: a second start took 1.5 s in place of 8.0 s, for 18 MB (ten lengths).
+
+* On the graphics card a query takes 15 ms and all records 13 s, within 4,345 MiB if no text passes 2,048 tokens
+
+EXLA built with =XLA_TARGET=cuda13=, bf16, one text at a time:
+
+| Lengths compiled | =memory_fraction= | Compile | All 267 records | Card, peak |
+|------------------+-------------------+---------+-----------------+------------|
+| nine, to 3072    | 0.9               | 48.4 s  | 13.1 s, 20.4 a second | 7,355 MiB |
+| nine, to 3072    | 0.6               | 58.4 s  | out of memory   | 4,991 MiB  |
+| 3072 alone       | 0.55              | 7.3 s   | out of memory   | 4,525 MiB  |
+| 512, 3072        | 0.7               | 10.3 s  | 44.7 s, 6.0 a second  | 5,725 MiB |
+| 128, 256, 512, 1024, 2048 | 0.6      | 24.6 s  | 15.4 s, 17.4 a second | 4,345 MiB |
+
+- A query: 14.4 to 17.9 ms, the first 39 ms. Loading: 1.9 to 3.1 s. The process holds 3.2 to 3.6 GiB of the machine's own memory besides.
+- Four texts at a time (nine lengths) was slower: 15.1 s, 17.7 a second, and 69.5 s to compile. Eight at a time in 0.6 of the card did not compile.
+- PyTorch with sentence-transformers, eight at a time: 15.5 s.
+- With =cache: PATH= the second start compiled in 0.6 s in place of 24.6 s, for 11 MB.
+- Cut to 2,048 tokens, one record is cut: =IO-188=, of 2,815.
+- f32 was not run on the card: its weights alone are 6.9 GB (reckoned), and EXLA's limit there was 6.91 GiB.
+
+The weights must be loaded onto the card once, and =preallocate_params: true= not given:
+
+#+begin_src elixir
+config :exla, :clients, cuda: [platform: :cuda, memory_fraction: 0.6, preallocate: false], host: [platform: :host]
+Bumblebee.load_model(repo, type: :bf16, backend: {EXLA.Backend, client: :cuda})
+#+end_src
+
+=preallocate_params: true= with several lengths copies the weights to the card once for each length (=text_embedding.ex= and =shared.ex= of Bumblebee 0.8.0: the copy is made in the function Nx.Serving calls for each batch key). With four lengths that was =Out of memory while trying to allocate 24.00MiB=, 6.91 GiB in use, before any text was read.
+
+* The longest standing record is 2,815 tokens, and memory grows with the square of the length
+
+| Tokens | Records no longer than that, of 267 |
+|--------+-------------------------------------|
+|    128 |                                  60 |
+|    256 |                                 107 |
+|    512 |                                 190 |
+|   1024 |                                 247 |
+|   2048 |                                 266 |
+|   4096 |                                 267 |
+
+Median 332, nine in ten within 925. The longest: =IO-188= 2,815 (8,985 characters), =IO-190= 2,007, =IO-181= 1,985, =IO-165= 1,773, =IO-167= 1,745.
+
+EXLA compiles for fixed lengths and pads a text to the next one. In bf16 on the processor the sample of 34 records ran at 0.47 a second with the lengths 64, 256, 512, 1024, 2048, 3072 and at 0.56 with ten closer ones.
+
+Bumblebee holds a weight for each pair of tokens in each of 16 heads. The one allocation that failed on the card at 3,072 tokens was 646.69 MiB, about 16 × 3072² × 4 bytes. At the model's 40,960 tokens that is about 107 GB (reckoned, not run): a text of that length cannot be run this way.
+
+* EXLA starts inside a release packed as the service's binary is
+
+A release of bumblebee, exla and nx, built in =ubuntu:24.04= with an Erlang from =packaging/build-erlang.sh=, stripped and packed by the steps of =packaging/build-binary.sh= behind a copy of =packaging/binary-start.sh=, then run in a clean =ubuntu:24.04= (glibc 2.39) with no network:
+
+#+begin_example
+client host platforms %{host: 16}
+result [[3.0, 4.0], [11.0, 16.0]] in 210 ms
+exit 0 after 1920 ms
+client host platforms %{host: 16}
+result [[3.0, 4.0], [11.0, 16.0]] in 211 ms
+exit 0 after 310 ms
+#+end_example
+
+The same unpacked release, there, loaded F2LLM-v2-1.7B from its folder and gave the bf16 vectors of the table above, to six decimal places.
+
+| Bytes                                   | CPU build   | CUDA 13 build |
+|-----------------------------------------+-------------+---------------|
+| The binary, packed                      | 119,900,712 | 186,551,052   |
+| The same without =lib/exla=             | 15,241,600  | 15,241,628    |
+| So EXLA adds, packed                    | 104.7 MB    | 171.3 MB      |
+| =lib/exla= unpacked and stripped        | 381,822,319 | 551,145,063   |
+| XLA's archive as downloaded             | 161,993,015 | 289,266,359   |
+
+The CUDA 12 archive is 338,279,140 bytes; it was unpacked and read, not built.
+
+What =packaging/= would have to do that it does not:
+- =libxla_extension.so= is copied into the release read-only, and =strip= stops on it (=unable to copy file ...; reason: Permission denied=): =chmod u+w= first.
+- The library EXLA compiles is best compiled on Ubuntu 24.04. Today only Erlang is built in the container and =mix release= runs on the machine; until now nothing it compiled was native. What the library asks for: compiled on this machine, GLIBC_2.34, GLIBCXX_3.4.32 and CXXABI_1.3.15; in the container, CXXABI_1.3.11 in place of the last. The one compiled on this machine did run in the clean Ubuntu 24.04, but nothing keeps it so when this machine's compiler moves on.
+- EXLA and XLA need =libstdc++.so.6= and =libgcc_s.so.1= from the machine. The Ubuntu 24.04 image has both (14.2.0). The Erlang of the binaries asks for neither.
+
+* The CUDA build needs CUDA 13.0's own libraries to start at all
+
+=libxla_extension.so= of =cuda13= names 18 CUDA libraries it cannot load without, among them =libcuda.so.1= (the driver's), =libnccl.so.2= and =libnvrtc-builtins.so.13.0=, which only CUDA 13.0 has. That of =cuda12= names =libnvrtc-builtins.so.12.9=.
+
+- In a clean Ubuntu 24.04, no card and no CUDA, the binary does not start: =Failed to load NIF library ... 'libcuda.so.1: cannot open shared object file: No such file or directory'=. It does not fall back to the processor.
+- On this machine, with CUDA 13.5 and cuDNN 9.29.0 installed, it does not start either: =libnvrtc-builtins.so.13.0= and =libnccl.so.2= are not found.
+- With NVIDIA's packages for CUDA 13.0 from PyPI on =LD_LIBRARY_PATH= it starts: nvidia-cuda-runtime 13.0.96, nvidia-cuda-nvrtc 13.0.88, nvidia-nvjitlink 13.0.88, nvidia-cublas 13.1.2.11, nvidia-cufft 12.0.0.61, nvidia-cusparse 12.6.3.3, nvidia-cudnn-cu13 9.29.0.40, nvidia-nccl-cu13 2.32.7. The 17 libraries it names of these are 2,141,036,391 bytes.
+- With those libraries and the driver there but no card shown (=CUDA_VISIBLE_DEVICES= empty), it runs on the processor, if =preferred_clients= names only clients that =clients= holds: =config :exla, preferred_clients: [:cuda, :host]=. Left at its default beside a =clients= without =:rocm=, it ends with =unknown client :rocm given as :preferred_clients=.
+- =nvcc= is not needed to build it (=EXLA_CPU_ONLY=1= with =XLA_TARGET=cuda13=); what is lost is callbacks from the card into Elixir, which this model does not use.
