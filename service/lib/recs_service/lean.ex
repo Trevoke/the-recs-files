@@ -1,0 +1,92 @@
+defmodule RecsService.Lean do
+  alias RecsService.{Config, RelateProcess}
+
+  @within 40_000
+
+  # BR-275: A proposal's data descriptions compile, with those that rest on them
+  # docs/knowledge-base/lean-lets-a-name-nothing-defines-pass-in-an-argument-and-a-proof-left-out-by-sorry-unless-it-is-told-not-to-and-reads-an-import-from-the-compiled-file-of-its-name-in-lean-path.org: lean lets a name nothing defines pass in an argument, and a proof left out by sorry, unless it is told not to, and reads an import from the compiled file of its name in LEAN_PATH
+  @options ["--json", "-DautoImplicit=false", "-E", "hasSorry"]
+
+  # BR-275: A proposal's data descriptions compile, with those that rest on them
+  # IO-190 §error: The service's answer to a record change
+  def compile(files, opts \\ []) do
+    bin = Keyword.get_lazy(opts, :bin, &Config.lean_bin/0)
+    within = Keyword.get(opts, :within, @within)
+    until = now() + within
+
+    if File.regular?(bin) do
+      in_folder(fn folder ->
+        Enum.reduce_while(files, {:ok, %{}}, fn {name, lean}, {:ok, said} ->
+          File.write!(Path.join(folder, name <> ".lean"), lean)
+
+          case run(bin, name, folder, until) do
+            {:ok, messages} -> {:cont, {:ok, Map.put(said, name, messages)}}
+            :unfinished -> {:halt, {:error, "Lean had not compiled #{name} #{within / 1000} seconds after the first data description was begun"}}
+            {:error, why} -> {:halt, {:error, "Lean could not compile #{name}: #{why}"}}
+          end
+        end)
+      end)
+    else
+      {:error, "Lean, which compiles data descriptions, is not at #{bin}"}
+    end
+  end
+
+  defp in_folder(fun) do
+    folder = Path.join(System.tmp_dir!(), "recs-lean-" <> Base.encode16(:crypto.strong_rand_bytes(8), case: :lower))
+    File.mkdir!(folder)
+
+    try do
+      fun.(folder)
+    after
+      File.rm_rf(folder)
+    end
+  end
+
+  defp run(bin, name, folder, until) do
+    args = @options ++ ["-o", name <> ".olean", name <> ".lean"]
+    env = [{~c"LEAN_PATH", String.to_charlist(folder)}]
+    port = Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args, cd: folder, env: env])
+    os_pid = with {:os_pid, os_pid} <- Port.info(port, :os_pid), do: os_pid
+
+    case output(port, "", until) do
+      {:ok, _, 0} -> {:ok, []}
+      {:ok, said, status} -> read(said, status)
+      :unfinished -> kill(port, os_pid)
+    end
+  rescue
+    error in ErlangError -> {:error, "#{bin} cannot be run: #{:file.format_error(error.original)}"}
+  end
+
+  defp output(port, said, until) do
+    receive do
+      {^port, {:data, data}} -> output(port, said <> data, until)
+      {^port, {:exit_status, status}} -> {:ok, said, status}
+    after
+      max(until - now(), 0) -> :unfinished
+    end
+  end
+
+  defp kill(port, os_pid) do
+    if os_pid, do: System.cmd("/bin/sh", ["-c", ~s(kill "$@"), "sh" | RelateProcess.kill_args("KILL", os_pid)], stderr_to_stdout: true)
+    output(port, "", now() + 1_000)
+    :unfinished
+  end
+
+  defp read(said, status) do
+    messages =
+      for line <- String.split(said, "\n"),
+          {:ok, %{"severity" => "error", "data" => data, "pos" => pos}} <- [JSON.decode(line)],
+          do: "#{pos["line"]}:#{pos["column"]}: #{without_the_folders(data)}"
+
+    case {messages, String.trim(said)} do
+      {[], ""} -> {:error, "it ended with status #{status}"}
+      {[], said} -> {:error, "it ended with status #{status}: #{said}"}
+      _ -> {:ok, messages}
+    end
+  end
+
+  # docs/knowledge-base/lean-lets-a-name-nothing-defines-pass-in-an-argument-and-a-proof-left-out-by-sorry-unless-it-is-told-not-to-and-reads-an-import-from-the-compiled-file-of-its-name-in-lean-path.org: lean lets a name nothing defines pass in an argument, and a proof left out by sorry, unless it is told not to, and reads an import from the compiled file of its name in LEAN_PATH
+  defp without_the_folders(data), do: data |> String.split("\n\nNo directory '") |> hd() |> String.trim_trailing()
+
+  defp now, do: System.monotonic_time(:millisecond)
+end

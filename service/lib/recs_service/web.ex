@@ -48,7 +48,7 @@ defmodule RecsService.Web do
           {:ok, done} -> reply(conn, 200, done)
           {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
           {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
-          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
+          {:error, error} -> reply(conn, 503, %{"error" => if(is_binary(error), do: error, else: inspect(error))})
         end
 
       _ ->
