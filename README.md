@@ -268,5 +268,9 @@ The evals are in `CONTRIBUTING.md`.
 
 ## License
 
+Once a program has run, the licenses and notices of what it is built from are in
+`licenses/`, and Relate's in `relate/`, in its folder under
+`~/.local/share/the-recs-files/binaries/`.
+
 MIT; see `LICENSE`. The development flow skills are derived from
 [superpowers](https://github.com/obra/superpowers) by Jesse Vincent, also MIT.

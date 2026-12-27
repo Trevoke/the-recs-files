@@ -7,7 +7,7 @@ its build takes them from. The licenses and notices of each follow.
 
 - XLA, with TSL: https://github.com/openxla/xla/tree/d867969800d4a8fd045505eabc65e1e66f30794f
 - abseil-cpp: https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz
-- boringssl: https://github.com/google/boringssl/releases/download/0.20250818.0/boringssl-0.20250818.0.tar.gz
+- boringssl: https://github.com/google/boringssl/releases/download/0.20260616.0/boringssl-0.20260616.0.tar.gz
 - brotli: https://github.com/google/brotli/archive/refs/tags/v1.1.0.tar.gz
 - cel-spec: https://github.com/google/cel-spec/archive/refs/tags/v0.25.1.tar.gz
 - cpuinfo: https://github.com/pytorch/cpuinfo/archive/8ce83db858065145192c97af90cb668ad72a12e9.zip
