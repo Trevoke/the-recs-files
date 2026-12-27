@@ -67,8 +67,8 @@ defmodule RecsService.Relate do
     error -> {:error, Exception.message(error)}
   end
 
-  def transaction(conn, fun) do
-    Boltx.transaction(conn, fn tx -> fun.(tx) end, timeout: 60_000)
+  def transaction(conn, fun, within \\ 60_000) do
+    Boltx.transaction(conn, fn tx -> fun.(tx) end, timeout: within)
   rescue
     error -> {:error, {:relate, Exception.message(error)}}
   catch

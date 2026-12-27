@@ -18,7 +18,7 @@ defmodule RecsService.WebTest do
           |> put_req_header("content-type", "application/json")
       end
 
-    conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn))
+    conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn, store: ctx.store))
     {conn.status, JSON.decode!(conn.resp_body)}
   end
 

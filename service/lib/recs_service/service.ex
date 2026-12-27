@@ -17,13 +17,12 @@ defmodule RecsService.Service do
       {RecsService.RelateProcess, bin: Config.relate_bin(), bin_as_given: Config.relate_bin_as_given(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
       # BR-284 §2: No record change waits for a standing record's vector
-      # docs/knowledge-base/two-transactions-held-open-at-once-take-two-connections-of-a-pool-and-what-asks-the-same-pool-for-one-meanwhile-waits-until-it-is-dropped.org: Two transactions held open at once take two connections of a pool, and what asks the same pool for one meanwhile waits until it is dropped
-      {RecsService.Relate, relate: RecsService.RelateProcess, id: RecsService.CypherReads, name: RecsService.CypherReads, pool_size: 2, queue_target: 20_000, queue_interval: 1_000},
+      {RecsService.CypherReads, name: RecsService.CypherReads},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate, attachments: Attachments.folder(store)},
       %{
         id: Bandit,
-        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model]]},
+        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model, cypher: [turns: RecsService.CypherReads]]]},
         type: :supervisor
       }
     ] ++ vectors(model)

@@ -843,13 +843,18 @@ defmodule RecsService.Reads do
   # BR-290 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all
   # docs/knowledge-base/relate-refuses-no-record-change-and-turns-no-read-beside-an-open-transaction-and-writes-none-of-it-before-its-commit.org: Relate refuses no record change and turns no read beside an open transaction, and writes none of it before its commit
   def read(conn, cypher, params \\ %{}, opts \\ []) do
-    case Relate.transaction(conn, fn tx ->
-           leave_what_stands(tx, opts)
-           Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})
-         end) do
+    answer =
+      Relate.transaction(
+        conn,
+        fn tx ->
+          leave_what_stands(tx, opts)
+          Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})
+        end,
+        Keyword.get(opts, :within, 60_000)
+      )
+
+    case answer do
       {:error, {:rows, rows}} -> {:ok, rows}
-      # UI-151: The reply recs-db gives when the service cannot be reached or fails
-      {:error, {:relate, "connection not available" <> _}} -> :no_turn
       {:error, {:relate, message}} -> {:error, message}
       {:error, other} -> {:error, inspect(other)}
     end
