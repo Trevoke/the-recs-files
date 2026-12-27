@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 8530ba7e73b3a80f130f234b405f768d692979b3
 ---
 Every command is run in bash from the root of a worktree with the branch trf-2026-12-27-search-model in it, in one shell. P is a new folder of ~/.cache/the-recs-files-build/, made with `mktemp -d ~/.cache/the-recs-files-build/XXXXXX`, exported, and removed at the end, `chmod -R u+w $P` first; one P can serve every task of this user story, one after another. `block N` prints the script step N holds, so that nothing is copied by hand; run it as the step says. `tools` prints step 1's, which names the tools, and `suite` that which runs the whole suite. The service at 127.0.0.1:4790 is only read: never stop or start it, and signal no process you did not start; a read that fails is tried again. The model in ~/.cache/the-recs-files-model/ is read, and never changed. Nothing is published, pushed, installed or copied to .claude/skills/, and nothing is written under the ~/.local/share/ of this machine. Where a check does not say what its step has it say, stop and say so. These lines come first:
 
