@@ -34,7 +34,8 @@ defmodule RecsService.WebTest do
   end
 
   test "a refused record change names each broken rule", ctx do
-    assert {409, %{"refused" => [%{"rule" => "referenced_record_exists"}]}} =
+    # IO-197 §refused: The service's answer to a record change
+    assert {409, %{"refused" => [%{"rule" => "referenced_record_exists", "title" => "No citation joins a missing record or section", "rows" => [_]}]}} =
              call(ctx, :post, "/changes", propose_body("UL", "?term", %{"cites" => [%{"to" => "BR-404"}]}))
   end
 
@@ -586,7 +587,7 @@ defmodule RecsService.WebTest do
   # BR-274 §2: A use case leads to each record a proposal adds or would cut off
   test "a proposal of a rule no use case leads to, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     body = %{"op" => "propose", "title" => "Fine late books", "source" => "?late", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
-    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
+    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "title" => "A use case leads to each record a proposal adds or would cut off", "rows" => [%{"record" => "?late"}]}]}
 
     # UC-278 §var 2: Send a proposal
     # BR-274 §2: A use case leads to each record a proposal adds or would cut off
@@ -609,7 +610,7 @@ defmodule RecsService.WebTest do
   test "a proposal whose record's text cites a rule with words of its own, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(ctx.writer)
     body = %{"op" => "propose", "title" => "Fine a late book", "source" => "?fine", "records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")]}
-    refusal = %{"refused" => [%{"rule" => "a_proposed_records_text_cites_a_record_with_no_words_of_its_own",
+    refusal = %{"refused" => [%{"rule" => "a_proposed_records_text_cites_a_record_with_no_words_of_its_own", "title" => "A proposed record's text cites a record with no words of its own",
                                 "rows" => [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]}
     {200, proposals} = call(ctx, :get, "/proposals")
 
@@ -636,7 +637,7 @@ defmodule RecsService.WebTest do
     {200, %{"proposal" => "TRF-1"}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "Lend a book", "source" => "?14", "records" => [lasts | use_case_leading_to([lasts], "?lend")]})
     {200, proposal} = call(ctx, :get, "/proposals/TRF-1")
     body = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
-    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "rows" => [%{"record" => "?late"}]}]}
+    refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "title" => "A use case leads to each record a proposal adds or would cut off", "rows" => [%{"record" => "?late"}]}]}
 
     # UC-278 §var 2: Send a proposal
     # BR-274: A use case leads to each record a proposal adds or would cut off

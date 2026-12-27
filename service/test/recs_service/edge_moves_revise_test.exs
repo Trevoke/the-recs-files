@@ -143,8 +143,10 @@ defmodule RecsService.EdgeMovesReviseTest do
 
     assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
 
-    assert %{rows: [%{"record" => "?r", "referenced" => "UC-98"}, %{"record" => "TRF-2", "referenced" => "UC-99"}]} =
-             Enum.find(refusals, &(&1.rule == "referenced_record_exists"))
+    # IO-197 §refused: The service's answer to a record change
+    assert [%{title: "A successor replaces only a standing record", rows: [%{"record" => "?r", "referenced" => "UC-98"}]},
+            %{title: "A proposal retires only a standing record", rows: [%{"record" => "TRF-2", "referenced" => "UC-99"}]}] =
+             Enum.filter(refusals, &(&1.rule == "referenced_record_exists"))
   end
 
   # UC-199 §4a: Revise a proposal

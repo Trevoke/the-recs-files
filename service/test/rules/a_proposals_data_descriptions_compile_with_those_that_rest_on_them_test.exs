@@ -8,6 +8,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
   alias RecsService.{Config, Reads, Web, Writer}
 
   @rule "a_proposals_data_descriptions_compile_with_those_that_rest_on_them"
+  @title "A proposal's data descriptions compile, with those that rest on them"
 
   @loan_id "structure LoanId where\n  number : Nat\n"
   @loan_number "structure LoanNumber where\n  number : Nat\n"
@@ -50,7 +51,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
 
     # BR-275 §4: A proposal's data descriptions compile, with those that rest on them
     assert propose(w, led([described("?renewal", renewal, ["DD-1"])], "?renew")) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?renewal", "says" => "6:8: declaration uses `sorry`"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?renewal", "says" => "6:8: declaration uses `sorry`"}]}]},
            "the proposal is refused for ?renewal alone, with what Lean says of sorry"
   end
 
@@ -139,7 +140,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
       # IO-165: The text of a data description
       # BR-275: A proposal's data descriptions compile, with those that rest on them
       assert propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true) ==
-               {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "its text holds no Lean block"}]}]},
+               {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?a", "says" => "its text holds no Lean block"}]}]},
              "#{inspect(text)} does not pass as compiled"
     end
   end
@@ -162,7 +163,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     # BR-275: A proposal's data descriptions compile, with those that rest on them
     # UI-155: The reply that says why a write rule refused a record change
     assert propose(w, led([described("?a", two)]), dry_run: true) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`"}, %{"record" => "?a", "says" => "3:6: Unknown identifier `Gone`"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`"}, %{"record" => "?a", "says" => "3:6: Unknown identifier `Gone`"}]}]},
            "each row is what Lean says of the type, and no more"
   end
 

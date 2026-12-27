@@ -36,9 +36,9 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     # BR-224 §2: A proposed record's text cites only records it has an edge to
     # BR-244: A proposed record's text cites a record with no words of its own
     assert propose(w, [expiry | use_case_leading_to([expiry])]) ==
-             {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own",
+             {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own", title: "A proposed record's text cites a record with no words of its own",
                            rows: [%{"record" => "?expiry", "section" => nil, "cited" => q}]},
-                         %{rule: @rule, rows: [%{"record" => "?expiry", "cited" => q}]}]},
+                         %{rule: @rule, title: "A proposed record's text cites only records it has an edge to", rows: [%{"record" => "?expiry", "cited" => q}]}]},
            "the proposal is refused for ?expiry alone, as it has no edge to the term its text cites and as it cites that term with words of its own"
   end
 
