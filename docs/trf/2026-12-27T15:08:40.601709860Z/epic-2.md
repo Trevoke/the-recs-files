@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: cbbafde7ae018d005de3d0feeb07fb2612a386f7
 ---
 Epic 2 of epics.md, brought up to the records standing at 2026-12-27T16:48:17.010456094Z. Two proposals were accepted since epics.md was written:
 - TRF-265: `BR-283: The service starts only where the memory its model takes is free`, which is new; `UC-282: Start the records service`, which supersedes UC-280 and adds its §2h, §2h1; `UI-158: The reply the service gives when a start fails`, which supersedes UI-154 and adds its 16; and `IO-198: The files of a release of the recs files`, which supersedes IO-195 and names libstdc++.so.6.
