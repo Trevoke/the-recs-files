@@ -19,3 +19,11 @@ What remains of the folder before this one, docs/trf/2026-12-27T00:43:44.1508395
 - User story 6 of docs/trf/2026-12-26T18:17:53.296185084Z/epic-3.md, and epic 4 there, stay held until a release is published.
 
 Each epic has one user story, and its reification checks are that user story's, in epic-1-story-1-checks.md and epic-2-story-1-checks.md.
+
+A fault of the merged reification, found by a triage of rework.org at 409c3646, with the records as they stood, is an epic of its own:
+
+3. Where a record the record keeper asked to supersede or retire stops standing before the proposal is sent, recs-writing-records stops, for `UC-176: Supersede an accepted record` and `UC-177: Retire an accepted record`: one line of skills/recs-writing-records/SKILL.md, and docs/reification-skills-map.csv. It rests on neither epic 1 nor epic 2, and its one user story's reification checks, in epic-3-story-1-checks.md, are the epic's.
+
+Two faults of the service, met by the agents that ran epic 3's reification checks, with the records as they stood, are an epic of their own:
+
+4. A proposal or a revision that names a record no longer standing is refused for that, though the change that took it out of standing also undid a move the proposal holds; and a refused proposal gives no number as its own. For `BR-209 §2: A successor replaces only a standing record`, `UC-243 §2a, §2a1: Send a proposal`, `UC-199 §4a: Revise a proposal` and `ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence`: three files of service/lib/ and their tests. It rests on no other epic, and its one user story's reification checks, in epic-4-story-1-checks.md, are the epic's.

@@ -91,3 +91,18 @@ LANG=en_US.UTF-8 both give ={:error, :einval}=. =:file.read_link/1= gives
 ={:error, :einval}= for a folder that is no link too, so only =File.lstat/1=, which gives
 =:symlink= for the first and =:directory= for the second, tells the two apart (run on the
 same day).
+
+*Mix in such a folder.* Mix finds no mix.exs in a folder whose path holds a letter
+outside ASCII where the VM's names are latin1, and ends with status 1. With
+=ELIXIR_ERL_OPTIONS=+fnu= it starts there under the same locale. A run on 2026-12-26,
+with Elixir 1.19.5 on Erlang/OTP 28.3, in a folder "café" that holds a mix.exs:
+
+#+begin_src sh
+LC_ALL=C mix eval 'IO.puts("started")' 2>&1 | grep 'LoadError\|started'
+LC_ALL=C ELIXIR_ERL_OPTIONS=+fnu mix eval 'IO.puts("started")' 2>&1 | grep 'LoadError\|started'
+#+end_src
+
+#+begin_example
+** (Code.LoadError) could not load […]/café/mix.exs. Reason: enoent
+started
+#+end_example
