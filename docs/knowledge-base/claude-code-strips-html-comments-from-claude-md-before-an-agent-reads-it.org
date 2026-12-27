@@ -1,4 +1,3 @@
-
 #+TITLE: Claude Code strips HTML comments from CLAUDE.md before an agent reads it
 
 *What it establishes.* An HTML comment that is a block of its own in a CLAUDE.md is not in the context Claude Code gives an agent; the agent sees it by opening the file. So an agent that has to find the two lines around the recs files' text in a system's AGENTS.md opens AGENTS.md, and does not go by the instructions it was given.
