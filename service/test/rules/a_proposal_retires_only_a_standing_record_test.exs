@@ -11,7 +11,7 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
   end
 
   # BR-210 §2: A proposal retires only a standing record
-  # IO-190: The service's answer to a record change
+  # IO-197: The service's answer to a record change
   test "Mara's retirement agreed first: Ola's agreement is refused, naming it", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])
     {:ok, %{proposal: ola}} = propose(w, [], retiring("ADR-1", "Ola's reason."))
@@ -33,7 +33,7 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
   end
 
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
-  # IO-190 §proposal, §refused: The service's answer to a record change
+  # IO-197 §proposal, §refused: The service's answer to a record change
   # BR-210: A proposal retires only a standing record
   test "a refused proposal gives no number of its own, and a refused agreement gives the proposal's", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?http") | use_case_leading_to([draft("ADR", "?http")])])

@@ -81,7 +81,7 @@ defmodule RecsDb.Main do
     end
   end
 
-  # UC-270 §1, §2c: Send a proposal
+  # UC-278 §1, §2c: Send a proposal
   defp ask(service, method, path, body) do
     with {:ok, service} <- place(service), do: RecsDb.HTTP.request(service, method, path, body)
   end

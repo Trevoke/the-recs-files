@@ -50,7 +50,7 @@ defmodule RecsService.Writer do
         handles = Map.new(done.answer.ids, fn {handle, id} -> {id, handle} end)
 
         # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
-        # IO-190 §proposal, §refused: The service's answer to a record change
+        # IO-197 §proposal, §refused: The service's answer to a record change
         handles = if change.op == :propose, do: Map.put(handles, done.answer.proposal, nil), else: handles
 
         refusals = Rules.check(tx, state.rules, params, handles)
@@ -64,12 +64,12 @@ defmodule RecsService.Writer do
           end
 
         cond do
-          # UC-270 §2a, §2a1: Send a proposal
+          # UC-278 §2a, §2a1: Send a proposal
           # UC-199 §4a: Revise a proposal
           malformed != [] and not Enum.any?(refusals, &(&1.rule in @before_a_move)) -> Relate.rollback(tx, {:malformed, malformed})
           refusals != [] -> Relate.rollback(tx, {:refused, refusals})
           unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
-          # IO-190 §error: The service's answer to a record change
+          # IO-197 §error: The service's answer to a record change
           uncompiled -> Relate.rollback(tx, uncompiled)
           dry_run -> Relate.rollback(tx, {:dry_run, version})
           true -> Map.put(done.answer, :version, version)

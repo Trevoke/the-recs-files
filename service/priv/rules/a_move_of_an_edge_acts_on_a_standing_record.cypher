@@ -1,5 +1,5 @@
 // BR-277 §9, §10: A proposal moves each standing record's edge to what it supersedes
-// UI-106 §2: The reply that says why a write rule refused a record change
+// UI-155 §2: The reply that says why a write rule refused a record change
 UNWIND $moves AS m
 MATCH (r:Record {id: m.record})
 CALL (r) {

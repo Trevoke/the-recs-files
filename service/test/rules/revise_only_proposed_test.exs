@@ -24,7 +24,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     assert {:refused,
             [
               %{rule: "a_proposal_is_accepted_or_abandoned_once", rows: [%{"proposal" => "TRF-1", "status" => "Accepted"}]},
-              %{rule: "revise_only_proposed", rows: [%{"record" => "UL-1", "status" => "Accepted"}]}
+              %{rule: "revise_only_proposed", title: "Every change to what an accepted record says supersedes it", rows: [%{"record" => "UL-1", "status" => "Accepted"}]}
             ]} =
              revise(w, "TRF-1", %{"records" => [revised("UL-1")]})
   end
@@ -34,7 +34,8 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     {:ok, _} = abandon(w, "TRF-1")
     # BR-202: A proposal is accepted or abandoned once
     # BR-213 §3: An abandoned record keeps its text and its identifier
-    assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-1", %{"records" => [revised("UL-1")]}))
+    assert {:refused, [%{title: "A proposal is accepted or abandoned once"}, %{rule: "revise_only_proposed", title: "An abandoned record keeps its text and its identifier"}]} =
+             revise(w, "TRF-1", %{"records" => [revised("UL-1")]})
 
     %{"?retired" => "UL-2"} = standing!(w, [term("?retired") | use_case_leading_to([term("?retired"), "BC-99"])])
     :ok = retire!(w, "UL-2", "Gone.")
@@ -45,14 +46,14 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   end
 
   # BR-264 §3: A record change names only what the records store holds
-  # IO-190: The service's answer to a record change
+  # IO-197: The service's answer to a record change
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
     assert {:refused,
             [
               %{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-404"}]},
-              %{rule: "revise_only_proposed", rows: [%{"record" => "UL-404", "status" => nil}]}
+              %{rule: "revise_only_proposed", title: "A record change names only what the records store holds", rows: [%{"record" => "UL-404", "status" => nil}]}
             ]} = revise(w, "TRF-1", %{"records" => [revised("UL-404")]})
   end
 
@@ -70,12 +71,12 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
     # BR-264 §3: A record change names only what the records store holds
-    # IO-190: The service's answer to a record change
+    # IO-197: The service's answer to a record change
     assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
              {:refused,
               [
-                %{rule: "referenced_record_exists", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808"}]},
-                %{rule: "revise_only_proposed", rows: [%{"record" => "UL-9223372036854775808", "status" => nil}]}
+                %{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-1", "section" => nil, "referenced" => "UL-9223372036854775808", "rel" => nil}]},
+                %{rule: "revise_only_proposed", title: "A record change names only what the records store holds", rows: [%{"record" => "UL-9223372036854775808", "status" => nil}]}
               ]},
            "the revision is refused by both rules, naming UL-9223372036854775808"
   end

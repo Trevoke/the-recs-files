@@ -68,7 +68,7 @@ defmodule RecsService.EdgeMovesReviseTest do
 
   # BR-229: A file or object not wholly in its form is refused whole
   # DD-58: Edge move
-  # IO-190: The service's answer to a record change
+  # IO-197: The service's answer to a record change
   test "a fault in a move the revision sends is reported at its place in the revision", %{writer: w} do
     lend = fn h -> draft("UC", h, %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}], "cites" => [%{"to" => "UC-1", "from" => "1"}]}) end
     _ = standing!(w, [lend.("?lend"), lend.("?lend2")])
@@ -143,13 +143,15 @@ defmodule RecsService.EdgeMovesReviseTest do
 
     assert answer == :refused, "the revision is refused, and not #{answer}: #{inspect(refusals)}"
 
-    assert %{rows: [%{"record" => "?r", "referenced" => "UC-98"}, %{"record" => "TRF-2", "referenced" => "UC-99"}]} =
-             Enum.find(refusals, &(&1.rule == "referenced_record_exists"))
+    # IO-197 §refused: The service's answer to a record change
+    assert [%{title: "A successor replaces only a standing record", rows: [%{"record" => "?r", "referenced" => "UC-98"}]},
+            %{title: "A proposal retires only a standing record", rows: [%{"record" => "TRF-2", "referenced" => "UC-99"}]}] =
+             Enum.filter(refusals, &(&1.rule == "referenced_record_exists"))
   end
 
   # UC-199 §4a: Revise a proposal
   # BR-209: A successor replaces only a standing record
-  # IO-190 §refused: The service's answer to a record change
+  # IO-197 §refused: The service's answer to a record change
   test "a revision is refused where another superseded the record and moved the edge the proposal moves", %{writer: w} do
     %{"?renew2" => mara} = standing!(w, renew_successor(), moves: [return_move()])
     revised = renew_successor(%{"id" => "UC-3"}) |> Map.delete("handle")
