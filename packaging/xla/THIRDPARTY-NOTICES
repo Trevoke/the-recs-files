@@ -9,16 +9,16 @@ its build takes them from. The licenses and notices of each follow.
 - abseil-cpp: https://github.com/abseil/abseil-cpp/releases/download/20260526.0/abseil-cpp-20260526.0.tar.gz
 - boringssl: https://github.com/google/boringssl/releases/download/0.20250818.0/boringssl-0.20250818.0.tar.gz
 - brotli: https://github.com/google/brotli/archive/refs/tags/v1.1.0.tar.gz
-- cel-spec: https://github.com/google/cel-spec
+- cel-spec: https://github.com/google/cel-spec/archive/refs/tags/v0.25.1.tar.gz
 - cpuinfo: https://github.com/pytorch/cpuinfo/archive/8ce83db858065145192c97af90cb668ad72a12e9.zip
 - ducc, its FFT, under the BSD license it offers beside the GPL: https://github.com/mreineck/ducc/tree/aa46a4c21e440b3d416c16eca3c96df19c74f316
 - Eigen, under the MPL 2.0, its source at the address given here: https://gitlab.com/libeigen/eigen/-/archive/ea13a98decd497a8c5588fb5de71b57bcf10d864/eigen-ea13a98decd497a8c5588fb5de71b57bcf10d864.tar.gz
-- Envoy data plane API: https://github.com/envoyproxy/data-plane-api
+- Envoy data plane API: https://github.com/envoyproxy/data-plane-api/archive/6ef568cf4a67362849911d1d2a546fd9f35db2ff.tar.gz
 - farmhash: https://github.com/google/farmhash/archive/0d859a811870d10f53a594927d0d0b97573ad06d.tar.gz
 - fmt: https://github.com/fmtlib/fmt/archive/refs/tags/8.1.1.tar.gz
 - FP16: https://github.com/Maratyszcza/FP16/archive/4dfe081cf6bcd15db339cf2680b9281b8451eeb3.zip
 - FXdiv: https://github.com/Maratyszcza/FXdiv/archive/63058eff77e11aa15bf531df5dd34395ec3017c8.zip
-- googleapis: https://github.com/googleapis/googleapis
+- googleapis: https://github.com/googleapis/googleapis/archive/2193a2bfcecb92b92aad7a4d81baa428cafd7dfd.zip
 - gRPC: https://github.com/grpc/grpc/archive/refs/tags/v1.81.0.tar.gz
 - highway: https://github.com/google/highway/releases/download/1.4.0/highway-1.4.0.tar.gz
 - highwayhash: https://github.com/google/highwayhash/archive/c13d28517a4db259d738ea4886b1f00352a3cc33.tar.gz
@@ -28,7 +28,7 @@ its build takes them from. The licenses and notices of each follow.
 - ml_dtypes: https://github.com/jax-ml/ml_dtypes/archive/00d98cd92ade342fef589c0470379abb27baebe9/ml_dtypes-00d98cd92ade342fef589c0470379abb27baebe9.tar.gz
 - oneDNN: https://github.com/oneapi-src/oneDNN/archive/refs/tags/v3.12.3.tar.gz
 - Protocol Buffers: https://github.com/protocolbuffers/protobuf/releases/download/v32.1/protobuf-32.1.zip
-- protoc-gen-validate: https://github.com/bufbuild/protoc-gen-validate
+- protoc-gen-validate: https://github.com/bufbuild/protoc-gen-validate/archive/refs/tags/v1.2.1.tar.gz
 - pthreadpool: https://github.com/google/pthreadpool/archive/15a6644ba1c45f1acc16ac1e883efc3e56c6bed2.zip
 - RE2: https://github.com/google/re2/releases/download/2025-11-05/re2-2025-11-05.zip
 - Riegeli: https://github.com/google/riegeli/archive/9f2744dc23e81d84c02f6f51244e9e9bb9802d57.tar.gz
@@ -38,7 +38,7 @@ its build takes them from. The licenses and notices of each follow.
 - spdlog: https://github.com/gabime/spdlog/archive/refs/tags/v1.15.2.tar.gz
 - SQLite: https://sqlite.org/2026/sqlite-amalgamation-3530200.zip
 - StableHLO: https://github.com/openxla/stablehlo/archive/b9029ac2228a12e176ea20e56f7d3dcb6bf8a019.zip
-- xDS API: https://github.com/cncf/xds
+- xDS API: https://github.com/cncf/xds/archive/ee656c7534f5d7dc23d44dd611689568f72017a6.tar.gz
 - XNNPACK: https://github.com/google/XNNPACK/archive/0a66ebb5817fce48df605451444dcfc27a5e4ee4.zip
 - XZ Utils, liblzma alone, under the 0BSD: https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.gz
 - zlib: https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz

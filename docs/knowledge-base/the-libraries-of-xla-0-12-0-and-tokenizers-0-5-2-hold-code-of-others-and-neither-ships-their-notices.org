@@ -31,9 +31,72 @@ snappy and others are. No symbol of curl, libuv, KleidiAI, FlatBuffers or
 OpenCensus is. The address of each is in =MODULE.bazel=, in
 =third_party/*/workspace.bzl= and in the Bazel registry's =source.json= for each
 module, at that commit; the license texts are from the archives at those
-addresses. Five are of files compiled from API descriptions, whose version was not
-looked up: cel-spec, the Envoy data plane API, googleapis, protoc-gen-validate and
-the xDS API, each under the Apache License 2.0.
+addresses. Five are of files compiled from API descriptions, which no file of
+XLA's names: gRPC asks for them, and Bazel takes, for each module, the highest
+version any module in the graph asks for. From XLA's =MODULE.bazel= at that
+commit and the Bazel registry, at =https://bcr.bazel.build/=, that gives
+
+| module              | version                  |
+|---------------------+--------------------------|
+| cel-spec            | 0.25.1                   |
+| envoy_api           | 0.0.0-20251216-6ef568c   |
+| googleapis          | 0.0.0-20251003-2193a2bf  |
+| protoc-gen-validate | 1.2.1.bcr.2              |
+| xds                 | 0.0.0-20251210-ee656c7   |
+
+The archive each version's =source.json= names, seen to have the checksum it
+gives, holds one =LICENSE=, the text of the Apache License 2.0, the same in all
+five, and no =NOTICE=. The versions, by this, saved as =select.py= and run as
+=python3 select.py MODULE.bazel=:
+
+#+begin_src python
+import re, sys, urllib.request
+
+def key(v):
+    release, _, pre = v.partition('-')
+    ids = lambda s: [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in s.split('.')] if s else []
+    return (ids(release), pre == '', ids(pre))
+
+def deps(text):
+    text = re.sub(r'(?m)^\s*#.*$', '', text)
+    for call in re.findall(r'bazel_dep\((.*?)\)', text, re.S):
+        name, version = re.search(r'name\s*=\s*"([^"]+)"', call), re.search(r'version\s*=\s*"([^"]+)"', call)
+        if name and version and not re.search(r'dev_dependency\s*=\s*True', call):
+            yield name.group(1), version.group(1)
+
+root = open(sys.argv[1]).read()
+fixed = {}
+for call in re.findall(r'single_version_override\((.*?)\n\)', root, re.S):
+    version = re.search(r'version = "([^"]+)"', call)
+    if version:
+        fixed[re.search(r'module_name = "([^"]+)"', call).group(1)] = version.group(1)
+
+chosen, seen, asked = {}, set(), list(deps(root))
+while asked:
+    name, version = asked.pop()
+    version = fixed.get(name, version)
+    if name not in chosen or key(version) > key(chosen[name]):
+        chosen[name] = version
+    if (name, version) in seen:
+        continue
+    seen.add((name, version))
+    try:
+        url = f'https://bcr.bazel.build/modules/{name}/{version}/MODULE.bazel'
+        asked += deps(urllib.request.urlopen(url, timeout=60).read().decode())
+    except urllib.error.HTTPError:
+        pass
+
+for name in ('cel-spec', 'envoy_api', 'googleapis', 'protoc-gen-validate', 'xds'):
+    print(name, chosen[name])
+#+end_src
+
+#+begin_example
+cel-spec 0.25.1
+envoy_api 0.0.0-20251216-6ef568c
+googleapis 0.0.0-20251003-2193a2bf
+protoc-gen-validate 1.2.1.bcr.2
+xds 0.0.0-20251210-ee656c7
+#+end_example
 
 - Eigen is under the MPL 2.0, which asks that whoever gets the binary be told
   where its source is: the notices give the address.

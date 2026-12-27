@@ -109,7 +109,6 @@ old files over: see "If you have records of 1.0.0-beta" below.
 - **Images are never removed,** not even with an abandoned proposal, and each
   stays in your repository with the copy. A search does not read what they show. A
   proposal may bring some 70 MB of them at most.
-- **Git conflicts in `records/store`.** No skill says what to do with one.
 - **Performance records** have a category and no template yet.
 - **A start from the download to the last step** has been tried in parts, not yet
   as one.
