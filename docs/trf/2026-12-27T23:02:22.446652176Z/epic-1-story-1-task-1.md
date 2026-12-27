@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: aed03a9866f8446c1e32b96945863013ba719e3c
 ---
 Every command is run in bash from the root of the worktree .worktrees/release-1.0.0-beta.2, on the branch release-1.0.0-beta.2, in one shell. P is a new folder of your scratchpad, made with `mktemp -d`, exported, and removed at the end. service/deps is in place, or is made with `(cd service && mix deps.get)`; RECS_RELATE_BIN, exported, names the relate of the main checkout, by its absolute path; and .erlang holds the Erlang `sh packaging/build-erlang.sh .erlang` builds, or a copy of one another worktree holds. It needs podman, the network and 7,000 MB of memory free. The service at 127.0.0.1:4790 is only read: never stop or start it. Nothing is pushed, tagged or merged. Where a check does not say what its step has it say, stop and say so. These two lines come first:
 
