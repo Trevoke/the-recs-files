@@ -2,7 +2,7 @@
 defmodule RecsService.FetchTest do
   use RecsService.RelateCase, async: false
 
-  alias RecsService.Fetch
+  alias RecsService.{Fetch, SmallModel}
 
   @fetching "the service is fetching Lean 9.9.9 before it starts: 661 MB"
   @did_not_start "the service did not start: "
@@ -56,20 +56,32 @@ defmodule RecsService.FetchTest do
       "/cut-off" -> :gen_tcp.send(socket, [whole, half])
       "/no-archive" -> :gen_tcp.send(socket, ["HTTP/1.1 200 OK\r\ncontent-length: #{byte_size(no_archive())}\r\n\r\n", no_archive()])
       "/silent" -> :gen_tcp.send(socket, [whole, half]) && :gen_tcp.recv(socket, 0, 60_000)
-      _ -> :gen_tcp.send(socket, "HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n")
+      "/model/" <> name -> answer_file(socket, Path.join(SmallModel.folder(), name))
+      _ -> not_found(socket)
     end
 
     :gen_tcp.close(socket)
   end
 
+  defp answer_file(socket, path) do
+    case File.read(path) do
+      {:ok, held} -> :gen_tcp.send(socket, ["HTTP/1.1 200 OK\r\ncontent-length: #{byte_size(held)}\r\n\r\n", held])
+      _ -> not_found(socket)
+    end
+  end
+
+  defp not_found(socket), do: :gen_tcp.send(socket, "HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n")
+
   defp pinned(c, address, sha256 \\ nil) do
-    %{name: "Lean 9.9.9", folder: "lean-9.9.9", holds: "bin/lean", address: address, size: 661_235_214, sha256: sha256 || c.sha256}
+    %{name: "Lean 9.9.9", called: "Lean", folder: "lean-9.9.9", holds: "bin/lean", address: address, size: 661_235_214, sha256: sha256 || c.sha256}
   end
 
   # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
-  defp begin_pinning(pinned, home, env \\ %{}) do
+  defp begin_pinning(pinned, home, env \\ %{}, more \\ []) do
+    set = for {name, value} <- [{:lean, pinned} | more], do: "Application.put_env(:recs_service, #{inspect(name)}, #{inspect(value, limit: :infinity, printable_limit: :infinity)})\n"
+
     starting = """
-    Application.put_env(:recs_service, :lean, #{inspect(pinned, limit: :infinity, printable_limit: :infinity)})
+    #{set}
     {:ok, _} = Application.ensure_all_started(:recs_service)
     """
 
@@ -195,6 +207,100 @@ defmodule RecsService.FetchTest do
     assert {:answering, _} = again = await_started(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home))
     stop_service(again)
     assert File.ls!(c.ours) == ["lean-9.9.9"], "a start that finds Lean there clears what is left too"
+  end
+
+  @fetching_model "the service is fetching F2LLM-v9-1M before it starts: 3450 MB"
+
+  defp meminfo(free, available) do
+    file = Path.join(make_folder!("recs-test-meminfo"), "meminfo")
+    File.write!(file, "MemTotal:       16384000 kB\nMemFree:        #{free} kB\nMemAvailable:   #{available} kB\nSwapFree:       19000000 kB\n")
+    file
+  end
+
+  defp searched(%{http_port: port}), do: http_get(port, "/search?q=loan&nearest=true")
+
+  # UC-282 §2g, §2g1: Start the records service
+  # UI-153: The reply the service gives when it fetches what its binary does not carry
+  # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
+  # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
+  test "a first start says of Lean and of the model that it fetches each, puts the model's files whole in a folder named for its version, and searches with it, and the next asks for nothing", c do
+    model = SmallModel.pinned(c.at <> "/model/")
+    begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
+    assert {:answering, first} = started = await_started(begun)
+    assert said(begun) == "#{@fetching}\n#{@fetching_model}\n", "a line for each is written to standard error"
+    assert searched(first) =~ ~s("nearest":[]), "a search is compared"
+    stop_service(started)
+
+    put = Path.join(c.ours, model.folder)
+    assert Enum.sort(File.ls!(put)) == ["config.json", "model.safetensors", "tokenizer.json"]
+    for {name, _} <- model.files, do: assert(File.read!(Path.join(put, name)) == File.read!(Path.join(SmallModel.folder(), name)), "#{name} is whole")
+    assert Enum.sort(File.ls!(c.ours)) == [model.folder, "lean-9.9.9"], "nothing else is left"
+    for path <- ["/lean.tar.zst", "/kept.tar.zst", "/model/config.json", "/model/tokenizer.json", "/model/model.safetensors"], do: assert_received({:asked, ^path})
+
+    begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
+    assert {:answering, _} = second = await_started(begun)
+    assert said(begun) == "", "the second start says nothing"
+    refute_received {:asked, _}, "the second start asks for nothing"
+    stop_service(second)
+  end
+
+  # UC-282 §2g1a: Start the records service
+  # UI-158 §14, §15: The reply the service gives when a start fails
+  test "a start that cannot fetch a file of the model, or gets one without its checksum, is refused with that file's address, and leaves nothing of the model", c do
+    lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
+    File.mkdir_p!(Path.dirname(lean))
+    File.write!(lean, @stand_in)
+    whole = SmallModel.pinned(c.at <> "/model/")
+    [config, {name, _} | others] = whole.files
+
+    for {files, why} <- [
+          {[config, {"gone.json", "0"} | others], "F2LLM-v9-1M could not be fetched from #{c.at}/model/gone.json: 404 Not Found"},
+          {[config, {name, String.duplicate("0", 64)} | others], "F2LLM-v9-1M, fetched from #{c.at}/model/#{name}, does not have the checksum this release carries"}
+        ] do
+      assert ends_unstarted!(begin_pinning(pinned(c, "http://127.0.0.1:1/"), c.home, %{}, model: %{whole | files: files})) == "#{@fetching_model}\n#{@did_not_start}#{why}\n"
+      assert File.ls!(c.ours) == ["lean-9.9.9"], "Lean is left as it was, and nothing of the model"
+    end
+  end
+
+  # UC-282 §2g1a: Start the records service
+  # UI-158 §14: The reply the service gives when a start fails
+  test "a start that finds the model's folder holding something else is refused, and leaves the folder as it was", c do
+    model = SmallModel.pinned(c.at <> "/model/")
+    folder = Path.join(c.ours, model.folder)
+    File.mkdir_p!(folder)
+    File.write!(Path.join(folder, "notes"), "mine")
+
+    assert ends_unstarted!(begin_pinning(pinned(c, "http://127.0.0.1:1/"), c.home, %{"RECS_LEAN_BIN" => "/bin/true"}, model: model)) ==
+             "#{@did_not_start}F2LLM-v9-1M could not be fetched from #{c.at}/model/: #{folder} holds something other than F2LLM-v9-1M\n"
+
+    assert File.ls!(folder) == ["notes"], "the folder is as it was"
+  end
+
+  # UC-282 §2h, §2h1: Start the records service
+  # UI-158 §16: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start on a machine with less memory free than the service takes at most is refused before it fetches anything, and makes no records store", c do
+    store = Path.join(make_folder!("recs-test-store-parent"), "store")
+    more = [model: SmallModel.pinned(c.at <> "/model/"), meminfo: meminfo(6_835_000, 5_078_125)]
+
+    # BR-283 §2, §4: The service starts only where the memory its model takes is free
+    assert ends_unstarted!(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{"RECS_STORE" => store}, more)) ==
+             "#{@did_not_start}F2LLM-v9-1M needs 7000 MB of memory, and 5200 MB is free; to start it, end other programs\n"
+
+    refute_received {:asked, _}, "nothing is asked for"
+    refute File.exists?(c.ours) or File.exists?(store), "nothing is made"
+  end
+
+  # UC-282 §2h: Start the records service
+  test "a start goes on where what is free, with what the system can give up, is as much as the service takes at most", c do
+    model = SmallModel.pinned("http://127.0.0.1:1/")
+    File.mkdir_p!(c.ours)
+    File.cp_r!(SmallModel.folder(), Path.join(c.ours, model.folder))
+    more = [model: model, meminfo: meminfo(976_563, 6_835_938)]
+
+    # BR-283 §1, §3: The service starts only where the memory its model takes is free
+    assert {:answering, _} = service = await_started(begin_pinning(pinned(c, "http://127.0.0.1:1/"), c.home, %{"RECS_LEAN_BIN" => "/bin/true"}, more))
+    stop_service(service)
   end
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start

@@ -22,6 +22,7 @@ defmodule RecsService.Config do
   # docs/knowledge-base/lean-4-37-1-for-x86-64-linux-is-661-mb-to-download-and-3-3-gb-on-disk.org: Lean 4.37.1 for x86-64 Linux is 661 MB to download and 3.3 GB on disk
   @lean %{
     name: "Lean 4.37.1",
+    called: "Lean",
     folder: "lean-4.37.1",
     holds: "bin/lean",
     address: "https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst",
@@ -32,10 +33,41 @@ defmodule RecsService.Config do
   def lean, do: Application.get_env(:recs_service, :lean, @lean)
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
-  def lean_folder, do: Path.expand("~/.local/share/the-recs-files/" <> lean().folder)
+  def lean_folder, do: folder(lean())
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  def folder(pinned), do: Path.expand("~/.local/share/the-recs-files/" <> pinned.folder)
 
   # ADR-216 §Decision: Embed the records' text with F2LLM-v2-1.7B
-  def model, do: Application.get_env(:recs_service, :model)
+  # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+  # docs/knowledge-base/f2llm-v2-1-7b-run-from-elixir-gives-the-vectors-pytorch-gives-and-embeds-267-records-in-7-minutes-on-a-processor.org: Bumblebee loads F2LLM-v2-1.7B at a pinned revision, and its vectors are PyTorch's
+  @model %{
+    name: "F2LLM-v2-1.7B",
+    called: "F2LLM-v2-1.7B",
+    folder: "F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83",
+    holds: "model.safetensors",
+    address: "https://huggingface.co/codefuse-ai/F2LLM-v2-1.7B/resolve/c5650fe0573b810008b5fbf79f51ff9bfa1f2e83/",
+    files: [
+      {"config.json", "79b0fb206d13f9015c211bd1fdcbf7a602954b8bfa98d43e9055c4f3c8fe837e"},
+      {"tokenizer.json", "7e295e5bb91a3d35335f92fa4294a6e4e0ab4aa586db853e14312a62135bfddc"},
+      {"model.safetensors", "d7b3a59e154c8a8e131d69f020727ba33c73a301abcb9a07e4a39cca7bacd33c"}
+    ],
+    size: 3_449_584_372,
+    memory: 7_000_000_000
+  }
+
+  def model, do: Application.get_env(:recs_service, :model, pinned_model())
+  def pinned_model, do: @model
+
+  # BR-283: The service starts only where the memory its model takes is free
+  def free_memory do
+    with {:ok, text} <- File.read(Application.get_env(:recs_service, :meminfo, "/proc/meminfo")),
+         [_, kibibytes] <- Regex.run(~r/^MemAvailable: +(\d+) kB$/m, text) do
+      String.to_integer(kibibytes) * 1024
+    else
+      _ -> nil
+    end
+  end
 
   # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
   # UI-158 §2: The reply the service gives when a start fails

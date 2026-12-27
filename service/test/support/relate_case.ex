@@ -84,7 +84,7 @@ defmodule RecsService.RelateCase do
       "-noshell",
       if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
       Enum.intersperse(paths, " "),
-      "-eval #{quoted(eval)}"
+      "-eval #{quoted("application:set_env(recs_service, model, nil), " <> eval)}"
     ]
 
     # ADR-208 §Decision: Build each binary with mix release, started by a program of our own

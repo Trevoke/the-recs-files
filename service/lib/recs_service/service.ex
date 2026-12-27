@@ -1,13 +1,16 @@
 defmodule RecsService.Service do
-  alias RecsService.{Config, Fetch, Relate, VectorsSupervisor}
+  alias RecsService.{Config, Fetch, Model, Relate, VectorsSupervisor}
 
-  # UC-282 §2, §2f, §2f1, §2g, §3: Start the records service
+  # UC-282 §2, §2f, §2f1, §2g, §2h, §3: Start the records service
   def children do
     store = Config.store()
     place = Config.place()
     ip = ip!(place)
     held = hold!(place, ip)
-    held = if lean_there?(), do: held, else: fetch_lean!(held, place, ip)
+    model = Config.model()
+    :ok = enough_memory!(model)
+    held = fetch!(lacked(model), held, place, ip)
+    model = loaded(model)
 
     [
       {RecsService.Copy, store: store, copy: Config.copy()},
@@ -17,26 +20,48 @@ defmodule RecsService.Service do
       {RecsService.Writer, conn: RecsService.Relate},
       %{
         id: Bandit,
-        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: Config.model()]]},
+        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model]]},
         type: :supervisor
       }
-    ] ++ vectors(Config.model())
+    ] ++ vectors(model)
   end
 
   # BR-284 §2: No record change waits for a standing record's vector
   defp vectors(nil), do: []
   defp vectors(model), do: [{VectorsSupervisor, conn: Relate, model: model, again_after: Application.get_env(:recs_service, :vectors_again_after, 5_000)}]
 
-  defp lean_there? do
-    Config.lean_set?() or (Fetch.remove_left(Config.lean_folder()) == :ok and File.regular?(Config.lean_bin()))
+  # UC-282 §2h, §2h1: Start the records service
+  # UI-158 §16: The reply the service gives when a start fails
+  defp enough_memory!(%{memory: needed, name: name}) do
+    free = Config.free_memory()
+
+    if free && free < needed do
+      raise ArgumentError, "#{name} needs #{div(needed, 1_000_000)} MB of memory, and #{div(free, 1_000_000)} MB is free; to start it, end other programs"
+    end
+
+    :ok
+  end
+
+  defp enough_memory!(_), do: :ok
+
+  defp lacked(model) do
+    pinned = if(Config.lean_set?(), do: [], else: [Config.lean()]) ++ if(match?(%{files: _}, model), do: [model], else: [])
+    if pinned != [], do: :ok = Fetch.remove_left(Config.folder(hd(pinned)))
+    Enum.reject(pinned, &File.regular?(Path.join(Config.folder(&1), &1.holds)))
   end
 
   # UC-282 §2g, §2g1: Start the records service
-  defp fetch_lean!(held, place, ip) do
+  defp fetch!([], held, _place, _ip), do: held
+
+  defp fetch!(lacked, held, place, ip) do
     :ok = :gen_tcp.close(held)
-    :ok = Fetch.fetch!(Config.lean(), Config.lean_folder())
+    for pinned <- lacked, do: :ok = Fetch.fetch!(pinned, Config.folder(pinned))
     hold!(place, ip)
   end
+
+  # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
+  defp loaded(%{files: _} = model), do: Model.load!(model, Config.folder(model))
+  defp loaded(model), do: model
 
   # IO-187 §host: The file that names the service's place
   defp ip!(%{host: host} = place) do

@@ -37,6 +37,32 @@ defmodule RecsService.ConfigTest do
     assert Config.lean_bin() == "/opt/lean/bin/lean", "Lean is where RECS_LEAN_BIN names it"
   end
 
+  # ADR-216 §Decision, §Consequences: Embed the records' text with F2LLM-v2-1.7B
+  # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+  # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
+  test "the model is F2LLM-v2-1.7B, at one revision, each of its files with its checksum, in a folder named for it, and one amount of memory is asked for it" do
+    set = Application.fetch_env!(:recs_service, :model)
+    on_exit(fn -> Application.put_env(:recs_service, :model, set) end)
+    Application.delete_env(:recs_service, :model)
+    model = Config.model()
+
+    assert model.name == "F2LLM-v2-1.7B" and model.memory == 7_000_000_000
+    assert [_, revision] = Regex.run(~r/\AF2LLM-v2-1\.7B-([0-9a-f]{40})\z/, model.folder)
+    assert model.address == "https://huggingface.co/codefuse-ai/F2LLM-v2-1.7B/resolve/#{revision}/"
+    assert ["config.json", "tokenizer.json", "model.safetensors"] == for({name, <<_::binary-size(64)>>} <- model.files, do: name)
+  end
+
+  # BR-283: The service starts only where the memory its model takes is free
+  test "the memory that is free is what the machine's system gives as available, in bytes, and none is known where it gives none" do
+    on_exit(fn -> Application.delete_env(:recs_service, :meminfo) end)
+    file = Path.join(make_folder!("recs-test-meminfo"), "meminfo")
+    for {text, free} <- [{"MemFree: 1 kB\nMemAvailable:    2048 kB\n", 2_097_152}, {"MemFree: 1 kB\n", nil}] do
+      File.write!(file, text)
+      Application.put_env(:recs_service, :meminfo, file)
+      assert Config.free_memory() == free
+    end
+  end
+
   @file_name "docs/records-store.name"
   @place_file "docs/records-service.place"
   @kept "~/.local/share/the-recs-files/stores/"
