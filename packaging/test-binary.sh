@@ -2,6 +2,7 @@
 # IO-195 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
 # ADR-214 §Consequences: Carry Relate inside the service's binary
+# ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
 set -eu
 [ $# = 1 ] || { echo "usage: sh packaging/test-binary.sh FOLDER" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
@@ -16,6 +17,16 @@ tar -C "$1" -cf - recs-db-linux-amd64 recs-service-linux-amd64 |
     export LC_ALL=C.UTF-8 RECS_STORE=/root/store
     ours=/root/.local/share/the-recs-files
     cd /root
+
+    # UC-274 §2g, §2g1, §2g1a: Start the records service
+    # UI-153: The reply the service gives when it fetches what its binary does not carry
+    # UI-154 §14: The reply the service gives when a start fails
+    recs-service >first.said 2>&1; ended=$?
+    cat first.said
+    version=$(sed -n "1s/^the service is fetching Lean \([0-9.]*\) before it starts: [0-9]* MB$/\1/p" first.said)
+    is "a first start with no network says that it fetches Lean, and then why it did not start, with 1" \
+      [ $ended = 1 -a -n "$version" -a "$(sed "1d; s/https:[^ ]*:/ADDRESS:/" first.said)" = "the service did not start: Lean $version could not be fetched from ADDRESS: no address for github.com" ]
+    mkdir -p $ours/lean-$version/bin && : >$ours/lean-$version/bin/lean
 
     LD_DEBUG=files LD_DEBUG_OUTPUT=/root/loaded recs-service >service.said 2>&1 &
     service=$!
