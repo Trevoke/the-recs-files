@@ -163,7 +163,7 @@ defmodule RecsService.ConfigTest do
     for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
   end
 
-  # UC-282 §2, §2a: Start the records service
+  # UC-285 §2, §2a: Start the records service
   # UI-135: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")

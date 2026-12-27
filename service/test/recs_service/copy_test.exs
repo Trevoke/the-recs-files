@@ -46,7 +46,7 @@ defmodule RecsService.CopyTest do
   end
 
   # BR-273 §4: A start takes only a folder not there or empty
-  # UC-282 §4a, §4a1: Start the records service
+  # UC-285 §4a, §4a1: Start the records service
   # UI-158: The reply the service gives when a start fails
   test "a rename that finds a disk mounted on the records store's folder is refused by saying so, with the records store as given" do
     assert Copy.refusal("/disk/store/.", "/disk/store", :ebusy) ==
