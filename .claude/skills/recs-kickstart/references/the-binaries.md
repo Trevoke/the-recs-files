@@ -10,7 +10,7 @@ The records are read and changed with two programs, `recs-db` and `recs-service`
 2. Show the record keeper the command, say that it puts both programs in `~/.local/bin`, in place of any there by those names, and ask whether to run it. Wait. Where they do not agree, run nothing, and stop.
 
        (
-       tag=
+       tag=v1.0.0-beta.2
        folder=$(mktemp -d) &&
        trap 'rm -rf "$folder"' EXIT &&
        cd "$folder" &&

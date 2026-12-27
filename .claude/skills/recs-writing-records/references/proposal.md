@@ -27,4 +27,5 @@ Why each part is there:
 - Each heading and each edge stays on one line, however long; each edge name once in a record, and KIND in every record.
 - A retirement names the record by its identifier and its title, as the records store holds it, and gives the reason.
 - A move names the standing record whose edge moves, then the edge as it stands and "to" the successor and its sections: here step 2 of EX-5 cited step 4 of EX-3, and now cites step 5 of ?renew.
+- An edge that two sections hold is moved twice, whole: `:CITES: EX-3 §4 from 2 to ?renew §5; EX-3 §4 from 2a to ?renew §5`.
 - A file already sent carries its identifiers, and recs-db refuses to send it again; a change to the proposal goes in a revision file.
