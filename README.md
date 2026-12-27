@@ -94,27 +94,32 @@ the copy as it was, whatever each holds.
 `sh packaging/build-binary.sh FOLDER` puts in FOLDER the two binaries for x86-64
 Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
 Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
-the libraries `mix deps.get` puts in `service/deps`, and Relate 1.2.0,
+a C++ compiler, the libraries `mix deps.get`, run in `service/`, puts in
+`service/deps`, the network the first time, for XLA (162 MB) and the tokenizers
+library from GitHub, and Relate 1.2.0,
 `relate-linux-amd64` of the v1.2.0 release at
 https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
 `RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
 `~/.local/share/the-recs-files/binaries/`.
 
 Built so, they carry the Erlang of your machine, and need its libraries. For
-binaries that run on any x86-64 Linux with glibc 2.39 or later and
-`libgcc_s.so.1`:
+binaries that run on any x86-64 Linux with glibc 2.39 or later, `libgcc_s.so.1`,
+and `libstdc++.so.6` of GCC 13.2 or later:
 
 1. `sh packaging/build-erlang.sh .erlang` builds Erlang/OTP 28.3 in the folder
    `.erlang`, which git ignores. It needs podman and the network, takes a minute
    or two and 171 MB, and is run once: the folder may be of another worktree.
 2. `sh packaging/build-binary.sh FOLDER .erlang` builds the binaries with it, and
-   puts in each, in the folder `licenses/` it unpacks, the licenses of what it
+   the library that runs the model in a container, with podman and the network;
+   it puts in each, in the folder `licenses/` it unpacks, the licenses of what it
    holds.
 3. `sh packaging/test-binary.sh FOLDER` runs both in a container of Ubuntu 24.04
-   with no Erlang and no network, and says what it found.
+   with no Erlang and no network, and says what it found. It needs 7,000 MB of
+   memory free, as each start does.
 
-It is Relate, in the service's, that needs `libgcc_s.so.1`, which Debian and
-Ubuntu install with glibc.
+It is Relate and what runs the model, in the service's, that need
+`libgcc_s.so.1`, and the latter `libstdc++.so.6`. Debian and Ubuntu install
+`libgcc_s.so.1` with glibc, and `libstdc++.so.6` as `libstdc++6`.
 
 `recs-service`, run in a git worktree of a system's repository, is that system's
 records service. It carries Relate, with its license and notices, which are in
@@ -129,7 +134,28 @@ says so, and answers once it has it: 661 MB to download, and 3.3 GB on disk, in
 of disk and half a gigabyte of memory. A start that cannot download it is
 refused, and says why. Later starts, and those of another system's service, find
 it there and need no network. `RECS_LEAN_BIN` names a `lean` program to use in
-its place, and nothing is then downloaded.
+its place, and no Lean is then downloaded.
+
+A search also gives the records nearest in meaning, which the service finds with
+the model F2LLM-v2-1.7B, on the machine's processor:
+
+- Its first start on a machine downloads the model too, from huggingface.co, says
+  so, and answers once it has it: 3,450 MB to download, and as much on disk, in
+  `~/.local/share/the-recs-files/F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83/`.
+- A start needs 7,000 MB of memory free, and is refused, before it downloads
+  anything, where less is. The service holds some 4 GB while it runs.
+- Each start takes some seconds more, to load it.
+- The first start on a records store with no vectors makes one for each standing
+  record while it answers: a quarter of an hour for 278 records on 8 threads. Until
+  then a search says how many cannot be compared yet. They are kept in the records
+  store, and so in its copy.
+- The model takes as many threads as the machine gives it: `nice -n 19 taskset -c
+  0-7 recs-service` holds the service to eight, and behind other programs.
+
+To run the service from this repository, run `mix deps.get` in `service/` first, and
+again where `service/mix.lock` has changed. The first start after that compiles
+the libraries, which takes a minute or two and a C++ compiler, and downloads XLA,
+162 MB, into `~/.cache/xla`, and the tokenizers library, from GitHub.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
@@ -213,6 +239,16 @@ skills from. Then open your system's repository and ask for `recs-kickstart`.
 `RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1. Without it, the tests look
 for the one the service downloads; they download none, and those that compile a
 data description fail where it is not there.
+
+The tests of `service/` use a model of a few numbers in place of F2LLM-v2-1.7B,
+and compile no XLA. Those marked `:binary` run the service's binary, where
+`RECS_SERVICE_BINARY` names it by its absolute path; the one marked `:model` runs
+it with the model itself, where `RECS_TEST_MODEL` names its folder too, and takes
+some minutes:
+
+```sh
+(cd service && RECS_SERVICE_BINARY=/path/to/recs-service-linux-amd64 RECS_TEST_MODEL=/path/to/F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83 mix test --only model)
+```
 
 The evals are in `CONTRIBUTING.md`.
 

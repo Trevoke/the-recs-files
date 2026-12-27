@@ -16,7 +16,7 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-254 §5: RECS_STORE names another folder for the records store
-  # UI-154 §2: The reply the service gives when a start fails
+  # UI-158 §2: The reply the service gives when a start fails
   test "a records store that is no absolute path raises RECS_STORE is not an absolute path, with its value" do
     for value <- ["library/store", "./store", "../store", "~/store", " ", " /srv/library/store", "library/store ", "library/store:"] do
       with_env("RECS_STORE", value)
@@ -35,6 +35,32 @@ defmodule RecsService.ConfigTest do
 
     with_env("RECS_LEAN_BIN", "/opt/lean/bin/lean")
     assert Config.lean_bin() == "/opt/lean/bin/lean", "Lean is where RECS_LEAN_BIN names it"
+  end
+
+  # ADR-216 §Decision, §Consequences: Embed the records' text with F2LLM-v2-1.7B
+  # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+  # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
+  test "the model is F2LLM-v2-1.7B, at one revision, each of its files with its checksum, in a folder named for it, and one amount of memory is asked for it" do
+    set = Application.fetch_env!(:recs_service, :model)
+    on_exit(fn -> Application.put_env(:recs_service, :model, set) end)
+    Application.delete_env(:recs_service, :model)
+    model = Config.model()
+
+    assert model.name == "F2LLM-v2-1.7B" and model.memory == 7_000_000_000
+    assert [_, revision] = Regex.run(~r/\AF2LLM-v2-1\.7B-([0-9a-f]{40})\z/, model.folder)
+    assert model.address == "https://huggingface.co/codefuse-ai/F2LLM-v2-1.7B/resolve/#{revision}/"
+    assert ["config.json", "tokenizer.json", "model.safetensors"] == for({name, <<_::binary-size(64)>>} <- model.files, do: name)
+  end
+
+  # BR-283: The service starts only where the memory its model takes is free
+  test "the memory that is free is what the machine's system gives as available, in bytes, and none is known where it gives none" do
+    on_exit(fn -> Application.delete_env(:recs_service, :meminfo) end)
+    file = Path.join(make_folder!("recs-test-meminfo"), "meminfo")
+    for {text, free} <- [{"MemFree: 1 kB\nMemAvailable:    2048 kB\n", 2_097_152}, {"MemFree: 1 kB\n", nil}] do
+      File.write!(file, text)
+      Application.put_env(:recs_service, :meminfo, file)
+      assert Config.free_memory() == free
+    end
   end
 
   @file_name "docs/records-store.name"
@@ -102,7 +128,7 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UI-154 §1: The reply the service gives when a start fails
+  # UI-158 §1: The reply the service gives when a start fails
   # IO-186 §readable-name, §drawn: The file that names the records store's folder
   test "a file out of its form is refused with its path and the line it holds" do
     for line <- ["Lending Library-7k3m9x2q", "Library-7k3m9x2q", "library-7K3M9X2Q", "lending library-7k3m9x2q", " library-7k3m9x2q",
@@ -115,7 +141,7 @@ defmodule RecsService.ConfigTest do
     folder_refused("library-7k3m9x2q\r", "library-7k3m9x2q\r")
   end
 
-  # UI-154 §3: The reply the service gives when a start fails
+  # UI-158 §3: The reply the service gives when a start fails
   # IO-186: The file that names the records store's folder
   test "a file for the folder with a line after the first that is not empty is refused as holding more than one line" do
     for content <- [
@@ -132,12 +158,12 @@ defmodule RecsService.ConfigTest do
 
   @only_empty_lines ["", "\n", "\r\n", "\n\n", "\r\n\n"]
 
-  # UI-154 §10: The reply the service gives when a start fails
+  # UI-158 §10: The reply the service gives when a start fails
   test "a file for the folder that is empty, or holds only empty lines, is refused as empty" do
     for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
   end
 
-  # UC-280 §2, §2a: Start the records service
+  # UC-285 §2, §2a: Start the records service
   # UI-135: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")
@@ -178,7 +204,7 @@ defmodule RecsService.ConfigTest do
     assert store_in(folder) == kept("library-7k3m9x2q"), "a file in its form names the folder"
   end
 
-  # UI-154: The reply the service gives when a start fails
+  # UI-158: The reply the service gives when a start fails
   test "a file that cannot be read is refused with its path and the system's words for the cause" do
     folder = checkout!("recs-test-checkout", "library-7k3m9x2q\n")
     file = Path.join(folder, @file_name)
@@ -307,7 +333,7 @@ defmodule RecsService.ConfigTest do
     assert_raise ArgumentError, Path.join(folder, @place_file) <> " does not name a place: " <> why, fn -> place_in(folder) end
   end
 
-  # UI-154 §5: The reply the service gives when a start fails
+  # UI-158 §5: The reply the service gives when a start fails
   # IO-187 §host, §port: The file that names the service's place
   test "a file out of the form of a place is refused with its path and the line it holds" do
     for line <- @out_of_form ++ ["http://biblioth\xE8que.example:4800"], ends <- ["\n", "\r\n\r\n"] do
@@ -317,7 +343,7 @@ defmodule RecsService.ConfigTest do
     for line <- ["127.0.0.1:4800", "http://127.0.0.1:4800\r"], do: refused_in_file(line, line)
   end
 
-  # UI-154 §6: The reply the service gives when a start fails
+  # UI-158 §6: The reply the service gives when a start fails
   # IO-187: The file that names the service's place
   test "a file with a line after the first that is not empty is refused as holding more than one line" do
     for content <- [
@@ -332,12 +358,12 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UI-154 §11: The reply the service gives when a start fails
+  # UI-158 §11: The reply the service gives when a start fails
   test "a file for the place that is empty, or holds only empty lines, is refused as empty" do
     for content <- @only_empty_lines, do: refused_in_file(content, "it is empty")
   end
 
-  # UI-154: The reply the service gives when a start fails
+  # UI-158: The reply the service gives when a start fails
   test "a file for the place that cannot be read is refused with its path and the system's words for the cause" do
     folder = checkout!("recs-test-checkout", nil, "http://127.0.0.1:4800\n")
     file = Path.join(folder, @place_file)
@@ -390,7 +416,7 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-261 §4: RECS_PLACE names the service's place for one start of it
-  # UI-154 §7: The reply the service gives when a start fails
+  # UI-158 §7: The reply the service gives when a start fails
   test "a RECS_PLACE out of the form of a place is refused with its value, whatever the file holds" do
     for content <- ["http://127.0.0.1:4800\n", "127.0.0.1:4800\n", ""],
         folder = checkout!("recs-test-checkout", nil, content),
@@ -399,7 +425,7 @@ defmodule RecsService.ConfigTest do
     end
   end
 
-  # UI-154 §7: The reply the service gives when a start fails
+  # UI-158 §7: The reply the service gives when a start fails
   # IO-187: The file that names the service's place
   test "a RECS_PLACE that holds a line end is refused with its first line that is not blank" do
     folder = checkout!("recs-test-checkout", nil)

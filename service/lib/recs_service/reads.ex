@@ -347,7 +347,7 @@ defmodule RecsService.Reads do
     )
   end
 
-  # BR-282: No record change waits for a standing record's vector
+  # BR-284: No record change waits for a standing record's vector
   def standing(conn) do
     Relate.query(conn, """
     MATCH (r:Record)
@@ -463,6 +463,7 @@ defmodule RecsService.Reads do
   # BR-281: A search finds by its words each record that holds any of them
   # docs/knowledge-base/recs-db-search-finds-a-record-holding-any-one-of-its-words-whole-whatever-its-case-each-read-as-a-word-and-gives-its-section-keys-in-the-records-order.org: Relate 1.2.0's full-text query reads each word as a word once AND, OR and NOT are lower case, its syntax escaped and a word of no letter or digit left out
   @operators ~w(AND OR NOT)
+  @most_words 1024
   @syntax ~r/[\\+\-!(){}\[\]^"~*?:\/&|]/
 
   defp as_words(query) do
@@ -470,6 +471,10 @@ defmodule RecsService.Reads do
     |> String.split()
     |> Enum.filter(&String.match?(&1, ~r/[\p{L}\p{N}]/u))
     |> Enum.map(fn word -> if word in @operators, do: String.downcase(word), else: word end)
+    |> Enum.uniq_by(&String.downcase/1)
+    # BR-281: A search finds by its words each record that holds any of them
+    # docs/knowledge-base/relate-1-2-0-refuses-a-full-text-query-of-more-than-1024-clauses-and-bandit-a-request-line-longer-than-10000-bytes-unless-told-a-longer-one.org: Relate 1.2.0 refuses a full-text query of more than 1,024 clauses, and Bandit a request line longer than 10,000 bytes unless told a longer one
+    |> Enum.take(@most_words)
     |> Enum.map_join(" ", &Regex.replace(@syntax, &1, "\\\\\\0"))
   end
 

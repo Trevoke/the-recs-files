@@ -651,6 +651,14 @@ defmodule RecsService.WebTest do
     assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
   end
 
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a read that fails is answered with why" do
+    conn = conn(:get, "/search?q=loan")
+    catch_exit(Web.call(conn, Web.init(relate: :no_such_pool)))
+    assert {500, _, answer} = sent_resp(conn)
+    assert JSON.decode!(answer)["error"] =~ "no_such_pool", "it says why"
+  end
+
   # UC-278 §var 2: Send a proposal
   # BR-244 §2: A proposed record's text cites a record with no words of its own
   test "a proposal whose record's text cites a rule with words of its own, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do

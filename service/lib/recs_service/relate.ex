@@ -46,7 +46,8 @@ defmodule RecsService.Relate do
       [
         uri: RecsService.RelateProcess.address(Keyword.fetch!(opts, :relate)),
         auth: [username: "neo4j", password: "none"],
-        pool_size: Keyword.get(opts, :pool_size, 2),
+        pool_size: Keyword.get(opts, :pool_size, 6),
+        queue_target: 1_000,
         backoff_type: :rand_exp
       ] ++ name_opt(Keyword.get(opts, :name, __MODULE__))
 

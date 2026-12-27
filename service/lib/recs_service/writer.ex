@@ -78,7 +78,7 @@ defmodule RecsService.Writer do
         end
       end)
 
-    # BR-282 §1: No record change waits for a standing record's vector
+    # BR-284 §1: No record change waits for a standing record's vector
     with {:ok, _} <- result, do: Vectors.look(state.vectors)
 
     reply =

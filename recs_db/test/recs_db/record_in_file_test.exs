@@ -266,7 +266,7 @@ defmodule RecsDb.RecordInFileTest do
   test "a use case in a file is sent with the fields and sections read out of its text" do
     {:ok, r} =
       read(
-        "* ?uc Renew a loan\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Main success scenario\n1. The borrower renews.\n"
+        "* ?uc Renew a loan\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n** Main success scenario\n1. The borrower renews.\n"
       )
 
     assert r["fields"] == %{
@@ -275,7 +275,10 @@ defmodule RecsDb.RecordInFileTest do
              "level" => "User goal"
            }
 
-    assert r["sections"] == [%{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}]
+    assert r["sections"] == [
+             %{"kind" => "Interest", "key" => "i1", "stakeholder" => "Borrower", "text" => "wants to keep the book."},
+             %{"kind" => "Step", "key" => "1", "text" => "The borrower renews."}
+           ]
   end
 
   # IO-126: A record in a file

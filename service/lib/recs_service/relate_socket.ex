@@ -5,7 +5,22 @@ defmodule RecsService.RelateSocket do
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
   # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-row-and-hands-each-row-whole-to-the-socket-module-of-its-client-first.org: Boltx 0.0.6 cuts a datetime to six digits as it reads a row, and hands each row whole to the socket module of its client first
   def recv({transport, socket}, length, timeout) do
-    with {:ok, bytes} <- transport.recv(socket, length, timeout), do: {:ok, versions_as_strings(bytes)}
+    with {:ok, bytes} <- transport.recv(socket, length, timeout),
+         {:ok, message} <- if(length > 2, do: whole(transport, socket, timeout, bytes, []), else: {:ok, bytes}),
+         do: {:ok, versions_as_strings(message)}
+  end
+
+  # docs/knowledge-base/bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org: Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
+  defp whole(transport, socket, timeout, read, before) do
+    held = byte_size(read) - 2
+
+    case read do
+      <<_::binary-size(^held), 0, 0>> ->
+        {:ok, IO.iodata_to_binary([before, read])}
+
+      <<chunk::binary-size(^held), size::16>> ->
+        with {:ok, more} <- transport.recv(socket, size + 2, timeout), do: whole(transport, socket, timeout, more, [before, chunk])
+    end
   end
 
   # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-row-and-hands-each-row-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a row as its length

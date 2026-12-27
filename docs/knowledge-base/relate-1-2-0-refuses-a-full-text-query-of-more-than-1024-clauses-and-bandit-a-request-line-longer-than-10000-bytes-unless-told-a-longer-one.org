@@ -1,0 +1,20 @@
+* Relate 1.2.0 refuses a full-text query of more than 1,024 clauses, and Bandit a request line longer than 10,000 bytes unless told a longer one
+
+=db.index.fulltext.queryNodes= of Relate 1.2.0 makes each word of its query a
+clause, and answers a query of more than 1,024 with an error, which the
+service gave as a 500:
+
+#+begin_example
+{"error":"syntax error: Invalid fulltext query: more than 1024 clauses"}
+#+end_example
+
+So the service looks for the first 1,024 different words of a search, whatever
+their case.  With 1,024 the two indexes it asks take the query.
+
+Bandit 1.15.0 reads a request line of at most 10,000 bytes, as its option
+=http_1_options: [max_request_line_length: ...]= has it by default, and
+answers a longer one with =414 Request-URI Too Long= and an empty body.  A
+search of 14,000 characters is such a line, the words being in it.
+
+Seen with =GET /search= of 1,501 words, and of 14,000 and 200,000 characters,
+sent to the service's own listener.

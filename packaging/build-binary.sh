@@ -1,6 +1,6 @@
 #!/bin/sh
 # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
-# IO-195 §program, §platform: The files of a release of the recs files
+# IO-198 §program, §platform: The files of a release of the recs files
 set -eu
 [ $# = 1 ] || [ $# = 2 ] || { echo "usage: sh packaging/build-binary.sh FOLDER [ERLANG]" >&2; exit 2; }
 [ "$(uname -sm)" = "Linux x86_64" ] || { echo "$0: builds for linux-amd64 alone, on x86-64 Linux" >&2; exit 1; }
@@ -32,6 +32,7 @@ carry_licenses() {
   mkdir "$1/licenses/elixir" "$1/licenses/unicode" "$1/licenses/the-recs-files"
   cp "$(cd "$2" && elixir -e 'IO.write(:code.lib_dir(:elixir))')/../../LICENSE" "$1/licenses/elixir/"
   cp "$here/../LICENSE" "$1/licenses/the-recs-files/"
+  for name in fine xla; do [ ! -d "$2/deps/$name" ] || { mkdir "$1/licenses/$name" && cp "$2/deps/$name/LICENSE" "$1/licenses/$name/"; }; done
   sed -n '/^UNICODE LICENSE V3$/,/^```$/{/^```$/!p}' "$here/relate/THIRDPARTY-NOTICES.md" >"$1/licenses/unicode/LICENSE"
   for library in "$1"/lib/*; do
     name=${library##*/} name=${name%-*}
@@ -50,6 +51,12 @@ build() {
   rm "$made/release/releases/COOKIE"
   read -r erts version <"$made/release/releases/start_erl.data" || [ -n "$version" ]
   otp=$(cd "$source" && erl -noshell -eval 'io:put_chars(erlang:system_info(otp_release)), halt().')
+  # IO-198 §platform: The files of a release of the recs files
+  [ "$program" = recs-db ] || [ -z "$erlang" ] || for library in "$made"/release/lib/exla-*/priv/libexla.so; do
+    sh "$here/build-exla.sh" "$made/libexla.so" "$erlang"
+    mv -f "$made/libexla.so" "$library"
+  done
+  find "$made/release" -name '*.so' -exec chmod u+w {} +
   find "$made/release" -type f \( -path '*/erts-*/bin/*' -o -name '*.so' \) -exec sh -c 'for f; do case $(head -c4 "$f" | tail -c3) in ELF) strip "$f" ;; esac; done' sh {} +
   [ "$program" = recs-db ] || carry_relate "$made/release/relate"
   [ -z "$erlang" ] || carry_licenses "$made/release" "$source"

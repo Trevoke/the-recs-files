@@ -1,0 +1,61 @@
+#+TITLE: The service with F2LLM-v2-1.7B answers 6 seconds after its start, makes 278 records' vectors in 15 minutes and answers a search beside them within a second
+
+*What it establishes.* With the model read in pieces of up to 256 tokens on one
+device, the service answers 6 seconds after it is started, holds 5.4 GiB at its
+most, and makes the vectors of this system's 278 standing records in 14 minutes
+and 43 seconds, pausing after each for as long as it took. A search asked for
+meanwhile took 0.35 to 1.8 seconds, most about half a second. EXLA gives a
+device to whoever asked for it first, so a search asked for while one piece is
+read runs before the next. The service's binary is 129 MB, and its first start
+fetched the model in two and a half minutes, holding 300 MB.
+
+*On the sources.* Runs of 2026-12-27 on Linux x86-64, AMD Ryzen 7 7700X, held
+to 8 threads and to the lowest priority (=nice -n 19 taskset -c 0-7=) on a
+machine whose load was 22 to 60, so an idle one is faster. Erlang/OTP 28.3,
+Elixir 1.19.5, bumblebee 0.8.0, exla 1.1.0 with xla 0.12.0. The records store
+was a clone of this system's copy after TRF-266.
+
+* The first start on a records store with no vectors
+
+From =mix run --no-halt=, the model on the machine and the libraries compiled:
+
+| Milliseconds after the start | What                                       |
+|------------------------------+--------------------------------------------|
+| 6,202                        | It answers                                 |
+| 6,814                        | A search in 0.55 s: no record has a vector |
+| 46,342                       | 9 of 278 have one                          |
+| 138,871                      | 28 of 278                                  |
+| 509,186                      | 145 of 278                                 |
+| 787,181                      | 234 of 278                                 |
+
+SIGTERM came at 14 minutes and 43 seconds, once all had one, and ended it with 0.
+
+* The turn between two pieces
+
+=EXLA.Defn.Lock= keeps those who wait for a device in a queue
+(=lib/exla/defn/lock.ex=, =:queue=). Whoever reads the pieces of a record asks
+for the next only once the one before is read, and so stands behind a search
+that asked meanwhile.
+
+* The library that runs the model, with xla 0.12.0
+
+The similarities the model's card gives for its own query and documents are
+those EXLA gives in bf16 with xla 0.12.0, which was not seen before:
+
+| The card      | 0.6735 | 0.8418 | 0.7513 | 0.8602 |
+|---------------+--------+--------+--------+--------|
+| EXLA, xla 0.12.0 | 0.6721 | 0.8439 | 0.7500 | 0.8606 |
+
+=config.json=, =tokenizer.json= and =model.safetensors= are all it needs: with
+the repository's other files there too, two texts got the same vectors.
+
+* The binary, and its first start
+
+=recs-service-linux-amd64= built by =packaging/build-binary.sh=, with the library
+EXLA compiles built in Ubuntu 24.04, is 129,201,100 bytes. The precompiled library
+of tokenizers 0.5.2 asks for =libstdc++.so.6= and =libgcc_s.so.1=, as EXLA's does.
+
+With Lean named by =RECS_LEAN_BIN= and an empty home folder it fetched the three
+files with =httpc=, through the redirect to the host of the weights, checked them
+and answered, all in 157 seconds. It held 300 MB while it fetched. The three have
+the checksums the release carries.
