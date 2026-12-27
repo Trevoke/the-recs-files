@@ -1,0 +1,246 @@
+#+TITLE: What a term's second sentence holds, and how a text names a heading of the knowledge base
+#+SOURCE_RECORD: ?term
+
+* ?term The text of a ubiquitous language record
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-166
+:CITES: IO-107; IO-199; ?edge; ADR-215
+:USES: UL-15; UL-129; UL-141; UL-142; UL-143
+:END:
+A ubiquitous language [[UL-141][record's]] text is the definition of its [[UL-15][term]], one sentence that says what the thing the term names is and reads in place of the term, and it may carry a second sentence and, where a verb carries the term's meaning, a second sense for that verb, labelled, in a paragraph of its own, which reads in place of the verb.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-141][record]] whose KIND is UL. VCHAR is as [[IO-107]] gives it. A [[UL-129][citation]] in the text is one of the record's [[UL-142][edges]], written as [[?edge]] gives it.
+
+    ul-text      = definition [(SP / LF) sentence] LF [LF verb-sense]
+    definition   = sentence
+    verb-sense   = "As a verb, " verb ": " sentence LF
+    verb         = 1*ALPHA  ; the verb, in its base form
+    sentence     = 1*(VCHAR / SP / LF)  ; up to and including the full stop that ends it
+
+ALPHA is as RFC 5234 gives it. A ubiquitous language record has no fields and no [[UL-143][sections]]; its second sense is no section.
+
+The writer:
+- titles the record with the term, as its bounded context spells it;
+- names the term's bounded context nowhere in the text, as the record's BELONGS_TO edge, which [[IO-199]] gives, holds it;
+- writes in the definition what the thing the term names is: first what it is in general, then what sets it apart from the other things of that sort;
+- writes a second sentence only where the first cannot say what sets the thing apart, and says there what does;
+- writes a definition that reads in place of the term in a sentence that uses it: a noun phrase for a noun, a participle phrase for an adjective;
+- writes a second sense only for a verb that carries the term's meaning, one to a record, after the definition and a blank line: "As a verb, ", the verb in its base form, ": ", and one sentence, a verb phrase in the base form that reads in place of the verb in a sentence that uses it, as a word with two senses is given two labelled definitions;
+- defines the thing by what it is, never by a list of what it holds or of what it may be;
+- writes nothing on where or how the thing is written or shown, and nothing on what it does or what is done with it, which holds of the definition only, not of a second sense;
+- names only made-up records in an example or a sample, as [[ADR-215]] gives.
+
+Example:
+
+#+begin_example
+    A [[EX-19][borrower's]] claim on the next copy of a book to come back.
+#+end_example
+
+The text of EX-27, Reservation: one sentence, the definition, which opens on what a reservation is in general, a claim, and then sets it apart from other claims. It reads in place of the term: "Ola places a reservation" reads "Ola places a borrower's claim on the next copy of a book to come back". It cites EX-19, with the word borrower's, its one USES edge.
+
+Example, an adjective:
+
+#+begin_example
+    Still out after the last day of its [[EX-36][loan]].
+#+end_example
+
+The text of EX-14, Overdue: a participle phrase, which reads in place of the term: "an overdue book" reads "a book still out after the last day of its loan". It cites EX-36, with the word loan, its one USES edge.
+
+Example, a second sense:
+
+#+begin_example
+    Held for the [[EX-19][borrower]] who asked for it, and kept from every other.
+
+    As a verb, reserve: hold for the [[EX-19][borrower]] who asks for it, and keep from every other.
+#+end_example
+
+The text of EX-21, Reserved: the definition, a participle phrase, then a blank line and a second sense for the verb reserve, which carries the term's meaning. The second sense is a verb phrase in the base form, which reads in place of the verb: "the library reserved the book" reads "the library held the book for the borrower who asked for it, and kept it from every other". Both senses cite EX-19, with the word borrower, its one USES edge.
+
+Example, refused:
+
+#+begin_example
+    A [[EX-36][loan]] that is late, lost or damaged. The loans screen shows it in red, and the library fines it a euro a day.
+#+end_example
+
+The text of a record EX-14, Overdue, not in this form: its definition is a list of what an overdue loan may be, and a noun phrase that does not read in place of the adjective ("an overdue book" would read "a book a loan that is late, lost or damaged"); its second sentence says how the thing is shown and what is done with it.
+
+* ?edge An edge in a record's text
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-206
+:CITES: IO-107; IO-201; ADR-152 §Decision
+:USES: UL-15; UL-50; UL-68; UL-73; UL-76; UL-102; UL-126; UL-128; UL-129; UL-136; UL-141; UL-142; UL-143; UL-122
+:END:
+An [[UL-142][edge]] is written in a [[UL-141][record's]] text as the [[UL-76][handle]] or [[UL-126][identifier]] of the record it names and the [[UL-143][sections]] it means, and a [[UL-15][term's]] or a called use case's with the words its sentence says, in double brackets.
+
+Format: ABNF (RFC 5234), for an [[UL-142][edge]] written in a [[UL-141][record's]] text, in org mode. name is as [[IO-201]] gives it.
+
+#+begin_example
+    cited        = "[[" name [SP section *(", " section)] "]]"
+    described    = "[[" name "][" description "]]"
+    section      = "§" 1*(VCHAR except "," and "]")
+    description  = 1*((VCHAR except "[" and "]") / SP)
+#+end_example
+
+VCHAR is as [[IO-107]] gives it. An edge as recs-db shows it, with the [[UL-129][citation]] of the record it names as its description, is no part of this grammar; the text holds the edge as cited gives.
+
+Each rule:
+- name: the record the edge names: a record of the same [[UL-73][proposal]] by its [[UL-76][handle]], any other by its [[UL-126][identifier]]. It has no default.
+- [[UL-143][section]]: each section of that record the edge means. Without sections it means the whole record.
+- description: in a uses edge, the words the sentence says for the [[UL-15][term]] it uses; in a calls edge, the words the step says for the use case it calls; each in whatever form the sentence needs. It has no default.
+
+The writer:
+- writes each edge where the record's text [[UL-129][cites]] it, as cited gives, on one line; what the text cites so is one of the record's edges, as [[ADR-152 §Decision]] gives;
+- writes each uses edge where a sentence uses the term, and each calls edge where a step calls the use case, as described gives, on one line, and a uses edge to each term a sentence uses, as [[ADR-152 §Decision]] gives;
+- writes no [[UL-128][record name]], [[UL-102][title]] or description in an edge written as cited gives;
+- names a heading of the [[UL-122][knowledge base]], which is no record and to which no edge goes, by its words in double quotes, with no double brackets.
+
+Example, as the text holds it:
+
+#+begin_example
+    A reserved book is refused, as [[EX-3 §2]] says.
+#+end_example
+
+The edge names §2 of EX-3, by its identifier and the section's key.
+
+Example, as it is shown:
+
+#+begin_example
+    A reserved book is refused, as [[EX-3 §2][EX-3 §2: Renew a loan]] says.
+#+end_example
+
+The edge of the example above, shown with the citation of the record it names as its description.
+
+Example, as it is shown after the record it names is superseded:
+
+#+begin_example
+    A reserved book is refused, as [[EX-15 §3][EX-15 §3: Renew a loan for a fixed period]] says.
+#+end_example
+
+`EX-3: Renew a loan` is [[UL-136][superseded]] by `EX-15: Renew a loan for a fixed period`, which refuses a reserved book at its §3, and the edge is moved.
+
+Example, a term used, as the text holds it and as it is shown:
+
+#+begin_example
+    The library [[EX-36][loaned]] the book to Ola on 1 October.
+#+end_example
+
+The edge names EX-36, a noun term whose second sense carries the verb loan, with the word the sentence says for the term, loaned.
+
+Example, a term used, as it is shown after the term is superseded:
+
+#+begin_example
+    The library [[EX-46][loaned]] the book to Ola on 1 October.
+#+end_example
+
+`EX-36: Loan` is superseded by `EX-46: Loan`, and the edge is moved. The description stays loaned. Had the [[UL-50][successor]] renamed the term, the sentence would be an [[UL-68][invalidated sentence]], and the record that holds it would take a successor in that proposal.
+
+Example, a step that calls a use case:
+
+#+begin_example
+    3. The system [[EX-70][takes the payment]].
+#+end_example
+
+The edge names EX-70, the use case step 3 calls, with the words the step says for it.
+
+Example, in a proposal file, an edge to a record of the same file, and a term of the same file used:
+
+#+begin_example
+    A [[?loan][loan]] lasts as long as [[?loan-period]] says.
+#+end_example
+
+?loan and ?loan-period are records of the same file, named by their handles; the sentence uses the term ?loan with the word loan.
+
+Example, refused:
+
+#+begin_example
+    A reserved book is refused, as [[EX-3 §2: Renew a loan]] says.
+#+end_example
+
+The edge holds the title of the record it names, which the writer writes in no edge written as cited gives; the text is out of the form at the space after §2:, where cited would close with "]]".
+
+* Move BR-201 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move BR-233 A word cites a term only where its definition could replace it
+:PROPERTIES:
+:CITES: IO-166 to ?term
+:END:
+
+* Move BR-244 A proposed record's text cites a record with no words of its own
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move BR-265 An identifier takes the place of a handle only inside an edge
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move BR-279 A proposed record's text cites the sections its edges mean
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-155 The text of a style guide record
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-181 The text of an I/O record
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-183 A review file
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-199 A record in a file
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-200 The text of a UI record
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-204 The text of an architectural decision
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-205 The text of a use case
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-207 The text of a data description
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move IO-209 The text of a business rule
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:
+
+* Move UC-287 Draft a record in its category's form
+:PROPERTIES:
+:CITES: IO-166 from 1 to ?term
+:END:
+
+* Move UI-160 The reply that shows a record
+:PROPERTIES:
+:CITES: IO-206 to ?edge
+:END:

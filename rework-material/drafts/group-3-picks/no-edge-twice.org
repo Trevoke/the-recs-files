@@ -1,0 +1,53 @@
+#+TITLE: A proposed record holds no edge twice
+#+SOURCE_RECORD: ?proposed
+
+* ?proposed Proposed record
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-60
+:USES: UL-15; UL-73; UL-76; UL-102; UL-107; UL-130; UL-141; UL-142
+:IMPORTS: DD-54; DD-55; DD-61
+:END:
+[[UL-141][record]], [[UL-107][category]], [[UL-15][term]], [[UL-130][proposed]], [[UL-102][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-142][edges]], [[DD-54]], [[DD-55]], [[DD-61]]
+#+begin_src lean
+/-- A proposed record is a record as a proposal proposes it: its handle, category, title, text and edges. -/
+structure ProposedRecord where
+  /-- The handle the proposal names the record by. -/
+  handle : Handle
+  /-- The record's category. -/
+  category : Category
+  /-- The record's title. -/
+  title : String
+  /-- The record in its category's form. -/
+  text : String
+  /-- The record's edges, in the order they were written. -/
+  edges : List Edge
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The text is not empty. -/
+  v2 : text ≠ ""
+  /-- A term belongs to exactly one bounded context. -/
+  v3 : category = .ul → (edges.filter Edge.isBelongsTo).length = 1
+  /-- No edge is held twice. -/
+  v4 : edges.Nodup
+#+end_src
+
+* Move BR-203 A term belongs to one bounded context
+:PROPERTIES:
+:CITES: DD-60 §v3 to ?proposed §v3
+:END:
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: DD-60 to ?proposed
+:END:
+
+* Move DD-64 Proposal
+:PROPERTIES:
+:IMPORTS: DD-60 to ?proposed
+:END:
+
+* Move IO-208 A proposal as sent to the service
+:PROPERTIES:
+:CITES: DD-60 to ?proposed
+:END:
