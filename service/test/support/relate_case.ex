@@ -54,7 +54,8 @@ defmodule RecsService.RelateCase do
           "RECS_RELATE_BIN" => if(binary, do: nil, else: RecsService.Config.relate_bin()),
           "PATH" => if(binary && !env["RECS_RELATE_BIN"], do: RecsService.TestBinary.tools(), else: System.get_env("PATH")),
           "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
-          "HOME" => Path.join(dir, "home")
+          "HOME" => Path.join(dir, "home"),
+          "RECS_LEAN_BIN" => RecsService.Config.lean_bin()
         },
         env
       )

@@ -1,12 +1,13 @@
 defmodule RecsService.Service do
-  alias RecsService.Config
+  alias RecsService.{Config, Fetch}
 
-  # UC-274 §2, §2f, §2f1, §3: Start the records service
+  # UC-274 §2, §2f, §2f1, §2g, §3: Start the records service
   def children do
     store = Config.store()
     place = Config.place()
     ip = ip!(place)
     held = hold!(place, ip)
+    held = if lean_there?(), do: held, else: fetch_lean!(held, place, ip)
 
     [
       {RecsService.Copy, store: store, copy: Config.copy()},
@@ -20,6 +21,17 @@ defmodule RecsService.Service do
         type: :supervisor
       }
     ]
+  end
+
+  defp lean_there? do
+    Config.lean_set?() or (Fetch.remove_left(Config.lean_folder()) == :ok and File.regular?(Config.lean_bin()))
+  end
+
+  # UC-274 §2g, §2g1: Start the records service
+  defp fetch_lean!(held, place, ip) do
+    :ok = :gen_tcp.close(held)
+    :ok = Fetch.fetch!(Config.lean(), Config.lean_folder())
+    hold!(place, ip)
   end
 
   # IO-187 §host: The file that names the service's place

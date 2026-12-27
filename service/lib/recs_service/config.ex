@@ -13,7 +13,26 @@ defmodule RecsService.Config do
   end
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  def lean_bin, do: Path.expand(System.get_env("RECS_LEAN_BIN") || "~/.local/share/the-recs-files/lean/bin/lean")
+  # UC-274 §2: Start the records service
+  def lean_bin, do: if(lean_set?(), do: Path.expand(System.get_env("RECS_LEAN_BIN")), else: Path.join(lean_folder(), lean().holds))
+
+  def lean_set?, do: System.get_env("RECS_LEAN_BIN", "") != ""
+
+  # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
+  # docs/knowledge-base/lean-4-37-1-for-x86-64-linux-is-661-mb-to-download-and-3-3-gb-on-disk.org: Lean 4.37.1 for x86-64 Linux is 661 MB to download and 3.3 GB on disk
+  @lean %{
+    name: "Lean 4.37.1",
+    folder: "lean-4.37.1",
+    holds: "bin/lean",
+    address: "https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst",
+    size: 661_235_214,
+    sha256: "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1"
+  }
+
+  def lean, do: Application.get_env(:recs_service, :lean, @lean)
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  def lean_folder, do: Path.expand("~/.local/share/the-recs-files/" <> lean().folder)
 
   # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
   # UI-154 §2: The reply the service gives when a start fails

@@ -26,9 +26,12 @@ defmodule RecsService.ConfigTest do
   end
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  test "Lean is in the service's own folder, or where RECS_LEAN_BIN names it" do
-    with_env("RECS_LEAN_BIN", nil)
-    assert Config.lean_bin() == Path.expand("~/.local/share/the-recs-files/lean/bin/lean"), "Lean is in the service's own folder"
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  test "Lean is in a folder of the service's own named for its version, or where RECS_LEAN_BIN names it" do
+    for unset <- [nil, ""] do
+      with_env("RECS_LEAN_BIN", unset)
+      assert Config.lean_bin() == Path.expand("~/.local/share/the-recs-files/lean-4.37.1/bin/lean"), "Lean is in a folder named for its version"
+    end
 
     with_env("RECS_LEAN_BIN", "/opt/lean/bin/lean")
     assert Config.lean_bin() == "/opt/lean/bin/lean", "Lean is where RECS_LEAN_BIN names it"
