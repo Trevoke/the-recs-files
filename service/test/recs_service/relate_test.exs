@@ -27,6 +27,18 @@ defmodule RecsService.RelateTest do
     assert asking |> Task.await_many(30_000) |> List.flatten() |> Enum.all?(&(&1 == :ok))
   end
 
+  # docs/knowledge-base/bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org: Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
+  test "a string longer than one chunk holds comes back whole, alone and among others", %{conn: c} do
+    for size <- [65_520, 65_535, 65_536, 131_100, 1_048_576] do
+      said = String.duplicate("a", size)
+      assert {:ok, [%{"s" => ^said}]} = RecsService.Relate.query(c, "RETURN $s AS s", %{s: said}), "#{size} bytes come back"
+
+      assert {:ok, [%{"s" => ^said, "t" => "2026-12-27T00:00:00.000000001Z" <> _}, %{"s" => "b"}]} =
+               RecsService.Relate.query(c, "UNWIND [$s, 'b'] AS s RETURN s, datetime('2026-12-27T00:00:00.000000001Z') AS t", %{s: said}),
+             "#{size} bytes come back with a version whole beside them, and the next row after them"
+    end
+  end
+
   @integers [0, 1, -1, -16, -17, 127, 128, -128, -129, 32_767, 32_768, -32_768, -32_769, 2_147_483_647, 2_147_483_648, -2_147_483_648, -2_147_483_649, 9_223_372_036_854_775_807]
 
   test "a value that is no datetime with an offset is read as it is, beside one that is", %{conn: c} do
