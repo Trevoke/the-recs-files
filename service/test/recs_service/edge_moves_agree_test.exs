@@ -295,6 +295,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   @rule "a_move_of_an_edge_acts_on_a_standing_record"
 
   # BR-225 §9: A proposal moves each standing record's edge to what it supersedes
+  # UI-106 §2: The reply that says why a write rule refused a record change
   test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
     {:ok, %{proposal: mara}} =
       propose(
@@ -311,7 +312,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
     assert {:refused,
             [
-              %{rule: @rule, rows: [%{"record" => "UC-2", "status" => "Superseded", "version" => ^v, "successors" => [_]}]},
+              %{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "rel" => "CITES", "to" => "UC-1", "edge_sections" => ["4"], "successor" => "UC-3",
+                                      "sections" => ["5"], "status" => "Superseded", "version" => ^v, "successors" => [_]}]},
               %{rule: "a_proposal_moves_each_edge_of_a_standing_record_to_a_record_it_supersedes",
                 rows: [%{"record" => "UC-4", "section" => "2", "rel" => "CITES", "superseded" => "UC-1", "sections" => ["4"], "successors" => ["UC-3"]}]}
             ]} = agree(w, "TRF-2")
@@ -343,7 +345,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
   test "the rows come in the order of their records' identifiers", %{conn: c} do
     for {id, n} <- Enum.with_index(~w(UL-10 BR-12 UL-9 UC-11), 1), do: seed_record(c, id, id |> String.split("-") |> hd(), n)
 
-    rows = rule_rows(c, @rule, %{"moves" => for(id <- ~w(UL-10 BR-12 UL-9 UC-11), do: %{"record" => id}), "version" => stamp(9)})
+    move = &%{"record" => &1, "section" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-2", "sections" => []}
+    rows = rule_rows(c, @rule, %{"moves" => for(id <- ~w(UL-10 BR-12 UL-9 UC-11), do: move.(id)), "version" => stamp(9)})
 
     # DD-63: Identifier
     assert Enum.map(rows, & &1["record"]) == ~w(UL-9 UL-10 UC-11 BR-12),
@@ -354,7 +357,8 @@ defmodule RecsService.EdgeMovesAgreeTest do
     seed_record(c, "ADR-9", "ADR", 1)
     seed_successors(c, "ADR-9", ~w(UL-10 BR-12 UL-9 UC-11))
 
-    rows = rule_rows(c, @rule, %{"moves" => [%{"record" => "ADR-9"}], "version" => stamp(9)})
+    move = %{"record" => "ADR-9", "section" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-2", "sections" => []}
+    rows = rule_rows(c, @rule, %{"moves" => [move], "version" => stamp(9)})
 
     # DD-63: Identifier
     assert Enum.map(rows, & &1["successors"]) == [~w(UL-9 UL-10 UC-11 BR-12)],

@@ -28,7 +28,7 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.with_index(offset)
     |> Enum.flat_map(fn {m, i} ->
       cond do
-        not standing?(tx, m["record"]) or m["record"] in withdrawn ->
+        not in_store?(tx, m["record"]) or m["record"] in withdrawn ->
           [%{at: "#{label}[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
 
         not holds_edge?(tx, m) ->
@@ -40,11 +40,7 @@ defmodule RecsService.Proposals.Moves do
     end)
   end
 
-  defp standing?(tx, id) do
-    tx
-    |> Relate.query!("MATCH (r:Record {id: $id})\n#{status("r")}RETURN now", %{id: id})
-    |> Enum.any?(&(&1["now"] == "Accepted"))
-  end
+  defp in_store?(tx, id), do: Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r.id AS id", %{id: id}) != []
 
   defp holds_edge?(tx, %{"record" => record, "edge" => edge}) do
     tx
@@ -99,18 +95,13 @@ defmodule RecsService.Proposals.Moves do
          do: successor_errors(tx, id, unsent, {"proposal.moves", 0}) ++ successor_errors(tx, id, sent, {"change.moves", 0})
   end
 
-  def records(tx, id) do
-    tx
-    |> Relate.query!("MATCH (:Proposal {id: $id})-[:MOVES]->(m:EdgeMove) RETURN DISTINCT m.record AS record", %{id: id})
-    |> Enum.map(& &1["record"])
-  end
-
-  defp held(tx, id) do
+  def held(tx, id) do
     tx
     |> Relate.query!(
       """
       MATCH (:Proposal {id: $id})-[h:MOVES]->(m:EdgeMove)
-      RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS sections, m.successor AS successor
+      RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections, m.successor AS successor,
+             m.sections AS sections
       ORDER BY h.order
       """,
       %{id: id}
@@ -118,8 +109,9 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.map(fn m ->
       %{
         "record" => m["record"],
-        "edge" => %{"to" => m["to"], "rel" => m["rel"], "sections" => m["sections"], "from" => m["from"]},
-        "successor" => m["successor"]
+        "edge" => %{"to" => m["to"], "rel" => m["rel"], "sections" => m["edge_sections"], "from" => m["from"]},
+        "successor" => m["successor"],
+        "sections" => m["sections"]
       }
     end)
   end

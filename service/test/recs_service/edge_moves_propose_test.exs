@@ -1,6 +1,8 @@
 defmodule RecsService.EdgeMovesProposeTest do
   use RecsService.RelateCase, async: false
 
+  @rule "a_move_of_an_edge_acts_on_a_standing_record"
+
   alias RecsService.Reads
 
   defp held(c, p),
@@ -39,13 +41,30 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-225: A proposal moves each standing record's edge to what it supersedes
-  # IO-190: The service's answer to a record change
-  test "a move of an edge of a record that does not stand is malformed", %{writer: w} do
+  # UI-106 §2: The reply that says why a write rule refused a record change
+  # IO-190 §refused: The service's answer to a record change
+  test "a move of an edge of a record of an open proposal is refused, naming the edge and the move", %{writer: w} do
     _ = library!(w)
     {:ok, _} = propose(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
                                                  "cites" => [%{"to" => "UC-1", "sections" => ["4"], "from" => "1"}]}))
-    assert {:malformed, [%{at: "change.moves[0].record"}]} =
-             propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "1"}})])
+    {answer, refusals} = propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "sections" => ["4"], "from" => "1"}})])
+    assert answer == :refused, "the proposal is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: @rule, rows: [%{"record" => "UC-3", "section" => "1", "rel" => "CITES", "to" => "UC-1", "edge_sections" => ["4"],
+                                    "successor" => "?renew2", "sections" => ["5"], "status" => "Proposed"}]}] = refusals
+  end
+
+  # BR-225 §10: A proposal moves each standing record's edge to what it supersedes
+  # UI-106 §2: The reply that says why a write rule refused a record change
+  test "a move of an edge of a withdrawn use case is refused, naming the edge and the move", %{writer: w} do
+    _ = library!(w)
+    %{"?return2" => mara} = standing!(w, draft("UC", "?return2", %{"supersedes" => ["UC-2"]}))
+
+    {answer, refusals} = propose(w, renew_successor(), moves: [return_move()])
+    assert answer == :refused, "the proposal is refused, and not #{answer}: #{inspect(refusals)}"
+
+    assert [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "rel" => "CITES", "to" => "UC-1", "edge_sections" => ["4"],
+                                    "successor" => "?renew2", "sections" => ["5"], "status" => "Superseded", "successors" => [^mara]}]}] = refusals
   end
 
   # BR-225: A proposal moves each standing record's edge to what it supersedes
@@ -55,6 +74,13 @@ defmodule RecsService.EdgeMovesProposeTest do
     _ = library!(w)
     assert {:malformed, [%{at: "change.moves[0].record"}]} =
              propose(w, [renew_successor(), draft("UC", "?return2", %{"supersedes" => ["UC-2"]})], moves: [return_move()])
+  end
+
+  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-190 §malformed: The service's answer to a record change
+  test "a move of an edge of a record the store lacks is malformed", %{writer: w} do
+    _ = library!(w)
+    assert {:malformed, [%{at: "change.moves[0].record"}]} = propose(w, renew_successor(), moves: [return_move(%{"record" => "UC-99"})])
   end
 
   # BR-209 §2: A successor replaces only a standing record

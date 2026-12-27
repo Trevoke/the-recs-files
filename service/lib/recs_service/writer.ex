@@ -12,9 +12,10 @@ defmodule RecsService.Writer do
   RETURN toString(t) AS t
   """
 
+  # BR-202 §4: A proposal is accepted or abandoned once
   # BR-209 §2, §3: A successor replaces only a standing record
   # BR-210 §2, §3: A proposal retires only a standing record
-  @no_longer_stands ["supersedes_standing", "a_proposal_retires_only_a_standing_record"]
+  @before_a_move ["a_proposal_is_accepted_or_abandoned_once", "supersedes_standing", "a_proposal_retires_only_a_standing_record"]
 
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
@@ -57,7 +58,7 @@ defmodule RecsService.Writer do
         cond do
           # UC-243 §2a, §2a1: Send a proposal
           # UC-199 §4a: Revise a proposal
-          malformed != [] and not Enum.any?(refusals, &(&1.rule in @no_longer_stands)) -> Relate.rollback(tx, {:malformed, malformed})
+          malformed != [] and not Enum.any?(refusals, &(&1.rule in @before_a_move)) -> Relate.rollback(tx, {:malformed, malformed})
           refusals != [] -> Relate.rollback(tx, {:refused, refusals})
           unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
           dry_run -> Relate.rollback(tx, {:dry_run, version})
