@@ -75,7 +75,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
              {:refused,
               [
-                %{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-1", "referenced" => "UL-9223372036854775808", "rel" => nil}]},
+                %{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-1", "section" => nil, "referenced" => "UL-9223372036854775808", "rel" => nil}]},
                 %{rule: "revise_only_proposed", title: "A record change names only what the records store holds", rows: [%{"record" => "UL-9223372036854775808", "status" => nil}]}
               ]},
            "the revision is refused by both rules, naming UL-9223372036854775808"
