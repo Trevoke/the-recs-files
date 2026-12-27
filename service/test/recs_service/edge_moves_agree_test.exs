@@ -1,4 +1,4 @@
-# BR-225: A proposal moves each standing record's edge to what it supersedes
+# BR-277: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesAgreeTest do
   use RecsService.RelateCase, async: false
 
@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     :ok
   end
 
-  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
   test "agreeing moves the edge to the successor's sections", %{writer: w, conn: c} do
     {:ok, _} = agree(w, "TRF-2")
     assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2", "rel" => "CITES"}] = Reads.cites(c, "UC-2")
@@ -27,7 +27,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
-  # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
@@ -56,7 +56,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
     # IO-164: An edge in a record's text
     assert section == "A reserved book is refused, as [[#{lend2} §5]] says.", "the step cites #{lend2} §5 in place of #{lend} §4 and its tab"
-    # BR-225 §1: A proposal moves each standing record's edge to what it supersedes
+    # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
     assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
   end
 
@@ -92,7 +92,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
 
-  # BR-225 §7: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §7: A proposal moves each standing record's edge to what it supersedes
   test "an edge of a record of another open proposal is not moved", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
@@ -107,7 +107,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-4")
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   test "a term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
     loan = draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})
     _ = standing!(w, [draft("BC", "?bc"), loan | use_case_leading_to([loan])])
@@ -294,7 +294,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   @rule "a_move_of_an_edge_acts_on_a_standing_record"
 
-  # BR-225 §9: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §9: A proposal moves each standing record's edge to what it supersedes
   # UI-106 §2: The reply that says why a write rule refused a record change
   test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
     {:ok, %{proposal: mara}} =
@@ -334,7 +334,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
              agree(w, second)
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
     :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
 

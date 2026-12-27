@@ -1,7 +1,7 @@
 #!/bin/sh
 # IO-195 §platform: The files of a release of the recs files
 # ADR-170 §Context: Write the records service in Elixir
-# ADR-209 §Consequences: Carry Relate inside the service's binary
+# ADR-214 §Consequences: Carry Relate inside the service's binary
 set -eu
 [ $# = 1 ] || { echo "usage: sh packaging/test-binary.sh FOLDER" >&2; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)

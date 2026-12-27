@@ -109,7 +109,7 @@ defmodule RecsService.RelateCase do
   end
 
   # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
-  # ADR-209 §Consequences: Carry Relate inside the service's binary
+  # ADR-214 §Consequences: Carry Relate inside the service's binary
   def held_in(home) do
     if RecsService.TestBinary.path() do
       for put <- ["binaries", "bin"], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
@@ -399,7 +399,7 @@ defmodule RecsService.RelateCase do
     [use_case | Enum.reject(through, &is_nil/1)]
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   def leading_move(record, to, successor, step \\ "1")
 
   def leading_move(term, "BC-" <> _ = to, successor, _step) do

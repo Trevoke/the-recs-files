@@ -16,7 +16,7 @@ folder=$(cd "$1" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# ADR-209 §Decision, §Consequences: Carry Relate inside the service's binary
+# ADR-214 §Decision, §Consequences: Carry Relate inside the service's binary
 carry_relate() {
   mkdir "$1"
   cp "${RECS_RELATE_BIN:-$here/../.relate/bin/relate}" "$1/relate-linux-amd64"
@@ -26,7 +26,7 @@ carry_relate() {
   cp "$here/relate/LICENSE" "$here/relate/THIRDPARTY-NOTICES.md" "$1/"
 }
 
-# ADR-209 §Consequences: Carry Relate inside the service's binary
+# ADR-214 §Consequences: Carry Relate inside the service's binary
 carry_licenses() {
   cp -r "$erlang/licenses" "$1/licenses"
   mkdir "$1/licenses/elixir" "$1/licenses/unicode" "$1/licenses/the-recs-files"
