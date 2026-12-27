@@ -1,5 +1,5 @@
 defmodule RecsService.Config do
-  # UC-274 §3, §4: Start the records service
+  # UC-280 §3, §4: Start the records service
   def relate_bin do
     case relate_bin_as_given() do
       "" -> ""
@@ -13,7 +13,7 @@ defmodule RecsService.Config do
   end
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  # UC-274 §2: Start the records service
+  # UC-280 §2: Start the records service
   def lean_bin, do: if(lean_set?(), do: Path.expand(System.get_env("RECS_LEAN_BIN")), else: Path.join(lean_folder(), lean().holds))
 
   def lean_set?, do: System.get_env("RECS_LEAN_BIN", "") != ""
@@ -87,7 +87,7 @@ defmodule RecsService.Config do
     end
   end
 
-  # UC-274 §1, §3a, §3b, §3c: Start the records service
+  # UC-280 §1, §3a, §3b, §3c: Start the records service
   def copy do
     case worktree(File.cwd!()) do
       nil ->

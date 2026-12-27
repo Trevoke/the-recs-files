@@ -70,7 +70,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "DD-4"}]}]} = revise(w, "TRF-2", %{"title" => "Name each loan"}),
            "a revision of the proposal that leaves it so is refused for DD-4 alone"
 
-    # UC-276 §i1: Agree to a proposal
+    # UC-281 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "DD-1")), "DD-1, which the proposal supersedes, still stands"
   end
 
