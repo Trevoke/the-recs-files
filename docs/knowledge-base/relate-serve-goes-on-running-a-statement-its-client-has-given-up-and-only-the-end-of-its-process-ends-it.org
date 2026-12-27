@@ -30,4 +30,4 @@ MATCH (a)-[*1..12]-(b) RETURN count(*)
 | =TERMINATE TRANSACTIONS= from another    | 2.6 GB, 0.99 of a core     |
 
 The query went from 133 MB to 4 GB in under 7 s. Under
-=ulimit -v 4194304= it aborted after some 10 s, near 2.5 GB resident.
+=ulimit -v 4194304= it aborted after some 10 s, between 2.5 and 3 GB resident.
