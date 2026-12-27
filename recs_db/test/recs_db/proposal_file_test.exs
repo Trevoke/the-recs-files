@@ -157,6 +157,18 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:10: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
   end
 
+  # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UI-125: The reply recs-db gives when it refuses a file
+  test "a retirement with no reason, of the source record, is refused at its heading, whatever else the file retires" do
+    for {before, line} <- [{"", 4}, {"* Retire EX-5 Return a book\nGone.\n\n", 7}] do
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n#{before}* Retire EX-4 Use pub/sub for job notifications\n")
+
+      assert ProposalFile.read(p) == {:error, "#{p}:#{line}: the retirement of EX-4 gives no reason"},
+             "the refusal names the reason left out, at line #{line}, and not the source record"
+    end
+  end
+
   test "a handle that heads no record of the file is refused" do
     p =
       file(

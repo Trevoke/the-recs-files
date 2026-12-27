@@ -366,7 +366,7 @@ defmodule RecsService.RelateCase do
         do: connection
   end
 
-  # BR-245: A use case leads to each record a proposal adds or would cut off
+  # BR-274: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
 
@@ -376,7 +376,7 @@ defmodule RecsService.RelateCase do
     )
   end
 
-  # BR-245 §1: A use case leads to each record a proposal adds or would cut off
+  # BR-274 §1: A use case leads to each record a proposal adds or would cut off
   # BR-227: A record has edges only to its category and those it points to
   def use_case_leading_to(records, handle \\ "?use-case") do
     {steps, through} =
