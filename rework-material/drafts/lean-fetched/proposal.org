@@ -1,0 +1,261 @@
+#+TITLE: The service fetches Lean at its first start, at the version its release pins
+#+SOURCE_RECORD: ?fetch
+#+PROPOSAL: TRF-261
+
+* ?fetch Fetch what the service's binary does not carry at its first start
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-169 §Decision from Context; ADR-170 §Context from Context; ?relate §Decision from Context
+:USES: UL-103 from Context; UL-122 from Context; UL-144 from Context; UL-118 from Consequences
+:IDENTIFIER: ADR-213
+:END:
+** Context
+The service holds the write rules, and runs them on every [[UL-103][record change]] it applies, as [[ADR-169 §Decision]] gives; one of them has Lean compile data descriptions. Two versions of Lean can answer differently for one data description, so every machine a release's service runs on needs the same version of Lean. Nothing else is installed to run the service, as [[ADR-170 §Context]] gives, so the service has to bring Lean, which is large, as the [[UL-122][knowledge base]] gives under "Lean 4.37.1 for x86-64 Linux is 661 MB to download and 3.3 GB on disk".
+
+The service could run the Lean the [[UL-144][record keeper]] has, at whatever version that is. Its binary could hold Lean, as it holds Relate, as [[?relate §Decision]] gives: no start then needs the network, and every release's binary is larger by it. Or the service could fetch Lean at its first start, at the version its release pins: its binary is then small, and that start needs the network.
+** Decision
+We will have the service fetch, at its first start, what its release pins and its binary does not carry, Lean among it, check it against the checksum the release carries, and refuse to start where it cannot fetch or check it.
+** Consequences
+A data description compiles, or does not, alike on every machine a release's service runs on, and the service's binary stays small. The first start needs the network and room on disk, and takes as long as the download does; where it cannot fetch or check what it needs, no service runs, a cost we accept.
+
+What the service fetches is put in a folder under =~/.local/share/the-recs-files/=, named for its version, written whole and checked and then renamed, so no start finds half of it. A later start finds it there and needs no network for it, and neither does the start of another [[UL-118][system's]] service on that machine.
+
+The service's binary holds the version and the checksum of what it fetches, so a new version of Lean reaches a system only with a new release of the service. The first start of a release that pins another version fetches that one, and leaves the one before where it is, since another system's service may still run it.
+
+* ?relate Carry Relate inside the service's binary
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-209
+:CITES: ADR-170 §Context from Context; ADR-206 §Decision from Context; ADR-203 §Decision from Consequences
+:USES: UL-118 from Consequences; UL-121 from Consequences; UL-122 from Consequences
+:IDENTIFIER: ADR-214
+:END:
+** Context
+The service starts =relate serve= itself, as [[ADR-206 §Decision]] gives, and nothing else is installed to run the service, as [[ADR-170 §Context]] gives, so the service has to bring Relate.
+
+The service could download Relate at its first start, at the version its release pins: its binary is then smaller, and that start needs the network and fails without it, or where the checksum differs. Or its binary could hold Relate.
+** Decision
+We will carry Relate inside the service's binary.
+** Consequences
+One download brings the service and Relate, and no start of the service needs the network for Relate. The service's binary is larger, and a new version of Relate reaches a [[UL-118][system]] only with a new release of the service. The binary carries Relate's license and notices with it, as that license asks.
+
+The service's binary runs only where the Relate it carries does: Relate 1.2.0 for x86-64 Linux needs glibc 2.39 or later, as the [[UL-122][knowledge base]] gives under "relate 1.2.0 for x86-64 Linux needs glibc 2.39, and does not start on an older one".
+
+The service puts Relate at =~/.local/share/the-recs-files/bin/relate=, the same path at every release, so that a system's AGENTS.md can name it in the command that copies the [[UL-121][records store]], as [[ADR-203 §Decision]] gives.
+
+* ?start Start the records service
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-265
+:CITES: BR-269 from 1; BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-259 from 2; BR-261 from 2; BR-270 from 3; BR-256 from 4; BR-263 from 4; BR-267 from 4; BR-256 from 1a1; ?fails from 1a1; BR-254 from 2a; BR-252 from 2a1; UI-135 from 2a1; ?fails from 2b1; BR-254 from 2c1; ?fails from 2c1; ?fails from 2d1; BR-261 from 2e1; ?fails from 2e1; ?fails from 2f1; BR-270 from 3a1; BR-273 from 3a1; BR-272 from 3b1; ?fails from 3c1; BR-273 from 3d1; ?fails from 3d1; ?fails from 4a1; ?fetching from 2g1; ?fetch §Decision from 2g1; ?fails from 2g1a
+:USES: UL-118 from i1; UL-141 from i1; UL-103 from i2; UL-121 from i3; UL-141 from i3; UL-118 from 1; UL-144 from 1; UL-121 from 2; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-144 from 1b; UL-144 from 1b1; UL-121 from 3a; UL-121 from 3a1; UL-121 from 3b; UL-121 from 3b1; UL-121 from 3c; UL-121 from 3d; UL-121 from 4a
+:CALLS: UC-252 from 1b1
+:IDENTIFIER: UC-274
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Trigger
+The record keeper wants to read or change a system's records, and its service is not running.
+
+** Minimal guarantee
+Each record change that the records store the service writes or the copy held is still held by one of them.
+
+** Success guarantee
+The service runs on a records store that holds every record change the records store it writes held, or, where that was missing, every one the copy held.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to reach the [[UL-141][records]] of their [[UL-118][system]] through the service.
+- i2. Record keeper – wants no [[UL-103][record change]] lost by starting the service.
+- i3. Record keeper – wants the [[UL-141][records]] back from the copy where the [[UL-121][records store]] is missing.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] starts the service in a git worktree of the [[UL-118][system's]] repository.
+2. The system finds the folder of the [[UL-121][records store]] it writes, the place it answers at, and the Lean its release pins.
+3. The system finds the [[UL-121][records store]] it writes in that folder.
+4. The system starts on the [[UL-121][records store]] it writes.
+
+** Extensions
+1a. The [[UL-144][record keeper]] stops the service before it has started:
+    1a1. The system says that it did not start, as [[?fails]] gives; the use case fails.
+1b. recs-db or the service is not on the [[UL-144][record keeper's]] machine:
+    1b1. The [[UL-144][record keeper]] [[UC-252][downloads both]]; back to 1.
+2a. Nothing names that folder:
+    2a1. The system refuses to start, as [[UI-135]] gives; the use case fails.
+2b. The file that names that folder is out of its form:
+    2b1. The system refuses to start, as [[?fails]] gives; the use case fails.
+2c. =RECS_STORE= is a relative path:
+    2c1. The system refuses to start, as [[?fails]] gives; the use case fails.
+2d. The file that names that place is out of its form:
+    2d1. The system refuses to start, as [[?fails]] gives; the use case fails.
+2e. =RECS_PLACE= is out of the form of a place:
+    2e1. The system refuses to start, as [[?fails]] gives; the use case fails.
+2f. The place it answers at is taken:
+    2f1. The system refuses to start, as [[?fails]] gives; the use case fails.
+2g. The Lean its release pins is not on the machine:
+    2g1. The system says that it fetches it, as [[?fetching]] gives, fetches it and checks it, as [[?fetch §Decision]] gives; continue at 3.
+        2g1a. It cannot be fetched, or fails its check: the system refuses to start, as [[?fails]] gives; the use case fails.
+3a. That folder holds no [[UL-121][records store]] and no other file, and a copy is at =records/store= in the worktree:
+    3a1. The system makes the copy the [[UL-121][records store]] it writes; continue at 4.
+3b. That folder holds no [[UL-121][records store]] and no other file, and the worktree holds no copy:
+    3b1. The system starts on a new, empty [[UL-121][records store]]; the use case succeeds.
+3c. That folder holds no [[UL-121][records store]], and the copy cannot be read:
+    3c1. The system refuses to start, as [[?fails]] gives, and leaves the copy as it was; the use case fails.
+3d. That folder holds no [[UL-121][records store]] but other files:
+    3d1. The system refuses to start, as [[?fails]] gives, and leaves the folder as it was; the use case fails.
+4a. The system cannot start on the [[UL-121][records store]] it writes:
+    4a1. The system says why, as [[?fails]] gives; the use case fails.
+
+** Business rules
+- 1: [[BR-269]]
+- 2: [[BR-250]]; [[BR-251]]; [[BR-254]]; [[BR-259]]; [[BR-261]]
+- 2a, 2c1: [[BR-254]]
+- 2a1: [[BR-252]]
+- 2e1: [[BR-261]]
+- 3, 3a1: [[BR-270]]
+- 3a1, 3d1: [[BR-273]]
+- 3b1: [[BR-272]]
+- 1a1, 4: [[BR-256]]
+- 4: [[BR-263]]; [[BR-267]]
+
+* ?fetching The reply the service gives when it fetches what its binary does not carry
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-185
+:IDENTIFIER: UI-153
+:END:
+The reply the service gives when it is started and fetches what its binary does not carry says in one line what it fetches, by its name and version, and how large the download is, before it fetches it. Say 'the service is fetching [name and version] before it starts: [size, in whole megabytes] MB'.
+
+It is written to standard error, since a start that then fails writes nothing to standard output, as [[IO-185]] gives.
+
+Example:
+
+    the service is fetching Lean 4.37.1 before it starts: 661 MB
+
+* ?fails The reply the service gives when a start fails
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-152
+:CITES: IO-185; IO-187
+:USES: UL-118; UL-121
+:IDENTIFIER: UI-154
+:END:
+The reply the service gives when it is started and does not start, for any cause no other record gives a reply for, says in one line that it did not start, and why. Say 'the service did not start: [why, as what failed says it]'.
+
+1. Where the file that names the folder of its [[UL-121][records store]] is out of its form, say 'the service did not start: [path of the file] does not name a folder: [the line it holds]'.
+2. Where =RECS_STORE= is a relative path, say 'the service did not start: RECS_STORE is not an absolute path: [its value]'.
+3. Where a line after the first in the file that names that folder is not empty, a line of spaces included, say, in place of the words of 1 and whatever the first line holds, 'the service did not start: [path of the file] does not name a folder: it holds more than one line'.
+4. Where it is stopped before it has started, say 'the service did not start: it was stopped first'.
+5. Where the file that names the service's place, as [[IO-187]] gives, is out of its form, say 'the service did not start: [path of the file] does not name a place: [the line it holds]'.
+6. Where a line after the first in that file is not empty, a line of spaces included, say, in place of the words of 5 and whatever the first line holds, 'the service did not start: [path of the file] does not name a place: it holds more than one line'.
+7. Where =RECS_PLACE= is out of the form of a place [[IO-187]] gives, say 'the service did not start: RECS_PLACE does not name a place: [its value]'.
+8. Where the place the service answers at is taken, by another service of the same [[UL-118][system]] or by anything else, say 'the service did not start: [the place] is taken; to name another place, write it in docs/records-service.place'.
+9. Where =RECS_PLACE= names the place that is taken, say, in place of the words of 8, 'the service did not start: [the place] is taken; to name another place, set RECS_PLACE to it'.
+10. Where the file that names the folder of its records store is empty, or holds only empty lines, say, in place of the words of 1, 'the service did not start: [path of the file] does not name a folder: it is empty'.
+11. Where the file that names the service's place is empty, or holds only empty lines, say, in place of the words of 5, 'the service did not start: [path of the file] does not name a place: it is empty'.
+12. Where the folder of its records store holds other files and no records store, say 'the service did not start: [path of the folder] holds other files and no records store; to start in it, move them to another folder'.
+13. Where =RECS_STORE= names that folder, say, in place of the words of 12, 'the service did not start: [path of the folder] holds other files and no records store; to name another folder, set RECS_STORE to it'.
+14. Where it cannot fetch what its binary does not carry, say 'the service did not start: [name and version of what it fetches] could not be fetched from [address]: [why, as what failed says it]'.
+15. Where what it fetched does not have the checksum its release carries, say 'the service did not start: [name and version of what it fetched], fetched from [address], does not have the checksum this release carries'.
+
+The reply's exit status and stream are as [[IO-185]] gives.
+
+Example:
+
+    the service did not start: storage locked
+
+Example, where the file is out of its form:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: Lending Library-7k3m9x2q
+
+Example, where RECS_STORE is a relative path:
+
+    the service did not start: RECS_STORE is not an absolute path: library/store
+
+Example, where a line after the first in the file is not empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: it holds more than one line
+
+Example, where it is stopped before it has started:
+
+    the service did not start: it was stopped first
+
+Example, where the file that names the service's place is out of its form:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: 127.0.0.1:4800
+
+Example, where a line after the first in that file is not empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: it holds more than one line
+
+Example, where RECS_PLACE is out of the form of a place:
+
+    the service did not start: RECS_PLACE does not name a place: 127.0.0.1:4900
+
+Example, where the place the service answers at is taken:
+
+    the service did not start: http://127.0.0.1:4790 is taken; to name another place, write it in docs/records-service.place
+
+Example, where RECS_PLACE names the place that is taken:
+
+    the service did not start: http://127.0.0.1:4900 is taken; to name another place, set RECS_PLACE to it
+
+Example, where the file that names the folder is empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-store.name does not name a folder: it is empty
+
+Example, where the file that names the service's place is empty:
+
+    the service did not start: /home/ola/src/lending-library/docs/records-service.place does not name a place: it is empty
+
+Example, where the folder holds other files:
+
+    the service did not start: /home/ola/.local/share/the-recs-files/stores/lending-library-7k3m9x2q holds other files and no records store; to start in it, move them to another folder
+
+Example, where RECS_STORE names the folder that holds other files:
+
+    the service did not start: /srv/stores holds other files and no records store; to name another folder, set RECS_STORE to it
+
+Example, where Lean cannot be fetched:
+
+    the service did not start: Lean 4.37.1 could not be fetched from https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst: no address for github.com
+
+Example, where the Lean fetched does not have its checksum:
+
+    the service did not start: Lean 4.37.1, fetched from https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst, does not have the checksum this release carries
+
+* Move BR-254 RECS_STORE names another folder for the records store
+:PROPERTIES:
+:CITES: UI-152 to ?fails; UI-152 from 5 to ?fails
+:END:
+
+* Move BR-256 However the service ends, nothing it started still holds its records store
+:PROPERTIES:
+:CITES: UI-152 from 4 to ?fails
+:END:
+
+* Move BR-261 RECS_PLACE names the service's place for one start of it
+:PROPERTIES:
+:CITES: UI-152 to ?fails; UI-152 from 4 to ?fails
+:END:
+
+* Move BR-273 A start takes only a folder not there or empty
+:PROPERTIES:
+:CITES: UI-152 to ?fails
+:END:
+
+* Move IO-195 The files of a release of the recs files
+:PROPERTIES:
+:CITES: ADR-209 from program to ?relate
+:END:
+
+* Move UC-269 Start a system's records from its reification
+:PROPERTIES:
+:CALLS: UC-265 from 4a3 to ?start
+:END:
