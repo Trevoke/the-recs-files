@@ -59,9 +59,9 @@ them give the folder the service started on before, and no other; otherwise they
 move those files to another folder and start it again. Where it says anything else
 about how to start, that is what they do; where it names nothing to put right, stop.
 
-Where `recs-db` or `recs-service` is not on this machine, offer the record keeper
-the download of both, as `references/the-binaries.md`, in the directory of the
-`recs-kickstart` skill, says. Read no more of that skill: the records are started.
+Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
+offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
+the `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
 the records as they were when it was made; read no record from it.
