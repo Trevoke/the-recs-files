@@ -17,10 +17,10 @@ This task waits for the record keeper: it is carried out only where they have ag
        -`relate clone` while the service runs, from the root of the repository:
        +The system has one service, whoever works on it and on whatever machine: the
        +records are what it holds, and no pull, merge or checkout changes them.
-       +This system commits a copy of its records store at `records/store`, a backup: no
-       +record is read from it. `recs-writing-records` says when another is made in its
-       +place: on the machine the service runs on, while it runs, from the root of the
-       +repository, with:
+       +This system commits a copy of its records store at `records/store`, a backup: read
+       +no record from it. `recs-writing-records` says when another is made in its place:
+       +on the machine the service runs on, while it runs, from the root of the
+       +repository, where `check copy` is run too, with:
        @@ -43,2 +47,14 @@ This system commits a copy of its records store at `records/store`, made with
        -.relate/bin/relate clone ~/.local/share/the-recs-files/stores/$(cat docs/records-store.name) records/store.new &&
        -  rm -rf records/store && mv records/store.new records/store
@@ -42,16 +42,18 @@ This task waits for the record keeper: it is carried out only where they have ag
        -Where an interrupted copy left `records/store.new`, remove it first.
        +The command stops at the first line that fails.
 
-1. Write the checks to a file, and see them fail on the text as it is, for `UC-262 §8, §9: Agree to a proposal`, `BR-269: A system has one service, whoever works on it` and `ADR-171 §Decision: The recs files live apart from any system that uses them`: `block 1 >$P/checks.sh; bash $P/checks.sh` says "not so" 4 times.
+1. Write the checks to a file, and see them fail on the text as it is, for `UC-262 §8, §9: Agree to a proposal`, `BR-270 §1: A start reads the copy only where the records store is missing`, `BR-269: A system has one service, whoever works on it` and `ADR-171 §Decision: The recs files live apart from any system that uses them`: `block 1 >$P/checks.sh; bash $P/checks.sh` says "not so" 6 times.
 
        say() { if [ "$1" = "$2" ]; then echo "so: $3"; else echo "not so: $3"; fi; }
        makes() { sed -n '/^($/,/^)$/p' $1 | sed 's|~/.local/share/the-recs-files/bin/relate|.relate/bin/relate|'; }
        say "$(/usr/bin/grep -cF '`check citations`, `check copy`:' AGENTS.md)" 1 'AGENTS.md lists the command'
        say "$(/usr/bin/grep -cF 'The system has one service, whoever works on it' AGENTS.md)" 1 'AGENTS.md says that the system has one service'
+       say "$(/usr/bin/grep -cF 'a backup: read' AGENTS.md) $(/usr/bin/grep -c '^no record from it\. ' AGENTS.md)" '1 1' 'AGENTS.md has no record read from the copy'
+       say "$(/usr/bin/grep -cF 'where `check copy` is run too, with:' AGENTS.md)" 1 'the copy that is checked is the one that is replaced'
        say "$(makes AGENTS.md)" "$(makes skills/recs-kickstart/agents-seed.md)" "its command that makes a copy is the seed's, but for where relate is"
        say "$(/usr/bin/grep -c '^UC-262,9,AGENTS.md,41,63$' docs/reification-skills-map.csv)" 1 'the map has the lines'
 
-2. This system's AGENTS.md and its rows of the reification map, for the records step 1 names, `BR-270: A start reads the copy only where the records store is missing`, `UI-150: The reply that says whether the copy holds a record change the records store lacks`, `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `IO-170 §first, §last: A reification map`. From inference 478. The lines come from agents-seed.md, so task 1 is carried out first. Run `block 2 >$P/agents.py; python3 $P/agents.py`, once; then `bash $P/checks.sh` says "so" 4 times, `git status --short` shows the files named in 3 alone, and `block 3 >$P/sums; sha256sum -c $P/sums` finds each as it should be. Where a review has changed a file since this plan was written, the sum of that file alone differs, and step 4 says whether the map is right.
+2. This system's AGENTS.md and its rows of the reification map, for the records step 1 names, `BR-270: A start reads the copy only where the records store is missing`, `UI-150: The reply that says whether the copy holds a record change the records store lacks`, `ADR-203 §Decision: Copy the records store with relate clone while the service runs` and `IO-170 §first, §last: A reification map`. From inferences 478 and 482. The lines come from agents-seed.md, and step 5 of recs-writing-records has `check copy` run where this text says, so tasks 1 and 3 are carried out first. Run `block 2 >$P/agents.py; python3 $P/agents.py`, once; then `bash $P/checks.sh` says "so" 6 times, `git status --short` shows the files named in 3 alone, and `block 3 >$P/sums; sha256sum -c $P/sums` finds each as it should be. Where a review has changed a file since this plan was written, the sum of that file alone differs, and step 4 says whether the map is right.
 
        AGENTS, SEED, MAP = 'AGENTS.md', 'skills/recs-kickstart/agents-seed.md', 'docs/reification-skills-map.csv'
        seed, text = open(SEED, encoding='utf-8').read(), open(AGENTS, encoding='utf-8').read()
@@ -64,10 +66,10 @@ This task waits for the record keeper: it is carried out only where they have ag
        start, end = text.index('This system commits a copy'), text.index('If `curl -s 127.0.0.1:4790')
        text = text[:start] + '''The system has one service, whoever works on it and on whatever machine: the
        records are what it holds, and no pull, merge or checkout changes them.
-       This system commits a copy of its records store at `records/store`, a backup: no
-       record is read from it. `recs-writing-records` says when another is made in its
-       place: on the machine the service runs on, while it runs, from the root of the
-       repository, with:
+       This system commits a copy of its records store at `records/store`, a backup: read
+       no record from it. `recs-writing-records` says when another is made in its place:
+       on the machine the service runs on, while it runs, from the root of the
+       repository, where `check copy` is run too, with:
 
        ''' + command + '''
        The command stops at the first line that fails.
@@ -82,15 +84,15 @@ This task waits for the record keeper: it is carried out only where they have ag
            at = rows.index(row) + 1
            rows[at:at] = [list(r) for r in new]
        after(['BR-248', '', AGENTS, '27', '27'], ('UI-150', '', AGENTS, '33', '33'))
-       after(['ADR-203', 'Decision', AGENTS, '41', '63'], ('BR-269', '', AGENTS, '39', '40'), ('BR-270', '2', AGENTS, '39', '40'), ('UC-262', '9', AGENTS, '41', '63'), ('BR-254', '', AGENTS, '48', '48'))
+       after(['ADR-203', 'Decision', AGENTS, '41', '63'], ('BR-269', '', AGENTS, '39', '40'), ('BR-270', '2', AGENTS, '39', '40'), ('BR-270', '1', AGENTS, '41', '42'), ('UC-262', '8', AGENTS, '43', '44'), ('UC-262', '9', AGENTS, '41', '63'), ('BR-254', '', AGENTS, '48', '48'))
        open(MAP, 'w', encoding='utf-8').write(''.join(','.join(r) + '\n' for r in rows))
 
 3. The sums of the files step 2 leaves, for `BR-241: Work is reported done only on checks run after its last change`.
 
-       fd7a9f4e33a3be4bd48b9b820452850ac8282ebe704ab4df70856949338e59fc  AGENTS.md
-       75115909578671e593c206fc74b67f30e6e74e8f8b81ffd0a6f330aceb7af721  docs/reification-skills-map.csv
+       895c1009d60ad4636ef7beece741dbd742864ef8579f84c82ca2e846d002a07d  AGENTS.md
+       940426253db1ad54bb8efa19b701246cd6f2b995e01df76c4bf7624d0dbc26ac  docs/reification-skills-map.csv
 
-4. Check the rows, for `IO-170 §record, §section, §file, §first, §last: A reification map`: `(plan=$one; block 4) | bash` prints 1563 alone. Then read each row for lines 33 to 63 of AGENTS.md beside the section it names.
+4. Check the rows, for `IO-170 §record, §section, §file, §first, §last: A reification map`: `(plan=$one; block 4) | bash` prints 1569 alone. Then read each row for lines 33 to 63 of AGENTS.md beside the section it names.
 5. Run the command as AGENTS.md gives it, in a clone, with a home folder and a records store of their own, all in $P, for `UC-262 §9: Agree to a proposal`, `UC-266 §4b1: Start a system's records from its reification` and `BR-247: Reification checks run on a records store of their own`: `block 5 >$P/try.sh; bash $P/try.sh` says "so" 3 times, in a few seconds. No service is started or asked.
 
        main=/home/stag/src/workbench/recs-files-relatedb

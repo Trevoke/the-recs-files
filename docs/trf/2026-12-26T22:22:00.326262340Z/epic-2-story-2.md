@@ -17,11 +17,12 @@ And the record keeper's ruling of 2026-12-26 in rework.org: a copy is made only 
 
 # Tasks
 
-In order, each carried out by a Sonnet agent, since its plan gives the exact text and scripts, and reviewed, read only, against the records by an Opus agent; the text cites no record.
+Task 3 before task 2, which waits; each carried out by a Sonnet agent, since its plan gives the exact text and scripts, and reviewed, read only, against the records by an Opus agent; the text cites no record.
 
 1. Once a proposal is accepted, the agent makes and commits another copy with the command the system's AGENTS.md gives, or leaves the copy and says why, and from another machine than the service's makes none and says so; and agents-seed.md names `check copy` and says where the text on another copy is. The map and the skill flow name UC-262 in place of UC-246. For the records of the reading list.
 2. This system's AGENTS.md says that the system has one service and that the copy is a backup, names `check copy`, and its command that makes a copy is the seed's, but for where relate is, for `UC-262 §8, §9: Agree to a proposal`, `BR-269: A system has one service, whoever works on it` and `ADR-171 §Decision: The recs files live apart from any system that uses them`. It is carried out only once the record keeper has agreed to the text, which its plan holds.
+3. The agent checks the copy in the git worktree the system's AGENTS.md has it made in, so that the copy it checks is the one it replaces, and gives recs-db's reply in the words it said, for `UC-262 §8, §8b1, §9: Agree to a proposal` and `UI-151: The reply recs-db gives when the service cannot be reached or fails`.
 
-Task 1 alone rests on `recs-db check copy`, with the line of agents-seed.md that names it and task 2's: should the record keeper drop it, the first bullets of step 5 and those two lines go, and nothing else.
+The tasks rest on `recs-db check copy`: should the record keeper drop it, what step 5 says of it goes, with the line of agents-seed.md and the line of this system's AGENTS.md that name it, and the words "where `check copy` is run too" there, and nothing else.
 
 The checks. No eval case is added or changed, and none is run, from inference 78 of docs/trf/2026-12-23T19:06:21.417218014Z/inferences.md. The user story's reification checks are in epic-2-story-2-checks.md.
