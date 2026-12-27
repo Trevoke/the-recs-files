@@ -1,0 +1,647 @@
+#+TITLE: The words recs-db says that no record gave
+#+SOURCE_RECORD: ?closed
+#+PROPOSAL: TRF-276
+
+* ?closed The reply recs-db gives when a proposal is accepted or abandoned
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-182; ?json; SG-31; SG-34
+:USES: UL-73; UL-132; UL-140; UL-127; UL-138; UL-71; UL-141; UL-128; UL-133; UL-142; UL-143
+:IDENTIFIER: UI-166
+:END:
+The reply recs-db gives when a [[UL-73][proposal]] is [[UL-132][accepted]] or [[UL-140][abandoned]] names the proposal by its [[UL-127][identifier]] and [[UL-138][title]], and the [[UL-71][version]] it was closed at. Say '[identifier and title of the proposal] [accepted | abandoned] at [version]'.
+
+1. Where [[UL-141][records]] were abandoned with it, it then gives each by its [[UL-128][record name]], one to a line, under 'Abandoned:'. Say '  [record name of the record]'.
+2. Where the proposal was accepted, and a [[UL-133][standing record]] or an open proposal has an [[UL-142][edge]] to a record it took out of standing, it then gives, under 'Now needs attention:', each record taken out, with its status, and under it each record that has the edge, with the key of the [[UL-143][section]] that holds it and the edge's name, then each open proposal that holds such a record. Say '  [record name of the record taken out] ([status])', '    [record name of the record that has the edge], at [key of the section], [cites, uses, calls, imports or belongs to] it' and '    [identifier and title of the open proposal]'.
+3. Where the whole record holds the edge, leave out ', at [key of the section]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each record name in it is written as [[SG-31]] gives, and each proposal's identifier and title as [[SG-34]] gives.
+
+Example:
+
+    EXP-7: Define a loan accepted at 2026-12-06T09:58:01.204117350Z
+
+Example, where records were abandoned with it:
+
+    EXP-7: Define a loan abandoned at 2026-12-06T09:58:01.204117350Z
+    Abandoned:
+      EX-36: Loan
+
+Example, where a standing record has an edge to a record the proposal took out of standing:
+
+    EXP-11: Stop sending overdue notices over pub/sub accepted at 2026-12-06T09:58:01.204117350Z
+    Now needs attention:
+      EX-4: Use pub/sub for overdue notices (Retired)
+        EX-18: Fine a late book, at 3, cites it
+        EXP-9: Renew loans for a fixed period
+
+* ?listing The reply recs-db gives when asked for a proposal
+:PROPERTIES:
+:KIND: UI
+:CITES: IO-183; IO-182; ?json; SG-31; SG-34
+:USES: UL-73; UL-127; UL-138; UL-132; UL-140; UL-141; UL-130; UL-135; UL-142; UL-139; UL-128
+:IDENTIFIER: UI-167
+:END:
+The reply recs-db gives when asked for a [[UL-73][proposal]] names it by its [[UL-127][identifier]] and [[UL-138][title]], says whether it is open, or when it was [[UL-132][accepted]] or [[UL-140][abandoned]], then lists, one to a line, the [[UL-141][records]] it [[UL-130][proposes]], those it [[UL-135][retires]], with the reason, and the [[UL-142][edges]] it moves. Say '[identifier and title of the proposal]', 'Open' or '[Accepted | Abandoned] at [version]', then, under 'Proposes:', '  [record name]', under 'Retires:', '  [record name], because [reason]', and under 'Moves:', '  [record name of the record that has the edge], at [key of the section that holds it], [name of the edge] [identifier of what it names] [each section it means]: [title of what it names], which moves to [identifier of the successor] [each section it moves to]: [title of the successor]'.
+
+1. Where the proposal proposes no record, retires none or moves no edge, leave out that heading with it.
+2. Where a revision [[UL-139][abandoned]] a record of the proposal, say ' (Abandoned)' at the end of its line.
+3. Where the whole record holds the edge, leave out ', at [key of the section that holds it]'.
+4. Where the proposal is asked for in a file, recs-db writes the file as [[IO-183]] gives, and the reply is the path of the file alone.
+5. Where recs-db cannot write that file, say 'cannot write [path of the file, as given]: [why, as the system says it]'.
+6. Where no proposal has the identifier, say 'no proposal [identifier]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each [[UL-128][record name]] in it is written as [[SG-31]] gives, and the proposal's identifier and title as [[SG-34]] gives.
+
+Example:
+
+    EXP-9: Renew loans for a fixed period
+    Open
+    Proposes:
+      EX-13: Renew a loan
+    Moves:
+      EX-5: Return a book, at 2, cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan
+
+Example, where the proposal only retires a record, and is accepted:
+
+    EXP-11: Stop sending overdue notices over pub/sub
+    Accepted at 2026-12-06T09:58:01.204117350Z
+    Retires:
+      EX-4: Use pub/sub for overdue notices, because Overdue notices are sent by email.
+
+Example, where a revision abandoned a record of the proposal:
+
+    EXP-7: Define a loan
+    Open
+    Proposes:
+      EX-36: Loan
+      EX-37: Due date (Abandoned)
+
+Example, where the proposal is asked for in a file:
+
+    /tmp/define-a-loan.org
+
+Example, where recs-db cannot write that file:
+
+    cannot write reviews/define-a-loan.org: no such file or directory
+
+Example, where no proposal has the identifier:
+
+    no proposal EXP-99
+
+* ?around The reply that shows a use case and the records it has edges to
+:PROPERTIES:
+:KIND: UI
+:CITES: UI-160; IO-182; ?json; SG-31
+:USES: UL-128; UL-143; UL-141; UL-142; UL-15; UL-133
+:IDENTIFIER: UI-168
+:END:
+The reply recs-db gives when asked for the context of a use case gives its [[UL-128][record name]], its text and each of its [[UL-143][sections]], as [[UI-160]] gives them, then each [[UL-141][record]] it has an [[UL-142][edge]] to: its record name, where in the use case the edges to it go from, with each section of the record they mean, and those sections, or, where they mean the whole record, its sections, or its text where it has none; then the record name of each [[UL-15][term]] that record uses. Say, for each record, '[record name]', '  cited from [key of each section the edges go from] [each section they mean]', with '; ' between two, '  [Step, Extension, Variation, Interest, Example, Violation, Requirement or Section] [key]: [text of the section]', and '  uses [record name of the term]'.
+
+1. Where the whole use case holds the edge, say 'the record' in place of the key.
+2. Where the use case, or a record it has an edge to, does not [[UL-133][stand]], say ' ([status])' after its record name.
+3. Where no record holds the identifier, say 'no record [identifier]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Each record name in it is written as [[SG-31]] gives.
+
+Example:
+
+#+begin_example
+    EX-52: Find a loan
+
+    ** Main success scenario
+    1. The librarian scans the [[EX-7][book]].
+    2. The library shows the loan, as [[EX-53]] gives.
+
+    Step 1: The librarian scans the [[EX-7][book]].
+    Step 2: The library shows the loan, as [[EX-53]] gives.
+
+    EX-7: Book
+      cited from 1
+      A copy the library lends.
+
+    EX-53: The loan screen
+      cited from 2
+      The loan screen shows the [[EX-36][loan]] and the day it is due back.
+      uses EX-36: Loan
+#+end_example
+
+Example, where the whole use case holds the edge, and what it names does not stand:
+
+    EX-14: Overdue (Superseded)
+      cited from the record
+
+Example, where no record holds the identifier:
+
+    no record EX-99
+
+* ?time A time given to recs-db
+:PROPERTIES:
+:KIND: IO
+:USES: UL-71; UL-103; UL-141
+:IDENTIFIER: IO-213
+:END:
+A time given to recs-db, for a [[UL-71][version]], is a day, or a day and a time of day, as RFC 3339 spells them, and may leave out the seconds and the offset.
+
+Format: ABNF (RFC 5234), for the value of --as-of and the version since is given. date-fullyear, date-month, date-mday, time-hour, time-minute and time-second are as RFC 3339 gives them.
+
+    given     = day [("T" / SP) clock [offset]]
+    day       = date-fullyear "-" date-month "-" date-mday
+    clock     = time-hour ":" time-minute [":" time-second ["." 1*9DIGIT]]
+    offset    = "Z" / ("+" / "-") time-hour ":" time-minute
+
+Each rule:
+- day: a day that exists. Alone, it means the moment the day begins, in UTC, so that a [[UL-103][record change]] made on that day comes after it.
+- clock: the time of day. Without seconds it means the moment that minute begins, and without a fraction the moment that second begins. Absent, the day begins.
+- offset: how far the time is from UTC. Absent, the time is in UTC.
+
+Example:
+
+    2026-12-11
+
+The first moment of 11 December 2026 in UTC: what the [[UL-141][records]] said before any change of that day.
+
+Example, a time with an offset and no seconds:
+
+    2026-12-11T14:15+01:00
+
+13:15:00 in UTC on 11 December 2026.
+
+Example, refused:
+
+    2026-12
+
+A month alone is no day, so it is out of the form at its end, where "-" and the day of the month would follow.
+
+* ?wrongly The reply recs-db gives when it is called wrongly
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-126
+:CITES: IO-182; DD-54; ?time
+:USES: UL-107
+:IDENTIFIER: UI-169
+:END:
+The reply recs-db gives when it is called wrongly, as [[IO-182]] gives a call made wrongly, says in one sentence what is wrong; where the call is of no command's form, it then lists each command recs-db reads, with its arguments and options, as recs-db run with no arguments lists them. Say '[what is wrong]', then, where the call is of no command's form, the list.
+
+The list opens with 'usage: recs-db [--service URL] [--json] COMMAND'. It then gives, under 'read:', 'write (one record change each):' and 'check:', each command that reads, that writes or that checks, one to a line, with what it is given in capitals and each option in square brackets, commands given alike standing on one line with ' | ' between them; a line under a command says what it does where its name does not. It ends by saying where recs-db looks for the service.
+
+1. Where recs-db was given a command it does not read, say '[command] is no command recs-db reads.', then the list.
+2. Where recs-db was given an option it does not read, say '[option] is no option recs-db reads.', then the list.
+3. Where a command recs-db reads was given arguments or options it does not take, or lacks one it needs, search given no argument at all, a time out of the form [[?time]] gives, and a --limit that is no whole number from 1 up among them, say '[command] was given the wrong arguments.', then the list.
+4. Where search was given one argument or more, and no word holding a letter or a digit among them, say 'search needs a word.', then the list.
+5. Where projection was given a prefix that is no [[UL-107][category's]], as [[DD-54]] gives the categories, say '[prefix] is a prefix that is no category's.'
+6. Where recs-db cannot read the file it was given, say 'cannot read [path of the file, as given]: [why, as the system says it]'.
+7. Where recs-db was run with no arguments, give the list alone.
+
+The reply's exit status and stream are as [[IO-182]] gives. Under --json, the reply is the same.
+
+Example:
+
+    shw is no command recs-db reads.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where a command was given the wrong arguments:
+
+    retire was given the wrong arguments.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where search was given no argument at all:
+
+    search was given the wrong arguments.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where search was given no word holding a letter or a digit:
+
+    search needs a word.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where projection was given a prefix that is no category's:
+
+    EX is a prefix that is no category's.
+
+Example, where recs-db cannot read the file:
+
+    cannot read proposals/loan.org: no such file or directory
+
+* ?refused The reply recs-db gives when the service refuses a record change
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-156
+:CITES: SG-28; SG-31; SG-34; ?json; IO-182; IO-197; IO-197 §malformed from 8
+:USES: UL-73; UL-76; UL-102; UL-103; UL-121; UL-127; UL-128; UL-129; UL-130; UL-138; UL-141; UL-143
+:IDENTIFIER: UI-170
+:END:
+The reply recs-db gives when the service refuses a [[UL-103][record change]] says that it was refused, then gives each rule that refused it, by the [[UL-102][title]] the service gives with it, as [[IO-197]] gives, and, under the rule, each thing it found, one to a line, as the fields the service gives. Say 'The service refused the change:', then, for each rule, '  [title of the business rule or architectural decision]', then, for each thing it found, '    [name of the field]: [what the field holds]', with ', ' between two fields.
+
+1. The rules, and the things each found, come in the order the service gives them, and the fields of one thing in the order of their names.
+2. A field that holds nothing is left out, such as the one for the [[UL-73][proposal]] where the refused record change was to make it.
+3. A field that holds several things gives them in the order the service gives them, with ', ' between two.
+4. A field that names a [[UL-141][record]] gives its [[UL-128][record name]], or, for one the record change [[UL-130][proposes]] under a [[UL-76][handle]], its handle and its title in the same shape, as [[SG-31]] gives; one that names a proposal gives its [[UL-127][identifier]] and its [[UL-138][title]], as [[SG-34]] gives. A record or a proposal the [[UL-121][records store]] does not hold is given as the service names it.
+5. Where a thing was found in a [[UL-143][section]] of the record, the section is written in the record's name, as [[SG-28]] gives a section in a [[UL-129][citation]].
+6. What a field holds is given on one line: each line end in it, with the spaces and line ends around it, is written as one space, and one that ends it is left out.
+7. Where recs-db points at a line of the file it sent, the line is given under the thing found, once, in the order of the fields that name what it heads. Say '      [path of the file, as given]:[number of the line]'.
+8. Where the service finds what it was sent out of its form, it gives, in place of all this, each place that is, one to a line, as [[IO-197 §malformed]] gives them. Say 'The change is malformed:' and, for each place, '  [the member's path]: [what is wrong there]'.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[?json]] gives.
+
+Example:
+
+    The service refused the change:
+      A proposal retires only a standing record
+        reason: Overdue notices are sent by email., retired: EX-4: Use pub/sub for overdue notices, status: Retired, version: 2026-11-30T09:12:00.000000000Z
+          proposals/broker.org:7
+
+Example, where the thing found is a move of an edge:
+
+    The service refused the change:
+      A proposal moves each standing record's edge to what it supersedes
+        edge_sections: 4, record: EX-3 §2: Renew a loan, rel: CITES, section: 2, sections: 5, status: Superseded, successor: ?lend: Lend a book, successors: EX-15: Renew a loan for a fixed period, to: EX-59: Lend a book, version: 2026-11-30T09:12:00.000000000Z
+          proposals/lend.org:5
+
+Example, where what the service was sent is out of its form:
+
+    The change is malformed:
+      change.records[0].title: a title is not empty
+
+Example, where what Lean says runs over several lines:
+
+    The service refused the change:
+      A proposal's data descriptions compile, with those that rest on them
+        record: ?renewal: Renewal, says: 8:17: Type mismatch loan has type LoanId but is expected to have type Nat
+          proposals/renewal.org:5
+
+* ?json recs-db's answer under --json
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-179
+:USES: UL-141
+:IDENTIFIER: IO-214
+:END:
+Under --json, recs-db writes the answer the service gave it as JSON, one value on one line, and an answer of its own in the words it gives without --json.
+
+Format: JSON (RFC 8259), for what recs-db writes to standard output under --json.
+
+The writer:
+- writes the value the service answered with, each object's members as the service names them, then a line feed, whether the service did what it was asked, refused it, or holds no such [[UL-141][record]];
+- writes a line of recs-db's own that goes with the service's answer, as the one that names a file left as it was, after that value, on a line of its own, in the words it gives without --json;
+- writes an answer recs-db gives without the service, such as a file it refuses for its form, or a file it cannot write, in the words it gives without --json.
+
+Example:
+
+    $ recs-db --json projection UL
+    [{"id":"EX-23","title":"Renewal"},{"id":"EX-36","title":"Loan"},{"id":"EX-37","title":"Due date"}]
+
+The projection of the terms, as the service gave it: one JSON array on one line, each record an object of its identifier and its title.
+
+Example, a proposal made whose file recs-db cannot write into:
+
+    $ recs-db --json propose proposals/loan.org
+    {"abandoned":[],"ids":{"?loan":"EX-36"},"proposal":"EXP-7","title":"Define a loan","version":"2026-12-06T09:58:01.204117350Z"}
+    EXP-7: Define a loan was proposed, and proposals/loan.org was left as it was
+
+The first line is the service's answer, as JSON; the second is recs-db's own, in words.
+
+Example, a file recs-db refuses:
+
+    $ recs-db --json propose proposals/loan.org
+    proposals/loan.org:14: USE is no edge name recs-db reads
+
+recs-db refuses the file before it sends it, so the answer is recs-db's own, in the words it gives without --json.
+
+* ?agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-289
+:CITES: BR-232 from 2; UI-99 from 2; BR-284 from 5; IO-192 from 5; ADR-191 §Decision from 5; ADR-204 §Decision from 5; UI-150 from 8; BR-289 from 9; ADR-203 §Decision from 9; ADR-217 §Decision from 9; BR-209 from 5a1; BR-210 from 5a1; ?refused from 5a1; ?refused from 5b; BR-152 from 5b1; BR-196 from 5b1; BR-202 from 5b1; BR-215 from 5b1; BR-264 from 5b1; BR-274 from 5b1; BR-275 from 5b1; BR-277 from 5b1; UI-155 from 5b1; BR-220 from 5c1; ?refused from 5c1; ?wrongly from 5d1; UI-151 from 5e1; UI-151 from 6b1; UI-161 from var 6; ?closed from 5; ?closed from 6
+:USES: UL-73 from i1; UL-132 from i1; UL-133 from i2; UL-141 from i2; UL-141 from i3; UL-141 from i4; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-144 from 2; UL-144 from 3; UL-110 from 4; UL-133 from 4; UL-73 from 5; UL-132 from 5; UL-73 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-141 from 6; UL-142 from 6; UL-110 from 7; UL-144 from 7; UL-103 from 8; UL-110 from 8; UL-118 from 8; UL-121 from 8; UL-110 from 9; UL-118 from 9; UL-121 from 9; UL-144 from 9; UL-73 from 1a; UL-73 from 1b; UL-144 from 1b; UL-144 from 1b1; UL-73 from 3a; UL-144 from 3a; UL-73 from 3b; UL-144 from 3b; UL-73 from 3c; UL-144 from 3c; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-132 from 4a1; UL-144 from 4a1; UL-144 from 4a2; UL-73 from 4a2a; UL-132 from 4a2a; UL-144 from 4a2a; UL-73 from 5a; UL-133 from 5a; UL-135 from 5a; UL-141 from 5a; UL-110 from 5b1; UL-144 from 5b1; UL-144 from 5b2; UL-73 from 5c; UL-133 from 5c; UL-141 from 5c; UL-142 from 5c; UL-110 from 5c2; UL-141 from 5c2; UL-142 from 5c2; UL-144 from 5c2; UL-73 from 5c3; UL-144 from 5c3; UL-110 from 5d1; UL-144 from 5d1; UL-110 from 5e1; UL-144 from 5e1; UL-73 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-141 from 6a; UL-142 from 6a; UL-110 from 6b1; UL-144 from 6b1; UL-118 from 8a; UL-103 from 8b; UL-121 from 8b; UL-110 from 8b1; UL-144 from 8b1; UL-110 from 8c1; UL-144 from 8c1; UL-110 from 8d1; UL-144 from 8d1; UL-110 from 9a1; UL-144 from 9a1; UL-73 from var 6; UL-110 from var 6; UL-133 from var 6; UL-141 from var 6; UL-142 from var 6
+:CALLS: UC-187 from 4; UC-186 from 1b1; UC-199 from 3a; ?abandon from 3b; UC-189 from 4a1; UC-199 from 4a2; UC-199 from 5b2; UC-199 from 5c3
+:IDENTIFIER: UC-292
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to be [[UL-132][accepted]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-133][stand]] that was agreed against [[UL-141][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up as they were last agreed to, and not to have to remember a copy.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the [[UL-73][proposal]], as [[UI-99]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-144][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]].
+5. The system [[UL-132][accepts]] the [[UL-73][proposal]] whole, the agreement sent to it as [[IO-192]] gives, as [[ADR-204 §Decision]] and [[ADR-191 §Decision]] give, and recs-db answers as [[?closed]] gives.
+6. The system gives the [[UL-110][agent]] each [[UL-133][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]], as [[?closed]] gives.
+7. The [[UL-110][agent]] shows the [[UL-144][record keeper]] what now needs attention.
+8. The system says to the [[UL-110][agent]] that the copy at =records/store= in the [[UL-118][system's]] repository holds no [[UL-103][record change]] the [[UL-121][records store]] lacks, as [[UI-150]] gives.
+9. The [[UL-110][agent]] copies the [[UL-121][records store]], with what vectors it then holds, as [[ADR-217 §Decision]] gives, to =records/store= in the [[UL-118][system's]] repository, in place of the copy there, as [[ADR-203 §Decision]] gives, commits the copy, and tells the [[UL-144][record keeper]] so, and that it is not pushed.
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+3a. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+3b. The [[UL-144][record keeper]] [[?abandon][abandons the proposal]]; the use case fails.
+3c. The [[UL-144][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-132][accept]] it as it stands, with what it found.
+    4a2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+        4a2a. The [[UL-144][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-141][record]] the [[UL-73][proposal]] supersedes or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    5a1. The system refuses the acceptance, as [[?refused]] gives; back to 4.
+5b. A write rule refuses the acceptance, as [[?refused]] gives:
+    5b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-155]] gives.
+    5b2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5c. A [[UL-141][record]] of the [[UL-73][proposal]] has an [[UL-142][edge]] to a record that no longer [[UL-133][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance, as [[?refused]] gives.
+    5c2. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each [[UL-142][edge]] that refused it and what the [[UL-141][records]] now say of the record it names.
+    5c3. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5d. recs-db is called wrongly:
+    5d1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[?wrongly]] gives; the use case fails.
+5e. The service cannot be reached, or fails:
+    5e1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+6a. No [[UL-133][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]]: continue at 8.
+6b. The service cannot be reached, or fails, here or at 8:
+    6b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case succeeds.
+8a. The [[UL-118][system's]] repository holds no copy: the use case succeeds.
+8b. The copy there holds a [[UL-103][record change]] the [[UL-121][records store]] lacks:
+    8b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] that the copy holds a record change their records store lacks; the use case succeeds.
+8c. The copy there cannot be read:
+    8c1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] why; the use case succeeds.
+8d. The service runs on another machine:
+    8d1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that no copy was made; the use case succeeds.
+9a. The copying or the commit fails:
+    9a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case succeeds.
+
+** Technology and data variations
+var 6. The [[UL-110][agent]] asks for each [[UL-142][edge]] of a [[UL-133][standing record]] to a [[UL-141][record]] that no longer [[UL-133][stands]], whatever [[UL-73][proposal]] took it out of standing: the system gives them, as [[UI-161]] gives.
+
+** Business rules
+- 2: [[BR-232]]
+- 5: [[BR-284]]
+- 5a1: [[BR-209]]; [[BR-210]]
+- 9: [[BR-289]]
+- 5b1: [[BR-264]]; [[BR-152]]; [[BR-196]]; [[BR-202]]; [[BR-277]]; [[BR-215]]; [[BR-274]]; [[BR-275]]
+- 5c1: [[BR-220]]
+
+* ?abandon Abandon a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-277
+:CITES: BR-213 from 2; IO-192 from 2; BR-152 from 2a; BR-196 from 2a; BR-202 from 2a; UI-91 from 2a; ?refused from 2a; BR-264 from 2b; UI-155 from 2b; ?refused from 2b; ?wrongly from 2c1; UI-151 from 2d1; ?closed from 2
+:USES: UL-73; UL-130; UL-133; UL-135; UL-139; UL-140; UL-141; UL-144; UL-73 from i1; UL-132 from i1; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-73 from 2; UL-130 from 2; UL-139 from 2; UL-140 from 2; UL-141 from 2; UL-73 from 1a; UL-144 from 1a; UL-144 from 1a1; UL-110 from 2a; UL-144 from 2a; UL-73 from 2b; UL-110 from 2b; UL-121 from 2b; UL-144 from 2b; UL-110 from 2c1; UL-144 from 2c1; UL-110 from 2d1; UL-144 from 2d1
+:CALLS: UC-186 from 1a1
+:IDENTIFIER: UC-293
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+The standing records are as they were.
+
+** Success guarantee
+The proposal and every record it proposes are Abandoned; every record it would retire still stands.
+
+** Stakeholders and interests
+- i1. Record keeper – wants a [[UL-73][proposal]] they will not agree to closed, so that it is never [[UL-132][accepted]].
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] which [[UL-73][proposal]] to abandon.
+2. The system marks the [[UL-73][proposal]] [[UL-140][Abandoned]], and every [[UL-141][record]] it [[UL-130][proposes]] [[UL-139][Abandoned]], the abandonment sent to it as [[IO-192]] gives, and recs-db answers as [[?closed]] gives.
+
+** Extensions
+1a. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+2a. A write rule refuses it, as [[?refused]] gives: the [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-91]] gives; the use case fails.
+2b. The [[UL-121][records store]] does not hold the [[UL-73][proposal]], as [[?refused]] gives: the [[UL-110][agent]] tells the [[UL-144][record keeper]] so, as [[UI-155]] gives; the use case fails.
+2c. recs-db is called wrongly:
+    2c1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[?wrongly]] gives; the use case fails.
+2d. The service cannot be reached, or fails:
+    2d1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+
+** Business rules
+- 2: [[BR-213]]
+- 2a: [[BR-152]]; [[BR-196]]; [[BR-202]]
+- 2b: [[BR-264]]
+
+* ?review Review a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-192
+:CITES: BR-218 from 3; BR-232 from 3; UI-99 from 3; IO-183 from 3; ?listing from 3
+:USES: UL-68; UL-73; UL-133; UL-141; UL-144; UL-73 from i1; UL-133 from i1; UL-141 from i1; UL-73 from i2; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-110 from 2; UL-133 from 2; UL-68 from 3; UL-73 from 3; UL-110 from 3; UL-144 from 3; UL-73 from 1a; UL-144 from 1a; UL-144 from 1a1; UL-73 from 2a; UL-133 from 2a; UL-141 from 3a; UL-144 from 3a; UL-73 from 3a1; UL-110 from 3a1; UL-110 from 3a2; UL-144 from 3a2
+:CALLS: UC-187 from 2; UC-186 from 1a1; UC-279 from 3a1
+:IDENTIFIER: UC-294
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The record keeper has seen the whole proposal, with each sentence it invalidates and its replacement, against the records as they now stand.
+
+** Stakeholders and interests
+- i1. Record keeper – wants to weigh the [[UL-73][proposal]] against the [[UL-141][records]] as they now [[UL-133][stand]] before anyone agrees to it.
+- i2. Record keeper – wants to read the [[UL-73][proposal]] at the level of detail they choose.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]].
+2. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]].
+3. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the [[UL-73][proposal]], which recs-db gives it as [[?listing]] gives, as [[UI-99]] and [[IO-183]] give, with each sentence it [[UL-68][invalidates]] and its replacement.
+
+** Extensions
+1a. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1a1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+2a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]: continue at 3.
+3a. The [[UL-144][record keeper]] asks for a [[UL-141][record's]] second-order effects:
+    3a1. The [[UL-110][agent]] [[UC-279][finds what the proposal changes]].
+    3a2. The [[UL-110][agent]] shows the [[UL-144][record keeper]] what changes because of it, and what changes because of that; the use case succeeds.
+
+** Business rules
+- 3: [[BR-218]]; [[BR-232]]
+
+* ?settle Settle a change to the system
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-204
+:CITES: ?around from 2
+:USES: UL-103; UL-118; UL-133; UL-137; UL-141; UL-144; UL-137 from i1; UL-141 from i1; UL-141 from i2; UL-141 from i3; UL-110 from 1; UL-118 from 1; UL-144 from 1; UL-110 from 2; UL-118 from 2; UL-120 from 2; UL-141 from 2; UL-110 from 3; UL-133 from 3; UL-141 from 3; UL-144 from 3; UL-144 from 1a; UL-110 from 1a1; UL-133 from 3a
+:CALLS: UC-159 from 2; UC-188 from 3
+:IDENTIFIER: UC-295
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Summary
+
+** Trigger
+The record keeper wants the system to do something it does not yet do.
+
+** Minimal guarantee
+No record change stands before the record keeper agrees to it, and the reification is unchanged.
+
+** Success guarantee
+Every decision the change needed stands in a record.
+
+** Stakeholders and interests
+- i1. Record keeper – wants each decision the change needs agreed to in a [[UL-141][record]] before the [[UL-137][reification]] rests on it.
+- i2. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i3. Record keeper – wants the work to stop only on a question that neither one [[UL-141][record]] nor records put together settle.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] tells the [[UL-110][agent]] what the [[UL-118][system]] should do.
+2. The [[UL-110][agent]] reads the [[UL-141][records]] that bear on it, a use case with the records it has edges to, as [[?around]] gives, and [[UC-159][reads the system's reification modalities]].
+3. The [[UL-110][agent]] and the [[UL-144][record keeper]] settle the change, and the record keeper [[UC-188][changes the standing records]] with each decision that belongs in a [[UL-141][record]].
+
+** Extensions
+1a. The [[UL-144][record keeper]] refers to a use case, or a step or extension of it, that the change starts from:
+    1a1. The [[UL-110][agent]] reads that use case first, and frames the change from it; continue at 2.
+3a. Every decision the change needs already [[UL-133][stands]]: the use case succeeds.
+
+* Move BR-278 recs-db points the service's refusal at the named record's heading
+:PROPERTIES:
+:CITES: UI-156 to ?refused
+:END:
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:CALLS: UC-289 from 2 to ?agree; UC-289 from 2b1 to ?agree; UC-192 from 2a1 to ?review
+:END:
+
+* Move UC-245 Validate that a record still stands
+:PROPERTIES:
+:CITES: UI-126 from 1b1 to ?wrongly
+:END:
+
+* Move UC-278 Send a proposal
+:PROPERTIES:
+:CITES: UI-126 from 1b1 to ?wrongly; UI-156 from 2a1 to ?refused; UI-156 from 2b to ?refused
+:END:
+
+* Move UC-279 Find what a proposal changes
+:PROPERTIES:
+:CITES: UI-126 from 1a1 to ?wrongly
+:END:
+
+* Move UC-284 Take the recs-db and the service of a newer release
+:PROPERTIES:
+:CITES: UI-126 from 4a1 to ?wrongly
+:END:
+
+* Move UI-117 The reply that lists the records a record supersedes and its successors
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-123 The reply recs-db gives when a proposal is made
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-124 The reply recs-db gives to a dry run nothing refuses
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-125 The reply recs-db gives when it refuses a file
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-147 The reply that lists a record's edges
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-148 The reply that lists the records with an edge to a record
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-150 The reply that says whether the copy holds a record change the records store lacks
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-157 The reply that lists the records a search finds
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-160 The reply that shows a record
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-161 The reply that says what a check of the citations finds
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-162 The reply that says which data descriptions Lean does not compile
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
+
+* Move UI-164 The reply that lists a projection's records
+:PROPERTIES:
+:CITES: IO-179 to ?json
+:END:
