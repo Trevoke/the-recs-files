@@ -1,0 +1,37 @@
+#+TITLE: Lean 4.37.1 for x86-64 Linux is 661 MB to download and 3.3 GB on disk
+
+*What it establishes.* The archive of Lean 4.37.1 for x86-64 Linux, =lean-4.37.1-linux.tar.zst= of the release v4.37.1 of leanprover/lean4 on GitHub, is 661,235,214 bytes. Unpacked, it is one folder, =lean-4.37.1-linux=, of 18,711 files and 13 links, which =du -h= gives as 3.3G: 3,484,985,673 bytes. Its SHA-256 is =dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1=. The address redirects to another host, where the archive is.
+
+*On the sources.* GitHub's API gives the size and the digest of each file of a release:
+
+#+begin_src sh
+curl -s https://api.github.com/repos/leanprover/lean4/releases/tags/v4.37.1 |
+  jq -r '.assets[] | select(.name == "lean-4.37.1-linux.tar.zst") | .size, .digest, .browser_download_url'
+#+end_src
+
+#+begin_example
+661235214
+sha256:dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1
+https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst
+#+end_example
+
+*From runs.* The archive downloaded has that size and that digest:
+
+#+begin_src sh
+curl -sSL -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst
+stat -c %s lean.tar.zst
+sha256sum lean.tar.zst
+mkdir unpacked && tar --zstd -xf lean.tar.zst -C unpacked
+du -sh unpacked; du -s --apparent-size -B1 unpacked
+unpacked/lean-4.37.1-linux/bin/lean --version
+#+end_src
+
+#+begin_example
+661235214
+dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  lean.tar.zst
+3.3G	unpacked
+3484985673	unpacked
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+#+end_example
+
+*When and where.* On 2026-12-27, on Linux x86-64.

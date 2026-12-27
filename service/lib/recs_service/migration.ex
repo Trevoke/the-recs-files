@@ -168,7 +168,7 @@ defmodule RecsService.Migration do
     {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
-  # BR-208: An updated edge names the successor sections its record rests on
+  # BR-276: An updated edge names the successor sections its record rests on
   # ADR-193 §Decision, §Consequences: Migrate the records once, in place
   def edit_list(edits, rows, numbers) do
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -285,7 +285,7 @@ defmodule RecsService.Migration do
 
   def points_to, do: @points_to
 
-  # BR-208: An updated edge names the successor sections its record rests on
+  # BR-276: An updated edge names the successor sections its record rests on
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -593,7 +593,7 @@ defmodule RecsService.Migration do
 
   defp holder(_text, _offset, _sections), do: nil
 
-  # BR-208: An updated edge names the successor sections its record rests on
+  # BR-276: An updated edge names the successor sections its record rests on
   # BR-227: A record has edges only to its category and those it points to
   # ADR-193 §Decision: Migrate the records once, in place
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place

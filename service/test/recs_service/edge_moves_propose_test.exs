@@ -40,7 +40,7 @@ defmodule RecsService.EdgeMovesProposeTest do
              propose(w, renew_successor(), moves: [return_move(%{"edge" => %{"to" => "UC-1", "sections" => ["3"], "from" => "2"}})])
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   # UI-106 §2: The reply that says why a write rule refused a record change
   # IO-190 §refused: The service's answer to a record change
   test "a move of an edge of a record of an open proposal is refused, naming the edge and the move", %{writer: w} do
@@ -54,7 +54,7 @@ defmodule RecsService.EdgeMovesProposeTest do
                                     "successor" => "?renew2", "sections" => ["5"], "status" => "Proposed"}]}] = refusals
   end
 
-  # BR-225 §10: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §10: A proposal moves each standing record's edge to what it supersedes
   # UI-106 §2: The reply that says why a write rule refused a record change
   test "a move of an edge of a withdrawn use case is refused, naming the edge and the move", %{writer: w} do
     _ = library!(w)
@@ -67,7 +67,7 @@ defmodule RecsService.EdgeMovesProposeTest do
                                     "successor" => "?renew2", "sections" => ["5"], "status" => "Superseded", "successors" => [^mara]}]}] = refusals
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   # IO-190: The service's answer to a record change
   test "a move of an edge of a record the same proposal supersedes is malformed", %{writer: w} do

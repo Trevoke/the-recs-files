@@ -1,4 +1,4 @@
-// BR-225: A proposal moves each standing record's edge to what it supersedes
+// BR-277: A proposal moves each standing record's edge to what it supersedes
 UNWIND CASE WHEN $op = 'agree' THEN $supersedes ELSE [] END AS s
 MATCH (old:Record {id: s.old})
 MATCH (r:Record)-[:HAS_SECTION*0..1]->(src)-[e]->(old)

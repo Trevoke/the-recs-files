@@ -1,0 +1,261 @@
+# ADR-213: Fetch what the service's binary does not carry at its first start
+defmodule RecsService.FetchTest do
+  use RecsService.RelateCase, async: false
+
+  alias RecsService.Fetch
+
+  @fetching "the service is fetching Lean 9.9.9 before it starts: 661 MB"
+  @did_not_start "the service did not start: "
+  @stand_in "#!/bin/sh\necho 'Lean (version 9.9.9)'\n"
+
+  setup do
+    {home, test, packed} = {make_folder!("recs-test-home"), self(), packed()}
+    {:ok, listening} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+    {:ok, port} = :inet.port(listening)
+    server = start_supervised!({Task, fn -> accept_each(listening, test, packed) end})
+    :ok = :gen_tcp.controlling_process(listening, server)
+    sha256 = :crypto.hash(:sha256, packed) |> Base.encode16(case: :lower)
+    %{home: home, ours: Path.join(home, ".local/share/the-recs-files"), at: "http://127.0.0.1:#{port}", sha256: sha256}
+  end
+
+  defp packed do
+    folder = make_folder!("recs-test-archive")
+    lean = Path.join(folder, "lean-9.9.9-linux")
+
+    for {path, text} <- [{"bin/lean", @stand_in}, {"lib/libleanshared.so", :binary.copy("a shared library\n", 200_000)}] do
+      File.mkdir_p!(Path.dirname(Path.join(lean, path)))
+      File.write!(Path.join(lean, path), text)
+    end
+
+    File.chmod!(Path.join(lean, "bin/lean"), 0o755)
+    archive = Path.join(folder, "archive.tar")
+    :ok = :erl_tar.create(archive, [{~c"lean-9.9.9-linux", String.to_charlist(lean)}])
+    archive |> File.read!() |> :zstd.compress() |> IO.iodata_to_binary()
+  end
+
+  defp no_archive, do: :binary.copy("not an archive\n", 100) |> :zstd.compress() |> IO.iodata_to_binary()
+
+  defp accept_each(listening, test, packed) do
+    {:ok, socket} = :gen_tcp.accept(listening)
+    {:ok, asking} = Task.start(fn -> receive do: (:go -> answer(socket, test, packed)) end)
+    :ok = :gen_tcp.controlling_process(socket, asking)
+    send(asking, :go)
+    accept_each(listening, test, packed)
+  end
+
+  defp answer(socket, test, packed) do
+    {:ok, asked} = :gen_tcp.recv(socket, 0)
+    ["GET", path | _] = String.split(asked, " ")
+    send(test, {:asked, path})
+    whole = "HTTP/1.1 200 OK\r\ncontent-length: #{byte_size(packed)}\r\n\r\n"
+    half = binary_part(packed, 0, div(byte_size(packed), 2))
+
+    case path do
+      "/lean.tar.zst" -> :gen_tcp.send(socket, "HTTP/1.1 302 Found\r\nlocation: /kept.tar.zst\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+      "/kept.tar.zst" -> :gen_tcp.send(socket, [whole, packed])
+      "/cut-off" -> :gen_tcp.send(socket, [whole, half])
+      "/no-archive" -> :gen_tcp.send(socket, ["HTTP/1.1 200 OK\r\ncontent-length: #{byte_size(no_archive())}\r\n\r\n", no_archive()])
+      "/silent" -> :gen_tcp.send(socket, [whole, half]) && :gen_tcp.recv(socket, 0, 60_000)
+      _ -> :gen_tcp.send(socket, "HTTP/1.1 404 Not Found\r\ncontent-length: 0\r\n\r\n")
+    end
+
+    :gen_tcp.close(socket)
+  end
+
+  defp pinned(c, address, sha256 \\ nil) do
+    %{name: "Lean 9.9.9", folder: "lean-9.9.9", holds: "bin/lean", address: address, size: 661_235_214, sha256: sha256 || c.sha256}
+  end
+
+  # docs/knowledge-base/an-empty-value-in-the-env-of-an-erlang-port-takes-the-variable-out.org: An empty value in the env of an Erlang port takes the variable out
+  defp begin_pinning(pinned, home, env \\ %{}) do
+    starting = """
+    Application.put_env(:recs_service, :lean, #{inspect(pinned, limit: :infinity, printable_limit: :infinity)})
+    {:ok, _} = Application.ensure_all_started(:recs_service)
+    """
+
+    begin_service(Map.merge(%{"HOME" => home, "RECS_LEAN_BIN" => nil}, env), nil, starting: starting)
+  end
+
+  defp said(%{files: {_, err}}), do: File.read!(err)
+
+  defp ends_unstarted!(begun) do
+    assert {:exited, %{status: 1, stdout: "", stderr: said}} = await_started(begun), "the start ends with 1 and writes nothing to standard output"
+    said
+  end
+
+  # UC-274 §2g, §2g1: Start the records service
+  # UI-153: The reply the service gives when it fetches what its binary does not carry
+  # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
+  test "a first start says that it fetches Lean, puts it whole in a folder named for its version and answers, and the next, of another system, asks for nothing", c do
+    before = Path.join(c.ours, "lean-9.9.8/bin/lean")
+    File.mkdir_p!(Path.dirname(before))
+    File.write!(before, "the one before")
+    pinned = pinned(c, c.at <> "/lean.tar.zst")
+
+    begun = begin_pinning(pinned, c.home)
+    assert {:answering, _} = first = await_started(begun)
+    assert said(begun) == @fetching <> "\n", "one line is written to standard error"
+    stop_service(first)
+
+    lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
+    assert {"Lean (version 9.9.9)\n", 0} = System.cmd(lean, []), "the Lean fetched runs"
+    assert File.stat!(Path.join(c.ours, "lean-9.9.9/lib/libleanshared.so")).size == 3_400_000, "each file beside it is whole"
+    assert File.read!(before) == "the one before", "the version before is left where it is"
+    assert Enum.sort(File.ls!(c.ours)) == ["lean-9.9.8", "lean-9.9.9"], "nothing else is left"
+
+    assert_received {:asked, "/lean.tar.zst"}
+    assert_received {:asked, "/kept.tar.zst"}
+    begun = begin_pinning(pinned, c.home)
+    assert {:answering, _} = second = await_started(begun)
+    assert said(begun) == "", "the second start says nothing"
+    refute_received {:asked, _}, "the second start asks for nothing"
+    stop_service(second)
+  end
+
+  # UC-274 §2g1a: Start the records service
+  # UI-154 §14: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that cannot fetch Lean is refused, with the address and why, and leaves nothing of it", c do
+    nothing_there = "http://127.0.0.1:#{free_port()}/lean.tar.zst"
+
+    for {address, why} <- [
+          {c.at <> "/no-longer-there", "404 Not Found"},
+          {nothing_there, "connection refused"},
+          {"http://no-such-host.invalid/lean.tar.zst", "no address for no-such-host.invalid"},
+          {c.at <> "/cut-off", "connection reset by peer"}
+        ] do
+      store = Path.join(make_folder!("recs-test-store-parent"), "store")
+
+      assert ends_unstarted!(begin_pinning(pinned(c, address), c.home, %{"RECS_STORE" => store})) ==
+               "#{@fetching}\n#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{why}\n"
+
+      assert File.ls!(c.ours) == [], "nothing of it is left"
+      refute File.exists?(store), "no records store is made"
+    end
+  end
+
+  # UC-274 §2g1a: Start the records service
+  # UI-154 §14: The reply the service gives when a start fails
+  test "a start with no folder to put Lean in is refused with the path and why", c do
+    File.mkdir_p!(Path.dirname(c.ours))
+    File.write!(c.ours, "a file")
+    address = c.at <> "/lean.tar.zst"
+
+    assert ends_unstarted!(begin_pinning(pinned(c, address), c.home)) =~
+             ~r/\A#{@fetching}\n#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{c.ours}\/\S+: not a directory\n\z/
+  end
+
+  # UC-274 §2g1a: Start the records service
+  # UI-154 §15: The reply the service gives when a start fails
+  # IO-185 §1: Exit status and stream of a start that fails
+  test "a start that fetches what does not have the checksum its release carries is refused, and leaves nothing of it", c do
+    address = c.at <> "/lean.tar.zst"
+
+    assert ends_unstarted!(begin_pinning(pinned(c, address, String.duplicate("0", 64)), c.home)) ==
+             "#{@fetching}\n#{@did_not_start}Lean 9.9.9, fetched from #{address}, does not have the checksum this release carries\n"
+
+    assert File.ls!(c.ours) == [], "nothing of it is left"
+  end
+
+  # UC-274 §2f, §2f1: Start the records service
+  test "a start whose place is taken is refused before it fetches anything", c do
+    port = free_port()
+    {:ok, taken} = :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true)
+    place = "http://127.0.0.1:#{port}"
+
+    assert ends_unstarted!(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{"RECS_PLACE" => place})) ==
+             "#{@did_not_start}#{place} is taken; to name another place, set RECS_PLACE to it\n"
+
+    :gen_tcp.close(taken)
+    refute_received {:asked, _}, "nothing is asked for"
+  end
+
+  # UC-274 §1a, §1a1: Start the records service
+  # UI-154 §4: The reply the service gives when a start fails
+  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  test "a start stopped as it fetches says that it was stopped first; its place is free while it fetches, and the next start clears what it left, and nothing another start still writes", c do
+    begun = begin_pinning(pinned(c, c.at <> "/silent"), c.home)
+    assert_receive {:asked, "/silent"}, 20_000
+    assert {:error, :econnrefused} = :gen_tcp.connect({127, 0, 0, 1}, begun.http_port, []), "nothing listens at its place"
+
+    other = begin_pinning(pinned(c, c.at <> "/silent"), c.home)
+    assert_receive {:asked, "/silent"}, 20_000
+    assert wait_until(fn -> length(File.ls!(c.ours)) == 2 end), "each start has a part of its own"
+    {_, 0} = System.cmd("kill", ["-KILL", to_string(begun.os_pid)])
+    assert os_process_gone?(begun.os_pid)
+
+    assert {:answering, _} = last = await_started(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home))
+    stop_service(last)
+    assert ["lean-9.9.9", "partial." <> _] = Enum.sort(File.ls!(c.ours)), "the part of the start that was ended is gone, and the other's is there"
+
+    {_, 0} = System.cmd("kill", ["-TERM", to_string(other.os_pid)])
+    assert ends_unstarted!(other) == "#{@fetching}\n#{@did_not_start}it was stopped first\n"
+
+    assert {:answering, _} = again = await_started(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home))
+    stop_service(again)
+    assert File.ls!(c.ours) == ["lean-9.9.9"], "a start that finds Lean there clears what is left too"
+  end
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  test "of two first starts at once each answers, on one whole Lean", c do
+    begun = for _ <- 1..2, do: begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home)
+
+    for service <- Enum.map(begun, &await_started/1) do
+      assert match?({:answering, _}, service), "each answers, and does not end with #{inspect(service)}"
+      stop_service(service)
+    end
+
+    assert File.ls!(c.ours) == ["lean-9.9.9"], "one folder is left, and no part of one"
+  end
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  # UC-274 §2g1a: Start the records service
+  # UI-154 §14: The reply the service gives when a start fails
+  test "a start that finds Lean's folder holding something else is refused before it fetches anything, and leaves the folder as it was", c do
+    folder = Path.join(c.ours, "lean-9.9.9")
+    File.mkdir_p!(folder)
+    File.write!(Path.join(folder, "notes"), "mine")
+    address = c.at <> "/lean.tar.zst"
+
+    assert ends_unstarted!(begin_pinning(pinned(c, address), c.home)) ==
+             "#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{folder} holds something other than Lean\n"
+
+    refute_received {:asked, _}, "nothing is asked for"
+    assert File.ls!(folder) == ["notes"], "the folder is as it was"
+  end
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  test "an empty folder where Lean is put is replaced", c do
+    File.mkdir_p!(Path.join(c.ours, "lean-9.9.9"))
+
+    assert {:answering, _} = service = await_started(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home))
+    stop_service(service)
+    assert File.regular?(Path.join(c.ours, "lean-9.9.9/bin/lean")), "Lean is in the folder"
+  end
+
+  # UI-154 §14: The reply the service gives when a start fails
+  test "what cannot be unpacked is said with the folder it was unpacked into, and leaves nothing of it", c do
+    address = c.at <> "/no-archive"
+    sha256 = :crypto.hash(:sha256, no_archive()) |> Base.encode16(case: :lower)
+
+    assert ends_unstarted!(begin_pinning(pinned(c, address, sha256), c.home)) =~
+             ~r/\A#{@fetching}\n#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{c.ours}\/partial\.\w+\/unpacked: \S.*\n\z/
+
+    assert File.ls!(c.ours) == [], "nothing of it is left"
+  end
+
+  # UI-154 §14: The reply the service gives when a start fails
+  test "where nothing more comes, the fetching ends", c do
+    folder = Path.join(c.ours, "lean-9.9.9")
+    address = c.at <> "/silent"
+
+    ExUnit.CaptureIO.capture_io(:stderr, fn ->
+      assert_raise ArgumentError, "Lean 9.9.9 could not be fetched from #{address}: connection timed out", fn ->
+        Fetch.fetch!(pinned(c, address), folder, silent_for: 300)
+      end
+    end)
+
+    assert File.ls!(c.ours) == [], "nothing of it is left"
+  end
+end

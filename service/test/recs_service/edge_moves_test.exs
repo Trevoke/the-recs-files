@@ -1,4 +1,4 @@
-# BR-225: A proposal moves each standing record's edge to what it supersedes
+# BR-277: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesTest do
   use ExUnit.Case, async: true
 

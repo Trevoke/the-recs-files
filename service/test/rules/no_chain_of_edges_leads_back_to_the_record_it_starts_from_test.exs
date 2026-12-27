@@ -57,7 +57,7 @@ defmodule RecsService.Rules.NoChainOfEdgesLeadsBackToTheRecordItStartsFromTest d
   end
 
   # BR-226: No chain of up to eleven edges leads back to its start
-  # BR-225 §7: A proposal moves each standing record's edge to what it supersedes
+  # BR-277 §7: A proposal moves each standing record's edge to what it supersedes
   test "a record another proposal proposes is not a link of a chain", %{writer: w} do
     _ = standing!(w, [draft("ADR", "?db", %{"title" => "Run one database"}) | use_case_leading_to([draft("ADR", "?db")])])
     postgres = draft("ADR", "?postgres", Map.put(citing(["ADR-1"]), "title", "Queue jobs in Postgres"))

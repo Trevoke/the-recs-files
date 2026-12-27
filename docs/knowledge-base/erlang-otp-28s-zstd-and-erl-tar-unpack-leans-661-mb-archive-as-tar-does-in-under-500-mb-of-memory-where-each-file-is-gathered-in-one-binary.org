@@ -1,0 +1,98 @@
+#+TITLE: Erlang/OTP 28's zstd and erl_tar unpack Lean's 661 MB archive as tar does, in under 500 MB of memory where each file is gathered in one binary
+
+*What it establishes.* =zstd=, in the standard library of Erlang/OTP 28, unpacks a =.zst= a part at a time, and =erl_tar= reads an archive through a function it is given, which it asks for bytes only from the front to the end. Put together they need no program of the machine's and no unpacked archive on disk, and give the same files, modes and links as GNU tar. =erl_tar= takes each file whole before it writes it, so the memory is that of the largest: =libLean.a=, 342 MB in Lean 4.37.1. Gathered by appending to one binary, it takes 462 to 468 MB in all; gathered as a list of parts, then joined, 931 MB.
+
+=erl_tar= asks for its position as it is opened, before it reads.
+
+*From runs.* =unpack.exs=, given the archive and an empty folder:
+
+#+begin_src elixir
+[archive, into] = System.argv()
+
+defmodule Unpacked do
+  def open(archive) do
+    {:ok, file} = :file.open(archive, [:read, :raw, :binary])
+    {:ok, context} = :zstd.context(:decompress)
+    Process.put(:unpacked, {0, ""})
+    :erl_tar.init({file, context}, :read, &answer/2)
+  end
+
+  defp answer(:read2, {from, size}), do: read(from, size)
+  defp answer(:position, {_from, {:cur, 0}}), do: {:ok, elem(Process.get(:unpacked), 0)}
+
+  defp answer(:position, {from, to}) do
+    {:ok, _} = read(from, to - elem(Process.get(:unpacked), 0))
+    {:ok, to}
+  end
+
+  defp read(from, size) do
+    {at, held} = Process.get(:unpacked)
+
+    case gather(from, size, held) do
+      "" when size > 0 ->
+        :eof
+
+      held ->
+        size = min(size, byte_size(held))
+        <<given::binary-size(^size), left::binary>> = held
+        Process.put(:unpacked, {at + size, :binary.copy(left)})
+        {:ok, given}
+    end
+  end
+
+  defp gather(_from, size, held) when byte_size(held) >= size, do: held
+
+  defp gather({file, context} = from, size, held) do
+    case :file.read(file, 65_536) do
+      {:ok, bytes} -> gather(from, size, decompress(context, bytes, held))
+      :eof -> held
+    end
+  end
+
+  defp decompress(context, bytes, held) do
+    case :zstd.stream(context, bytes) do
+      {:continue, more} -> held <> more
+      {:continue, left, more} -> decompress(context, IO.iodata_to_binary(left), held <> more)
+    end
+  end
+end
+
+{took, done} = :timer.tc(fn -> with {:ok, tar} <- Unpacked.open(archive), do: :erl_tar.extract(tar, cwd: String.to_charlist(into)) end)
+IO.puts("#{inspect(done)} in #{Float.round(took / 1_000_000, 1)} s")
+"/proc/self/status" |> File.stream!() |> Enum.find(&(&1 =~ "VmHWM")) |> IO.write()
+#+end_src
+
+#+begin_src sh
+mkdir by-erlang by-tar
+elixir unpack.exs lean.tar.zst by-erlang
+tar --zstd -xf lean.tar.zst -C by-tar
+diff -r by-erlang by-tar
+for f in by-erlang by-tar; do (cd $f && find . -printf '%m %y %l %P\n' | sort | sha256sum); done
+#+end_src
+
+#+begin_example
+:ok in 8.1 s
+VmHWM:	  462224 kB
+5fb4bb11eb6d32e39580b8a70cbb624e4e50075770e45364e287a723dfacb2f2  -
+5fb4bb11eb6d32e39580b8a70cbb624e4e50075770e45364e287a723dfacb2f2  -
+#+end_example
+
+*Why not a pipe to tar.* A port that sends a program more than it reads ends with =epipe= once the program has ended, before the port has given the program's exit status, and takes with it the process that opened it unless that one traps exits. A tar that fails part way would so end the start with no word of why. =ends.exs=:
+
+#+begin_src elixir
+Process.flag(:trap_exit, true)
+port = Port.open({:spawn_executable, "/bin/sh"}, [:binary, :exit_status, :stderr_to_stdout, args: ["-c", "head -c 3000000 >/dev/null; echo no room; exit 3"]])
+for _ <- 1..200, do: (try do Port.command(port, :binary.copy("x", 1_000_000)) rescue ArgumentError -> :closed end)
+Process.sleep(1_000)
+IO.inspect(Process.info(self(), :messages))
+#+end_src
+
+#+begin_src sh
+elixir ends.exs
+#+end_src
+
+#+begin_example
+{:messages, [{#Port<0.3>, {:data, "no room\n"}}, {:EXIT, #Port<0.3>, :epipe}]}
+#+end_example
+
+*When and where.* On 2026-12-27, Elixir 1.19.5 on Erlang/OTP 28.3, Linux x86-64, with GNU tar.

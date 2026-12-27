@@ -122,6 +122,15 @@ records service. It carries Relate, with its license and notices, which are in
 `~/.local/share/the-recs-files/bin/relate`, for `relate clone`. A SIGTERM or
 Ctrl-C stops it.
 
+The service compiles data descriptions with Lean 4.37.1, which its binary does
+not carry. The first start on a machine downloads it from its release on GitHub,
+says so, and answers once it has it: 661 MB to download, and 3.3 GB on disk, in
+`~/.local/share/the-recs-files/lean-4.37.1/`. While it unpacks it, it needs 4 GB
+of disk and half a gigabyte of memory. A start that cannot download it is
+refused, and says why. Later starts, and those of another system's service, find
+it there and need no network. `RECS_LEAN_BIN` names a `lean` program to use in
+its place, and nothing is then downloaded.
+
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
 in `$TMPDIR`, or in `/tmp` where that is not set. Check that it answers at the
@@ -199,10 +208,9 @@ skills from. Then open a project and ask for `recs-kickstart`.
 (cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_LEAN_BIN=/path/to/lean mix test)
 ```
 
-`RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1, which the service
-compiles data descriptions with. Without it, the service looks for
-`~/.local/share/the-recs-files/lean/bin/lean`; where Lean is not there, it applies
-no change that proposes a data description.
+`RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1. Without it, the tests look
+for the one the service downloads; they download none, and those that compile a
+data description fail where it is not there.
 
 The evals are in `CONTRIBUTING.md`.
 

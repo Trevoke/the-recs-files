@@ -14,6 +14,6 @@ defmodule RecsService.TestBinary do
   # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
   def unpacked(home), do: Path.wildcard(Path.join(home, ".local/share/the-recs-files/binaries/*"), match_dot: true)
 
-  # ADR-209 §Consequences: Carry Relate inside the service's binary
+  # ADR-214 §Consequences: Carry Relate inside the service's binary
   def relate(home), do: Path.join(home, ".local/share/the-recs-files/bin/relate")
 end
