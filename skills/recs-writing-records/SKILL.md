@@ -51,7 +51,7 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
 5. **A fact no heading of the knowledge base establishes.** Where the record rests on a fact about the system's subject or its tools, establish it, by a run or from a source, and add it to the knowledge base with where it came from and, where it can be run, the code that shows it and its output. Where neither a run nor a source establishes it, rest nothing on it, add no entry, and tell the record keeper what you looked for, and where.
 6. **The use case that governs it.** Find the use case that governs the record and draft its successor, citing the record at the step that governs it. Where that use case already leads to the record this one supersedes, it needs no successor. Where no use case governs it, ask the record keeper which one does.
 7. **Find what the proposal changes.**
-   - Search and follow edges to find what bears; do not read the store through.
+   - Search and follow edges to find what bears; do not read the store through, but do read each record the edges give, however many.
      `recs-db cited-by` each record the proposal supersedes or retires, then each record that finds, leaving out each edge from a record to what it supersedes. Then `recs-db search`, in words of your own, for what the proposal says, one search for each thing it says. Open each standing record in either list whose title does not rule it out, and keep only those that bear on it: a sentence of the record applies where a sentence of the proposal applies.
      Where it said that some could not be compared yet, search again before you send the proposal.
    - Read each record kept, following its edges on past a record that needs no change of its own.
