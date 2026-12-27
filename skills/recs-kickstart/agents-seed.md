@@ -37,7 +37,8 @@ The records are kept in the records store, behind the system's service, and read
 with `recs-db`; run with no arguments it prints its usage. Its read commands:
 
 - `show ID`: a record, its text, its status and the use cases nearest to it that lead to it.
-- `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
+- `search WORDS`: the records whose title, text or a section holds any one of the words, whole,
+  then up to ten standing records nearest in meaning to the whole search, which may not bear.
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
@@ -55,19 +56,20 @@ said, and the command that starts it, which "This system" gives, to run on the
 machine the service runs on, from the root of a git worktree of the repository, in a
 terminal of its own, and wait.
 
-Say with the command that a start on a machine that lacks the Lean its release
-pins downloads it, which needs the network: 661 MB, 3.3 GB on disk, a minute or
-two, or as long as the download takes. A later start, another system's service on
-that machine included, finds it there and needs no network. Until the service has
-it, it says that it is fetching it, and `recs-db` cannot reach the service: wait.
+Say with the command that each start needs 7,000 MB of memory free, and that a
+start on a machine that lacks the Lean or the model its release pins downloads it:
+Lean and the model that searches compare records with, some 4.1 GB, 6.7 GB on disk,
+which needs the network and takes as long as the download does. A later start, another
+system's service there included, finds both and needs no network. Until the service
+has them, it says which it is fetching, and `recs-db` cannot reach the service: wait.
 
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
 them give the folder the service started on before, and no other; otherwise they
-move those files to another folder and start it again. Where it says that Lean could
-not be fetched, they put right what kept it, such as no network or no room on disk, and
-start it again. Where it says that Lean does not have its checksum, they start it again,
-once, and put no other Lean in its place. Where it says anything else about how to
+move those files to another folder and start it again. Where it says that Lean or the model
+could not be fetched, they put right what kept it, such as no network or no room on disk, and
+start it again. Where it says that one does not have its checksum, they start it again,
+once, and put nothing else in its place. Where it says anything else about how to
 start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
