@@ -75,24 +75,29 @@ offer the record keeper the download of both, as `references/the-binaries.md`, i
 the `recs-kickstart` skill, says, and read no more of that skill. Where they ask for both of a newer release, that your skills are of, do as `references/a-newer-release.md`, there, says.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
-the records as they were when it was made; read no record from it.
+the records as they were when it was made; read no record from it. Beside it,
+`records/store.attachments` holds the images and other files the records point to.
 `recs-writing-records` says when another is made in its place: on the machine the
 service runs on, while it runs, from the root of the git worktree you work in, with:
 
 ```
 (
 store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
-copy=$(realpath -m records/store) kept=$(realpath -m "$store")
+copy=$(realpath -m records/store) kept=$(realpath -m "$store") attachments=${store%/}.attachments
 within() { case "$1/" in "${2%/}"/*) ;; *) return 1 ;; esac; }
 ! { within "$kept" "$copy" || within "$kept" "$copy.new" || within "$copy" "$kept"; } || { echo "the records store is not kept in a folder apart from records/store and records/store.new, which are for the copy: nothing was changed"; exit 1; }
 [ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
 rm -rf records/store.new &&
 mkdir -p records &&
 ~/.local/share/the-recs-files/bin/relate clone "$store" records/store.new &&
+set -- records/store &&
+if [ -n "$(ls -A "$attachments" 2>/dev/null)" ]; then
+  mkdir -p records/store.attachments && cp -R "$attachments/." records/store.attachments && set -- "$@" records/store.attachments
+fi &&
 rm -rf records/store &&
 mv records/store.new records/store &&
-git add --force -- records/store ':(exclude,glob)**/.cypherlite.*' &&
-git commit -m "records/store: a copy of the records store" -- records/store
+git add --force -- "$@" ':(exclude,glob)**/.cypherlite.*' &&
+git commit -m "records/store: a copy of the records store" -- "$@"
 )
 ```
 

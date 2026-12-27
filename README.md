@@ -75,6 +75,9 @@ This system commits a copy of its records store at `records/store`, made with
 `relate clone` while the service runs; `AGENTS.md` gives the command. A start
 reads the copy only where the records store is missing: the copy then becomes the
 records store, or, where the repository holds no copy, an empty one is made.
+The images and other files the records point to are kept beside the records
+store, in the folder named as it is with `.attachments` after it, and beside the
+copy, in `records/store.attachments`, from where such a start takes them.
 Where a records store is there, the service starts on it, as it is, and leaves
 the copy as it was, whatever each holds.
 
