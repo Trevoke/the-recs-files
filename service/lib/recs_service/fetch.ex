@@ -5,6 +5,9 @@ defmodule RecsService.Fetch do
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   # UI-153: The reply the service gives when it fetches what its binary does not carry
   def fetch!(%{name: name, address: address} = pinned, folder, opts \\ []) do
+    # UI-154 §14: The reply the service gives when a start fails
+    with {:error, why} <- other_than_lean(folder, pinned.holds), do: not_fetched!(pinned, why)
+
     IO.binwrite(:stderr, "the service is fetching #{name} before it starts: #{round(pinned.size / 1_000_000)} MB\n")
     silent_for = Keyword.get(opts, :silent_for, @silent_for)
 
@@ -16,9 +19,21 @@ defmodule RecsService.Fetch do
       {:error, :checksum} ->
         raise ArgumentError, "#{name}, fetched from #{address}, does not have the checksum this release carries"
 
-      # UI-154 §14: The reply the service gives when a start fails
       {:error, why} ->
-        raise ArgumentError, "#{name} could not be fetched from #{address}: #{why}"
+        not_fetched!(pinned, why)
+    end
+  end
+
+  # UI-154 §14: The reply the service gives when a start fails
+  defp not_fetched!(%{name: name, address: address}, why), do: raise(ArgumentError, "#{name} could not be fetched from #{address}: #{why}")
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  defp other_than_lean(folder, holds) do
+    with {:ok, [_ | _]} <- File.ls(folder),
+         false <- File.regular?(Path.join(folder, holds)) do
+      {:error, "#{folder} holds something other than Lean"}
+    else
+      _ -> :ok
     end
   end
 
@@ -28,7 +43,8 @@ defmodule RecsService.Fetch do
     with {:ok, sha256} <- download(pinned.address, packed, silent_for),
          :ok <- if(sha256 == pinned.sha256, do: :ok, else: {:error, :checksum}),
          :ok <- named(File.mkdir(unpacked), unpacked),
-         :ok <- unpack(packed, unpacked) do
+         :ok <- unpack(packed, unpacked),
+         :ok <- write_through(unpacked) do
       put(unpacked, folder, pinned.holds)
     end
   end
@@ -128,7 +144,8 @@ defmodule RecsService.Fetch do
       {:ok, tar} = :erl_tar.init({file, context}, :read, &answer/2)
 
       try do
-        with {:error, cause} <- :erl_tar.extract(tar, cwd: String.to_charlist(unpacked)), do: {:error, to_string(:erl_tar.format_error(cause))}
+        # UI-154 §14: The reply the service gives when a start fails
+        with {:error, cause} <- :erl_tar.extract(tar, cwd: String.to_charlist(unpacked)), do: {:error, "#{unpacked}: #{:erl_tar.format_error(cause)}"}
       after
         Process.delete(__MODULE__)
         :file.close(file)
@@ -176,6 +193,41 @@ defmodule RecsService.Fetch do
     case :zstd.stream(context, bytes) do
       {:continue, more} -> held <> more
       {:continue, left, more} -> decompress(context, IO.iodata_to_binary(left), held <> more)
+    end
+  end
+
+  # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
+  # docs/knowledge-base/a-file-and-a-folder-are-written-through-to-disk-from-otp-with-file-sync-and-a-folder-is-opened-for-it-with-the-directory-mode.org: A file and a folder are written through to disk from OTP with file sync, and a folder is opened for it with the directory mode
+  defp write_through(path) do
+    case File.lstat(path) do
+      {:ok, %{type: :directory}} ->
+        with {:ok, names} <- named(File.ls(path), path),
+             :ok <- Enum.reduce_while(names, :ok, &write_through_next(Path.join(path, &1), &2)),
+             do: sync(path, [:directory])
+
+      {:ok, %{type: :regular}} ->
+        sync(path, [])
+
+      {:ok, _} ->
+        :ok
+
+      refused ->
+        named(refused, path)
+    end
+  end
+
+  defp write_through_next(path, :ok) do
+    case write_through(path) do
+      :ok -> {:cont, :ok}
+      refused -> {:halt, refused}
+    end
+  end
+
+  defp sync(path, modes) do
+    with {:ok, file} <- named(:file.open(path, [:read, :raw] ++ modes), path) do
+      synced = named(:file.sync(file), path)
+      :ok = :file.close(file)
+      synced
     end
   end
 

@@ -1,0 +1,38 @@
+#+TITLE: A file and a folder are written through to disk from OTP with file sync, and a folder is opened for it with the directory mode
+
+*What it establishes.* =file:sync= writes a file through to disk, one opened for
+reading too, and a folder's entries where the folder is opened with the
+=directory= mode. OTP has no call that writes a whole tree or file system
+through, so each file and folder is synced by itself. Each sync waits for the
+disk: for the 19366 files and folders of Lean 4.37.1 that is most of the time a
+first start then takes besides the download.
+
+*From runs.* =sync.exs=, given a folder:
+
+#+begin_src elixir
+[folder] = System.argv()
+File.write!(Path.join(folder, "f"), "x")
+
+for {path, modes} <- [{Path.join(folder, "f"), []}, {folder, [:directory]}] do
+  {:ok, file} = :file.open(path, [:read, :raw] ++ modes)
+  IO.inspect({:file.sync(file), :file.close(file)})
+end
+#+end_src
+
+#+begin_src sh
+mkdir a-folder && elixir sync.exs a-folder
+#+end_src
+
+#+begin_example
+{:ok, :ok}
+{:ok, :ok}
+#+end_example
+
+*What it costs.* The service fetching the 661 MB archive from a server on the
+same machine, three times each way, on ext4 on an NVMe disk, at a load of 21 to
+33 on 16 cores: unpacked and renamed with no sync, 7.4 to 7.6 s; each file and
+folder synced one after another before the rename, 44 to 67 s. Syncing 16, 64 or
+256 of them at once over the unpacked tree took 27 to 31 s where one at a time
+took 41 s, at a load of 31 to 55. The scripts of these runs are not kept.
+
+*When and where.* On 2026-12-27, Elixir 1.19.5 on Erlang/OTP 28.3, Linux x86-64.
