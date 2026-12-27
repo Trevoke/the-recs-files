@@ -1,0 +1,6 @@
+#+TITLE: Retire the question that asks the record keeper where the records store is kept
+#+SOURCE_RECORD: UI-142
+#+PROPOSAL: TRF-254
+
+* Retire UI-142 The question that asks the record keeper where the records store is kept
+Starting a system's records asks only whether to start its service where none answers; a service started then keeps its records store in the default folder, and the record keeper who wants another names it with RECS_STORE.
