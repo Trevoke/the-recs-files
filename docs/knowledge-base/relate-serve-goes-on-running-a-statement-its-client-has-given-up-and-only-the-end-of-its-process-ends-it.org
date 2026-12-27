@@ -1,0 +1,33 @@
+#+TITLE: relate serve goes on running a statement its client has given up, and only the end of its process ends it
+
+*What it establishes.* Relate 1.2.0's =serve= runs a statement to its end,
+whoever has given it up, at a whole core and whatever memory it asks for. None
+of these ends it over Bolt: a =tx_timeout= in the metadata of =BEGIN= or of
+=RUN=, which it ignores; closing the socket, or resetting it; =RESET=; and
+=TERMINATE TRANSACTIONS=, sent over a second connection, which answers
+"Transaction not found", as =SHOW TRANSACTIONS= there lists only itself. No
+flag of =serve= bounds its time, and none of
+=--concurrent-logical-workspace-limit=, =--logical-graph-size-limit=,
+=--expression-memory-limit= and =--safe= stops a query that walks paths from
+growing. =--max-traversal-depth= refuses a long path at once and bounds nothing
+else. =RELATE_MEMORY_LIMIT= is refused as =serve= starts. =--timeout= is of
+=relate query=, not of =serve=. The end of the process ends it: =SIGKILL=, or a
+limit on its address space, at which it aborts.
+
+*On the sources.* Runs on Linux on 2026-12-27, on clones of this system's
+records store, each =relate serve= under =prlimit --as=8000000000= and killed
+above 4 GB resident, spoken to in Bolt 5.4.
+
+#+begin_src cypher
+MATCH (a)-[*1..12]-(b) RETURN count(*)
+#+end_src
+
+| What was done 2 s in, at 1.4 GB          | 2 s later                  |
+|------------------------------------------+----------------------------|
+| the socket closed                        | 2.6 GB, 0.99 of a core     |
+| the socket reset                         | 2.6 GB, 1.00 of a core     |
+| =RESET=                                  | 2.6 GB, 0.99 of a core     |
+| =TERMINATE TRANSACTIONS= from another    | 2.6 GB, 0.99 of a core     |
+
+The query went from 133 MB to 4 GB in under 7 s. Under
+=ulimit -v 4194304= it aborted after some 10 s, between 2.5 and 3 GB resident.

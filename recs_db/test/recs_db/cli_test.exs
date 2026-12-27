@@ -165,6 +165,26 @@ defmodule RecsDb.CLITest do
     assert out =~ "Rests on [[EX-3][EX-3: Loan]]."
   end
 
+  # UI-179: The reply that shows a use case and the records it has edges to
+  test "context indents each line of a text of several lines as its first" do
+    cited = fn id, title, text, sections -> %{"id" => id, "title" => title, "status" => "Accepted", "text" => text, "cites" => [], "cited_from" => [%{"from" => "1", "sections" => []}], "sections" => sections, "uses" => []} end
+    c = %{
+      "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
+      "status" => "Accepted",
+      "sections" => [],
+      "cited" => [
+        cited.("EX-7", "Book", "A copy the library lends.\nIt is one of many.\n\nEach has a number.\n", []),
+        cited.("EX-12", "Renew a loan", "t", [%{"kind" => "Step", "key" => "2", "text" => "The librarian renews it,\nand says so.", "stakeholder" => nil}])
+      ]
+    }
+
+    {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
+    # UI-179: The reply that shows a use case and the records it has edges to
+    assert out =~ "EX-7: Book\n  cited from 1\n  A copy the library lends.\n  It is one of many.\n\n  Each has a number.\n", "a text's lines"
+    # UI-179: The reply that shows a use case and the records it has edges to
+    assert out =~ "EX-12: Renew a loan\n  cited from 1\n  Step 2: The librarian renews it,\n  and says so.\n", "a section's lines"
+  end
+
   test "a record not in the store is said to be missing, by its identifier" do
     assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([], {404, %{"error" => "no record UC-20261128-zzzz"}}))
     assert out =~ "UC-20261128-zzzz"
@@ -282,10 +302,67 @@ defmodule RecsDb.CLITest do
   end
 
   test "projection lists the record names of a kind, one to a line" do
-    answer = [%{"id" => "UL-20261015-3avc", "title" => "Category"}, %{"id" => "UL-20261015-jvrn", "title" => "Term"}]
-    {0, out} = CLI.run(["projection", "UL"], fake([]) |> always(200, answer))
-    assert out == "UL-20261015-3avc: Category\nUL-20261015-jvrn: Term\n"
-    assert_received {:request, :get, "/projections/UL", nil}
+    answer = [%{"id" => "BR-20261015-3avc", "title" => "Category"}, %{"id" => "BR-20261015-jvrn", "title" => "Term"}]
+    {0, out} = CLI.run(["projection", "BR"], fake([]) |> always(200, answer))
+    assert out == "BR-20261015-3avc: Category\nBR-20261015-jvrn: Term\n"
+    assert_received {:request, :get, "/projections/BR", nil}
+  end
+
+  test "projection UL lists the bounded contexts, each with its number of UL terms" do
+    answer = [%{"id" => "EX-2", "title" => "Lending", "terms" => 3}, %{"id" => "EX-9", "title" => "Buying", "terms" => 0}]
+
+    # IO-215: recs-db's answer under --json
+    assert CLI.run(["--json", "projection", "UL"], fake([{{:get, "/projections/BC?terms=true"}, {200, answer}}])) == {0, JSON.encode!(answer) <> "\n"},
+           "under --json the bounded contexts and their numbers are the service's answer"
+
+    # UI-180 §6: The reply that lists a projection's records
+    assert CLI.run(["projection", "UL"], fake([{{:get, "/projections/BC?terms=true"}, {200, [%{"id" => "EX-2", "title" => "Lending", "terms" => 1}]}}])) == {0, "EX-2: Lending (1 UL term)\n"},
+           "one UL term is said in the singular"
+
+    # UI-180: The reply that lists a projection's records
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["projection", "UL"], fake([{{:get, "/projections/BC?terms=true"}, {200, answer}}])) == {0, "EX-2: Lending (3 UL terms)\nEX-9: Buying (0 UL terms)\n"},
+           "projection UL gives a line for each bounded context"
+
+    # UI-180: The reply that lists a projection's records
+    # IO-213: A time given to recs-db
+    assert CLI.run(["projection", "UL", "--as-of", "2026-12-11"], fake([{{:get, "/projections/BC?terms=true&as_of=2026-12-11"}, {200, answer}}])) == {0, "EX-2: Lending (3 UL terms)\nEX-9: Buying (0 UL terms)\n"},
+           "and as of a time, as they stood then"
+
+    # UI-180 §1: The reply that lists a projection's records
+    assert CLI.run(["projection", "UL"], fake([{{:get, "/projections/BC?terms=true"}, {200, [%{"id" => "EX-9", "title" => "Buying", "terms" => 0}]}}])) == {0, "No ubiquitous language record stands.\n"},
+           "where no UL term stands, it says so"
+  end
+
+  test "projection UL with a bounded context lists its UL terms" do
+    terms = [%{"id" => "EX-23", "title" => "Renewal"}, %{"id" => "EX-36", "title" => "Loan"}]
+
+    for {options, query} <- [{[], ""}, {["--proposed"], "&proposed=true"}, {["--as-of", "2026-12-11"], "&as_of=2026-12-11"}] do
+      # UI-180 §3: The reply that lists a projection's records
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(["projection", "UL", "EX-2" | options], fake([{{:get, "/projections/UL?bounded_context=EX-2#{query}"}, {200, terms}}])) == {0, "EX-23: Renewal\nEX-36: Loan\n"},
+             "projection UL EX-2 #{options} gives a line for each UL term"
+    end
+
+    # UI-180 §4: The reply that lists a projection's records
+    # IO-182 §0: Exit statuses and streams of recs-db
+    assert CLI.run(["projection", "UL", "EX-2"], fake([{{:get, "/projections/UL?bounded_context=EX-2"}, {200, []}}, {{:get, "/records/EX-2"}, {200, %{"record" => %{"id" => "EX-2", "title" => "Lending"}}}}])) ==
+             {0, "No UL term of EX-2: Lending stands.\n"},
+           "where none stands, it names the bounded context"
+
+    # UI-180 §2: The reply that lists a projection's records
+    assert CLI.run(["projection", "UL", "EX-2", "--proposed"], fake([{{:get, "/projections/UL?bounded_context=EX-2&proposed=true"}, {200, []}}])) == {0, "No ubiquitous language record is proposed.\n"},
+           "where none is proposed, it says so"
+
+    # UI-180 §5: The reply that lists a projection's records
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert CLI.run(["projection", "UL", "EX-99"], fake([], {404, %{"error" => "no bounded context EX-99"}})) == {1, "no bounded context EX-99\n"}, "an identifier no bounded context has is said, ending 1"
+
+    # IO-215: recs-db's answer under --json
+    assert CLI.run(["--json", "projection", "UL", "EX-2"], fake([{{:get, "/projections/UL?bounded_context=EX-2"}, {200, []}}])) == {0, "[]\n"}, "under --json the service's answer is given as it came"
+
+    # UI-169 §3: The reply recs-db gives when it is called wrongly
+    assert CLI.run(["projection", "UC", "EX-2"], fake([])) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()}, "no other category is listed by bounded context"
   end
 
   test "projection passes --proposed, and --as-of, to the service" do
@@ -1649,6 +1726,25 @@ defmodule RecsDb.CLITest do
   test "read sends Cypher and prints the rows as JSON" do
     {0, out} = CLI.run(["read", "MATCH (r:Record) RETURN count(r) AS n"], fake([]) |> always(200, %{"rows" => [%{"n" => 3}]}))
     assert JSON.decode!(out) == [%{"n" => 3}]
+    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    assert_received {:request, :post, "/read", asked} when asked == %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"}, "asked for no version and not for all, it sends the query alone"
+  end
+
+  test "read asks the service for every record under --all, and for the records as they stood under --as-of" do
+    for {options, more} <- [
+          {["--all"], %{"all" => true}},
+          {["--as-of", "2026-12-10"], %{"as_of" => "2026-12-10"}},
+          {["--all", "--as-of", "2026-12-10 09:58z"], %{"all" => true, "as_of" => "2026-12-10 09:58Z"}}
+        ],
+        flags <- [[], ["--json"]] do
+      # UI-165 §1: The reply recs-db gives to a read with Cypher
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert CLI.run(flags ++ ["read", "RETURN 1" | options], fake([], {200, %{"rows" => []}})) == {0, "[]\n"}, "read #{Enum.join(flags ++ options, " ")} that finds nothing says []"
+      assert_received {:request, :post, "/read", asked}
+      # BR-290 §2, §3: A read with Cypher finds only records that stand, unless asked for all
+      # IO-213 §offset: A time given to recs-db
+      assert asked == Map.put(more, "cypher", "RETURN 1"), "it sends #{inspect(more)} with the query"
+    end
   end
 
   test "a service that does not answer is named with its address" do
@@ -1753,6 +1849,10 @@ defmodule RecsDb.CLITest do
     # IO-182 §1: Exit statuses and streams of recs-db
     assert CLI.run(["read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"},
            "read of a statement the service refuses ends 1 with the service's reason alone"
+
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
+    # IO-182 §1: Exit statuses and streams of recs-db
+    assert CLI.run(["--json", "read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"}, "and the same under --json"
   end
 
   test "show names each proposal that proposes the record, with no status, and no proposal that no longer would retire it" do
@@ -1845,7 +1945,12 @@ defmodule RecsDb.CLITest do
                         "edge_sections" => ["4"], "successor" => "EX-13", "successor_title" => "Renew a loan", "sections" => ["5"], "ordered" => true}]}
 
     {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, p}}]))
-    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
+    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book, at 2, cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n"
+
+    {0, out} = CLI.run(["proposal", "TRF-14"], fake([{{:get, "/proposals/TRF-14"}, {200, put_in(p, ["moves", Access.at(0), "from"], nil)}}]))
+    # UI-173 §3: The reply recs-db gives when asked for a proposal
+    assert out == "TRF-14: Renew a loan\nOpen\nMoves:\n  EX-5: Return a book, cites EX-3 §4: Renew a loan, which moves to EX-13 §5: Renew a loan\n",
+           "an edge the whole record holds is given with no section"
   end
 
   test "proposal --file writes the review file and prints its path" do
@@ -2123,7 +2228,7 @@ defmodule RecsDb.CLITest do
             {"ADR", "architectural decision"},
             {"BC", "bounded context"}
           ] do
-        empty = fake([{{:get, "/projections/#{prefix}"}, {200, []}}, {{:get, "/projections/#{prefix}?proposed=true"}, {200, []}}])
+        empty = fake([{{:get, "/projections/#{prefix}"}, {200, []}}, {{:get, "/projections/BC?terms=true"}, {200, []}}, {{:get, "/projections/#{prefix}?proposed=true"}, {200, []}}])
 
         # UI-112 §1: The reply that lists a projection's records
         # DD-54: Category
@@ -3125,7 +3230,8 @@ defmodule RecsDb.CLITest do
         {["since", @version], ["--as-of"]},
         {["proposals"], []},
         {["proposal", "TRF-7"], ["--file"]},
-        {["read", "RETURN 1"], []},
+        {["projection", "UL", "EX-2"], ["--proposed", "--as-of"]},
+        {["read", "RETURN 1"], ["--all", "--as-of"]},
         {["propose", proposing], ["--dry-run"]},
         {["supersede", superseding], ["--dry-run"]},
         {["revise", revising], ["--dry-run"]},
@@ -3166,18 +3272,18 @@ defmodule RecsDb.CLITest do
             {"cites", ["ID", "[--as-of STAMP]"]},
             {"cited-by", ["ID", "[--all]", "[--as-of STAMP]"]},
             {"lineage", ["ID", "[--as-of STAMP]"]},
-            {"projection", ["KIND", "--proposed", "[--as-of STAMP]"]},
+            {"projection", ["KIND", "UL", "BC-N", "[--proposed]", "[--as-of STAMP]"]},
             {"context", ["USE-CASE", "[--as-of STAMP]"]},
             {"since", ["VERSION", "[--as-of VERSION]"]},
             {"proposals", []},
-            {"proposal", ["TRF-N", "--file PATH"]},
-            {"read", ["CYPHER"]},
+            {"proposal", ["TRF-N", "[--file PATH]"]},
+            {"read", ["CYPHER", "[--all]", "[--as-of STAMP]"]},
             {"propose", ["FILE", "[--dry-run]"]},
             {"supersede", ["FILE", "[--dry-run]"]},
             {"revise", ["FILE", "[--dry-run]"]},
             {"accept", ["TRF-N"]},
             {"abandon", ["TRF-N"]},
-            {"retire", ["ID", "--reason SENTENCE", "--title TITLE"]},
+            {"retire", ["ID", "[--reason SENTENCE]", "[--title TITLE]"]},
             {"check form", ["FILE"]},
             {"check citations", ["[--as-of STAMP]"]}
           ] do
@@ -3194,7 +3300,7 @@ defmodule RecsDb.CLITest do
       # UI-112: The reply that lists a projection's records
       # UI-126: The reply recs-db gives when it is called wrongly
       assert for("projection " <> _ = line <- Enum.map(String.split(CLI.usage(), "\n"), &String.trim/1), do: line) ==
-               ["projection KIND [--as-of STAMP]", "projection KIND --proposed"],
+               ["projection KIND [--as-of STAMP]", "projection KIND [--proposed]", "projection UL BC-N [--as-of STAMP]", "projection UL BC-N [--proposed]"],
              "the list gives projection with --as-of on one line and with --proposed on another"
     end
 
@@ -3306,6 +3412,8 @@ defmodule RecsDb.CLITest do
         "", "garbage", " 2026-12-03T09:58:01Z", "2026-12-03T24:00:00Z", "2026-12-03T09:60:00Z", "2026-12-03T09:58:61Z",
         "2026-13-03T09:58:01Z", "2026-02-29T09:58:01Z", "2026-02-29", "20260229", "2026-12-03T09:58:01.Z", "2026-12-03T09:58:01,2Z",
         "2026-1", "2026-25", "20261", "202613", "2026-400", "2026-W60", "2026-12-03T10:00+25:00",
+        "2026-12", "2026", "2026-12-3", "20261203", "2026-W49", "2026-W49-4", "2026-337", "2026-12-03T09", "2026-12-03T9:58", "2026-12-03T09:58+01",
+        "2026-12-03T09:58+0100", "2026-12-03+01:00", "2026-12-03Z", "20261203T0958", "2026-12-03T09:58:01.2041173509Z", "2026-12-03T09:58:60Z", "2026-12-03  09:58", "2026-12-03\n",
         "2026-366", "2026366", "2026-000", "2026-366T10:00Z", "2025-W53", "2025-W53-1", "2025W531", "2026-W00-1", "2026-W0"
       ]
 
@@ -3314,6 +3422,7 @@ defmodule RecsDb.CLITest do
           flags <- [[], ["--json"]] do
         said = Enum.map_join(flags ++ args, " ", &inspect/1)
 
+        # IO-213 §day, §clock, §offset: A time given to recs-db
         # UI-126 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {500, ""})) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
@@ -3324,57 +3433,38 @@ defmodule RecsDb.CLITest do
       end
     end
 
-    test "given a version that is a time, in each form the service reads, send it to the service as it was given" do
+    test "given a version that is a time, in each form a time given has, send it to the service, T and Z in capitals" do
       times = [
         {@version, @asked_version},
         {"2026-12-03T09:58:01.2Z", "2026-12-03T09%3A58%3A01.2Z"},
         {"2026-12-03T09:58:01Z", "2026-12-03T09%3A58%3A01Z"},
-        {"2026-12-03T09:58:01.2041173509Z", "2026-12-03T09%3A58%3A01.2041173509Z"},
         {"2026-12-03T09:58:01+01:00", "2026-12-03T09%3A58%3A01%2B01%3A00"},
         {"2026-12-03T09:58:01.204117350-05:30", "2026-12-03T09%3A58%3A01.204117350-05%3A30"},
         {"2026-12-03T09:58:01-00:00", "2026-12-03T09%3A58%3A01-00%3A00"},
         {"2024-02-29T00:00:00Z", "2024-02-29T00%3A00%3A00Z"},
         {"2026-12-03", "2026-12-03"},
         {"2024-02-29", "2024-02-29"},
-        {"2026-12-3", "2026-12-3"},
-        {"20261203", "20261203"},
-        {"2026", "2026"},
-        {"2026-W49", "2026-W49"},
-        {"2026-W49-4", "2026-W49-4"},
-        {"2026-337", "2026-337"},
-        {"2026-365", "2026-365"},
-        {"2024-366", "2024-366"},
-        {"2024366", "2024366"},
-        {"2026-W53-7", "2026-W53-7"},
-        {"2026W531", "2026W531"},
-        {"2026-W5", "2026-W5"},
         {"2026-12-03T09:58:01", "2026-12-03T09%3A58%3A01"},
         {"2026-12-03T09:58:01.2", "2026-12-03T09%3A58%3A01.2"},
         {"2026-12-03T09:58Z", "2026-12-03T09%3A58Z"},
         {"2026-12-03T09:58", "2026-12-03T09%3A58"},
-        {"2026-12-03T9:58", "2026-12-03T9%3A58"},
-        {"2026-12-03T09", "2026-12-03T09"},
         {"2026-12-03 09:58:01Z", "2026-12-03+09%3A58%3A01Z"},
         {"2026-12-03 09:58", "2026-12-03+09%3A58"},
-        {"2026-12-03T09:58:01+0100", "2026-12-03T09%3A58%3A01%2B0100"},
-        {"2026-12-03T09:58:01+01", "2026-12-03T09%3A58%3A01%2B01"},
-        {"2026-12-03T09:58:01+1:00", "2026-12-03T09%3A58%3A01%2B1%3A00"},
-        {"2026-12-03+01:00", "2026-12-03%2B01%3A00"},
-        {"20261203T095801Z", "20261203T095801Z"},
-        {"20261203T0958", "20261203T0958"}
+        {"2026-12-03T09:58+01:00", "2026-12-03T09%3A58%2B01%3A00"},
+        {"2026-12-03t09:58z", "2026-12-03T09%3A58Z"}
       ]
 
       for {time, asked} <- times,
-          {args, query} <- [{["since", time], "since=#{asked}"} | Enum.map(taking_as_of(), &{&1 ++ ["--as-of", time], "as_of=#{asked}"})] do
+          {args, query} <- [{["since", time], "since=#{asked}"} | for([command | _] = args when command != "read" <- taking_as_of(), do: {args ++ ["--as-of", time], "as_of=#{asked}"})] do
         said = Enum.join(["--json" | args], " ")
 
-        # UI-126: The reply recs-db gives when it is called wrongly
+        # IO-213: A time given to recs-db
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
         # UI-126: The reply recs-db gives when it is called wrongly
         assert [_ | _] = asked_for = paths_asked(), "#{said} asks the service"
         # UI-126: The reply recs-db gives when it is called wrongly
-        assert Enum.all?(asked_for, &(query in String.split(&1, ["?", "&"]))), "#{said} sends #{query}, the time as it was given, where it asked for #{inspect(asked_for)}"
+        assert Enum.all?(asked_for, &(query in String.split(&1, ["?", "&"]))), "#{said} sends #{query}, the time given, where it asked for #{inspect(asked_for)}"
       end
     end
 

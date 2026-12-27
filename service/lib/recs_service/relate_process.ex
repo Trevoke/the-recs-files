@@ -4,6 +4,22 @@ defmodule RecsService.RelateProcess do
 
   alias RecsService.{Relate, Schema}
 
+  # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
+  # docs/knowledge-base/relate-serve-read-only-lets-a-transaction-delete-and-never-commit-it-beside-the-stores-writer.org: relate serve --read-only lets a transaction delete and never commit it, beside the store's writer
+  @reads ~S"""
+  ulimit -v "$1"
+  shift
+  exec 3<&0
+  "$@" </dev/null &
+  relate=$!
+  (cat <&3 >/dev/null; kill -KILL $relate) >/dev/null 2>&1 &
+  waiting=$!
+  wait $relate
+  status=$?
+  kill -KILL $waiting 2>/dev/null
+  exit $status
+  """
+
   def start_link(opts) do
     case Keyword.get(opts, :name, __MODULE__) do
       nil -> GenServer.start_link(__MODULE__, opts)
@@ -106,14 +122,21 @@ defmodule RecsService.RelateProcess do
     # ADR-206 §Decision: Run relate serve as the one writer of the records store
     # docs/knowledge-base/relate-serve-listens-on-127-0-0-1-alone-where-no-host-is-given-and-on-bolt-0-takes-a-free-port-and-prints-it.org: relate serve listens on 127.0.0.1 alone where no --host is given, and on --bolt 0 takes a free port and prints it
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
-    args = ["serve", "--database", RecsService.Copy.folder_of(store), "--bolt", "0", "--mcp", "stdio", "--auth", "none"]
+    args = ["serve", "--database", RecsService.Copy.folder_of(store), "--bolt", "0", "--auth", "none"]
+
+    {program, args} =
+      case Keyword.get(opts, :read_only) do
+        nil -> {bin, args ++ ["--mcp", "stdio"]}
+        # BR-284 §2: No record change waits for a standing record's vector
+        memory -> {"/bin/sh", ["-c", @reads, "sh", "#{memory}", bin | args ++ ["--read-only"]]}
+      end
 
     # BR-267 §1: The service has Relate report no usage metrics
     env = for {name, value} <- [@no_usage_metrics], do: {String.to_charlist(name), String.to_charlist(value)}
 
     os_port =
       try do
-        Port.open({:spawn_executable, bin}, [:binary, :exit_status, :stderr_to_stdout, args: args, env: env])
+        Port.open({:spawn_executable, program}, [:binary, :exit_status, :stderr_to_stdout, args: args, env: env])
       rescue
         ErlangError -> raise ArgumentError, "relate binary cannot be run: #{named}"
       end

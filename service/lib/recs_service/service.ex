@@ -16,11 +16,13 @@ defmodule RecsService.Service do
       {RecsService.Copy, store: store, copy: Config.copy()},
       {RecsService.RelateProcess, bin: Config.relate_bin(), bin_as_given: Config.relate_bin_as_given(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
+      # BR-284 §2: No record change waits for a standing record's vector
+      {RecsService.CypherReads, name: RecsService.CypherReads},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate, attachments: Attachments.folder(store)},
       %{
         id: Bandit,
-        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model]]},
+        start: {__MODULE__, :start_bandit, [place, ip, held, [store: store, model: model, cypher: [turns: RecsService.CypherReads]]]},
         type: :supervisor
       }
     ] ++ vectors(model)

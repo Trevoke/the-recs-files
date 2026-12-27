@@ -12,15 +12,21 @@ defmodule RecsDb.CLI do
     cites ID [--as-of STAMP]
     lineage ID [--as-of STAMP]
     projection KIND [--as-of STAMP]
-    projection KIND --proposed
+    projection KIND [--proposed]
+    projection UL BC-N [--as-of STAMP]
+    projection UL BC-N [--proposed]
+                        the UL terms of a bounded context; without one, the
+                        bounded contexts, each with its number of UL terms
     context USE-CASE [--as-of STAMP]
     since VERSION [--as-of VERSION]
                         each record standing at one version and not the other
     proposals           the open proposals
-    proposal TRF-N      a proposal, its records and retirements by name
-    proposal TRF-N --file PATH
-                        writes the proposal, each record's text, to PATH
-    read CYPHER
+    proposal TRF-N [--file PATH]
+                        a proposal, its records and retirements by name; with
+                        --file, each record's text too, written to PATH
+    read CYPHER [--all] [--as-of STAMP]
+                        what a query finds in the records that stand, or with
+                        --all in every record, each with its status property
   write (one record change each):
     propose FILE [--dry-run]
                         a proposal file
@@ -29,7 +35,8 @@ defmodule RecsDb.CLI do
     revise FILE [--dry-run]
                         a revision file
     accept TRF-N | abandon TRF-N
-    retire ID --reason SENTENCE --title TITLE
+    retire ID [--reason SENTENCE] [--title TITLE]
+                        proposes to retire a record; it needs both
   check:
     check form FILE     the proposal file propose would send, as a dry run
     check citations [--as-of STAMP]
@@ -69,7 +76,7 @@ defmodule RecsDb.CLI do
     "since" => [:as_of],
     "proposals" => [],
     "proposal" => [:file],
-    "read" => [],
+    "read" => [:all, :as_of],
     "propose" => [:dry_run],
     "supersede" => [:dry_run],
     "revise" => [:dry_run],
@@ -111,6 +118,7 @@ defmodule RecsDb.CLI do
 
   # UI-126: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
+  defp given({:as_of, version}), do: {:as_of, String.upcase(version)}
   defp given({option, value}), do: {option, @option_types[option] == :count or value}
 
   defp answering(http) do
@@ -130,6 +138,8 @@ defmodule RecsDb.CLI do
   # IO-182 §1: Exit statuses and streams of recs-db
   defp not_held?(%{"error" => "no record " <> _}), do: true
   defp not_held?(%{"error" => "no proposal " <> _}), do: true
+  # UI-180 §5: The reply that lists a projection's records
+  defp not_held?(%{"error" => "no bounded context " <> _}), do: true
   defp not_held?(_answer), do: false
 
   defp decoded(answer) do
@@ -160,26 +170,21 @@ defmodule RecsDb.CLI do
   # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
+  defp identifier?(["projection", _prefix, ""]), do: false
   defp identifier?(_args), do: true
 
   defp versions(["since", version]), do: [version]
   defp versions(_args), do: []
 
+  # IO-213 §day, §clock, §offset: A time given to recs-db
   # UI-126 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
-  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
-    given =~ ~r/\A(?!\d{4}-\d\z)\d{4}(-?(0[1-9]|1[0-2]|[0-2]\d\d|3[0-5]\d|36[0-6]|W(([0-4]\d|5[0-3])(-?\d)?|\d(-\d)?))|-\d\d?-\d\d?|\d{4})?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-](0\d|1[0-8])(:?\d\d)?|[+-]\d(:\d\d)?)?\z/ and
-      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d)|-?(\d{3})(?!\d)|-?(W)(\d\d?))/, given, capture: :all_but_first) do
-        nil -> true
-        [year, "W", week] -> String.to_integer(week) in 1..weeks(String.to_integer(year))
-        [year, day] -> String.to_integer(day) in 1..if(Calendar.ISO.leap_year?(String.to_integer(year)), do: 366, else: 365)
-        day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
-      end
+    case Regex.run(~r/\A(\d{4})-(\d\d)-(\d\d)(?:[Tt ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?\z/, given, capture: :all_but_first) do
+      nil -> false
+      day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
+    end
   end
-
-  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: It refuses a day of the year, or a week, that the year does not have
-  defp weeks(year), do: {year, 12, 28} |> :calendar.iso_week_number() |> elem(1)
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
   defp options([cmd | _]), do: Map.get(@options, cmd, [])
@@ -236,6 +241,34 @@ defmodule RecsDb.CLI do
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
 
+  # UI-180: The reply that lists a projection's records
+  # IO-215: recs-db's answer under --json
+  defp command(["projection", "UL"], f, http) when not is_map_key(f, :proposed) do
+    get(http, "/projections/BC", f, [{"terms", "true"} | read_q(f)], fn rows ->
+      if Enum.all?(rows, &(&1["terms"] == 0)),
+        # UI-180 §1: The reply that lists a projection's records
+        do: "No #{category("UL")} stands.\n",
+        else: lines(rows, &"#{name(&1["id"], &1["title"])} (#{ul_terms(&1["terms"])})")
+    end)
+  end
+
+  # UI-180 §3, §4, §5: The reply that lists a projection's records
+  defp command(["projection", "UL", bounded_context], f, http) do
+    q = [{"bounded_context", bounded_context} | read_q(f)] ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
+
+    case http.(:get, path("/projections/UL", q), nil) do
+      {:ok, 200, []} when not is_map_key(f, :json) and not is_map_key(f, :proposed) ->
+        held(http, bounded_context, f, &{0, "No UL term of #{held_name(&1)} stands.\n"})
+
+      answer ->
+        # UI-180 §2: The reply that lists a projection's records
+        answered(answer, f, fn
+          [] -> "No #{category("UL")} is proposed.\n"
+          rows -> lines(rows, &name(&1["id"], &1["title"]))
+        end)
+    end
+  end
+
   defp command(["projection", prefix], f, http) do
     f = Map.put_new(f, :proposed, false)
     q = read_q(f) ++ if(f[:proposed], do: [{"proposed", "true"}], else: [])
@@ -250,9 +283,11 @@ defmodule RecsDb.CLI do
   end
 
   defp command(["read", cypher], f, http) do
-    case http.(:post, "/read", %{"cypher" => cypher}) do
+    # BR-290: A read with Cypher finds only records that stand, unless asked for all
+    case http.(:post, "/read", Map.new([{"cypher", cypher} | read_q(f)])) do
       {:ok, 200, %{"rows" => rows}} -> {0, JSON.encode!(rows) <> "\n"}
-      other -> failed(other, f)
+      # UI-165 §2: The reply recs-db gives to a read with Cypher
+      other -> failed(other)
     end
   end
 
@@ -289,6 +324,7 @@ defmodule RecsDb.CLI do
 
   # UC-289 §5, §6: Agree to a proposal
   # UC-277 §2: Abandon a proposal
+  # UI-166: The reply recs-db gives when a proposal is accepted or abandoned
   # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
@@ -384,7 +420,7 @@ defmodule RecsDb.CLI do
 
   # UC-219 §3: Bring the reification up to the standing records
   defp command(["since", version], f, http) do
-    q = [{"since", version}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
+    q = [{"since", String.upcase(version)}] ++ if(f[:as_of], do: [{"as_of", f[:as_of]}], else: [])
 
     case http.(:get, path("/since", q), nil) do
       {:ok, status, answer} when status in [200, 422] and is_map_key(f, :json) ->
@@ -519,6 +555,10 @@ defmodule RecsDb.CLI do
           Enum.map_join(o["proposals"], "", &("    " <> name(&1["id"], &1["title"]) <> "\n"))
       end)
   end
+
+  # UI-180 §6: The reply that lists a projection's records
+  defp ul_terms(1), do: "1 UL term"
+  defp ul_terms(n), do: "#{n} UL terms"
 
   defp category(prefix), do: Map.fetch!(@categories, prefix)
 
@@ -674,14 +714,17 @@ defmodule RecsDb.CLI do
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
 
+  # UI-173 §3: The reply recs-db gives when asked for a proposal
   # SG-31: A record name in a reply recs-db gives
   defp moved(m) do
+    at = if m["from"], do: ", at #{m["from"]},", else: ","
     rel = m["rel"] |> String.downcase() |> String.replace("_", " ")
 
-    name(m["record"], m["title"]) <> " " <> rel <> " " <> m["to"] <> sections(m["edge_sections"]) <> ": " <> m["to_title"] <>
+    name(m["record"], m["title"]) <> at <> " " <> rel <> " " <> m["to"] <> sections(m["edge_sections"]) <> ": " <> m["to_title"] <>
       ", which moves to " <> m["successor"] <> sections(m["sections"]) <> ": " <> m["successor_title"]
   end
 
+  # UI-173: The reply recs-db gives when asked for a proposal
   # SG-31: A record name in a reply recs-db gives
   # SG-34: A proposal named in a reply
   defp proposal(p) do
@@ -783,6 +826,7 @@ defmodule RecsDb.CLI do
     if out == [], do: "Nothing supersedes it, and it supersedes nothing.\n", else: Enum.join(out, "\n") <> "\n"
   end
 
+  # UI-179: The reply that shows a use case and the records it has edges to
   defp context(c, place) do
     r = c["record"]
     own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
@@ -794,8 +838,8 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"], place))),
-          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"], place)], else: []),
+          for(s <- t["sections"], do: indented(section(s, &RecordText.fill(&1, t["cites"], place)))),
+          if(t["sections"] == [], do: [indented(RecordText.fill(t["text"], t["cites"], place))], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
@@ -805,6 +849,9 @@ defmodule RecsDb.CLI do
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
+
+  # UI-179: The reply that shows a use case and the records it has edges to
+  defp indented(text), do: "  " <> String.replace(text, ~r/\n(?=[^\n])/, "\n  ")
 
   @words ~w(reason says title)
 
@@ -858,6 +905,7 @@ defmodule RecsDb.CLI do
 
   defp title(id, http), do: lookup(http).(id)
 
+  # UI-170 §8: The reply recs-db gives when the service refuses a record change
   defp malformed(problems) do
     "The change is malformed:\n" <> Enum.map_join(problems, "", &"  #{&1["at"]}: #{&1["problem"]}\n")
   end

@@ -1,0 +1,54 @@
+#+TITLE: Relate closes the connection of a statement that deletes what an earlier one of its transaction made
+
+*What it establishes.* In a transaction over Bolt, a statement that deletes a
+node or an edge an earlier statement of the same transaction made ends Relate
+1.2.0's thread for that connection: it panics, "update counters are
+non-negative", and closes the connection with no answer. =relate serve= itself
+goes on, the transaction is undone, and other connections are served. One
+statement that makes and deletes is answered as usual, and so is deleting what
+was there before the transaction, in any order.
+
+Boltx 0.0.6 gives the closed connection back as a pair where DBConnection takes
+a triple, so the process that holds it crashes; more than three in five seconds
+end the whole pool, and every read after them. A callback that gives
+=:disconnect= in its place has the process open a new connection, as
+[[./boltx-0-0-6-gives-back-as-usable-a-connection-relate-ignores-or-closes-after-a-refused-statement.org][Boltx 0.0.6 gives back as usable a connection Relate ignores or closes after a refused statement]]
+says.
+
+*On the sources.* Runs of Relate 1.2.0 on Linux on 2026-12-27, through the
+service's own =RecsService.Relate=.
+
+* Each pair of statements in a transaction of its own, on a store of three nodes and two edges
+
+#+begin_src elixir
+Relate.query!(c, "CREATE (a:A {i:1})-[:E {k:1}]->(b:B {i:1}), (c:C {i:1}), (a)-[:E {k:2}]->(c)")
+Relate.transaction(c, fn tx -> Enum.each(statements, &Relate.query!(tx, &1)); Relate.rollback(tx, :undone) end)
+#+end_src
+
+| The statements, in order                                                        | The answer |
+|---------------------------------------------------------------------------------+------------|
+| =MATCH (:A)-[e:E]->(:B) DELETE e=, =MATCH (b:B) DETACH DELETE b=                | answered   |
+| =MATCH (a:A), (c:C) CREATE (a)-[:E]->(c)=, =MATCH (c:C) DETACH DELETE c=        | closed     |
+| =CREATE (n:N)=, =MATCH (n:N) DELETE n=                                          | closed     |
+| =CREATE (n:N)-[:E]->(m:N) DETACH DELETE n, m=                                   | answered   |
+| =MATCH (a:A), (c:C) CREATE (a)-[:E]->(c) WITH c DETACH DELETE c=                | answered   |
+
+What =relate serve= writes on standard error at each one closed:
+
+#+begin_example
+thread '<unnamed>' panicked at relate/relate/src/binding.rs:62:43:
+update counters are non-negative: TryFromIntError(())
+#+end_example
+
+* Eight in a row, with the pair given back and with =:disconnect=
+
+As the pair, the fifth such transaction is told that the pool is gone:
+
+#+begin_example
+{:error, "{:noproc, {DBConnection.Holder, :checkout, [#PID<0.175.0>, [timeout: 60000, extra_parameters: %{}]]}}"}
+#+end_example
+
+With =:disconnect=, each read between them, and a proposal after them, is
+answered: the test "a query that would delete what it is asked for as of an
+earlier version leaves the service answering" of
+=service/test/recs_service/cypher_read_test.exs=.

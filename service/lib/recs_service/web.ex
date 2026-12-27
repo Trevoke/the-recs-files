@@ -1,7 +1,7 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{Attachments, CheckCopy, DataDescriptions, Reads, Vectors, Writer}
+  alias RecsService.{Attachments, CheckCopy, CypherReads, DataDescriptions, Reads, Vectors, Writer}
 
   @largest 100_000_000
   @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest)
@@ -10,6 +10,7 @@ defmodule RecsService.Web do
     %{
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
+      cypher: Keyword.get(opts, :cypher, []),
       store: Keyword.get(opts, :store),
       model: Keyword.get(opts, :model),
       lean: Keyword.get(opts, :lean, [])
@@ -161,6 +162,18 @@ defmodule RecsService.Web do
       proposed and conn.query_params["as_of"] ->
         reply(conn, 400, @now_only)
 
+      # UI-180: The reply that lists a projection's records
+      kind == "UL" and is_binary(conn.query_params["bounded_context"]) ->
+        {id, _} = Reads.resolve(o.relate, conn.query_params["bounded_context"])
+
+        case Reads.terms(o.relate, id, [proposed: proposed] ++ read_opts(conn)) do
+          {:ok, terms} -> reply(conn, 200, terms)
+          :not_found -> reply(conn, 404, %{"error" => "no bounded context #{id}"})
+        end
+
+      kind == "BC" and not proposed and conn.query_params["terms"] in ~w(1 true) ->
+        reply(conn, 200, Reads.bounded_contexts(o.relate, read_opts(conn)))
+
       true ->
         reply(conn, 200, Reads.projection(o.relate, kind, [proposed: proposed] ++ read_opts(conn)))
     end
@@ -207,8 +220,17 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["read"], o) do
     case conn.body_params do
-      %{"cypher" => cypher} when is_binary(cypher) ->
-        case Reads.read(o.relate, cypher, Map.get(conn.body_params, "params", %{})) do
+      # BR-290: A read with Cypher finds only records that stand, unless asked for all
+      %{"cypher" => cypher} = asked when is_binary(cypher) ->
+        as_of = if is_binary(asked["as_of"]), do: Reads.in_utc(o.relate, asked["as_of"])
+
+        read = fn alone, within -> Reads.read(alone, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true, within: within) end
+
+        case CypherReads.run(o.store, o.cypher, read) do
+          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          :no_turn -> reply(conn, 503, %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"})
+          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          {:failed, why} -> reply(conn, 503, %{"error" => why})
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
           {:error, message} -> reply(conn, 400, %{"error" => message})
         end
