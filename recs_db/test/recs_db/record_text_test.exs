@@ -18,6 +18,9 @@ defmodule RecsDb.RecordTextTest do
   ** Trigger
   A record keeper sends a proposal for review.
 
+  ** Stakeholders and interests
+  - i1. Record keeper – wants to read the proposal before it is agreed to.
+
   ** Main success scenario
   1. The record keeper asks the agent for a proposal.
   2. The agent shows the record keeper the proposal.
@@ -40,10 +43,16 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-162: The text of a use case
-  test "a use case's steps and extensions are its sections, an extension's text without its final colon" do
+  test "a use case's interests, steps and extensions are its sections, an extension's text without its final colon" do
     assert {:ok, _, sections} = form("UC", @uc)
 
     assert sections == [
+             %{
+               "kind" => "Interest",
+               "key" => "i1",
+               "stakeholder" => "Record keeper",
+               "text" => "wants to read the proposal before it is agreed to."
+             },
              %{
                "kind" => "Step",
                "key" => "1",
@@ -66,7 +75,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSummary\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
         "** Main success scenario\n1. x\n** Technology and data variations\nvar 1a. Over HTTP.\n"
 
     assert {:ok, _, [interest, _step, variation]} = form("UC", text)
@@ -84,7 +93,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "a field's lines are joined by a space, its backquotes taken out" do
     text =
-      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
+      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
 
     assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
   end
@@ -92,7 +101,7 @@ defmodule RecsDb.RecordTextTest do
   # BR-201 §1: recs-db reads no line of a block as a heading, edge or section
   test "no line of a block is read as a section" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
 
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
@@ -148,8 +157,8 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
-      @head <>
-        "** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
+      String.replace(@head, "\nL\n", "\nSummary\n") <>
+        "** Stakeholders and interests\n- i1. A – wants it.\n** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
 
     assert {:ok, fields, _} = form("UC", text)
 
@@ -187,6 +196,48 @@ defmodule RecsDb.RecordTextTest do
                @head <>
                  "** Main success scenario\n1. x\n** Technology and data variations\nOver HTTP.\n"
              )
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a use case whose level is User goal or Summary, with no interest, is refused, at the section that holds none where there is one" do
+    scenario = "** Main success scenario\n1. x\n"
+
+    for level <- ["User goal", "Summary"], head = String.replace(@head, "\nL\n", "\n#{level}\n") do
+      why = "this use case has no interest, and its level is #{level}"
+      assert form("UC", head <> scenario) == {:error, 0, why}, "a use case of level #{level} with no Stakeholders and interests is refused at its first line"
+      assert form("UC", head <> "** Stakeholders and interests\n\n" <> scenario) == {:error, 6, why}, "one whose Stakeholders and interests is empty is refused at that heading"
+
+      assert {:ok, _, [%{"kind" => "Interest"}, _]} = form("UC", head <> "** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n" <> scenario),
+             "one with an interest is read"
+    end
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a level that is none of Summary, User goal and Subfunction is refused at its line" do
+    for level <- ["user goal", "Task"], head = String.replace(@head, ~r/\*\* Level\n.*\n/, "** Level\n#{level}\n") do
+      assert form("UC", head <> "** Main success scenario\n1. x\n") == {:error, 5, "#{level} is no level: Summary, User goal or Subfunction"},
+             "#{level} is refused at the line that gives it"
+    end
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a use case whose level is Subfunction is refused at the first section only the other levels hold" do
+    head = String.replace(@head, "\nL\n", "\nSubfunction\n")
+    scenario = "** Main success scenario\n1. x\n"
+    assert {:ok, %{"level" => "Subfunction"}, [_]} = form("UC", head <> scenario), "a Subfunction with no interest is read"
+
+    for {name, body} <- [
+          {"Stakeholders and interests", "- i1. Borrower – wants to keep the book."},
+          {"Trigger", "A borrower asks."},
+          {"Minimal guarantee", "Nothing is lost."},
+          {"Success guarantee", "The loan is found."}
+        ] do
+      assert form("UC", head <> "** #{name}\n#{body}\n" <> scenario) == {:error, 6, "a use case whose level is Subfunction holds no #{name}"},
+             "a Subfunction with a #{name} is refused at its heading"
+    end
   end
 
   @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"

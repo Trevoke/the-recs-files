@@ -12,6 +12,8 @@ Borrower
 The library
 ** Level
 User goal
+** Stakeholders and interests
+- i1. Borrower – wants to keep a book no one has reserved.
 ** Main success scenario
 5. The library refuses a reserved book.
 
