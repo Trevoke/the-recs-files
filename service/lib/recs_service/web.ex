@@ -1,9 +1,10 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{CheckCopy, DataDescriptions, Reads, Vectors, Writer}
+  alias RecsService.{Attachments, CheckCopy, DataDescriptions, Reads, Vectors, Writer}
 
-  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
+  @largest 100_000_000
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest)
 
   def init(opts) do
     %{
@@ -19,6 +20,8 @@ defmodule RecsService.Web do
     conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params() |> versions_in_utc(opts)
     route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
+    # IO-197 §error: The service's answer to a record change
+    Plug.Parsers.RequestTooLargeError -> reply(conn, 503, %{"error" => "the change is larger than #{div(@largest, 1_000_000)} MB: send its attachments in more than one proposal"})
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
     error -> failed(conn, :error, error, Plug.Exception.status(error), Exception.message(error), __STACKTRACE__)
   catch
@@ -116,6 +119,14 @@ defmodule RecsService.Web do
 
       _ ->
         reply(conn, 400, %{"error" => "search needs q"})
+    end
+  end
+
+  # IO-218 §shown: An attachment in a record's text
+  defp route(conn, "GET", ["attachments", name], o) do
+    case Attachments.path(o.store && Attachments.folder(o.store), name) do
+      nil -> reply(conn, 404, %{"error" => "no attachment #{name}"})
+      path -> conn |> put_resp_content_type(MIME.from_path(name), nil) |> send_file(200, path)
     end
   end
 
