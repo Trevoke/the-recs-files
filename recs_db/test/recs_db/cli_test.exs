@@ -1525,7 +1525,7 @@ defmodule RecsDb.CLITest do
       # IO-182 §0, §1: Exit statuses and streams of recs-db
       assert CLI.run(["check", "citations"], fake([], {200, found})) == {status, said}, "of #{length(edges)} edges and #{length(not_led_to)} records it ends #{status}, each in its line"
 
-      # IO-179: recs-db's answer under --json
+      # IO-214: recs-db's answer under --json
       # IO-182 §0, §1: Exit statuses and streams of recs-db
       assert CLI.run(["check", "citations", "--json"], fake([], {200, found})) == {status, JSON.encode!(found) <> "\n"}, "under --json it ends #{status} with the service's answer"
     end
