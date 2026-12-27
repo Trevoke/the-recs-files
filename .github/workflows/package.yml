@@ -68,7 +68,7 @@ jobs:
         run: |
           version=$(sed -n 's/^# relate-release-version: //p' packaging/relate/SHA256SUMS)
           curl -fsSL -o "$RUNNER_TEMP/relate" "https://github.com/relatedb/relate/releases/download/$version/relate-linux-amd64"
-      # IO-195 §program, §platform, §checksum: The files of a release of the recs files
+      # IO-198 §program, §platform, §checksum: The files of a release of the recs files
       - name: Build the binaries and their checksums
         env:
           RECS_RELATE_BIN: ${{ runner.temp }}/relate

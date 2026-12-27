@@ -1,0 +1,29 @@
+* Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
+
+A Bolt message is sent in chunks, each two bytes of its length and then that
+many bytes, at most 65,535, and ends with two bytes of 0.  =Boltx.Client= of
+boltx 0.0.6 (=get_next_message=) reads one chunk and the two bytes after it,
+and decodes what it has as a whole message.  Where the message is longer,
+those two bytes are the length of its next chunk: it decodes the first 65,535
+bytes of a string, fails with a =MatchError= whose term is the whole rest of the
+message, and the connection is of no more use.  What is sent to Relate is
+chunked rightly (=Boltx.BoltProtocol.MessageEncoder=).
+
+So a row of 65,536 bytes or more was never read: a record that long could be
+proposed and accepted, and then not shown.
+
+=RecsService.RelateSocket=, which the service already puts between the client
+and the socket, puts the chunks of a message together before the client has it.
+It does so where the client asks for more than two bytes, which it does for a
+chunk's body alone: two for its length, and none named for the handshake.
+
+Seen with Relate 1.2.0, through =RecsService.Relate.query= on the service
+without that:
+
+#+begin_src elixir
+RecsService.Relate.query(conn, "RETURN $s AS s", %{s: String.duplicate("a", 65_536)})
+#+end_src
+
+#+begin_example
+{:error, %{code: :failure, message: %MatchError{term: "aaaaaaaaaa...
+#+end_example
