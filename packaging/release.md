@@ -1,4 +1,16 @@
-The binaries of recs-db and the service serve one platform:
+The recs files are skills for your coding agent, and two programs. With them, what
+your system does and why is kept as records, which you agree to one by one and
+your agent reads and cites.
+
+These files are the programs: `recs-service`, which holds the records, and
+`recs-db`, which reads and changes them. The skills come apart, as a package for
+[Claude Code, Codex, pi or Antigravity](https://github.com/Trevoke/the-recs-files#installing).
+Install that first: your agent then downloads these files, once you agree.
+
+What is new, and what does not work yet, is in the
+[changelog](https://github.com/Trevoke/the-recs-files/blob/congruence/CHANGELOG.md).
+
+They serve one platform:
 
 - `linux-amd64`: x86-64 Linux with glibc 2.39 or later, `libgcc_s.so.1`, and
   `libstdc++.so.6` of GCC 13.2 or later
@@ -9,3 +21,7 @@ F2LLM-v2-1.7B, and they take 6.7 GB of disk.
 
 `SHA256SUMS` gives the SHA-256 checksum of each. On your machine they go by
 `recs-db` and `recs-service`.
+
+Each holds the licenses and notices of what is built into it: once it has run, in
+`licenses/`, and for Relate in `relate/`, in its folder under
+`~/.local/share/the-recs-files/binaries/`.

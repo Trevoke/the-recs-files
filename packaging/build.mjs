@@ -91,7 +91,9 @@ copy('CHANGELOG.md');
 write('.github/workflows/release.yml', releaseWorkflow);
 write('README.md', `# ${repo}
 
-The [recs files](${source}) packaged for ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}: ${contents[harness]}, version ${version}.
+The [recs files](${source}) packaged for ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}: ${contents[harness]}, version ${version}. They are
+skills for a coding agent with which what a system does and why is kept as records:
+short statements you agree to, which the agent reads and cites.
 
 This repository is generated from ${source} on each release. Open issues and
 pull requests there; changes made here are overwritten.
@@ -103,6 +105,20 @@ ${install[harness].join('\n')}
 \`\`\`
 
 Then open your system's repository and ask for \`recs-kickstart\`.
+
+## What they need
+
+The skills keep a system's records with two programs, \`recs-db\` and
+\`recs-service\`, which are not in this package. Where they are missing, the agent
+shows you the command that downloads them from the release of ${source} with this
+version's tag, and runs it once you agree.
+
+They run on x86-64 Linux with glibc 2.39 or later, \`libgcc_s.so.1\`, and
+\`libstdc++.so.6\` of GCC 13.2 or later, and on nothing else. The service needs
+7,000 MB of memory free to start, and its first start on a machine downloads
+4.1 GB, which take 6.7 GB of disk.
+
+What is new, and what does not work yet, is in \`CHANGELOG.md\`.
 
 ## License
 

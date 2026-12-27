@@ -1,0 +1,60 @@
+#+TITLE: The libraries of xla 0.12.0 and tokenizers 0.5.2 hold code of others, and neither ships their notices
+
+The service's binary carries two libraries others built. Each has code of other
+projects linked into it, whose licenses ask that their notices go along with it,
+and neither download holds one. They are gathered in
+=packaging/xla/THIRDPARTY-NOTICES= and =packaging/tokenizers/THIRDPARTY-NOTICES=.
+
+Established on 2026-12-27, for x86-64 Linux.
+
+** libxla_extension.so of xla 0.12.0
+
+=xla_extension-0.12.0-x86_64-linux-gnu-cpu.tar.gz= holds the library, 433 MB, not
+stripped, and headers: no license and no notice.
+
+#+begin_src sh
+tar -tzf xla_extension-0.12.0-x86_64-linux-gnu-cpu.tar.gz | grep -iE 'licen[cs]e|notice|copying'
+#+end_src
+
+says nothing. =service/deps/xla/Makefile= names the commit of XLA it is built from,
+=d867969800d4a8fd045505eabc65e1e66f30794f=. What is linked in was found from the
+folders of its headers, the names of its source files and its symbols:
+
+#+begin_src sh
+readelf -sW libxla_extension.so | awk '$4 == "FILE" { print $8 }' | sort -u
+nm -DC --defined-only libxla_extension.so | grep -c 'dnnl::'
+#+end_src
+
+LLVM and MLIR, oneDNN with Xbyak, ittnotify, spdlog and fmt, gRPC, BoringSSL,
+Protocol Buffers, Abseil, Eigen, SQLite, hwloc, zlib, Zstandard, liblzma, Brotli,
+snappy and others are. No symbol of curl, libuv, KleidiAI, FlatBuffers or
+OpenCensus is. The address of each is in =MODULE.bazel=, in
+=third_party/*/workspace.bzl= and in the Bazel registry's =source.json= for each
+module, at that commit; the license texts are from the archives at those
+addresses. Five are of files compiled from API descriptions, whose version was not
+looked up: cel-spec, the Envoy data plane API, googleapis, protoc-gen-validate and
+the xDS API, each under the Apache License 2.0.
+
+- Eigen is under the MPL 2.0, which asks that whoever gets the binary be told
+  where its source is: the notices give the address.
+- ducc is under the GPL 2, and its FFT files, which XLA uses, under a BSD license
+  too. Of the files XLA's =ducc.BUILD= lists, one, =infra/string_utils.h=, is under
+  the GPL alone. It declares functions only, of the namespace
+  =detail_string_utils=, and the library holds no symbol of it.
+
+** libex_tokenizers of tokenizers 0.5.2
+
+The download holds the library alone. =service/deps/tokenizers/native/= holds its
+=Cargo.lock=, and
+
+#+begin_src sh
+cargo tree --locked --target x86_64-unknown-linux-gnu -e normal --prefix none -f '{p} | {l}'
+readelf -p .comment libex_tokenizers-v0.5.2-nif-2.15-x86_64-unknown-linux-gnu.so
+#+end_src
+
+give its crates with their licenses, all of them permissive, and the Rust that
+built it, 1.99.1. =onig_sys= compiles the C library Oniguruma in. Rust's standard
+library is linked in too, with crates of its own: its notices are in
+=COPYRIGHT-library.html= of Rust's release, which lacks =addr2line=, =adler2=,
+=miniz_oxide= and =object=, taken from crates.io at the versions of Rust's
+=library/Cargo.lock=.
