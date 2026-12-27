@@ -94,7 +94,7 @@ defmodule RecsService.WebTest do
              call(ctx, :get, "/records/BR-1/context")
 
     assert {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/search?q=term")
-    assert {200, []} = call(ctx, :get, "/checks/citations")
+    assert {200, %{"edges" => [], "not_led_to" => []}} = call(ctx, :get, "/checks/citations")
   end
 
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do

@@ -65,9 +65,10 @@ defmodule RecsService.Change do
     source_errors = if tag == :propose, do: source_errors(op["source"], records, retires, record_errors ++ retire_errors == []), else: []
 
     member_errors = if tag == :propose, do: unread_members(op), else: []
+    twice_errors = if tag == :revise, do: named_twice(op), else: []
 
     case title_errors ++ proposal_errors ++ source_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty ++
-           member_errors ++ unheaded_handles(op) do
+           member_errors ++ unheaded_handles(op) ++ twice_errors do
       [] ->
         {:ok,
          %{
@@ -118,6 +119,20 @@ defmodule RecsService.Change do
     do: for({item, i} <- Enum.with_index(items), is_map(item), error <- fun.(item, "#{at}[#{i}]"), do: error)
 
   defp each(_, _at, _fun), do: []
+
+  # IO-203: A revision file
+  # IO-191: A revision as sent to the service
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp named_twice(op) do
+    named =
+      each(op["records"], "change.records", &[{&1["id"], &2}]) ++
+        each(op["retires"], "change.retires", &[{&1["id"], &2}]) ++
+        Enum.uniq_by(each(op["moves"], "change.moves", &[{&1["record"], &2}]), &elem(&1, 0)) ++
+        if(is_list(op["remove"]), do: for({id, i} <- Enum.with_index(op["remove"]), do: {id, "change.remove[#{i}]"}), else: [])
+
+    named = Enum.filter(named, fn {id, _at} -> is_binary(id) end)
+    for {_id, at} <- named -- Enum.uniq_by(named, &elem(&1, 0)), do: %{at: at, problem: "a revision names a record once"}
+  end
 
   # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v5: Proposal

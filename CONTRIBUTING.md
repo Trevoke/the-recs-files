@@ -1,9 +1,9 @@
 # Contributing
 
-This project's own records are in its records store; `AGENTS.md` says how to
-work with them. The skills under `skills/` stay generic: no project
+This system's own records are in its records store; `AGENTS.md` says how to
+work with them. The skills under `skills/` stay generic: no system's
 vocabulary, branch name, file name or tool command is baked into one, and
-project facts live in each project's AGENTS.md. A language may appear in an
+a system's facts live in its own AGENTS.md. A language may appear in an
 ecosystem example list beside npm, cargo and pytest.
 
 ## Testing a change to a skill
@@ -11,7 +11,7 @@ ecosystem example list beside npm, cargo and pytest.
 Follow `superpowers:writing-skills`: watch an agent fail without the change
 before writing it.
 
-A subagent inherits the project's skill list, so a control arm told not to use
+A subagent inherits the repository's skill list, so a control arm told not to use
 the skill under test can still load it on its own initiative. Forbid that skill
 by name, forbid every other skill, and read the run's own tool calls to confirm
 it loaded none. Check the outcome against the fixture directly; an agent's

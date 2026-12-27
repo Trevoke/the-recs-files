@@ -15,7 +15,7 @@ const out = path.resolve(outArg);
 const version = versionArg.replace(/^v/, '');
 const repo = `the-recs-files-${harness}`;
 const plugin = 'recs-files';
-const description = 'Skills for working on a project whose records are the source of truth.';
+const description = 'Skills for working on a system whose records are the source of truth.';
 const author = { name: 'Aldric Giacomoni' };
 const source = 'https://github.com/Trevoke/the-recs-files';
 
@@ -102,7 +102,7 @@ pull requests there; changes made here are overwritten.
 ${install[harness].join('\n')}
 \`\`\`
 
-Then open a project and ask for \`recs-kickstart\`.
+Then open your system's repository and ask for \`recs-kickstart\`.
 
 ## License
 

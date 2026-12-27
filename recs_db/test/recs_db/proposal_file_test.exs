@@ -366,6 +366,18 @@ defmodule RecsDb.ProposalFileTest do
     assert Bitwise.band(File.stat!(p).mode, 0o777) == 0o444, "the read-only file's mode is as it was"
   end
 
+  test "write_pairs keeps the mode of the file it writes into" do
+    for mode <- [0o600, 0o664, 0o755] do
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: SG\n:END:\nx\n")
+      File.chmod!(p, mode)
+      assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "SG-4"})
+
+      # BR-221 §1: recs-db writes the identifiers the service drew into the file
+      assert {File.read!(p) =~ ":IDENTIFIER: SG-4\n", Bitwise.band(File.stat!(p).mode, 0o777)} == {true, mode},
+             "the file holds the identifier, and its mode is #{Integer.to_string(mode, 8)} still"
+    end
+  end
+
   test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
     p =
       file(
