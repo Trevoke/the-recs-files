@@ -140,7 +140,8 @@ put that place in the command.
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals` and `proposal`. It writes
 with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
-checks with `check form FILE` and `check citations`.
+checks with `check form FILE`, `check citations`, `check compile` and
+`check copy`.
 
 ## Changing the records
 

@@ -1,7 +1,7 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{CheckCopy, Reads, Vectors, Writer}
+  alias RecsService.{CheckCopy, DataDescriptions, Reads, Vectors, Writer}
 
   @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
 
@@ -10,7 +10,8 @@ defmodule RecsService.Web do
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
       store: Keyword.get(opts, :store),
-      model: Keyword.get(opts, :model)
+      model: Keyword.get(opts, :model),
+      lean: Keyword.get(opts, :lean, [])
     }
   end
 
@@ -167,6 +168,14 @@ defmodule RecsService.Web do
     case conn.query_params["copy"] do
       copy when is_binary(copy) and copy != "" -> reply(conn, 200, CheckCopy.check(o.relate, o.store, copy))
       _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
+    end
+  end
+
+  # UC-284 §4, §4b: Take the recs-db and the service of a newer release
+  defp route(conn, "GET", ["checks", "compile"], o) do
+    case DataDescriptions.check_standing(o.relate, o.lean) do
+      {:ok, answer} -> reply(conn, 200, answer)
+      {:error, why} -> reply(conn, 503, %{"error" => why})
     end
   end
 

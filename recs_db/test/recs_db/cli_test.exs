@@ -1603,6 +1603,44 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  test "check compile says which standing data descriptions the service's Lean does not compile, with what it says of each" do
+    says = ["4:12: Unknown identifier `Natural`", "5:2: Type mismatch\n  loan\nhas type\n  LoanId\n"]
+
+    calls = [
+      # UI-162: The reply that says which data descriptions Lean does not compile
+      # UI-162 §3: The reply that says which data descriptions Lean does not compile
+      {%{"standing" => 8, "lean" => "4.38.0", "not_compiled" => [%{"id" => "DD-57", "title" => "Loan id", "says" => says}, %{"id" => "DD-3", "title" => "Fine", "says" => ["2:1: no"]}]}, 1,
+       "Lean 4.38.0 does not compile DD-57: Loan id:\n  4:12: Unknown identifier `Natural`\n  5:2: Type mismatch loan has type LoanId\nLean 4.38.0 does not compile DD-3: Fine:\n  2:1: no\n"},
+      # UI-162 §1: The reply that says which data descriptions Lean does not compile
+      {%{"standing" => 8, "lean" => "4.38.0", "not_compiled" => []}, 0, "Lean 4.38.0 compiles every standing data description.\n"},
+      # UI-162 §2: The reply that says which data descriptions Lean does not compile
+      {%{"standing" => 0, "lean" => nil, "not_compiled" => []}, 0, "No data description stands.\n"}
+    ]
+
+    for {answer, status, said} <- calls do
+      service = fake([{{:get, "/checks/compile"}, {200, answer}}])
+      # IO-182 §0, §1: Exit statuses and streams of recs-db
+      assert CLI.run(["check", "compile"], service) == {status, said}
+      assert {^status, json} = CLI.run(["check", "compile", "--json"], service)
+      # IO-179: recs-db's answer under --json
+      assert JSON.decode!(json) == answer and json =~ ~r/\A[^\n]*\n\z/, "under --json check compile gives the service's answer on one line"
+    end
+  end
+
+  test "check compile called wrongly, or asked of a service that fails, says so" do
+    for argv <- [["check", "compile", "DD-1"], ["check", "compile", "--all"]] do
+      # UI-126: The reply recs-db gives when it is called wrongly
+      # IO-182 §2: Exit statuses and streams of recs-db
+      assert {2, "check was given the wrong arguments.\n" <> _} = CLI.run(argv, fake([]))
+    end
+
+    fails = fake([{{:get, "/checks/compile"}, {503, ~s({"error":"Lean, which compiles data descriptions, is not at /opt/lean"})}}])
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
+    assert CLI.run(["check", "compile"], fails) == {3, ~s(the service answered 503: {"error":"Lean, which compiles data descriptions, is not at /opt/lean"}\n)}
+  end
+
   test "--json prints the service's answer as it came" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn", "--json"], fake([]) |> always(200, @term))
     assert JSON.decode!(out) == @term
