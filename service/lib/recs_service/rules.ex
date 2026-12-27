@@ -67,7 +67,7 @@ defmodule RecsService.Rules do
   }
 
   # IO-197 §refused: The service's answer to a record change
-  # BR-264 §2, §3, §4: A record change names only what the records store holds
+  # BR-317 §2, §3, §4: A record change names only what the records store holds
   def title("referenced_record_exists", %{"rel" => nil}), do: @held_alone
   # BR-209: A successor replaces only a standing record
   def title("referenced_record_exists", %{"rel" => "SUPERSEDES"}), do: @standing_superseded
@@ -75,7 +75,7 @@ defmodule RecsService.Rules do
   def title("referenced_record_exists", %{"rel" => "RETIRES"}), do: @standing_retired
   # BR-223 §3: No citation joins a missing record or section
   def title("referenced_record_exists", _row), do: @no_missing_record
-  # BR-264 §3: A record change names only what the records store holds
+  # BR-317 §3: A record change names only what the records store holds
   def title("revise_only_proposed", %{"status" => nil}), do: @held_alone
   # BR-213 §3: An abandoned record keeps its text and its identifier
   def title("revise_only_proposed", %{"status" => "Abandoned"}), do: @kept_abandoned

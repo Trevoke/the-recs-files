@@ -1,4 +1,4 @@
-# BR-244: A proposed record's text cites a record with no words of its own
+# BR-315: A proposed record's text cites a record with no words of its own
 defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnTest do
   use RecsService.RelateCase, async: false
 
@@ -14,7 +14,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
   test "the one where the rule cited has no words", %{writer: w} do
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(w)
 
-    # BR-244 §1: A proposed record's text cites a record with no words of its own
+    # BR-315 §1: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?fine" => "UC-2"}}}, propose(w, fine_successor("UC-1", "BR-1", "[[BR-1]]"))),
            "the proposal of the successor whose step 2 cites BR-1 with no words is made"
   end
@@ -22,7 +22,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
   test "the one where the rule cited has words of its own", %{writer: w} do
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(w)
 
-    # BR-244 §2: A proposed record's text cites a record with no words of its own
+    # BR-315 §2: A proposed record's text cites a record with no words of its own
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")) ==
              {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
@@ -33,7 +33,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     due = term("?due-date", %{"title" => "Due date", "text" => "The day a [[UL-1][loan]] ends.\n", "cites" => [%{"to" => "UL-1", "rel" => "USES"}]})
 
-    # BR-244 §3: A proposed record's text cites a record with no words of its own
+    # BR-315 §3: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?due-date" => "UL-2"}}}, propose(w, [due | use_case_leading_to([due])])),
            "the proposal of the UL term citing UL-1, which it uses, with the word loan is made"
   end
@@ -42,7 +42,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     %{"?late" => "BR-1"} = late_book_fined!(w)
     screen = draft("UI", "?loan-screen", %{"title" => "The loan screen", "text" => "#+begin_example\nFined, as [[BR-1][the fine rule]] says.\n#+end_example\n"})
 
-    # BR-244 §4: A proposed record's text cites a record with no words of its own
+    # BR-315 §4: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?loan-screen" => "UI-1"}}}, propose(w, [screen | use_case_leading_to([screen])])),
            "the proposal of the UI record showing BR-1 with words inside a block, with no edge to it, is made"
   end
@@ -52,7 +52,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
       late_book_fined!(w, %{"text" => "Rule: A late book is fined.\n\n1. The one where a book is late\n",
                             "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1 §1][the fine rule]]", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"], "from" => "2"}]})) ==
              {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused for ?fine alone, whose step 2 cites a section of BR-1 with words of its own"
@@ -66,7 +66,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
                                   "sections" => [%{"kind" => "Example", "key" => "1", "text" => example}],
                                   "cites" => [%{"to" => "UL-1", "rel" => "USES", "from" => "1"}]})
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?late" => "BR-1"}}}, propose(w, [late | use_case_leading_to([late])])),
            "the proposal of the rule whose Rule paragraph cites UL-1 with words, which only its example 1 uses, is made"
   end
@@ -77,8 +77,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     late = draft("BR", "?late", %{"title" => "A late book is fined", "text" => "Rule: A [[UL-1][loan]] ended late is fined.\n\n1. The one where a book is late\n",
                                   "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The one where a book is late"}]})
 
-    # BR-244: A proposed record's text cites a record with no words of its own
-    # BR-224 §2: A proposed record's text cites only records it has an edge to
+    # BR-315: A proposed record's text cites a record with no words of its own
+    # BR-307 §2: A proposed record's text cites only records it has an edge to
     assert propose(w, [late | use_case_leading_to([late])]) ==
              {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, title: @edge_title, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
@@ -89,7 +89,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     %{"?renew" => "UC-1"} = standing!(w, draft("UC", "?renew", %{"title" => "Renew a loan"}))
     step = "The borrower [[UC-1][renews the loan]]."
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     assert match?({:ok, %{ids: %{"?return" => "UC-2"}}},
                   propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
                                                       "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
@@ -103,7 +103,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
                                            "sections" => [%{"kind" => "Step", "key" => "2", "text" => "The library renews the loan."}]}))
     step = "The borrower [[UC-1 §2][renews the loan]]."
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     # BR-279 §3: A proposed record's text cites the sections its edges mean
     assert propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
                                                "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
@@ -120,12 +120,12 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     {:ok, %{proposal: "TRF-2", ids: %{"?fine" => "UC-2"}}} = propose(w, fine_successor("UC-1", "BR-1", "[[BR-1]]"))
     proposed = Reads.show(c, "UC-2")
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     assert revise(w, "TRF-2", %{"records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]", %{"handle" => nil, "id" => "UC-2"})]}) ==
              {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
            "the revision is refused for UC-2 alone, whose step 2 cites BR-1 with words of its own"
 
-    # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
     assert Reads.show(c, "UC-2") == proposed,
            "UC-2 is as it was proposed"
   end
@@ -135,8 +135,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     %{"?loan" => "UL-1"} = standing!(w, [loan | use_case_leading_to([loan])])
     due = term("?due-date", %{"title" => "Due date", "text" => "The day a [[UL-1][loan]] ends.\n"})
 
-    # BR-244: A proposed record's text cites a record with no words of its own
-    # BR-224 §2: A proposed record's text cites only records it has an edge to
+    # BR-315: A proposed record's text cites a record with no words of its own
+    # BR-307 §2: A proposed record's text cites only records it has an edge to
     assert propose(w, [due | use_case_leading_to([due])]) ==
              {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?due-date", "section" => nil, "cited" => "UL-1"}]},
                          %{rule: @edge_rule, title: @edge_title, rows: [%{"record" => "?due-date", "cited" => "UL-1"}]}]},

@@ -198,7 +198,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   end
 
   # BR-297: A proposed record's text cites each UL term used and use case called
-  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # ADR-221 §Decision: Write each edge in a record's text with no record name
   test "double brackets without words do not cite a UL term", %{writer: w} do
     q = standing_term!(w, "?quote", "Quote")
 
@@ -211,7 +211,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsEachTermItU
   end
 
   # BR-297: A proposed record's text cites each UL term used and use case called
-  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # ADR-221 §Decision: Write each edge in a record's text with no record name
   test "double brackets without words do not cite a called use case", %{writer: w} do
     renew = renew!(w)
 

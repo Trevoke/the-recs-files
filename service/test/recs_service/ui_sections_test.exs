@@ -38,12 +38,12 @@ defmodule RecsService.UiSectionsTest do
     assert {:ok, %{ids: %{"?refusal" => id, "?catalogue" => cited}}} = proposed(w, [refusal(), catalogue()])
     {:ok, shown} = Reads.show(c, id)
 
-    # IO-156: The text of a UI record
-    # UI-119: The reply that shows a record
+    # IO-200: The text of a UI record
+    # UI-181: The reply that shows a record
     assert [%{"kind" => "Section", "key" => "1"}, %{"kind" => "Section", "key" => "2", "text" => @three_times}] = shown.sections,
            "the record is shown with its two conditions, in its order"
 
-    # IO-126: A record in a file
+    # IO-229: A record in a file
     assert [%{"to" => ^cited, "from" => "1"}] = shown.cites, "§1 holds the edge"
   end
 
@@ -63,7 +63,7 @@ defmodule RecsService.UiSectionsTest do
     screen = refusal(%{"cites" => [%{"to" => "?catalogue", "sections" => ["Decision"], "from" => "1"}]})
 
     # BR-279 §2: A proposed record's text cites the sections its edges mean
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     assert {:refused, refusals} = proposed(w, [screen, Map.put(catalogue(), "sections", [decision])])
 
     # BR-279 §2: A proposed record's text cites the sections its edges mean
@@ -83,13 +83,13 @@ defmodule RecsService.UiSectionsTest do
     assert %{"?new" => moved} = standing!(w, [new], moves: moves)
     {:ok, shown} = Reads.show(c, id)
 
-    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     assert [%{"to" => ^moved, "from" => "1"}] = shown.cites, "§1 holds the edge to the successor"
 
-    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     assert hd(shown.sections)["text"] == String.replace(@reserved, "?catalogue", moved), "§1 names the successor"
 
-    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     assert shown.record["text"] =~ "1. " <> String.replace(@reserved, "?catalogue", moved), "the record's text names it too"
   end
 end

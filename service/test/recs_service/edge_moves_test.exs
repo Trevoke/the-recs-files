@@ -1,4 +1,4 @@
-# BR-277: A proposal moves each standing record's edge to what it supersedes
+# BR-321: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesTest do
   use ExUnit.Case, async: true
 
@@ -8,7 +8,7 @@ defmodule RecsService.EdgeMovesTest do
   defp rec(sections, fields \\ %{}), do: %{text: Enum.map_join(sections, "", fn {k, s} -> "#{k}. #{s}\n" end),
                                         sections: Enum.map(sections, fn {k, s} -> %{"key" => k, "text" => s} end), fields: fields}
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Decision: Keep a node for each move of an edge
   test "the edge is rewritten where the section that holds it cites it, in the text and the section" do
     {r, [%{key: "", offset: 34, cited: "[[UC-1 §4]]"}, %{key: "section:2", offset: 31, cited: "[[UC-1 §4]]"}]} =
@@ -17,7 +17,7 @@ defmodule RecsService.EdgeMovesTest do
     assert [%{"text" => "A reserved book is refused, as [[UC-3 §5]] says."}] = r.sections
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   test "each place the section cites it is rewritten" do
     {r, places} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]] and again [[UC-1 §4]]"}]), @move, ["2"])
     assert r.text == "2. [[UC-3 §5]] and again [[UC-3 §5]]\n"
@@ -25,15 +25,15 @@ defmodule RecsService.EdgeMovesTest do
     assert length(places) == 4
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-167: A proposal as sent to the service
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-230: A proposal as sent to the service
   test "another section's edge to the same record is left" do
     {r, _} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}]), @move, ["2", "3"])
     assert r.text == "2. [[UC-3 §5]]\n3. [[UC-1 §4]]\n"
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-167: A proposal as sent to the service
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-230: A proposal as sent to the service
   test "an edge the whole record holds is rewritten outside the sections that hold their own" do
     {r, _} = EdgeMoves.rewrite(rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}]), %{@move | "from" => nil}, ["2"])
     assert r.text == "2. [[UC-1 §4]]\n3. [[UC-3 §5]]\n"
@@ -46,17 +46,17 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == text
   end
 
-  # BR-262: A file or object is read in any case or order only where this rule says
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-164: An edge in a record's text
+  # BR-316: A file or object is read in any case or order only where this rule says
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-225: An edge in a record's text
   test "the edge is matched by its sections, in any order, and only by them" do
     move = %{@move | "edge_sections" => ["4", "5"], "from" => nil}
     {r, _} = EdgeMoves.rewrite(%{text: "[[UC-1 §5, §4]] [[UC-1 §4]]", sections: [], fields: %{}}, move, [])
     assert r.text == "[[UC-3 §5]] [[UC-1 §4]]"
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-162: The text of a use case
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-216: The text of a use case
   test "a field whose text holds the rewritten edge is rewritten with it" do
     text = "** Success guarantee\nAs [[UC-1 §4]] says.\n"
     {r, places} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{"success_guarantee" => "As [[UC-1 §4]] says."}}, %{@move | "from" => nil}, [])
@@ -65,14 +65,14 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   test "a text that does not cite the edge is unchanged, with no place" do
     r = rec([{"2", "Nothing cited."}])
     assert {^r, []} = EdgeMoves.rewrite(r, @move, ["2"])
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-167: A proposal as sent to the service
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-230: A proposal as sent to the service
   test "a field spanning two sections has only the citation the text rewrites rewritten" do
     base = rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}])
     {r, _} = EdgeMoves.rewrite(%{base | fields: %{"both" => base.text}}, @move, ["2", "3"])
@@ -89,12 +89,12 @@ defmodule RecsService.EdgeMovesTest do
   test "an offset counts characters, not bytes, of the text after the rewrite" do
     {r, [%{offset: 3, cited: "[[UC-1 §4]]"}]} =
       EdgeMoves.rewrite(%{text: "§§ [[UC-1 §4]]", sections: [], fields: %{}}, %{@move | "from" => nil}, [])
-    # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+    # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     assert r.text == "§§ [[UC-3 §5]]"
   end
 
   # IO-107: A block in a record's text
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   test "a field's citations are judged by the blocks of the text, not of the field" do
     text = "#+begin_src x\n[[UC-1 §4]]\n#+end_src\n"
     record = %{text: text, sections: [], fields: %{"cut" => "[[UC-1 §4]]\n#+end_src"}}
@@ -106,8 +106,8 @@ defmodule RecsService.EdgeMovesTest do
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(%{base | fields: %{"twice" => "[[UC-1 §4]]"}}, @move, ["2", "3"]) end
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-167: A proposal as sent to the service
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-230: A proposal as sent to the service
   test "a field that occurs twice in the text, decided alike, is rewritten" do
     record = %{text: "[[UC-1 §4]] [[UC-1 §4]]", sections: [], fields: %{"twice" => "[[UC-1 §4]]"}}
     {r, _} = EdgeMoves.rewrite(record, %{@move | "from" => nil}, [])
@@ -126,7 +126,7 @@ defmodule RecsService.EdgeMovesTest do
 
   @whole %{@move | "from" => nil}
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a two-line field whose citation is on the second line is rewritten with the text" do
     before = %{text: "** Success guarantee\nIt is kept,\nas [[UC-1 §4]] says.\n", sections: [], fields: %{"success_guarantee" => "It is kept, as [[UC-1 §4]] says."}}
     {now, places} = EdgeMoves.rewrite(before, @whole, [])
@@ -135,7 +135,7 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.any?(places, &(&1.key == "field:success_guarantee"))
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a field whose text has backquotes taken out is rewritten with the text" do
     before = %{text: "** Scope\nThe `lib` as [[UC-1 §4]] says.\n", sections: [], fields: %{"scope" => "The lib as [[UC-1 §4]] says."}}
     {now, _} = EdgeMoves.rewrite(before, @whole, [])
@@ -143,13 +143,13 @@ defmodule RecsService.EdgeMovesTest do
     assert now.text == "** Scope\nThe `lib` as [[UC-3 §5]] says.\n"
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   test "a field that cites nothing of the edge and is not found is left alone" do
     record = %{text: "** Scope\nThe library.\n", sections: [], fields: %{"scope" => "somewhere else"}}
     assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a field that cites the edge and is not found raises" do
     record = %{text: "** Scope\n[[UC-1 §4]]\n", sections: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
@@ -245,7 +245,7 @@ defmodule RecsService.EdgeMovesTest do
     base = rec([{"2", "é§ [[UC-1 §4]] 日本"}, {"3", "😀 [[UC-1 §4]]"}])
     before = %{base | fields: %{"both" => base.text}}
     {now, places} = EdgeMoves.rewrite(before, @move, ["2", "3"])
-    # IO-167: A proposal as sent to the service
+    # IO-230: A proposal as sent to the service
     assert now.fields["both"] == now.text
     {_, back} = EdgeMoves.undo([@edge], now, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places)], "2026-12-06T00:00:00Z")
     assert back == before
@@ -263,7 +263,7 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-1", "sections" => ["4"]}], ^before} = EdgeMoves.undo([edge], now, moves, "2026-12-06T00:00:00Z")
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "an imports edge's citation in the line before the block is rewritten to the successor, and read as of before the move it is as it was" do
     text = "[[ADR-81 §Decision]], [[DD-1]], [[DD-4]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
@@ -290,8 +290,8 @@ defmodule RecsService.EdgeMovesTest do
 
   @uses %{"from" => nil, "rel" => "USES", "to" => "UL-13", "edge_sections" => [], "successor" => "UL-130", "sections" => []}
 
-  # IO-164: An edge in a record's text
-  # ADR-152 §Consequences: Write each edge in a record's text with no record name
+  # IO-225: An edge in a record's text
+  # ADR-221 §Consequences: Write each edge in a record's text with no record name
   test "a uses edge's described citation is rewritten to the successor, its words kept, and a cited edge to the same record is left" do
     text = "The library [[UL-13][lent]] the book; a [[UL-13][loan]] lasts as [[UL-13]] says.\n"
     {r, places} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, @uses, [])
@@ -299,7 +299,7 @@ defmodule RecsService.EdgeMovesTest do
     assert [%{cited: "[[UL-13][lent]]", offset: 12}, %{cited: "[[UL-13][loan]]", offset: 41}] = places
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   test "a cites edge's move leaves a described citation of the same record, and a uses edge's move leaves a cited one" do
     text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
     record = %{text: text, sections: [], fields: %{}}
@@ -310,8 +310,8 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "As [[UL-13]] says, the library [[UL-130][lent]] it.\n"
   end
 
-  # IO-164: An edge in a record's text
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-225: An edge in a record's text
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   test "a section's edge moved beside a whole-record edge of the same record leaves the citation outside the sections" do
     record = rec([{"2", "see [[UC-1 §4]] here"}])
     record = %{record | text: "Intro [[UC-1 §4]].\n" <> record.text}
@@ -332,8 +332,8 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "#+begin_quote\n[[UC-1]]\n#+end_example\n[[UC-1]]\n#+end_quote\n[[UC-3]]\n"
   end
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
-  # IO-164: An edge in a record's text
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
+  # IO-225: An edge in a record's text
   test "a uses edge's move rewrites a citation with no words where the record holds no edge of another kind to the UL term" do
     text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
     {r, places} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, @uses, [], false, [])
@@ -342,15 +342,15 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.map(places, & &1.cited) == ["[[UL-13]]", "[[UL-13][lent]]"]
   end
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
-  # IO-164: An edge in a record's text
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
+  # IO-225: An edge in a record's text
   test "a cites edge's move rewrites a citation with words where the record holds no uses or calls edge to the UL term, and keeps its words" do
     text = "As [[UL-13]] says, the library [[UL-13][lent]] it.\n"
     {r, _} = EdgeMoves.rewrite(%{text: text, sections: [], fields: %{}}, %{@uses | "rel" => "CITES"}, [], false, [])
     assert r.text == "As [[UL-130]] says, the library [[UL-130][lent]] it.\n"
   end
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-279: A proposed record's text cites the sections its edges mean
   test "a citation of the other form is left where an edge of the other kind is the one that place means" do
     text = "1. As [[UL-13]].\n2. As [[UL-13]].\nOutside [[UL-13]].\n"
@@ -362,7 +362,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # BR-279: A proposed record's text cites the sections its edges mean
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "a section's edge leaves a citation outside every section to the whole record's edge of the other kind, which takes it" do
     text = "See [[UC-1]].\n2. As [[UC-1]] says.\n"
     record = %{text: text, sections: [%{"key" => "2", "text" => "As [[UC-1]] says."}], fields: %{}}
@@ -381,7 +381,7 @@ defmodule RecsService.EdgeMovesTest do
   @cites %{"from" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => []}
 
   # IO-181 §Section: The text of an I/O record
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "the sections an entry of two or three keys gives, each with one text, are one place of the text, and each is rewritten" do
     for keys <- [~w(first last), ~w(handle kind text)] do
       record = io(["- #{Enum.join(keys, ", ")}: As [[UC-1]] gives."], Enum.map(keys, &{&1, "As [[UC-1]] gives."}))
@@ -394,7 +394,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # IO-181 §Section: The text of an I/O record
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "a move held by one key of an entry rewrites the entry's one text, and the text of each of its sections" do
     record = io(["- first, last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
     {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "last"}, ["last"])
@@ -403,7 +403,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # IO-181 §Section: The text of an I/O record
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "two entries with one text are two places, and a section's move rewrites its own alone" do
     record = io(["- first: As [[UC-1]] gives.", "- last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
     {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "last"}, ["first", "last"])
@@ -412,7 +412,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # IO-181 §Section: The text of an I/O record
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "an entry's second key keeps the entry's place where a later entry ends with the same words" do
     record = io(["- [[UL-9][due date]], day: As [[UC-1]] gives.", "- c: More. As [[UC-1]] gives."],
                 [{"due-date", "As [[UC-1]] gives."}, {"day", "As [[UC-1]] gives."}, {"c", "More. As [[UC-1]] gives."}])
@@ -431,15 +431,15 @@ defmodule RecsService.EdgeMovesTest do
            "each citation is given with its section, and none with no section"
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   test "a described citation is not the edge of a move that names sections" do
     text = "The library [[UL-13][lent]] it.\n"
     record = %{text: text, sections: [], fields: %{}}
     assert {^record, []} = EdgeMoves.rewrite(record, %{@uses | "edge_sections" => ["2"]}, [])
   end
 
-  # IO-164: An edge in a record's text
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # IO-225: An edge in a record's text
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   test "a calls edge's described citation in a step is rewritten in the text and the section" do
     move = %{"from" => "3", "rel" => "CALLS", "to" => "UC-30", "edge_sections" => [], "successor" => "UC-31", "sections" => []}
     {r, _} = EdgeMoves.rewrite(rec([{"3", "The agent [[UC-30][validates the proposal against the standing records]]."}]), move, ["3"])
@@ -448,7 +448,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # ADR-191 §Consequences: Keep a node for each move of an edge
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   test "a described citation rewritten by a move is read as of before it as it was" do
     text = "The library [[UL-9][lent]] the book, as [[UL-9][lent]] says.\n"
     before = %{text: text, sections: [], fields: %{}}
@@ -469,8 +469,8 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UL-9"}], ^before} = EdgeMoves.undo([edge], now, [hist], "2026-12-06T00:00:00Z")
   end
 
-  # BR-224 §5: A proposed record's text cites only records it has an edge to
-  # IO-164: An edge in a record's text
+  # BR-307 §5: A proposed record's text cites only records it has an edge to
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
   test "brackets gives the record each double bracket outside a block names, in either form, the first time it is named" do
     text = "A [[UL-36][quote]] and [[UC-84 §2b1]], [[UL-36]] again.\n#+begin_example\n[[UL-99][x]]\n#+end_example\n"
@@ -478,24 +478,24 @@ defmodule RecsService.EdgeMovesTest do
     assert ["UL-36", "UC-84"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
-  # BR-262: A file or object is read in any case or order only where this rule says
-  # IO-157: A handle or an identifier in a file
+  # BR-316: A file or object is read in any case or order only where this rule says
+  # IO-201: A handle or an identifier in a file
   test "brackets gives the record a bracket names by a handle in the form a file gives it or by either form of identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
     record = %{"id" => "X-1", "text" => text, "sections" => []}
     assert ["?expiry", "EX-20261203-tjhx", "EX-12"] == record |> EdgeMoves.brackets() |> Enum.map(& &1["cited"]) |> Enum.uniq()
   end
 
-  # BR-224 §5: A proposed record's text cites only records it has an edge to
-  # IO-164: An edge in a record's text
+  # BR-307 §5: A proposed record's text cites only records it has an edge to
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
   test "each bracket outside a block is given once, with the section that holds it, whether it has words and the sections it cites" do
     record = %{"id" => "UC-5", "text" => "A [[UL-2][loan]] ends.\n1. Ola [[UC-1][renews the loan]].\n2. See [[UL-3]], as [[BR-4 §1][the rule]] says.\n#+begin_example\n[[UL-4][x]]\n#+end_example\n",
                "sections" => [%{"key" => "1", "text" => "Ola [[UC-1][renews the loan]]."}, %{"key" => "2", "text" => "See [[UL-3]], as [[BR-4 §1][the rule]] says."}]}
 
-    # BR-244 §2: A proposed record's text cites a record with no words of its own
-    # BR-244: A proposed record's text cites a record with no words of its own
-    # IO-164: An edge in a record's text
+    # BR-315 §2: A proposed record's text cites a record with no words of its own
+    # BR-315: A proposed record's text cites a record with no words of its own
+    # IO-225: An edge in a record's text
     assert EdgeMoves.brackets(record) == [
              %{"record" => "UC-5", "cited" => "UL-2", "section" => nil, "described" => true, "cited_sections" => []},
              %{"record" => "UC-5", "cited" => "UC-1", "section" => "1", "described" => true, "cited_sections" => []},
@@ -506,7 +506,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # BR-279 §4: A proposed record's text cites the sections its edges mean
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   test "a citation of two sections is given with both, and apart from a citation of one of them" do
     record = %{"id" => "UI-2", "text" => "See [[ADR-4 §Decision, §Consequences]] and [[ADR-4 §Decision]].\n", "sections" => []}
 
@@ -514,15 +514,15 @@ defmodule RecsService.EdgeMovesTest do
            "the first citation is given with Decision and Consequences, the second with Decision alone"
   end
 
-  # BR-224 §5: A proposed record's text cites only records it has an edge to
+  # BR-307 §5: A proposed record's text cites only records it has an edge to
   # IO-107: A block in a record's text
   test "a bracket inside a section's block is not given for that section" do
     record = %{"id" => "UI-2", "text" => "t", "sections" => [%{"key" => "Context", "text" => "#+begin_src\n[[UL-4][x]]\n#+end_src\n"}]}
     assert EdgeMoves.brackets(record) == []
   end
 
-  # BR-224: A proposed record's text cites only records it has an edge to
-  # IO-164: An edge in a record's text
+  # BR-307: A proposed record's text cites only records it has an edge to
+  # IO-225: An edge in a record's text
   test "a bracket naming no record or handle is not given" do
     record = %{"id" => "UL-9", "text" => "Read [[file:docs/x.org::*H][the heading]] and [[?quote][a quote]].\n", "sections" => []}
     assert [%{"cited" => "?quote", "described" => true}] = EdgeMoves.brackets(record)

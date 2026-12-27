@@ -102,7 +102,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsTheSections
            "the proposal of another UI record, whose text cites the section its edge means, is made"
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   test "a citation gives the sections of one edge, in any order", %{writer: w} do
     cites = [%{"to" => "ADR-1", "sections" => ["Decision", "Consequences"]}, %{"to" => "ADR-1"}]
 
@@ -125,7 +125,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsTheSections
            "the proposal is refused for step 1, which has an edge of its own to other sections, and for the text outside it, as the whole record has one"
   end
 
-  # BR-224: A proposed record's text cites only records it has an edge to
+  # BR-307: A proposed record's text cites only records it has an edge to
   test "a citation of a record with no edge to it, and one inside a block, break no rule here", %{writer: w} do
     # BR-279: A proposed record's text cites the sections its edges mean
     assert {:refused, [%{title: "A proposed record's text cites only records it has an edge to"}]} = propose(w, led(screen("As [[ADR-1 §Decision]] gives.\n", [])))
@@ -165,7 +165,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsTheSections
       {record["text"], EdgeMoves.brackets(Map.put(record, "sections", sections))}
     end
 
-    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
     assert Enum.map(texts, &elem(&1, 0)) == [
              "1. As [[ADR-2 §Consequences]] gives.\n2. As [[ADR-2 §Decision]] and [[ADR-2 §Decision, §Consequences]] give.\n- 1: [[ADR-2 §Consequences]]\n",
              "1. As [[ADR-2]] gives.\n2. As [[ADR-2 §Decision]] gives.\n- 1: [[ADR-2]]\n- 2: [[ADR-2 §Decision]]\n"

@@ -1,4 +1,4 @@
-// BR-274: A use case leads to each record a proposal adds or would cut off
+// BR-319: A use case leads to each record a proposal adds or would cut off
 MATCH (p:Proposal {id: $proposal}) WHERE $op IN ['propose', 'revise', 'agree']
 MATCH (s:Record)-[:STATUS_CHANGE]->(x:StatusChange)
 WHERE x.at <= datetime($version)

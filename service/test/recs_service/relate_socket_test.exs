@@ -23,7 +23,7 @@ defmodule RecsService.RelateSocketTest do
 
   test "a datetime in a row is given as a string of its version, and the rest of the row as it came", sockets do
     # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
-    # IO-171: A version file
+    # IO-211: A version file
     assert <<0xB1, 0x71, 0x92, 0xD0, 30, "2026-12-22T21:39:28.694951473Z", 0x01, 0, 0>> ==
              received(sockets, <<0xB1, 0x71, 0x92, @datetime::binary, 0x01, 0, 0>>),
            "the datetime is given as a string"

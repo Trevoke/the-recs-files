@@ -69,10 +69,10 @@ defmodule RecsService.ReadsTest do
 
     {:ok, shown} = Reads.show(c, "F-1")
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert shown.status == "Superseded", "F-1 is shown superseded"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == [
              %{"kind" => "Requirement", "key" => "1", "text" => "The library shall lend each book."},
              %{"kind" => "Requirement", "key" => "2", "text" => "The library shall renew a loan once."},
@@ -372,7 +372,7 @@ defmodule RecsService.ReadsTest do
            "since names no record where the two versions are one"
   end
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   test "check_citations finds standing records that cite a record no longer standing", %{
     writer: w,
     conn: c
@@ -387,7 +387,7 @@ defmodule RecsService.ReadsTest do
              Reads.check_citations(c)
   end
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   test "check_citations gives the section that cites a record no longer standing", %{writer: w, conn: c} do
     old = draft("UI", "?old")
     standing!(w, [old | use_case_leading_to([old])])

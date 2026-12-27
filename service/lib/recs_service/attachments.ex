@@ -75,7 +75,7 @@ defmodule RecsService.Attachments do
     error in ArgumentError -> {:error, error.message}
   end
 
-  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  # ADR-226 §Decision: Copy the records store with relate clone while the service runs
   # BR-293 §5: Every attachment a record points to is kept
   def take!(from, folder) do
     case File.ls(from) do

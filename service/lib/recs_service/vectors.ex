@@ -187,7 +187,7 @@ defmodule RecsService.Vectors do
   defp made_from(model, record), do: :crypto.hash(:sha256, [model.name, 0, text(record)]) |> Base.encode16(case: :lower)
 
   # BR-284: No record change waits for a standing record's vector
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   defp text(record), do: record["title"] <> "\n" <> Regex.replace(~r/\[\[([^\[\]]+)\](?:\[([^\[\]]+)\])?\]/, record["text"] || "", fn _, to, words -> if words == "", do: to, else: words end)
 
   # BR-280: A search gives up to ten standing records nearest in meaning

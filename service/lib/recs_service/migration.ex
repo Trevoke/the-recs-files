@@ -17,8 +17,8 @@ defmodule RecsService.Migration do
   def repoint(list, numbers) when is_list(list), do: Enum.map(list, &repoint(&1, numbers))
   def repoint(other, _numbers), do: other
 
-  # IO-164: An edge in a record's text
-  # ADR-193 §Decision: Migrate the records once, in place
+  # IO-225: An edge in a record's text
+  # ADR-223 §Decision: Migrate the records once, in place
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC F UW MSG)
   @id "(?:#{Enum.join(@kinds, "|")})-\\d{8}-[0-9a-z]{4}"
   @token "§[^\\s,:`\\]]+"
@@ -35,8 +35,8 @@ defmodule RecsService.Migration do
             )
   @named Regex.compile!("(#{@id})(#{@sections})", "u")
 
-  # ADR-193 §Decision: Migrate the records once, in place
-  # ADR-152 §Decision: Write each edge in a record's text with no record name
+  # ADR-223 §Decision: Migrate the records once, in place
+  # ADR-221 §Decision: Write each edge in a record's text with no record name
   # IO-107: A block in a record's text
   def cite_as_edges(text, edges, numbers) do
     blocks = RecsService.EdgeMoves.blocks(text)
@@ -82,8 +82,8 @@ defmodule RecsService.Migration do
     "[[" <> number <> " §" <> kept <> "]]"
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-223 §Decision: Migrate the records once, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # DD-64 §v6, §v7: Proposal
   def plan(rows, grouping, titles, placed, edits \\ [], resolutions \\ [], moves \\ []) do
     numbers = numbers(rows.records)
@@ -168,8 +168,8 @@ defmodule RecsService.Migration do
     {Enum.map(proposals, &Map.put(&1, :moves, Map.get(held, &1.id, []))), problems}
   end
 
-  # BR-276: An updated edge names the successor sections its record rests on
-  # ADR-193 §Decision, §Consequences: Migrate the records once, in place
+  # BR-320: An updated edge names the successor sections its record rests on
+  # ADR-223 §Decision, §Consequences: Migrate the records once, in place
   def edit_list(edits, rows, numbers) do
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
     successors = Enum.group_by(Map.get(rows, :supersedes, []), & &1["old"], & &1["new"])
@@ -215,7 +215,7 @@ defmodule RecsService.Migration do
     |> Map.update("text", [], fn ts -> Enum.map(ts, &Map.take(&1, ["old", "new"])) end)
   end
 
-  # ADR-193 §Consequences: Migrate the records once, in place
+  # ADR-223 §Consequences: Migrate the records once, in place
   defp numbers(records) do
     records
     |> Enum.group_by(& &1["kind"])
@@ -245,7 +245,7 @@ defmodule RecsService.Migration do
   end
 
   # BR-299: A UL term belongs to one bounded context
-  # ADR-162 §Decision: Each term and each bounded context is a record of its own
+  # ADR-222 §Decision: Each UL term and each bounded context is a record of its own
   defp links(rows, grouping, placed, numbers, latest) do
     linked = MapSet.new(rows.belongs, & &1["term"])
     bc_by_title = for r <- rows.records, r["kind"] == "BC", latest[r["id"]] == "Accepted", into: %{}, do: {r["title"], r["id"]}
@@ -269,7 +269,7 @@ defmodule RecsService.Migration do
   @edge_types ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @left_as_they_are ~w(F UW)
 
-  # BR-227: A record has edges only to its category and those it points to
+  # BR-308: A record has edges only to its category and those it points to
   @points_to %{
     "UC" => ~w(UI BR PERF IO DD ADR UL),
     "UI" => ~w(SG IO DD ADR UL),
@@ -285,7 +285,7 @@ defmodule RecsService.Migration do
 
   def points_to, do: @points_to
 
-  # BR-276: An updated edge names the successor sections its record rests on
+  # BR-320: An updated edge names the successor sections its record rests on
   def unedged(places, rows, numbers) do
     old = Map.new(numbers, fn {o, n} -> {n, o} end)
     latest = rows.statuses |> Enum.group_by(& &1["id"]) |> Map.new(fn {id, ss} -> {id, List.last(Enum.sort_by(ss, &Stamp.nine(&1["at"])))["status"]} end)
@@ -349,7 +349,7 @@ defmodule RecsService.Migration do
     }
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   defp prepare(tx, plan) do
     [%{"n" => n}] = Relate.query!(tx, "MATCH (x) WHERE x:Proposal OR x:Sequence RETURN count(x) AS n")
     if n > 0, do: Relate.rollback(tx, :already_migrated)
@@ -365,7 +365,7 @@ defmodule RecsService.Migration do
     e |> Map.update!("record", &old[&1]) |> Map.update("to", nil, &(&1 && old[&1]))
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   defp renumber_records(tx, numbers) do
     pairs = Enum.map(numbers, fn {old, new} -> %{"old" => old, "new" => new} end)
     Relate.query!(tx, "UNWIND $pairs AS x MATCH (r:Record {id: x.old}) SET r.id = x.new, r.former_id = x.old", %{pairs: pairs})
@@ -374,7 +374,7 @@ defmodule RecsService.Migration do
     repoint_reasons(tx, numbers)
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   def draft_unedged(conn, plan) do
     Relate.transaction(conn, fn tx ->
       prepare(tx, plan)
@@ -387,7 +387,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   def run(conn, plan) do
     Relate.transaction(conn, fn tx ->
       clock = prepare(tx, plan)
@@ -453,7 +453,7 @@ defmodule RecsService.Migration do
     end
   end
 
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Decision: Keep a node for each move of an edge
   defp make_moves(tx, proposals) do
     held = for %{moves: [_ | _]} = p <- proposals, do: p
@@ -557,8 +557,8 @@ defmodule RecsService.Migration do
     end
   end
 
-  # BR-227: A record has edges only to its category and those it points to
-  # ADR-193 §Consequences: Migrate the records once, in place
+  # BR-308: A record has edges only to its category and those it points to
+  # ADR-223 §Consequences: Migrate the records once, in place
   defp pointed?(record, successor) do
     from = kind_of(record)
     to = kind_of(successor)
@@ -593,10 +593,10 @@ defmodule RecsService.Migration do
 
   defp holder(_text, _offset, _sections), do: nil
 
-  # BR-276: An updated edge names the successor sections its record rests on
-  # BR-227: A record has edges only to its category and those it points to
-  # ADR-193 §Decision: Migrate the records once, in place
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # BR-320: An updated edge names the successor sections its record rests on
+  # BR-308: A record has edges only to its category and those it points to
+  # ADR-223 §Decision: Migrate the records once, in place
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   defp cite_records(tx, plan) do
     g = gather(tx)
     placed = places(g, plan)
@@ -751,7 +751,7 @@ defmodule RecsService.Migration do
         )
   end
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   defp apply_edits(tx, edits) do
     Enum.each(edits, fn e ->
       case apply_edit(tx, e) do
@@ -868,7 +868,7 @@ defmodule RecsService.Migration do
 
   defp breaking?(e), do: e["a_kind"] != e["b_kind"] and e["b_kind"] not in Map.get(@points_to, e["a_kind"], [])
 
-  # ADR-193 §Decision: Migrate the records once, in place
+  # ADR-223 §Decision: Migrate the records once, in place
   defp loops(edges, standing) do
     graph = :digraph.new()
 
@@ -886,9 +886,9 @@ defmodule RecsService.Migration do
   end
 
   # BR-299: A UL term belongs to one bounded context
-  # BR-205: A proposed record belongs to one proposal
-  # BR-227: A record has edges only to its category and those it points to
-  # ADR-193 §Decision, §Consequences: Migrate the records once, in place
+  # BR-301: A proposed record belongs to one proposal
+  # BR-308: A record has edges only to its category and those it points to
+  # ADR-223 §Decision, §Consequences: Migrate the records once, in place
   defp problems_after(tx, plan, clock) do
     standing = standing_ids(tx)
     edges = standing_edges(tx, standing)

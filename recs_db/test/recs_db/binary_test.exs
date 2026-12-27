@@ -53,7 +53,7 @@ defmodule RecsDb.BinaryTest do
     runs = for _ <- 1..12, do: open([], home, dir)
 
     # ADR-170 §Context: Write the records service in Elixir
-    # UI-126 §7: The reply recs-db gives when it is called wrongly
+    # UI-169 §7: The reply recs-db gives when it is called wrongly
     for run <- runs, do: assert(ended(run) == {2, RecsDb.CLI.usage()}, "a first run says what recs-db run with no arguments says")
     # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
     assert [folder] = unpacked(home), "one folder is left under ~/.local/share/the-recs-files/, and no part of one"
@@ -145,7 +145,7 @@ defmodule RecsDb.BinaryTest do
     for locale <- ["C", "C.UTF-8"], word <- ["é", <<"x", 0xE9>>, <<"x", 0xE9, " é">>, ""] do
       {said, status} = System.cmd(RecsDb.TestBinary.path(), [word], env: [{"LC_ALL", locale}, {"HOME", RecsDb.TestBinary.home()}], stderr_to_stdout: true)
 
-      # UI-126 §1: The reply recs-db gives when it is called wrongly
+      # UI-169 §1: The reply recs-db gives when it is called wrongly
       assert {said, status} == {word <> " is no command recs-db reads.\n" <> RecsDb.CLI.usage(), 2}, "#{inspect(word)} is named as given under LC_ALL=#{locale}"
     end
   end

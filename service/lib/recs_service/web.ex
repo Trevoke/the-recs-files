@@ -42,8 +42,8 @@ defmodule RecsService.Web do
     %{conn | query_params: Map.merge(conn.query_params, given)}
   end
 
-  # UI-119: The reply that shows a record
-  # UI-147: The reply that lists a record's edges
+  # UI-181: The reply that shows a record
+  # UI-177: The reply that lists a record's edges
   # UI-148: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
   defp decoded(segment) do
@@ -78,7 +78,7 @@ defmodule RecsService.Web do
 
     case Reads.show(o.relate, id, read_opts(conn)) do
       {:ok, shown} ->
-        # UI-160 §6: The reply that shows a record
+        # UI-181 §6: The reply that shows a record
         shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
         reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
 
@@ -195,13 +195,13 @@ defmodule RecsService.Web do
     end
   end
 
-  # UI-161: The reply that says what a check of the citations finds
+  # UI-178: The reply that says what a check of the citations finds
   defp route(conn, "GET", ["checks", "citations"], o) do
     opts = read_opts(conn)
     reply(conn, 200, %{edges: Reads.check_citations(o.relate, opts), not_led_to: Reads.not_led_to(o.relate, opts)})
   end
 
-  # UC-289 §8, §8b, §8c: Agree to a proposal
+  # UC-302 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do
@@ -210,7 +210,7 @@ defmodule RecsService.Web do
     end
   end
 
-  # UC-284 §4, §4b: Take the recs-db and the service of a newer release
+  # UC-301 §4, §4b: Take the recs-db and the service of a newer release
   defp route(conn, "GET", ["checks", "compile"], o) do
     case DataDescriptions.check_standing(o.relate, o.lean) do
       {:ok, answer} -> reply(conn, 200, answer)
@@ -220,7 +220,7 @@ defmodule RecsService.Web do
 
   defp route(conn, "POST", ["read"], o) do
     case conn.body_params do
-      # BR-290: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322: A read with Cypher finds only records that stand, unless asked for all
       %{"cypher" => cypher} = asked when is_binary(cypher) ->
         as_of = if is_binary(asked["as_of"]), do: Reads.in_utc(o.relate, asked["as_of"])
 

@@ -182,13 +182,13 @@ defmodule RecsService.WriterTest do
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   test "a malformed change is refused", %{writer: w} do
     assert {:malformed, [_ | _]} = Writer.apply_change(w, %{"op" => "frobnicate"})
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert {:malformed, [_ | _]} = propose(w, term("?term", %{"kind" => "Nope"}))
     assert {:malformed, [_ | _]} = Writer.apply_change(w, [])
   end
 
   # ADR-180 §Decision: Store the graph of the records in a Relate database
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   test "a record's sections are written with it, under their kind", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
@@ -217,7 +217,7 @@ defmodule RecsService.WriterTest do
   end
 
   # ADR-180 §Decision: Store the graph of the records in a Relate database
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   test "an interest is linked to a stakeholder shared across records", %{writer: w, conn: c} do
     sections = fn text ->
       [
@@ -244,7 +244,7 @@ defmodule RecsService.WriterTest do
   end
 
   # ADR-180 §Decision: Store the graph of the records in a Relate database
-  # DD-61: Edge
+  # DD-67: Edge
   test "a citation names the sections it cites, from the section that cites them", %{
     writer: w,
     conn: c
@@ -268,7 +268,7 @@ defmodule RecsService.WriterTest do
              """)
   end
 
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   test "a citation may be a use of a UL term, a call or an import", %{writer: w, conn: c} do
     %{"?ul" => "UL-1", "?uc" => "UC-1", "?dd" => "DD-1"} =
       standing!(w, [term("?ul"), draft("UC", "?uc"), draft("DD", "?dd") | use_case_leading_to([term("?ul"), draft("DD", "?dd")])])
@@ -292,7 +292,7 @@ defmodule RecsService.WriterTest do
                "MATCH (:Record {id: 'UC-3'})-[e]->(:Record) WITH type(e) AS t ORDER BY t RETURN collect(t) AS t"
              )
 
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert {:malformed, _} =
              propose(
                w,

@@ -1,5 +1,5 @@
-// BR-229: A file or object not wholly in its form is refused whole
-// DD-61: Edge
+// BR-309: A file or object not wholly in its form is refused whole
+// DD-67: Edge
 UNWIND $cites AS c
 WITH c WHERE c.rel = 'BELONGS_TO'
 MATCH (f:Record {id: c.from})

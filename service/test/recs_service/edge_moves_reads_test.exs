@@ -20,13 +20,13 @@ defmodule RecsService.EdgeMovesReadsTest do
             }} = Reads.show(c, "UC-2", as_of: made)
   end
 
-  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "show now gives the moved edge", %{conn: c} do
     assert {:ok, %{cites: [%{"to" => "UC-3", "sections" => ["5"]}]}} = Reads.show(c, "UC-2")
   end
 
-  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "cited-by follows the edge as it stood", %{conn: c, made: made} do
     assert [%{"from" => "UC-2"}] = Reads.cited_by(c, "UC-1", as_of: made)
@@ -35,7 +35,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert [%{"from" => "UC-2", "sections" => ["5"]}] = Reads.cited_by(c, "UC-3")
   end
 
-  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "check citations as of the agreement lists nothing for the moved edge", %{conn: c, agreed: agreed} do
     assert [] = Reads.check_citations(c, as_of: agreed)
@@ -46,7 +46,7 @@ defmodule RecsService.EdgeMovesReadsTest do
     assert {:ok, %{cited: [%{"id" => "UC-1"}]}} = Reads.context(c, "UC-2", as_of: made)
   end
 
-  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "a read as of a version after every move reads no move", %{conn: c, agreed: agreed} do
     assert {:ok, %{cites: [%{"to" => "UC-3"}]}} = Reads.show(c, "UC-2", as_of: agreed)
@@ -109,31 +109,31 @@ defmodule RecsService.EdgeOrderReadsTest do
     stood = return_edges([edge("2", "CITES", "UC-1", "Renew a loan", ["4"]), edge("2", "CITES", "UC-3", "Hold a book")])
     moved = return_edges([edge("2", "CITES", "UC-3", "Hold a book"), edge("2", "CITES", "UC-4", "Renew a loan", ["5"])])
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2") == stood,
            "cites gives the whole record's edges first, then each section's in the record's order, those of one by identifier"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2"), "show gives a record's edges in the order cites gives them"
 
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, %{version: agreed}} = agree(w, p)
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2", as_of: made) == stood,
            "cites as of a version before a move gives the edges as they stood, in the order it gave them then"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives the edges in the order it gave them then"
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2") == moved, "cites gives the moved edge at the place of the record it now names"
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2", as_of: agreed) == moved, "cites as of the version of the move gives the same order"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert {:ok, %{cites: ^moved}} = Reads.show(c, "UC-2"), "show gives the moved edge at the place of the record it now names"
   end
 
@@ -153,7 +153,7 @@ defmodule RecsService.EdgeOrderReadsTest do
         do: seed_edge(conn, "UC-2", section, rel, to)
   end
 
-  # UI-147: The reply that lists a record's edges
+  # UI-177: The reply that lists a record's edges
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "edges of one section to one record come by the edge's name, now and as of a version before a move", %{writer: w, conn: c} do
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
@@ -170,7 +170,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cites(c, "UC-2", as_of: made) == stood,
            "cites as of a version before a move gives a section's edges to one record by the edge's name"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives a section's edges to one record by the edge's name"
 
@@ -196,7 +196,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cited-by as of a version before a move gives edges to one record by name, then by the sections they mean"
   end
 
-  # UI-147: The reply that lists a record's edges
+  # UI-177: The reply that lists a record's edges
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "edges of one section, to one record and of one name come by the sections they mean, now and as of a version before a move", %{writer: w, conn: c} do
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
@@ -213,7 +213,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cites(c, "UC-2", as_of: made) == stood,
            "cites as of a version before a move gives edges alike but for the sections they mean by those sections"
 
-    # UI-119: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives edges alike but for the sections they mean by those sections"
 
@@ -225,7 +225,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     do: %{"from" => "UC-2", "title" => "Return a book", "section" => section, "rel" => rel, "sections" => sections, "to" => to,
           "to_title" => "t", "status" => "Retired", "successors" => []}
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   # DD-63: Identifier
   # ADR-191 §Consequences: Keep a node for each move of an edge
   # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
@@ -242,7 +242,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "check citations as of a version before a move gives a section's edges to one record by the edge's name"
   end
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   # ADR-191 §Consequences: Keep a node for each move of an edge
   # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "check citations gives edges alike but for the sections they mean by those sections, now and as of a version before a move", %{writer: w, conn: c} do
@@ -277,12 +277,12 @@ defmodule RecsService.EdgeOrderReadsTest do
 
     named = fn successors -> [%{stale("10", "CITES", "BR-9", []) | "status" => "Superseded", "successors" => successors}] end
 
-    # UI-149: The reply that lists each edge to a record that no longer stands
+    # UI-178: The reply that says what a check of the citations finds
     # UL-136: Superseded
     assert Reads.check_citations(c) == named.(["BR-21", "BR-22", "BR-25"]),
            "check citations names the three that superseded BR-9, and not the proposed or the abandoned one"
 
-    # UI-149: The reply that lists each edge to a record that no longer stands
+    # UI-178: The reply that says what a check of the citations finds
     # UL-136: Superseded
     assert Reads.check_citations(c, as_of: made) == named.(["BR-21", "BR-22"]),
            "check citations as of a version before a move names the two accepted by then"
@@ -356,15 +356,15 @@ defmodule RecsService.EdgeOrderReadsTest do
     seed_edge(c, "UC-3", nil, "CITES", "UC-1")
     named = for {id, status} <- @by_status, do: edge("10", "CITES", id, "t", [], status)
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2") == [edge("2", "CITES", "UC-4", "Renew a loan", ["5"]) | named],
            "cites gives each record an edge names as Superseded, Retired, Proposed, Abandoned or Accepted, as it is"
 
-    # UI-147: The reply that lists a record's edges
+    # UI-177: The reply that lists a record's edges
     assert Reads.cites(c, "UC-2", as_of: made) == [edge("2", "CITES", "UC-1", "Renew a loan", ["4"]) | named],
            "cites as of a version before a move gives each record an edge names with the status it had then"
 
-    # UI-147 §2: The reply that lists a record's edges
+    # UI-177 §2: The reply that lists a record's edges
     assert Reads.cites(c, "UC-3") == [edge(nil, "CITES", "UC-1", "Renew a loan", [], "Superseded")],
            "cites gives the record the moved edge named as Superseded, once its successor stands"
   end
@@ -404,7 +404,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cited-by of all gives the record with the moved edge as Retired, once it is retired"
   end
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   test "the standing records that cite one no longer standing come in the order of identifiers, now and as of a version before a move", %{writer: w, conn: c} do
     for id <- ~w(UL-7 BR-7 ADR-7), do: seed_record(c, id, id |> String.split("-") |> hd(), 1)
     for id <- ~w(UL-7 BR-7 ADR-7), {status, n} <- [{"Accepted", 1}, {"Superseded", 2}], do: seed_status(c, id, status, n)
@@ -478,7 +478,7 @@ defmodule RecsService.EdgeMovesStaleReadsTest do
     %{made: made, agreed: agreed}
   end
 
-  # BR-277 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-191 §Consequences: Keep a node for each move of an edge
   # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "check citations as of before the agreement lists the unmoved stale edge once and not the moved one", %{conn: c, made: made, agreed: agreed} do

@@ -18,7 +18,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     %{"?loan-id" => "DD-1"} = standing!(w, led([described("?loan-id", @loan_id)]))
 
     # BR-275 §1: A proposal's data descriptions compile, with those that rest on them
-    # IO-165: The text of a data description
+    # IO-226: The text of a data description
     # IO-197 §refused: The service's answer to a record change
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?renewal", "says" => "4:9: Unknown identifier `LoanIdentifier`" <> _}]}]} =
              propose(w, led([described("?renewal", "structure Renewal where\n  loan : LoanIdentifier\n", ["DD-1"])], "?renew")),
@@ -70,7 +70,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "DD-4"}]}]} = revise(w, "TRF-2", %{"title" => "Name each loan"}),
            "a revision of the proposal that leaves it so is refused for DD-4 alone"
 
-    # UC-289 §i1: Agree to a proposal
+    # UC-302 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "DD-1")), "DD-1, which the proposal supersedes, still stands"
   end
 
@@ -119,7 +119,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     for {begins, ends} <- [{"#+BEGIN_SRC lean", "#+end_src"}, {"#+Begin_Src Lean", "#+End_Src"}, {"#+begin_src lean", "#+END_SRC"}] do
       text = "#{begins}\nstructure A where\n  a : Missing\n#{ends}\n"
 
-      # BR-262: A file or object is read in any case or order only where this rule says
+      # BR-316: A file or object is read in any case or order only where this rule says
       # BR-275: A proposal's data descriptions compile, with those that rest on them
       assert {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`" <> _}]}]} =
                propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true),
@@ -130,14 +130,14 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
   test "a sound data description in capitals, and one importing it, are let through", %{writer: w} do
     a = draft("DD", "?a", %{"text" => "#+BEGIN_SRC LEAN\n#{@loan_id}#+END_SRC\n"})
 
-    # BR-262: A file or object is read in any case or order only where this rule says
+    # BR-316: A file or object is read in any case or order only where this rule says
     # BR-275: A proposal's data descriptions compile, with those that rest on them
     assert match?({:ok, _}, propose(w, led([a, described("?b", @lasting, ["?a"])]))), "both are proposed"
   end
 
   test "a data description whose text holds no Lean block is refused", %{writer: w} do
     for text <- ["A loan's identifier.\n", "#+begin_src lean\nstructure A where\n", "#+begin_src elixir\n1\n#+end_src\n"] do
-      # IO-165: The text of a data description
+      # IO-226: The text of a data description
       # BR-275: A proposal's data descriptions compile, with those that rest on them
       assert propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true) ==
                {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?a", "says" => "its text holds no Lean block"}]}]},
@@ -240,7 +240,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
 
   defp led(records, use_case \\ "?use-case"), do: records ++ use_case_leading_to(records, use_case)
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   defp described(handle, lean, imports \\ [], supersedes \\ []) do
     cited = if imports == [], do: "", else: Enum.map_join(imports, ", ", &"[[#{&1}]]") <> "\n"
 

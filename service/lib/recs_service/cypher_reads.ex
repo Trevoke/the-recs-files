@@ -1,4 +1,4 @@
-# BR-290: A read with Cypher finds only records that stand, unless asked for all
+# BR-322: A read with Cypher finds only records that stand, unless asked for all
 defmodule RecsService.CypherReads do
   use GenServer
 

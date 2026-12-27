@@ -18,8 +18,8 @@ tar -cf - -C "$1" recs-db-linux-amd64 recs-service-linux-amd64 -C "$here/../serv
     ours=/root/.local/share/the-recs-files
     cd /root
 
-    # UC-285 §2g, §2g1, §2g1a: Start the records service
-    # UI-153: The reply the service gives when it fetches what its binary does not carry
+    # UC-308 §2g, §2g1, §2g1a: Start the records service
+    # UI-182: The reply the service gives when a start goes on past what it met
     # UI-158 §14: The reply the service gives when a start fails
     recs-service >first.said 2>&1; ended=$?
     cat first.said

@@ -19,7 +19,7 @@ defmodule RecsService.ProposalReadsTest do
     assert [%{"id" => "TRF-2", "title" => "Define a quote", "records" => 3, "retires" => 1}] = Reads.proposals(c)
   end
 
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   test "the open proposals give each its source record's identifier, a handle as the identifier drawn, with its title", %{writer: w, conn: c} do
     http = draft("ADR", "?http", %{"title" => "Serve over HTTP"})
     _ = standing!(w, [http | use_case_leading_to([http])])
@@ -49,11 +49,11 @@ defmodule RecsService.ProposalReadsTest do
     {:ok, %{proposal: p}} = propose(w, records ++ use_case_leading_to(records), retires: retires)
     assert {:ok, shown} = Reads.proposal(c, p)
 
-    # IO-183 §entry: A review file
+    # IO-220 §entry: A review file
     assert Enum.map(shown["records"], & &1["id"]) == ~w(UL-1 UC-1 BR-1 UI-1 IO-1 DD-1 ADR-1 PERF-1),
            "a proposal gives the records it proposes by their category's prefix"
 
-    # IO-183 §retired: A review file
+    # IO-220 §retired: A review file
     assert shown["retires"] == for(id <- ~w(UL-90 BR-90 BR-100 UI-90 IO-90 DD-90 ADR-90 PERF-90), do: %{"id" => id, "title" => "t", "reason" => "Gone."}),
            "a proposal gives the records it retires by their category's prefix, then by number"
   end
@@ -83,7 +83,7 @@ defmodule RecsService.ProposalReadsTest do
     end
 
     test "gives the removed record as abandoned at the revision while the proposal is open", %{conn: c, proposed: proposed, revised: revised} do
-      # BR-214 §1, §2: A record a revision removes from its proposal is abandoned
+      # BR-303 §1, §2: A record a revision removes from its proposal is abandoned
       assert histories(c) == {nil, %{"UL-1" => {"Proposed", proposed}, "UC-1" => {"Proposed", proposed}, "UL-2" => {"Abandoned", revised}}},
              "the removed record is Abandoned at the revision's version, and the kept and the reworded record are Proposed"
     end
@@ -128,8 +128,8 @@ defmodule RecsService.ProposalReadsTest do
              Reads.proposal(c, "TRF-1")
   end
 
-  # IO-183 §moved: A review file
-  # SG-31: A record name in a reply recs-db gives
+  # IO-220 §moved: A review file
+  # SG-42: A record name in a reply recs-db gives
   test "one proposal gives each edge it moves, by the records' names", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])

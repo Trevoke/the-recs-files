@@ -30,7 +30,7 @@ defmodule RecsDb.RecordTextTest do
       2a1. The agent says so; the use case fails.
   """
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a use case's fields are the bodies of their sections" do
     assert {:ok, fields, _} = form("UC", @uc)
 
@@ -42,7 +42,7 @@ defmodule RecsDb.RecordTextTest do
            }
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a use case's interests, steps and extensions are its sections, an extension's text without its final colon" do
     assert {:ok, _, sections} = form("UC", @uc)
 
@@ -72,7 +72,7 @@ defmodule RecsDb.RecordTextTest do
            ]
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
     text =
       "** Primary actor\nA\n** Scope\nS\n** Level\nSummary\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
@@ -90,7 +90,7 @@ defmodule RecsDb.RecordTextTest do
     assert variation == %{"kind" => "Variation", "key" => "var 1a", "text" => "Over HTTP."}
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "a field's lines are joined by a space, its backquotes taken out" do
     text =
       "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
@@ -106,15 +106,15 @@ defmodule RecsDb.RecordTextTest do
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a use case with no Primary actor, Scope, Level or Main success scenario is refused" do
     assert {:error, 0, "this use case has no Level"} =
              form("UC", "** Primary actor\nA\n** Scope\nS\n** Main success scenario\n1. x\n")
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a section of a name a use case does not have is refused at its heading" do
     assert {:error, 6, "Notes is no section of a use case"} =
              form(
@@ -123,7 +123,7 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # BR-262 §6: A file or object is read in any case or order only where this rule says
+  # BR-316 §6: A file or object is read in any case or order only where this rule says
   test "a section written twice is refused at the second" do
     assert {:error, 4, "Scope is written twice"} =
              form(
@@ -132,8 +132,8 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a line of the main success scenario that is no step is refused at its line" do
     assert {:error, 7, "this line is none of the lines its section holds"} =
              form(
@@ -142,8 +142,8 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a line before the first section is refused" do
     assert {:error, 0, "this line is in no section"} =
              form(
@@ -154,7 +154,7 @@ defmodule RecsDb.RecordTextTest do
 
   @head "** Primary actor\nA\n** Scope\nS\n** Level\nL\n"
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
       String.replace(@head, "\nL\n", "\nSummary\n") <>
@@ -169,15 +169,15 @@ defmodule RecsDb.RecordTextTest do
            }
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a line of Extensions that is no step or extension is refused at its line" do
     assert {:error, 9, "this line is none of the lines its section holds"} =
              form("UC", @head <> "** Main success scenario\n1. x\n** Extensions\nIt fails.\n")
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a line of Stakeholders and interests that is no interest is refused at its line" do
     assert {:error, 7, "this line is none of the lines its section holds"} =
              form(
@@ -187,8 +187,8 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
-  # IO-162: The text of a use case
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a line of Technology and data variations that is no variation is refused at its line" do
     assert {:error, 9, "this line is none of the lines its section holds"} =
              form(
@@ -242,7 +242,7 @@ defmodule RecsDb.RecordTextTest do
 
   @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
 
-  # IO-169: The text of a business rule
+  # IO-228: The text of a business rule
   test "a business rule's examples are its sections, from The one where to their last line" do
     assert {:ok, %{}, [%{"kind" => "Example", "key" => "1", "text" => text}]} = form("BR", @br)
 
@@ -250,15 +250,15 @@ defmodule RecsDb.RecordTextTest do
              "The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\""
   end
 
-  # IO-169: The text of a business rule
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-228: The text of a business rule
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a business rule whose text does not open with Rule is refused at its first line" do
     assert {:error, 0, "a business rule's text opens with \"Rule: \""} =
              form("BR", "Each term belongs.\n")
   end
 
-  # IO-169: The text of a business rule
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-228: The text of a business rule
+  # BR-309: A file or object not wholly in its form is refused whole
   test "two examples of one number are refused at the second" do
     assert {:error, 5, "example 1 is numbered twice"} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n1. The one where b\ny\n")
@@ -266,7 +266,7 @@ defmodule RecsDb.RecordTextTest do
 
   @adr "** Context\nOne shared queue lets one provider's outage hold up every other provider's retries.\n** Decision\nWe will retry each provider's failed jobs from one queue of its own.\n** Consequences\nA provider's outage holds up only its own retries.\n"
 
-  # IO-161: The text of an architectural decision
+  # IO-204: The text of an architectural decision
   test "an architectural decision's three headings are its sections, keyed by their heading's word" do
     assert {:ok, %{}, sections} = form("ADR", @adr)
 
@@ -290,29 +290,29 @@ defmodule RecsDb.RecordTextTest do
            ]
   end
 
-  # IO-161: The text of an architectural decision
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a section missing is refused" do
     assert {:error, 0, "this architectural decision has no Decision"} =
              form("ADR", "** Context\nx\n** Consequences\ny\n")
   end
 
-  # IO-161: The text of an architectural decision
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
   test "sections out of order are refused at the first out of place" do
     assert {:error, 0, "Decision is out of order: Context, Decision, Consequences"} =
              form("ADR", "** Decision\nx\n** Context\ny\n** Consequences\nz\n")
   end
 
-  # IO-161: The text of an architectural decision
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a section of another name is refused at its heading" do
     assert {:error, 2, "Options is no section of an architectural decision"} =
              form("ADR", "** Context\nx\n** Options\ny\n** Decision\nz\n** Consequences\nw\n")
   end
 
-  # IO-161: The text of an architectural decision
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
   test "an architectural decision's section written twice is refused at the second" do
     assert {:error, 2, "Context is written twice"} =
              form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
@@ -343,7 +343,7 @@ defmodule RecsDb.RecordTextTest do
     assert Enum.map(sections, & &1["text"]) == ["x", "y", "z"]
   end
 
-  # IO-169: The text of a business rule
+  # IO-228: The text of a business rule
   test "a business rule's example followed by blank lines ends without them" do
     assert {:ok, %{}, [%{"text" => "The one where a\nx"}]} =
              form("BR", "Rule: R.\n\n1. The one where a\nx\n\n\n")
@@ -372,8 +372,8 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
   end
 
-  # IO-165: The text of a data description
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
+  # BR-309: A file or object not wholly in its form is refused whole
   test "an import line in the block is refused at its line" do
     with_import = String.replace(@dd, "#+begin_src lean\n", "#+begin_src lean\nimport «DD-5»\n")
 
@@ -389,7 +389,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
   end
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   test "a data description's line of citations before its block is accepted" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[ADR-76 §Decision]]\n" <> @dd, @imports)
@@ -398,7 +398,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[ADR-76 §Decision]], [[IO-58]], [[EX-12 §1, §3]]\n" <> @dd, @imports)
   end
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   test "a data description's line of citations accepts a described edge, its words holding a comma" do
     assert {:ok, %{}, [%{"key" => "v1"}]} =
              form("DD", "[[EX-31][proposal]], [[?identifier]]\n" <> @dd, @imports)
@@ -407,8 +407,8 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[EX-12 §Decision]], [[EX-31][a proposal, revised]], [[DD-25]]\n" <> @dd, @imports)
   end
 
-  # IO-164: An edge in a record's text
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-225: An edge in a record's text
+  # BR-309: A file or object not wholly in its form is refused whole
   test "a described edge with sections in the line of citations is refused at that line" do
     assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "[[EX-31 §1][proposal]]\n" <> @dd, @imports)
@@ -577,7 +577,7 @@ defmodule RecsDb.RecordTextTest do
         ],
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, sentence},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentence)}"
     end
@@ -627,7 +627,7 @@ defmodule RecsDb.RecordTextTest do
       refused = if match?([_], sentences), do: hd(sentences), else: sentences
       # IO-181: The text of an I/O record
       # UI-125: The reply recs-db gives when it refuses a file
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, refused},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentences)}, each once"
     end
@@ -644,7 +644,7 @@ defmodule RecsDb.RecordTextTest do
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       sentence = "this entry's key holds a uses edge whose words open or end with a space"
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, sentence},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentence)} once"
     end
@@ -653,7 +653,7 @@ defmodule RecsDb.RecordTextTest do
   test "a key-edge whose words hold a run of spaces between two words is in the form" do
     text = io_list("rule", ["- [[EX-37][due  date]]: the day."])
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert match?({:ok, _, _}, form("IO", text)),
            "the entry [[EX-37][due  date]] is in the form"
 
@@ -664,7 +664,7 @@ defmodule RecsDb.RecordTextTest do
 
   test "a second entry of one key in lowercase is refused at that entry" do
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", io_list("rule", ["- ISBN: the book's ISBN.", "- isbn: the ISBN."])) ==
              {:error, 6, "isbn is the key of an earlier entry"},
            "the entry isbn, the key of the entry ISBN once lowercased, is refused at line 6"
@@ -680,7 +680,7 @@ defmodule RecsDb.RecordTextTest do
 
   test "a word other than a list-word opens no list of sections" do
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", io_list("part", ["- x: y."])) ==
              {:error, 4,
               ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)},
@@ -757,21 +757,21 @@ defmodule RecsDb.RecordTextTest do
     """
 
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 2, "the text is refused at its third line, where \"Format: \" would open"
   end
 
   test "a decision whose next line is not blank is refused at that line" do
     text = "D.\nFormat: F.\n\nExample:\n\n    z\n\nz.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 1, "the text is refused at its second line, which follows the decision with no blank line"
   end
 
   test "a paragraph opening Each with no list-word is refused at that line" do
     text = io_list("part", ["- x: y."])
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 4, "the text is refused at Each part:, part being no list-word"
   end
 
@@ -779,7 +779,7 @@ defmodule RecsDb.RecordTextTest do
     for entry <- ["- x y.", "x: y.", "- x:", "- x, : y.", ""] do
       text = "D.\n\nFormat: F.\n\nEach rule:\n#{entry}\n\nExample:\n\n    z\n\nz.\n"
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert io_refused(text) == 5, "the text is refused at #{inspect(entry)}, the line after Each rule:, as no entry"
     end
   end
@@ -788,7 +788,7 @@ defmodule RecsDb.RecordTextTest do
     for line <- ["- x y.", "- x:", "- [[EX-37][due: date]] the day the book is due back."] do
       text = io_list("rule", ["- barcode: the book's barcode. It has no default.", line])
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", text) ==
                {:error, 6, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
              "#{inspect(line)}, after an entry, is refused at line 6 as no entry of the list Each rule:"
@@ -798,7 +798,7 @@ defmodule RecsDb.RecordTextTest do
   test "an entry after a line not opening \"- \" is refused at that entry" do
     text = io_list("rule", ["- x: a.", "the list goes on.", "- y: z."])
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 7, "this entry follows a line of the list that is no entry, where the entries come first"},
            "- y: z., after a line not opening \"- \", is refused at line 7 as an entry after a line of the list that is no entry"
@@ -814,7 +814,7 @@ defmodule RecsDb.RecordTextTest do
   test "a line opening \"- \" after a line not opening it, out of an entry's form, is refused at that line" do
     text = io_list("rule", ["- x: a.", "the list goes on.", "- y z."])
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 7, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
            "- y z., after a line not opening \"- \", is refused at line 7 as no entry of the list Each rule:"
@@ -824,7 +824,7 @@ defmodule RecsDb.RecordTextTest do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
     # IO-181: The text of an I/O record
     # UI-125: The reply recs-db gives when it refuses a file
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 5, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
            "the line after Each rule: is refused at line 5, saying an entry is \"- \", an entry-key, \": \" and its text"
@@ -833,7 +833,7 @@ defmodule RecsDb.RecordTextTest do
   test "a text with no example is refused" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 0, "a text with no example is refused at its first line"
   end
 
@@ -853,7 +853,7 @@ defmodule RecsDb.RecordTextTest do
           {"Example:\n", 4}
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert io_refused(head <> example) == at, "#{inspect(example)} is refused at line #{at} of the text"
     end
   end
@@ -871,7 +871,7 @@ defmodule RecsDb.RecordTextTest do
   test "a paragraph after the first example that opens with no Example is refused at its first line" do
     text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\nEach rule:\n- x: y.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 10, "the paragraph Each rule:, after the example, is refused at its first line"
   end
 
@@ -884,7 +884,7 @@ defmodule RecsDb.RecordTextTest do
       ])
 
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 7, "the third entry, the second to give the key barcode, is refused"
   end
 
@@ -894,7 +894,7 @@ defmodule RecsDb.RecordTextTest do
           ["- [[EX-37][Due date]]: the day the book is due back.", "- due date: the day."]
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert io_refused(io_list("rule", entries)) == 6, "#{inspect(entries)}: the second entry, of one key normalized, is refused"
     end
   end
@@ -902,20 +902,20 @@ defmodule RecsDb.RecordTextTest do
   test "a second entry of one key in a second list is refused at that entry" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x: y.\n\nEach member:\n- y: z.\n- x: w.\n\nExample:\n\n    z\n\nz.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert io_refused(text) == 9, "the entry x of the second list, x being the key of the first list's entry, is refused"
   end
 
   test "an entry giving one key twice is refused at that entry" do
     for {entry, key} <- [{"- x, x: y.", "x"}, {"- Shelf mark, shelf  mark: y.", "shelf-mark"}] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", [entry])) == {:error, 5, "this entry gives the key #{key} twice"},
              "#{inspect(entry)}, its second key the key of its first, is refused at its line as giving #{key} twice"
     end
 
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", io_list("rule", ["- x: y.", "- y, x: z."])) == {:error, 6, "x is the key of an earlier entry"},
            "an entry giving the key of an earlier entry is refused at its line as giving that entry's key"
   end
@@ -931,7 +931,7 @@ defmodule RecsDb.RecordTextTest do
           {"The writer:\n- writes it;\n- \n", 6}
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert io_refused("D.\n\nFormat: F.\n\n" <> writer <> @io_example_tail) == at,
              "#{inspect(writer)} is refused at line #{at} of the text"
     end
@@ -952,7 +952,7 @@ defmodule RecsDb.RecordTextTest do
           {"D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n\n\nExample:\n\n    y\n\ny.\n", 10}
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert io_refused(text) == at, "#{inspect(text)} is refused at its second blank line, line #{at}"
     end
   end
@@ -973,7 +973,7 @@ defmodule RecsDb.RecordTextTest do
       result = form("IO", text)
       # IO-181: The text of an I/O record
       # IO-107: A block in a record's text
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       if at,
         do: assert(match?({:error, ^at, _}, result), "#{inspect(text)} is refused at line #{at}"),
         else: assert(match?({:ok, _, [%{"key" => "x"}]}, result), "#{inspect(text)} is in the form, its line of a space part of the list's paragraph")
@@ -986,7 +986,7 @@ defmodule RecsDb.RecordTextTest do
   test "a line of four spaces alone is no line of the text the example shows" do
     text = "D.\n\nFormat: F.\n\nExample:\n\n    z\n    \nz.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert match?({:error, 7, _}, form("IO", text)), "the line of four spaces, holding no line after them, is refused at line 7"
   end
 
@@ -999,7 +999,7 @@ defmodule RecsDb.RecordTextTest do
   test "a text out of the form at a line and with no example is refused at that line" do
     text = "D.\n\nFormat: F.\n\n\nEach rule:\n- x: y.\n"
     # IO-181: The text of an I/O record
-    # BR-229: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert match?({:error, 4, _}, form("IO", text)), "the text is refused at its second blank line, not at its first line"
   end
 
@@ -1029,7 +1029,7 @@ defmodule RecsDb.RecordTextTest do
           {"D.\n\nFormat: F.\n\nEach part:\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this paragraph opens "Each " with no list-word: rule, member, section, field or exit status)}}
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", text) == refusal, "#{inspect(text)} is refused as #{inspect(refusal)}"
     end
   end
@@ -1040,7 +1040,7 @@ defmodule RecsDb.RecordTextTest do
           {"The writer:", ~s(this line opens a list "The writer:" with no line of the list under it)}
         ] do
       # IO-181: The text of an I/O record
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", "D.\n\nFormat: F.\n\n#{opener}\n") == {:error, 4, sentence},
              "#{opener}, the text's last line, is refused at its own line as having nothing under it"
     end
@@ -1066,7 +1066,7 @@ defmodule RecsDb.RecordTextTest do
   """
 
   test "a UI record's conditions are its sections, each keyed by its number, its text the rest of its line" do
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     assert form("UI", @renewal_refused) ==
              {:ok, %{},
               [
@@ -1083,19 +1083,19 @@ defmodule RecsDb.RecordTextTest do
   defp ui(head, examples \\ "Example:\n\n    z\n"), do: form("UI", head <> "\n\n" <> examples)
 
   test "a UI record with no conditions has no sections" do
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     assert ui("The desk's reply. Say 'Yes.'\nIt is one line.\n\nIt is as [[EX-22]] gives.") == {:ok, %{}, []},
            "a text of an opening and prose is read with no section"
   end
 
   test "a UI record's conditions in two paragraphs are numbered on" do
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     assert {:ok, %{}, [%{"key" => "1"}, %{"key" => "2"}, %{"key" => "3"}]} = ui("R.\n\n1. a.\n2. b.\n\nProse.\n\n3. c."),
            "the condition after the prose is §3"
   end
 
   test "no section is read from a UI record's example or from a line inside a block" do
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     # BR-201: recs-db reads no line of a block as a heading, edge or section
     assert ui("R.\n#+begin_example\n1. x\n#+end_example", "Example:\n\n    1. y\n\n    2. z\n\nExample, in a block:\n\n#+begin_example\n1. x\n\nz\n#+end_example\n") ==
              {:ok, %{}, []},
@@ -1103,7 +1103,7 @@ defmodule RecsDb.RecordTextTest do
   end
 
   test "a UI record's example may show its reply after more than one blank line" do
-    # IO-156: The text of a UI record
+    # IO-200: The text of a UI record
     assert ui("R.", "Example:\n\n\n    z\n\nExample, again:\n\n\n\n    y\n") == {:ok, %{}, []},
            "the blank lines before the text each example shows are taken"
   end
@@ -1135,9 +1135,9 @@ defmodule RecsDb.RecordTextTest do
            "this line is blank where a paragraph opens: one blank line parts two paragraphs"},
           {"R.\n\n1. a.\n3. b.\n\nExample: z", 3, "this condition's key is 3 where the next number is 2"}
         ] do
-      # IO-156: The text of a UI record
+      # IO-200: The text of a UI record
       # UI-125: The reply recs-db gives when it refuses a file
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert form("UI", text) == {:error, at, sentence}, "#{inspect(text)} is refused at line #{at}, saying #{inspect(sentence)}"
     end
   end

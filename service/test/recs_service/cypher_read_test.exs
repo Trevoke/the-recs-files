@@ -78,24 +78,24 @@ defmodule RecsService.CypherReadTest do
     renewed(ctx)
     {:ok, _} = propose(ctx.writer, [draft("BR", "?later", %{"title" => "Renew a loan"}), use_case("?uc2", "Lend", ["?later"])])
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @renew) == [%{"id" => "BR-2"}], "the superseded and the proposed one are left out"
-    # BR-290: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, "MATCH (s:Section)<-[:HAS_SECTION]-(r) RETURN DISTINCT r.id AS id") == [%{"id" => "UC-1"}], "nor is a section of theirs found"
   end
 
   test "a query as of an earlier version finds the records that stood then, with their text and edges as they were", ctx do
     before = renewed(ctx)
 
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @renew, %{"as_of" => before}) == [%{"id" => "BR-1"}], "the record since superseded is found, and its successor is not"
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @edge, %{"as_of" => before}) == [%{"id" => "BR-1", "text" => "1. As [[BR-1]] gives.", "section" => "As [[BR-1]] gives."}],
            "the edge since moved goes where it went, and the text and the section name it"
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @edge) == [%{"id" => "BR-2", "text" => "1. As [[BR-2]] gives.", "section" => "As [[BR-2]] gives."}], "asked for no version, the edge goes where it goes now"
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, "MATCH (n) WHERE n:Record OR n:StatusChange AND n.status = 'Superseded' RETURN n.id AS id ORDER BY id", %{"as_of" => before}) == [%{"id" => "BC-99"}, %{"id" => "BR-1"}, %{"id" => "UC-1"}],
            "nothing made since is found"
     # IO-213 §day: A time given to recs-db
@@ -106,9 +106,9 @@ defmodule RecsService.CypherReadTest do
     before = renewed(ctx)
     query = "MATCH (r:Record {kind: 'BR'}) RETURN r.id AS id, r.status AS status ORDER BY id"
 
-    # BR-290 §3: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §3: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, query, %{"all" => true}) == [%{"id" => "BR-1", "status" => "Superseded"}, %{"id" => "BR-2", "status" => "Accepted"}], "both are found, each with its status"
-    # BR-290 §2, §3: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2, §3: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, query, %{"all" => true, "as_of" => before}) == [%{"id" => "BR-1", "status" => "Accepted"}], "as of a version, each has the status it had"
   end
 
@@ -119,7 +119,7 @@ defmodule RecsService.CypherReadTest do
 
     for more <- [%{}, %{"all" => true}, %{"as_of" => before}], cypher <- ["MATCH (r:Record {id: 'BC-99'}) SET r.title = 'x'", "MATCH (n) DETACH DELETE n", "CREATE (:Record {id: 'X'})", "RETRUN 1"] do
       asked(ctx, cypher, more)
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert held.() == was, "#{cypher}, asked with #{inspect(more)}, leaves the records store as it was"
     end
   end
@@ -127,7 +127,7 @@ defmodule RecsService.CypherReadTest do
   test "an index or a constraint a query would make is not there after the read", ctx do
     for {made, dropped} <- [{"CREATE INDEX probe FOR (r:Record) ON (r.title)", "DROP INDEX probe"}, {"CREATE CONSTRAINT probe FOR (r:Record) REQUIRE r.nothing IS UNIQUE", "DROP CONSTRAINT probe"}] do
       assert {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert match?({:error, _}, Relate.query(ctx.conn, dropped)), "#{dropped} finds nothing to drop"
     end
   end
@@ -273,11 +273,11 @@ defmodule RecsService.CypherReadTest do
 
     for n <- 1..8 do
       asked(ctx, "MATCH (n) DETACH DELETE n", %{"as_of" => before})
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert found(ctx, @renew) == [%{"id" => "BR-2"}], "the read after deleting query #{n} is answered"
     end
 
-    # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
     assert {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
   end
 
@@ -292,18 +292,18 @@ defmodule RecsService.CypherReadTest do
 
     for n <- 1..5 do
       rule = draft("BR", "?rule#{n}", %{"title" => "Rule #{n}"})
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
     end
 
     for [%{"n" => n, "standing" => standing}] <- readers |> Task.await_many(60_000) |> Enum.concat() do
-      # BR-290: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322: A read with Cypher finds only records that stand, unless asked for all
       assert n == standing and n in 1..6, "each read finds records that stand and no other"
     end
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, standing) == [%{"n" => 6, "standing" => 6}], "each record change is there after the reads"
   end
 end

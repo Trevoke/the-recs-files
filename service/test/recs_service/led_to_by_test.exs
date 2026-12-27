@@ -34,8 +34,8 @@ defmodule RecsService.LedToByTest do
           {"?check", [{"Lend a book", 1}]},
           {"?lend", []}
         ] do
-      # UI-160 §6: The reply that shows a record
-      # BR-274 §1: A use case leads to each record a proposal adds or would cut off
+      # UI-181 §6: The reply that shows a record
+      # BR-319 §1: A use case leads to each record a proposal adds or would cut off
       assert leading(c, ids[handle]) == use_cases, "of #{handle}"
     end
   end
@@ -45,7 +45,7 @@ defmodule RecsService.LedToByTest do
     standing!(w, [draft("UC", "?fine", %{"title" => "Fine a late book", "text" => "As [[#{ids["?dates"]}]] and [[#{ids["?rule"]}]] give.",
                                          "cites" => [%{"to" => ids["?dates"]}, %{"to" => ids["?rule"]}]})])
 
-    # UI-160: The reply that shows a record
+    # UI-181: The reply that shows a record
     # DD-63: Identifier
     assert {leading(c, ids["?dates"]), leading(c, ids["?rule"])} ==
              {[{"Fine a late book", 1}, {"Check a card", 2}, {"Lend a book", 3}], [{"Check a card", 1}, {"Fine a late book", 1}, {"Lend a book", 2}]},
@@ -62,13 +62,13 @@ defmodule RecsService.LedToByTest do
                                   "cites" => [%{"to" => ids["?card"], "rel" => "USES"}, %{"to" => ids["?dates"]}]})
     %{"?new" => new_id} = standing!(w, [new, keep], moves: [move], source: "?new")
 
-    # UI-160 §8: The reply that shows a record
+    # UI-181 §8: The reply that shows a record
     # ADR-191 §Consequences: Keep a node for each move of an edge
     assert {leading(c, ids["?rule"]), leading(c, new_id), leading(c, ids["?rule"], as_of: before), leading(c, new_id, as_of: before)} ==
              {[], [{"Check a card", 1}, {"Lend a book", 2}], [{"Check a card", 1}, {"Lend a book", 2}], []},
            "the edge that moved leads to the successor now, and to the rule it superseded before"
 
-    # UI-160: The reply that shows a record
+    # UI-181: The reply that shows a record
     assert leading(c, ids["?dates"]) == [{"Keep a card", 1}], "the superseded rule's edges lead nowhere"
   end
 
@@ -81,11 +81,11 @@ defmodule RecsService.LedToByTest do
       seed_status(c, id, "Accepted", n)
     end
 
-    # UI-161 §4: The reply that says what a check of the citations finds
-    # BR-274 §2: A use case leads to each record a proposal adds or would cut off
+    # UI-178 §4: The reply that says what a check of the citations finds
+    # BR-319 §2: A use case leads to each record a proposal adds or would cut off
     assert Enum.map(Reads.not_led_to(c), & &1["id"]) -- Enum.map(before, & &1["id"]) == ["UL-90", "UC-90", "ADR-90"], "in the order of their identifiers"
 
-    # UI-161: The reply that says what a check of the citations finds
+    # UI-178: The reply that says what a check of the citations finds
     assert Enum.map(before, & &1["id"]) -- Map.values(ids) == Enum.map(before, & &1["id"]), "every record of the lending is led to"
   end
 end

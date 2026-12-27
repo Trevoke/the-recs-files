@@ -15,7 +15,7 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   end
 
   # BR-223 §3: No citation joins a missing record or section
-  # UI-156 §5: The reply recs-db gives when the service refuses a record change
+  # UI-170 §5: The reply recs-db gives when the service refuses a record change
   # IO-197 §refused: The service's answer to a record change
   test "a refused edge to a missing record names the section that holds it", %{writer: w} do
     uc =
@@ -62,7 +62,7 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
            "the write rule is given twice, each time with the title of one business rule and what breaks that one"
   end
 
-  # BR-220: A proposal's records rest only on standing ones and one another
+  # BR-305: A proposal's records rest only on standing ones and one another
   test "takes a citation of a record proposed in the same change", %{writer: w} do
     assert {:ok, _} =
              propose(w, [
@@ -104,7 +104,7 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   test "refuses a revision removing a record not in the store whose number is past 64 bits", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, draft("UC", "?uc"))
 
-    # BR-264 §4: A record change names only what the records store holds
+    # BR-317 §4: A record change names only what the records store holds
     # IO-197: The service's answer to a record change
     assert revise(w, "TRF-1", %{"remove" => ["UL-9223372036854775808"]}) ==
              {:refused, [%{rule: "referenced_record_exists", title: "A record change names only what the records store holds", rows: [%{"record" => "TRF-1", "section" => nil, "referenced" => "UL-9223372036854775808", "rel" => nil}]}]},

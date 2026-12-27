@@ -3,8 +3,8 @@ defmodule RecsService.HandlesTest do
 
   alias RecsService.Handles
 
-  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
-  # IO-164: An edge in a record's text
+  # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle is replaced inside an edge outside a block, and a bare handle stays as written" do
@@ -15,10 +15,10 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
-  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
-  # IO-164: An edge in a record's text
+  # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-126: A record in a file
+  # IO-229: A record in a file
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in a described edge is replaced and its description kept, a handle in the description and in a block left" do
     ids = %{"?quote" => "UL-36"}
@@ -28,7 +28,7 @@ defmodule RecsService.HandlesTest do
              Handles.replace_edges(text, ids)
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a described edge naming an identifier is left as written" do
     assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
@@ -54,7 +54,7 @@ defmodule RecsService.HandlesTest do
     assert bound["supersedes"] == ["UL-3", "BR-1"]
   end
 
-  # IO-160: A revision file
+  # IO-203: A revision file
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record named by its identifier keeps it" do
     record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
