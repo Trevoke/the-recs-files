@@ -131,7 +131,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-321: A proposal moves each standing record's edge to what it supersedes
   test "agreeing moves an edge a record holds whose entry of two keys gives two sections with one text", %{writer: w, conn: c} do

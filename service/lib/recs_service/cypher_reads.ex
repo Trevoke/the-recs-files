@@ -48,13 +48,17 @@ defmodule RecsService.CypherReads do
         {:ok, relate} -> asked(relate, opts, fun)
         {:error, _} when starts > 1 -> alone(store, opts, fun, starts - 1)
         # UI-158: The reply the service gives when a start fails
-        {:error, why} -> {:failed, "relate did not start for the read with Cypher: " <> RecsService.Start.reason(why)}
+        {:error, why} -> {:failed, "relate did not start for the read with Cypher: " <> said(why)}
       end
     after
       Process.flag(:trap_exit, trapping)
       unless trapping, do: flush_exits()
     end
   end
+
+  # UI-158: The reply the service gives when a start fails
+  defp said({:relate_serve_did_not_start, output}), do: RelateProcess.cause(output) || "relate said nothing"
+  defp said(why), do: RecsService.Start.reason(why)
 
   defp flush_exits do
     receive do

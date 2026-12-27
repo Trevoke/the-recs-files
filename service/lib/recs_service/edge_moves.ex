@@ -52,7 +52,7 @@ defmodule RecsService.EdgeMoves do
   # BR-315 §2: A proposed record's text cites a record with no words of its own
   defp verbatim_spans(text, sections), do: text |> places(sections) |> Enum.reject(&is_nil/1)
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp places(text, sections) do
     {places, _} =
       Enum.map_reduce(sections, {0, nil}, fn section, {cursor, before} ->
@@ -67,7 +67,7 @@ defmodule RecsService.EdgeMoves do
     places
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp place(_, "", _, _, _), do: nil
 
   defp place(text, s, key, cursor, before) do
@@ -83,7 +83,7 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp entry_keys(text, at) do
     line = text |> binary_part(0, at) |> String.split("\n") |> List.last()
 
@@ -93,7 +93,7 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp entry_key(written), do: written |> String.trim() |> String.downcase() |> String.replace(~r/ +/, "-")
 
   defp scan(text) do

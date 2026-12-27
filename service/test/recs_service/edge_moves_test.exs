@@ -374,13 +374,13 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "See [[UC-3]].\n2. As [[UC-1]] says.\n"
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp io(entries, sections),
     do: %{text: Enum.map_join(entries, &(&1 <> "\n")), sections: Enum.map(sections, fn {k, s} -> %{"key" => k, "text" => s} end), fields: %{}}
 
   @cites %{"from" => nil, "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => []}
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "the sections an entry of two or three keys gives, each with one text, are one place of the text, and each is rewritten" do
     for keys <- [~w(first last), ~w(handle kind text)] do
@@ -393,7 +393,7 @@ defmodule RecsService.EdgeMovesTest do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "a move held by one key of an entry rewrites the entry's one text, and the text of each of its sections" do
     record = io(["- first, last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
@@ -402,7 +402,7 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-3]] gives.", "As [[UC-3]] gives."]
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "two entries with one text are two places, and a section's move rewrites its own alone" do
     record = io(["- first: As [[UC-1]] gives.", "- last: As [[UC-1]] gives."], [{"first", "As [[UC-1]] gives."}, {"last", "As [[UC-1]] gives."}])
@@ -411,7 +411,7 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-1]] gives.", "As [[UC-3]] gives."]
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   test "an entry's second key keeps the entry's place where a later entry ends with the same words" do
     record = io(["- [[UL-9][due date]], day: As [[UC-1]] gives.", "- c: More. As [[UC-1]] gives."],
@@ -422,7 +422,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # BR-279: A proposed record's text cites the sections its edges mean
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   test "brackets gives no citation outside every section where an entry of two keys is followed by one ending with the same words" do
     text = "- first, last: As [[UC-1]] gives.\n- c: See [[UC-2]]. As [[UC-1]] gives.\n"
     sections = [%{"key" => "first", "text" => "As [[UC-1]] gives."}, %{"key" => "last", "text" => "As [[UC-1]] gives."}, %{"key" => "c", "text" => "See [[UC-2]]. As [[UC-1]] gives."}]

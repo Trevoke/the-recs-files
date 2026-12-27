@@ -245,6 +245,19 @@ defmodule RecsService.CypherReadTest do
   end
 
   # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a read with Cypher whose relate does not start and says nothing is told that", ctx do
+    silent = Path.join(Path.dirname(ctx.store), "silent-relate")
+    File.write!(silent, "#!/bin/sh\nexit 1\n")
+    File.chmod!(silent, 0o755)
+    before = System.get_env("RECS_RELATE_BIN")
+    System.put_env("RECS_RELATE_BIN", silent)
+    on_exit(fn -> if before, do: System.put_env("RECS_RELATE_BIN", before), else: System.delete_env("RECS_RELATE_BIN") end)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert asked(ctx, "RETURN 1", %{}) == {503, %{"error" => "relate did not start for the read with Cypher: relate said nothing"}}
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
   test "a query Relate refuses writes no error in the log", ctx do
     said =
       capture_log(fn ->

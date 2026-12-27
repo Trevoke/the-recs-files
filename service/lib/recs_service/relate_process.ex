@@ -183,6 +183,7 @@ defmodule RecsService.RelateProcess do
           opened? <- [String.starts_with?(line, failed)],
           line <- [String.replace_prefix(line, failed, "")],
           String.trim(line) != "",
+          not String.match?(line, ~r/^reads with relate \d+$/),
           do: {opened?, error?, line}
 
     case Enum.find(lines, &elem(&1, 0)) || Enum.find(lines, &elem(&1, 1)) || List.first(lines) do

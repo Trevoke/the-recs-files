@@ -96,7 +96,7 @@ defmodule RecsService.FetchTest do
   end
 
   # UC-308 §2g, §2g1: Start the records service
-  # UI-182: The reply the service gives when a start goes on past what it met
+  # UI-182 §1: The reply the service gives when a start goes on past what it met
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   test "a first start says that it fetches Lean, puts it whole in a folder named for its version and answers, and the next, of another system, asks for nothing", c do
     before = Path.join(c.ours, "lean-9.9.8/bin/lean")
@@ -220,7 +220,7 @@ defmodule RecsService.FetchTest do
   defp searched(%{http_port: port}), do: http_get(port, "/search?q=loan&nearest=true")
 
   # UC-308 §2g, §2g1: Start the records service
-  # UI-182: The reply the service gives when a start goes on past what it met
+  # UI-182 §1: The reply the service gives when a start goes on past what it met
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
   test "a first start says of Lean and of the model that it fetches each, puts the model's files whole in a folder named for its version, and searches with it, and the next asks for nothing", c do
