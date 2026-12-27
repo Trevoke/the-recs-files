@@ -6,11 +6,6 @@ source of truth.
 `docs/vision.org` says what the project is for and whom it serves: the record
 keeper, the person or team whose job is to manage a project's records.
 
-> **Rework in progress:** the records are moving to a use-case-first shape,
-> stored in Relate. `rework.org` holds the record keeper's rulings for it.
-> Some skill text, such as the AGENTS.md seed, still describes the older
-> org-file records.
-
 ## The idea
 
 A project keeps **records**: short statements of what its system does and
@@ -44,7 +39,7 @@ are the hub; most other categories are spokes that a use case's steps cite.
 | ADR | Architectural decision: a pattern the codebase follows, and why (Nygard) |
 
 The sources of these forms are in `docs/knowledge-base/`. To see what stands
-now:
+now, once `recs-db` is built and the service runs, as below:
 
 ```sh
 cd recs_db
@@ -129,9 +124,9 @@ usual place with `curl -s http://127.0.0.1:4790/projections/ADR`; at another,
 put that place in the command.
 
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
-`lineage`, `projection`, `context`, `proposals` and `proposal`. It writes
-with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
-checks with `check form FILE` and `check citations`.
+`lineage`, `projection`, `context`, `since`, `proposals`, `proposal` and
+`read`. It writes with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+checks with `check form FILE`, `check citations` and `check copy`.
 
 ## Changing the records
 
@@ -142,8 +137,8 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 2. The proposal file is committed alone, then sent with `./recs-db propose`.
 3. The agent shows the record keeper the proposal, with each sentence it
    invalidates and the wording that replaces it.
-4. Once the record keeper agrees, `./recs-db accept TRF-n` accepts it, in a
-   commit of its own.
+4. Once the record keeper agrees, `./recs-db accept TRF-n` accepts it, and a new
+   copy of the records store is committed, alone.
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-193: Create a proposal`,
@@ -152,12 +147,13 @@ The records that govern this are the use cases, starting from
 
 ## The skills
 
-- `recs-kickstart`: start here in an existing project. It writes a first
-  slice of records with the record keeper's agreement, and the project's
-  AGENTS.md from `skills/recs-kickstart/agents-seed.md`.
-- `recs-writing-records`: creates, supersedes and retires a record, and
-  sweeps an agreed term across the codebase.
-- `recs-brainstorming`, `recs-writing-plans`, `recs-executing-plans`,
+- `recs-kickstart`: start here in a project that keeps no records yet. It
+  writes a first slice of records with the record keeper's agreement, and the
+  project's AGENTS.md from `skills/recs-kickstart/agents-seed.md`.
+- `recs-writing-records`: proposes, supersedes and retires records, at the
+  record keeper's direction.
+- `recs-brainstorming`, `recs-finding-the-change`,
+  `recs-writing-plans`, `recs-executing-plans`,
   `recs-subagent-driven-development`, `recs-test-driven-development`,
   `recs-systematic-debugging`, `recs-reviewing-code`, `recs-reification-checks`,
   `recs-receiving-code-review`, `recs-using-git-worktrees`,
