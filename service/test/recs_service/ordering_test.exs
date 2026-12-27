@@ -69,8 +69,8 @@ defmodule RecsService.OrderingTest do
           do: {Path.basename(path), String.trim(key)}
 
     # DD-63: Identifier
-    assert Enum.reject(keys, fn {_, key} -> key =~ ~r/^(Ordering\.cypher\([\w.]+\)|section|\w+\.at DESC)$/ end) == [],
-           "each key a write rule's file orders by is Ordering's order of an identifier, a section's key or a version"
+    assert Enum.reject(keys, fn {_, key} -> key =~ ~r/^(Ordering\.cypher\([\w.]+\)|section|referenced_section|cited_sections|rel|\w+\.at DESC)$/ end) == [],
+           "each key a write rule's file orders by is Ordering's order of an identifier, a section's key, an edge's name or a version"
   end
 
   test "identifiers of one prefix are ordered by their number, however long and whatever zeros it opens with", %{conn: c} do

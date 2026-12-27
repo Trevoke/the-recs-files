@@ -1,0 +1,45 @@
+#+TITLE: A pool of two connections refuses a read once each has waited 50 ms for a second, and six that may wait one second answer 24 searchers
+
+*What it establishes.* db_connection 2.6.0, as it comes, drops a request from
+the queue of a busy pool once every one in a second has waited longer than 50
+ms. With two connections to =relate serve=, 168 of a dozen searchers' 266
+searches were refused in 12 seconds, and of the dry runs of a proposal beside
+them some too. Relate reads on several connections at once: six answer nearly
+three times the searches of two. A =queue_target= of 1,000 ms keeps requests
+waiting, and a pool whose server takes no connection is still given up after 3
+seconds, as with 50 ms.
+
+*On the sources.* Runs of 2026-12-27 on Linux x86-64, AMD Ryzen 7 7700X, held to
+8 threads, the machine's load 25. relate 1.2.0, boltx 0.0.6, a clone of this
+system's records store. The queue is described in =lib/db_connection.ex= of
+db_connection, under "Queue config". It goes on from "db_connection 2.6.0 says of a
+server that takes no connection what it says of a pool too busy, in a message of
+several lines".
+
+* Searchers with no pause, for 12 seconds
+
+Each asked =/search= again as soon as it was answered; beside them one asked for a
+dry run of a proposal every 300 ms.
+
+| Connections | =queue_target= | Searchers | Searches answered | Median          | Refused                   |
+|-------------+----------------+-----------+-------------------+-----------------+---------------------------|
+|           2 | 50 ms          |        12 | 98                | 0.3 s           | 168 searches              |
+|           8 | 50 ms          |        24 | not counted       |                 | a dry run at least        |
+|           2 | 5,000 ms       |        12 | 127 and 162       | 1.1 s and 0.9 s | none                      |
+|           6 | 5,000 ms       |        12 | 447 and 451       | 0.3 s           | none                      |
+|           6 | 1,000 ms       |        24 | 341               | 0.8 s           | none                      |
+|           6 | 1,000 ms       |        40 | 402               | 1.2 s           | none                      |
+
+* How long a pool with no server is waited for
+
+#+begin_src elixir
+{:ok, conn} = DBConnection.start_link(Boltx.Connection, uri: "bolt://127.0.0.1:1", auth: [username: "neo4j", password: "none"], pool_size: 2, queue_target: target)
+{microseconds, _} = :timer.tc(fn -> Boltx.query(conn, "RETURN 1") end)
+#+end_src
+
+| =queue_target= | Given up after |
+|----------------+----------------|
+| 50 ms          | 3,004 ms       |
+| 1,000 ms       | 3,000 ms       |
+| 2,000 ms       | 4,999 ms       |
+| 5,000 ms       | 11,001 ms      |

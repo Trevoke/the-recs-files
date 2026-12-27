@@ -8,23 +8,30 @@ defmodule RecsService.Handles do
   # IO-126: A record in a file
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-107: A block in a record's text
-  def replace_edges(text, ids) when is_binary(text) do
+  def replace_edges(text, ids) when is_binary(text), do: map_outside_blocks(text, &edges_in(&1, ids))
+  def replace_edges(list, ids) when is_list(list), do: Enum.map(list, &replace_edges(&1, ids))
+  def replace_edges(other, _ids), do: other
+
+  # IO-107: A block in a record's text
+  def map_outside_blocks(text, fun),
+    do: Enum.map_join(lines(text), "\n", fn {line, outside?} -> if outside?, do: fun.(line), else: line end)
+
+  # IO-107: A block in a record's text
+  def outside_blocks(text), do: for({line, true} <- lines(text), do: line)
+
+  defp lines(text) do
     text
     |> String.split("\n")
     |> Enum.map_reduce(nil, fn line, open ->
       cond do
-        open && String.downcase(String.trim_trailing(line)) == "#+end_" <> open -> {line, nil}
-        open -> {line, open}
-        match = Regex.run(@begin, line) -> {line, String.downcase(Enum.at(match, 1))}
-        true -> {edges_in(line, ids), nil}
+        open && String.downcase(String.trim_trailing(line)) == "#+end_" <> open -> {{line, false}, nil}
+        open -> {{line, false}, open}
+        match = Regex.run(@begin, line) -> {{line, false}, String.downcase(Enum.at(match, 1))}
+        true -> {{line, true}, nil}
       end
     end)
     |> elem(0)
-    |> Enum.join("\n")
   end
-
-  def replace_edges(list, ids) when is_list(list), do: Enum.map(list, &replace_edges(&1, ids))
-  def replace_edges(other, _ids), do: other
 
   defp edges_in(line, ids) do
     Regex.replace(@edge, line, fn

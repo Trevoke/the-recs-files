@@ -22,7 +22,7 @@ defmodule RecsService.RelateCase do
 
     conn = start.({RecsService.Relate, relate: relate, name: nil})
     :ok = RecsService.Schema.ensure(conn)
-    writer = start.({RecsService.Writer, conn: conn, name: nil})
+    writer = start.({RecsService.Writer, conn: conn, name: nil, attachments: RecsService.Attachments.folder(store)})
 
     %{conn: conn, writer: writer, relate: relate, store: store}
   end
@@ -54,13 +54,15 @@ defmodule RecsService.RelateCase do
           "RECS_RELATE_BIN" => if(binary, do: nil, else: RecsService.Config.relate_bin()),
           "PATH" => if(binary && !env["RECS_RELATE_BIN"], do: RecsService.TestBinary.tools(), else: System.get_env("PATH")),
           "RECS_PLACE" => "http://127.0.0.1:#{free_port}",
-          "HOME" => Path.join(dir, "home")
+          "HOME" => Path.join(dir, "home"),
+          "RECS_LEAN_BIN" => RecsService.Config.lean_bin()
         },
         env
       )
 
     http_port = port_to_answer_at!(env["RECS_PLACE"], folder || dir) || free_port
     if env["HOME"], do: File.mkdir_p!(env["HOME"])
+    if binary && env["HOME"], do: RecsService.TestBinary.put_model(env["HOME"])
     out = Path.join(dir, "stdout")
     err = Path.join(dir, "stderr")
     started = Path.join(dir, "started")
@@ -83,7 +85,7 @@ defmodule RecsService.RelateCase do
       "-noshell",
       if(Keyword.get(opts, :fnu, true), do: "+fnu", else: ""),
       Enum.intersperse(paths, " "),
-      "-eval #{quoted(eval)}"
+      "-eval #{quoted("application:set_env(recs_service, model, nil), " <> eval)}"
     ]
 
     # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
@@ -109,10 +111,10 @@ defmodule RecsService.RelateCase do
   end
 
   # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
-  # ADR-209 §Consequences: Carry Relate inside the service's binary
+  # ADR-214 §Consequences: Carry Relate inside the service's binary
   def held_in(home) do
     if RecsService.TestBinary.path() do
-      for put <- ["binaries", "bin"], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
+      for put <- ["binaries", "bin", RecsService.Config.pinned_model().folder], do: File.rm_rf!(Path.join([home, ".local/share/the-recs-files", put]))
       for folder <- [".local/share/the-recs-files", ".local/share", ".local"], do: File.rmdir(Path.join(home, folder))
     end
 
@@ -366,17 +368,20 @@ defmodule RecsService.RelateCase do
         do: connection
   end
 
-  # BR-245: A use case leads to each record a proposal adds or would cut off
+  # BR-274: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
 
+    # IO-165: The text of a data description
+    text = if kind == "DD", do: "#+begin_src lean\n#+end_src\n", else: "Text of #{handle}"
+
     Map.merge(
-      %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => "Text of #{handle}"},
+      %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => text},
       Map.merge(overrides, fields)
     )
   end
 
-  # BR-245 §1: A use case leads to each record a proposal adds or would cut off
+  # BR-274 §1: A use case leads to each record a proposal adds or would cut off
   # BR-227: A record has edges only to its category and those it points to
   def use_case_leading_to(records, handle \\ "?use-case") do
     {steps, through} =
@@ -396,7 +401,7 @@ defmodule RecsService.RelateCase do
     [use_case | Enum.reject(through, &is_nil/1)]
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   def leading_move(record, to, successor, step \\ "1")
 
   def leading_move(term, "BC-" <> _ = to, successor, _step) do

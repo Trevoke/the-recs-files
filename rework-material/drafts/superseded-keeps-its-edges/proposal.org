@@ -1,0 +1,214 @@
+#+TITLE: The edges of a record a proposal supersedes or retires are not moved
+#+SOURCE_RECORD: ?updated
+#+PROPOSAL: TRF-260
+
+* ?updated An updated edge names the successor sections its record rests on
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-208
+:USES: UL-50; UL-73; UL-107; UL-133; UL-135; UL-136; UL-141; UL-142; UL-143; UL-110 from 1; UL-129 from 1; UL-15 from 3; UL-68 from 5
+:IDENTIFIER: BR-276
+:END:
+Rule: An [[UL-142][edge]] of a [[UL-133][standing record]] that neither takes a [[UL-50][successor]] in the [[UL-73][proposal]] nor is [[UL-135][retired]] by it, to a [[UL-141][record]] the proposal [[UL-136][supersedes]] with one successor, moves to that successor, naming the successor's [[UL-143][sections]] that carry what the record rests on, read against that successor. A successor drafted for a record whose edge names a record the proposal retires, or supersedes with two or more successors, with a successor of a [[UL-107][category]] the record's category does not point to, or with a successor none of whose sections carries what the record rests on, has that edge instead to each successor that carries it, naming the sections that carry it; where no successor carries it, the successor drafted has no such edge.
+
+1. The one where the [[UL-129][cited]] step moves
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`, which refuses a reserved book
+  And Ola's proposal supersedes `EX-3: Renew a loan` with `EX-13: Renew a loan`, which refuses a reserved book at its step 5
+When the [[UL-110][agent]] finds what Ola's proposal changes
+Then the edge of step 2 of `EX-5: Return a book` moves to step 5 of `EX-13: Renew a loan`, and `EX-5: Return a book` takes no successor
+
+2. The one where the cited record is split in two
+Given step 3 of `EX-5: Return a book` cites `EX-1: A loan lasts 14 days and renews twice` for the date the book is due
+  And Ola's proposal supersedes `EX-1: A loan lasts 14 days and renews twice` with `EX-11: A loan lasts 14 days` and `EX-12: A loan renews twice`
+When the agent drafts the successor of `EX-5: Return a book`
+Then its step 3 cites `EX-11: A loan lasts 14 days`, and not `EX-12: A loan renews twice`
+
+3. The one where the used [[UL-15][term]] is superseded
+Given step 1 of `EX-5: Return a book` uses the term `EX-36: Loan`
+  And Ola's proposal supersedes `EX-36: Loan` with `EX-46: Loan`
+When the agent finds what Ola's proposal changes
+Then the edge of step 1 of `EX-5: Return a book` moves to `EX-46: Loan`, and `EX-5: Return a book` takes no successor
+
+4. The one where the cited record is retired
+Given step 4 of `EX-5: Return a book` cites `EX-6: A late book is fined`
+  And Ola's proposal retires `EX-6: A late book is fined`
+When the agent drafts the successor of `EX-5: Return a book`
+Then its step 4 has no edge to `EX-6: A late book is fined`
+
+5. The one where the used term is renamed
+Given step 1 of `EX-5: Return a book` says "loan", citing `EX-36: Loan`
+  And Ola's proposal supersedes `EX-36: Loan` with `EX-49: Lending`
+When the agent finds what Ola's proposal changes
+Then the sentence of step 1 of `EX-5: Return a book` that says "loan" is [[UL-68][invalidated]], `EX-5: Return a book` takes a successor whose step 1 says "lending", citing `EX-49: Lending`, and the edge of step 1 of `EX-5: Return a book` does not move
+
+* ?moves A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-225
+:CITES: ADR-192 §Decision; ADR-195 §Decision; UI-106 from 2; UI-106 from 3; UI-106 from 5; UI-106 from 9; UI-106 from 10
+:USES: UL-15; UL-73; UL-129; UL-132; UL-133; UL-134; UL-136; UL-141; UL-142; UL-50 from 1; UL-130 from 3; UL-131 from 3; UL-134 from 6; UL-135
+:IDENTIFIER: BR-277
+:END:
+Rule: Leaving out the [[UL-142][edges]] of each [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]], a proposal is [[UL-132][accepted]] only while it holds a move of each edge of a [[UL-133][standing record]] to a record it supersedes: each edge by which the record [[UL-129][cites]], uses, calls or imports it, and each edge from a [[UL-15][term]] to it as the term's bounded context, each moved as [[ADR-195 §Decision]] gives. A supersede edge, a proposal's edges, as [[ADR-192 §Decision]] gives them, and the edges of a [[UL-134][withdrawn]] record or of a record of an open proposal are never moved: a proposal that holds a move of one is refused when it is made, revised or agreed to, naming the move.
+
+1. The one where the move is held
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and moves that edge to step 5 of its [[UL-50][successor]]
+When Ola agrees to Ola's proposal
+Then step 2 of `EX-5: Return a book` cites step 5 of the successor
+
+2. The one where the move is missing
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-5: Return a book`, the edge at its step 2, and `EX-3: Renew a loan`, as [[UI-106]] gives
+
+3. The one where Mara's use case is [[UL-131][accepted]] after Ola [[UL-130][proposed]]
+Given Ola's proposal supersedes `EX-3: Renew a loan`, and moves each edge of a standing record to it
+  And Mara's use case `EX-71: Pay a fine`, whose step 3 cites `EX-3: Renew a loan`, has since been accepted
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-71: Pay a fine`, the edge at its step 3, and `EX-3: Renew a loan`, as [[UI-106]] gives
+
+4. The one where the record takes a successor in the proposal
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes both, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then `EX-5: Return a book` and `EX-3: Renew a loan` are superseded
+
+5. The one where the move of a term's edge to its bounded context is missing
+Given the term `EX-36: Loan` belongs to the bounded context `EX-2: Lending`
+  And Ola's proposal supersedes `EX-2: Lending`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-36: Loan`, the edge to its bounded context, and `EX-2: Lending`, as [[UI-106]] gives
+
+6. The one where a [[UL-134][withdrawn]] use case cites the superseded record
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+  And Ola's proposal supersedes `EX-59: Lend a book`, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 2 of `EX-3: Renew a loan` still cites step 4 of `EX-59: Lend a book`
+
+7. The one where a use case of Mara's open proposal cites the superseded record
+Given step 3 of the use case `EX-71: Pay a fine`, in Mara's open proposal, cites `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 3 of `EX-71: Pay a fine` still cites `EX-3: Renew a loan`
+
+8. The one where the successor's supersede edge stays
+Given Ola's proposal supersedes `EX-3: Renew a loan` with a successor, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then the successor's supersede edge still names `EX-3: Renew a loan`
+
+9. The one where the edge of a withdrawn use case is moved
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+  And Ola's proposal supersedes `EX-59: Lend a book`, and moves that edge to step 5 of its successor
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming the move of the edge at step 2 of `EX-3: Renew a loan` to step 5 of the successor, as [[UI-106]] gives
+
+10. The one where the edge of a withdrawn use case is moved when the proposal is made
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+When Ola proposes a successor of `EX-59: Lend a book`, and moves that edge to step 5 of the successor
+Then the system refuses the proposal, naming the move of the edge at step 2 of `EX-3: Renew a loan` to step 5 of the successor, as [[UI-106]] gives
+
+11. The one where the proposal retires the record that holds the edge
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan` and retires `EX-5: Return a book`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 2 of `EX-5: Return a book` still cites step 4 of `EX-3: Renew a loan`
+
+* ?find Find what a proposal changes
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-244
+:CITES: UI-148 from 1; BR-248 from 2; UI-118 from 2; BR-232 from 3; UI-119 from 4; UI-147 from 4; BR-200 from 5; BR-232 from 5; ?updated from 7; ?updated from 8; UI-126 from 1a1; UI-151 from 1b1
+:USES: UL-144; UL-73 from 1; UL-110 from 1; UL-135 from 1; UL-136 from 1; UL-141 from 1; UL-142 from 1; UL-73 from 2; UL-110 from 2; UL-133 from 2; UL-73 from 3; UL-110 from 3; UL-141 from 3; UL-110 from 4; UL-141 from 4; UL-142 from 4; UL-68 from 5; UL-73 from 5; UL-110 from 5; UL-141 from 5; UL-68 from 6; UL-110 from 6; UL-50 from 7; UL-68 from 7; UL-73 from 7; UL-110 from 7; UL-135 from 7; UL-136 from 7; UL-141 from 7; UL-142 from 7; UL-50 from 8; UL-73 from 8; UL-110 from 8; UL-133 from 8; UL-136 from 8; UL-141 from 8; UL-142 from 8; UL-143 from 8; UL-110 from 1a1; UL-144 from 1a1; UL-110 from 1b1; UL-144 from 1b1; UL-68 from 5a; UL-73 from 5a; UL-73 from 8a; UL-136 from 8a; UL-141 from 8a; UL-142 from 8a; UL-110 from 8a1; UL-141 from 8a1; UL-143 from 8a1; UL-50 from 8a2; UL-110 from 8a2; UL-141 from 8a2; UL-142 from 8a2; UL-50 from 8b; UL-107 from 8b; UL-141 from 8b; UL-143 from 8b; UL-50 from 8b1; UL-110 from 8b1; UL-141 from 8b1; UL-50 from 8c; UL-110 from 8c; UL-141 from 8c; UL-143 from 8c; UL-50 from 8c1; UL-73 from 8c1; UL-110 from 8c1; UL-129 from 8c1; UL-136 from 8c1; UL-141 from 8c1; UL-143 from 8c1; UL-144 from 8c1; UL-135 from 8
+:CALLS: UC-189 from 8c1
+:IDENTIFIER: UC-273
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. Leaving out each [[UL-142][edge]] from a [[UL-141][record]] to a record it [[UL-136][supersedes]], the system gives the [[UL-110][agent]] each record that has an edge to a record the [[UL-73][proposal]] supersedes or [[UL-135][retires]], and each record that has an edge to those, as [[UI-148]] gives them.
+2. The system gives the [[UL-110][agent]] a list of [[UL-133][standing records]] found to be related to the [[UL-73][proposal]], as [[UI-118]] gives.
+3. The [[UL-110][agent]] vets that list, keeping each [[UL-141][record]] that bears on the [[UL-73][proposal]].
+4. The [[UL-110][agent]] examines each [[UL-141][record]] given and kept, as [[UI-119]] gives it, and follows the [[UL-142][edges]] on past a record that needs no change of its own, as [[UI-147]] gives them.
+5. The [[UL-110][agent]] finds each sentence in the [[UL-141][records]] examined that the [[UL-73][proposal]] [[UL-68][invalidates]].
+6. The [[UL-110][agent]] drafts the wording that replaces each [[UL-68][invalidated sentence]].
+7. Leaving out each [[UL-142][edge]] from a [[UL-141][record]] to a record it [[UL-136][supersedes]], and each record the [[UL-73][proposal]] [[UL-135][retires]], the [[UL-110][agent]] drafts a [[UL-50][successor]] for each record that holds an [[UL-68][invalidated sentence]], and for each record that has an edge to a record the proposal retires, without that edge.
+8. For each [[UL-142][edge]] of a [[UL-133][standing record]] that neither takes a [[UL-50][successor]] in the [[UL-73][proposal]] nor is [[UL-135][retired]] by it, to a [[UL-141][record]] the proposal [[UL-136][supersedes]], the [[UL-110][agent]] gives that record's successor and the [[UL-143][sections]] of it that the edge moves to: those that carry what the record rests on.
+
+** Extensions
+1a. recs-db is called wrongly, here, at 2 or at 4:
+    1a1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-126]] gives; the use case fails.
+1b. The service cannot be reached, or fails, here, at 2 or at 4:
+    1b1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-151]] gives; the use case fails.
+5a. The [[UL-73][proposal]] [[UL-68][invalidates]] no sentence: continue at 7.
+8a. Two or more [[UL-141][records]] of the [[UL-73][proposal]] [[UL-136][supersede]] the record the [[UL-142][edge]] names:
+    8a1. The [[UL-110][agent]] says which of them, and which of their [[UL-143][sections]], carry what the [[UL-141][record]] rests on: none, one or several.
+    8a2. The [[UL-110][agent]] drafts a [[UL-50][successor]] for the [[UL-141][record]], with an [[UL-142][edge]] to each of them that carries it; back to 8.
+8b. The [[UL-50][successor]] is of a [[UL-107][category]] the [[UL-141][record's]] category does not point to, or none of its [[UL-143][sections]] carries what the record rests on:
+    8b1. The [[UL-110][agent]] drafts a [[UL-50][successor]] for the [[UL-141][record]]; back to 8.
+8c. The [[UL-110][agent]] cannot tell which [[UL-50][successor]], or which of its [[UL-143][sections]], carries what a [[UL-141][record]] rests on:
+    8c1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which [[UL-50][successor]] and [[UL-143][sections]] carry it, or whether none does, with the [[UL-141][record's]] [[UL-129][citation]] of the record the [[UL-73][proposal]] [[UL-136][supersedes]]; back to 8.
+
+** Business rules
+- 2: [[BR-248]]
+- 3: [[BR-232]]
+- 5: [[BR-200]]; [[BR-232]]
+- 7, 8: [[?updated]]
+
+* Move BR-274 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:CITES: BR-225 to ?moves
+:END:
+
+* Move BR-275 A proposal's data descriptions compile, with those that rest on them
+:PROPERTIES:
+:CITES: BR-225 to ?moves
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-244 from 4 to ?find
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-244 from 4 to ?find
+:END:
+
+* Move UC-187 Validate a proposal against the standing records
+:PROPERTIES:
+:CALLS: UC-244 from 2 to ?find
+:END:
+
+* Move UC-192 Review a proposal
+:PROPERTIES:
+:CALLS: UC-244 from 3a1 to ?find
+:END:
+
+* Move UC-193 Create a proposal
+:PROPERTIES:
+:CALLS: UC-244 from 6 to ?find
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-244 from 3 to ?find
+:END:
+
+* Move UC-270 Send a proposal
+:PROPERTIES:
+:CITES: BR-225 from 2b1 to ?moves
+:END:
+
+* Move UC-271 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-225 from 5b1 to ?moves
+:END:

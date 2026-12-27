@@ -1,0 +1,73 @@
+#+TITLE: An example says one thing done, by whom, in the ubiquitous language's verbs
+#+SOURCE_RECORD: ?rule-text
+#+PROPOSAL: TRF-280
+
+* ?rule-text The text of a business rule
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-209
+:CITES: IO-107; IO-206; ADR-215
+:USES: UL-76; UL-129; UL-130; UL-141; UL-142; UL-143; UL-15
+:IDENTIFIER: IO-217
+:END:
+A business rule's text opens with its rule and numbers its examples.
+
+Format: ABNF (RFC 5234), for the text of a [[UL-141][record]] whose KIND is BR. A block is as [[IO-107]] gives it, and no line inside one is read by this grammar. A [[UL-129][citation]] in the text is one of the record's [[UL-142][edges]], written as [[IO-206]] gives it.
+
+    br-text      = "Rule: " rule LF *(LF example)
+    rule         = 1*(VCHAR / SP)
+    example      = example-key ". The one where " text LF 1*(line)
+    example-key  = 1*DIGIT
+    line         = 1*(VCHAR / SP) LF  ; up to the next blank line
+
+Each section:
+- Example: each example; its key its number, its text the example without its number, from "The one where" to its last line.
+A business rule has no fields. An example has no default; a business rule may have none.
+
+The writer:
+- titles the record with a sentence that states its rule, as "A loan renews twice";
+- numbers the examples from 1, in order, and writes a blank line between two;
+- writes in an example's Given the state it starts from, in its When the one thing an actor or the system does, and in its Then what the system or an actor then does, or what then holds, in the present tense, and, where a [[UL-15][term]] has a verb sense for what is done, with that verb;
+- names only made-up records in an example, as [[ADR-215]] gives, and a record a proposal [[UL-130][proposes]] by its [[UL-76][handle]].
+
+Example:
+
+    Rule: A loan renews twice.
+
+    1. The one where a borrower renews a loan a third time
+    Given a borrower renewed a loan twice
+    When the borrower renews it again
+    Then the library refuses the renewal
+
+One [[UL-143][section]], Example, key 1, its text the four lines from "The one where".
+
+Example, refused:
+
+    A loan renews twice.
+
+    1. The one where a borrower renews a loan a third time
+    Given a borrower renewed a loan twice
+    When the borrower renews it again
+    Then the library refuses the renewal
+
+The text does not open with "Rule: ", so it is out of the form at its first line.
+
+* Move BR-201 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:CITES: IO-209 to ?rule-text
+:END:
+
+* Move BR-229 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-209 to ?rule-text
+:END:
+
+* Move IO-199 A record in a file
+:PROPERTIES:
+:CITES: IO-209 to ?rule-text
+:END:
+
+* Move UC-303 Draft a record in its category's form
+:PROPERTIES:
+:CITES: IO-209 from 1 to ?rule-text
+:END:

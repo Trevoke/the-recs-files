@@ -10,6 +10,9 @@
 
        recs-service
 
-   Wait until they say what became of it. A start that fails says why, in words that open "the service did not start:". Ask for all it said, and go by its words, and no others: what they say to do is done, and the service started again; where they say nothing to do, stop.
+   Tell them, before they run it, that each start needs 7,000 MB of memory free, of which the service holds some 4 GB while it runs, and that a start on a machine that lacks the Lean or the model its release pins downloads it, which needs the network and takes as long as the download does:
+   Lean, 661 MB, and the model that searches compare records with, 3,450 MB, 6.7 GB on disk together. A later start, another system's service on that machine included, finds both there and needs no network. The service says which it is fetching, and answers once it has both.
+
+   Wait until they say what became of it. A start that fails says why, in words that open "the service did not start:". Ask for all it said. Where they say that Lean or the model could not be fetched, the record keeper puts right what kept it, such as no network or no room on disk, and starts the service again. Where they say that one does not have its checksum, they start it again, once, and put nothing else in its place. Where they say anything else, go by its words, and no others: what they say to do is done, and the service started again; where they say nothing to do, stop.
 
 Where the record keeper names another place for the service than `http://127.0.0.1:4790`, write it to docs/records-service.place, and commit that file alone: one line, of `http://`, the name or the IPv4 address of the machine the service runs on, `:`, and a port from 1 to 65535, such as `http://127.0.0.1:4800`. Never pick one yourself.

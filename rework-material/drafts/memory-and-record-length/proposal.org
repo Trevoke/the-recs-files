@@ -1,0 +1,73 @@
+#+TITLE: The memory the model takes does not depend on the records
+#+SOURCE_RECORD: ?pieces
+#+PROPOSAL: TRF-266
+
+* ?pieces Read each text in pieces of up to 256 tokens to make its vector
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-216 §Decision from Context
+:USES: UL-133 from Context; UL-122 from Context; UL-141 from Context; UL-121 from Context; UL-141 from Decision; UL-102 from Decision; UL-141 from Consequences; UL-118 from Consequences; UL-121 from Consequences; UL-122 from Consequences
+:IDENTIFIER: ADR-218
+:END:
+** Context
+The service makes a vector of each [[UL-133][standing record]] with the model, as [[ADR-216 §Decision]] gives. The memory the model takes for a text grows with the square of its length: 6.3 GiB for one of 3,072 tokens, 8.3 for 4,096 and 20.8 for 8,192, as the [[UL-122][knowledge base]] gives under "The memory a text takes grows with its length, and a record read in pieces of 256 tokens is found as well as one read whole". The model reads one text at a time on a device, so a search asked for meanwhile waits, 13 seconds for a text of 3,072 tokens.
+
+The service could read each [[UL-141][record]] whole. The memory a machine needs then depends on the longest record: a start could work it out, but a longer record accepted later would take more than the start asked for, and the next start could refuse the [[UL-121][records store]] the service itself wrote. The processor could be given to the model as two devices, so that no search waits, for 3.2 GiB more. A record could be cut short at a set length, and what it says after that is then lost to a search. Or it could be read in pieces of a set length, and its one vector made from theirs.
+** Decision
+We will read each text the service embeds in pieces of up to 256 tokens, on one device, each piece of a [[UL-141][record]] with the record's [[UL-102][title]] before it and cut at the end of a line where it can be, and make the text's one vector from those of its pieces, each counting by its length.
+** Consequences
+The memory the model takes does not depend on the [[UL-141][records]]: at its most it is what loading it takes, 5.4 GiB, and a release can carry one amount for every [[UL-118][system]]. The rest of what the service takes grows slowly with the [[UL-121][records store]], from 0.2 GB for 1,400 records to 1 GB for ten times as many, so the amount leaves room for that.
+
+A search asked for while a vector is made waits for one piece at most, about half a second on 8 threads of a processor. A search finds a record by what its last part says more often than where it is read whole, and by what the whole says as often, as the [[UL-122][knowledge base]] gives under "The memory a text takes grows with its length, and a record read in pieces of 256 tokens is found as well as one read whole". A [[UL-141][record]] can be of any length, and a long one takes more pieces and so more time.
+
+* ?vectors No record change waits for a standing record's vector
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-282
+:CITES: ADR-216 §Decision; ?pieces §Decision
+:USES: UL-71; UL-102; UL-103; UL-133; UL-141; UL-73 from 1; UL-121 from 2; UL-110 from 3; UL-129 from 4
+:IDENTIFIER: BR-284
+:END:
+Rule: The service makes a vector, as [[ADR-216 §Decision]] and [[?pieces §Decision]] give, for each [[UL-133][standing record]] that has none made from its [[UL-102][title]] and text as they stand, once it has started and once each [[UL-103][record change]] is written, and removes the vector of each [[UL-141][record]] that no longer stands. No start, record change or read waits for it, but that a search waits until the one piece then being read is done, and a vector made or removed is no record change and has no [[UL-71][version]].
+
+1. The one where a proposal is accepted
+Given Ola's open [[UL-73][proposal]] proposes `EX-13: Renew a loan`, superseding `EX-3: Renew a loan`
+When Ola agrees to it
+Then the system answers that the proposal is accepted without waiting for a vector
+  And it then makes the vector of `EX-13: Renew a loan`, and removes that of `EX-3: Renew a loan`
+
+2. The one where the records store has no vectors
+Given the lending library's [[UL-121][records store]] was written by a release that made no vectors, and holds 272 standing records
+When Ola starts the service
+Then the service starts, and answers what it is asked
+  And it makes the vector of each of the 272 records
+
+3. The one where a copy was made before the last vector
+Given Ola's [[UL-110][agent]] copied the records store after `EX-13: Renew a loan` was accepted and before its vector was made
+When Mara starts a service from that copy
+Then the service makes the vector of `EX-13: Renew a loan` alone
+
+4. The one where the move of an edge rewrites a text
+Given the standing `EX-5: Return a book` has a vector, and [[UL-129][cites]] `EX-3: Renew a loan`
+When Ola accepts a proposal that supersedes `EX-3: Renew a loan` and moves that edge to its successor
+Then the service makes the vector of `EX-5: Return a book` again, from the text as the move left it
+
+5. The one where a record is only proposed
+Given Ola's proposal proposes `EX-13: Renew a loan`
+When the service has written the proposal
+Then the service makes no vector of `EX-13: Renew a loan`
+
+6. The one where a search is asked for while a long record's vector is made
+Given the service is making the vector of `EX-13: Renew a loan`, whose text is read in twelve pieces, and is reading the third
+When Ola searches for "prolong"
+Then the search waits until the third piece is read, and is answered before the fourth is
+
+* Move UC-281 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-282 from 5 to ?vectors
+:END:
+
+* Move UC-282 Start the records service
+:PROPERTIES:
+:CITES: BR-282 from 4 to ?vectors
+:END:

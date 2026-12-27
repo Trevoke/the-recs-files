@@ -1,16 +1,16 @@
 # Downloading recs-db and the service
 
-The records are read and changed with two programs, `recs-db` and `recs-service`, the service. They come apart from the skills, as files of a release of the recs files, for x86-64 Linux with glibc 2.39 or later and `libgcc_s.so.1`. Where either is missing, both are downloaded, from the release these skills are of: its tag stands after `tag=` in the command below. Take no other release, not even a newer one, and do not ask which to take. Where no tag stands there, these skills are of no release: tell the record keeper so, and stop.
+The records are read and changed with two programs, `recs-db` and `recs-service`, the service. They come apart from the skills, as files of a release of the recs files, for x86-64 Linux with glibc 2.39 or later, `libgcc_s.so.1`, and `libstdc++.so.6` of GCC 13.2 or later. Where either is missing, both are downloaded, from the release these skills are of: its tag stands after `tag=` in the command below. Take no other release, not even a newer one, and do not ask which to take. Where no tag stands there, these skills are of no release: tell the record keeper so, and stop.
 
 1. See that this machine is one they run on:
 
-       uname -sm; getconf GNU_LIBC_VERSION; PATH=$PATH:/usr/sbin:/sbin ldconfig -p | grep -F libgcc_s.so.1
+       uname -sm; getconf GNU_LIBC_VERSION; PATH=$PATH:/usr/sbin:/sbin ldconfig -p | grep -F -e libgcc_s.so.1 -e libstdc++.so.6
 
-   It says "Linux x86_64", then "glibc" and 2.39 or a later version, then where `libgcc_s.so.1` is. Where it does not, tell the record keeper which machines the programs are for, and stop.
+   It says "Linux x86_64", then "glibc" and 2.39 or a later version, then where `libgcc_s.so.1` is and where `libstdc++.so.6` is. Where it does not, tell the record keeper which machines the programs are for, and stop.
 2. Show the record keeper the command, say that it puts both programs in `~/.local/bin`, in place of any there by those names, and ask whether to run it. Wait. Where they do not agree, run nothing, and stop.
 
        (
-       tag=
+       tag=v1.0.0-beta.2
        folder=$(mktemp -d) &&
        trap 'rm -rf "$folder"' EXIT &&
        cd "$folder" &&

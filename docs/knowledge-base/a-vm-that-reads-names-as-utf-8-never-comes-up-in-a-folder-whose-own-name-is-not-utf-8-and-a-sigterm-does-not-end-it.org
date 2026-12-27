@@ -1,0 +1,34 @@
+#+TITLE: A VM that reads names as UTF-8 never comes up in a folder whose own name is not UTF-8, and a SIGTERM does not end it
+
+*What it establishes.* Where the VM's native name encoding is =utf8=, by the
+locale or by =+fnu=, a VM started in a folder whose path holds bytes that are
+not UTF-8 fails in Erlang's own code server as it starts: it writes an error
+report, runs none of the caller's code, and goes on running until a SIGKILL. A
+SIGTERM does not end it. Where the encoding is =latin1= it starts. The binaries
+of recs-db and of the service give their VM =+fnu= (packaging/binary-start.sh),
+so each does so there under every locale: it answers nothing and does not end.
+
+*From a run.* On 2026-12-26, Erlang/OTP 28.3, Linux x86-64; =timeout= sends a
+SIGTERM after 5 s and a SIGKILL a second later, which gives status 137. The two
+binaries, built at 409c3646 and started in such a folder, still ran after 10 s,
+and after a SIGTERM too, under =LC_ALL=C= and under =LC_ALL=C.UTF-8=. The =erl= in
+the script below is Erlang's own, not a version manager's shim.
+
+#+begin_src sh
+mkdir -p "$(printf 'caf\351')"; cd "$(printf 'caf\351')"
+for l in C C.UTF-8; do for f in "" "+fnu"; do
+  LC_ALL=$l timeout -k 1 5 erl $f -noshell -eval 'io:format("~w~n", [filename:basename(element(2, file:get_cwd()))]), halt().' >../said 2>&1
+  echo "LC_ALL=$l erl $f: status $?"; grep -am1 '^\[\|function_clause' ../said
+done; done
+#+end_src
+
+#+begin_example
+LC_ALL=C erl : status 0
+[99,97,102,233]
+LC_ALL=C erl +fnu: status 137
+{function_clause,[{filename,join,
+LC_ALL=C.UTF-8 erl : status 137
+{function_clause,[{filename,join,
+LC_ALL=C.UTF-8 erl +fnu: status 137
+{function_clause,[{filename,join,
+#+end_example

@@ -1,4 +1,6 @@
 defmodule RecsService.Change do
+  alias RecsService.Attachments
+
   # DD-54: Category
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC)
   # IO-167: A proposal as sent to the service
@@ -65,9 +67,10 @@ defmodule RecsService.Change do
     source_errors = if tag == :propose, do: source_errors(op["source"], records, retires, record_errors ++ retire_errors == []), else: []
 
     member_errors = if tag == :propose, do: unread_members(op), else: []
+    twice_errors = if tag == :revise, do: named_twice(op), else: []
 
     case title_errors ++ proposal_errors ++ source_errors ++ record_errors ++ retire_errors ++ remove_errors ++ move_errors ++ empty ++
-           member_errors ++ unheaded_handles(op) do
+           member_errors ++ unheaded_handles(op) ++ twice_errors do
       [] ->
         {:ok,
          %{
@@ -88,7 +91,7 @@ defmodule RecsService.Change do
 
   @members %{
     change: ~w(op title source records retires moves dry_run),
-    record: ~w(handle kind title text fields sections cites supersedes),
+    record: ~w(handle kind title text fields sections cites supersedes attachments),
     section: ~w(kind key text stakeholder),
     cite: ~w(to rel sections from),
     retirement: ~w(id reason),
@@ -118,6 +121,20 @@ defmodule RecsService.Change do
     do: for({item, i} <- Enum.with_index(items), is_map(item), error <- fun.(item, "#{at}[#{i}]"), do: error)
 
   defp each(_, _at, _fun), do: []
+
+  # IO-203: A revision file
+  # IO-191: A revision as sent to the service
+  # BR-229: A file or object not wholly in its form is refused whole
+  defp named_twice(op) do
+    named =
+      each(op["records"], "change.records", &[{&1["id"], &2}]) ++
+        each(op["retires"], "change.retires", &[{&1["id"], &2}]) ++
+        Enum.uniq_by(each(op["moves"], "change.moves", &[{&1["record"], &2}]), &elem(&1, 0)) ++
+        if(is_list(op["remove"]), do: for({id, i} <- Enum.with_index(op["remove"]), do: {id, "change.remove[#{i}]"}), else: [])
+
+    named = Enum.filter(named, fn {id, _at} -> is_binary(id) end)
+    for {_id, at} <- named -- Enum.uniq_by(named, &elem(&1, 0)), do: %{at: at, problem: "a revision names a record once"}
+  end
 
   # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v5: Proposal
@@ -375,17 +392,23 @@ defmodule RecsService.Change do
     |> check_sections(record, at)
     |> check_cites(record, at)
     |> check_supersedes(record, at)
+    |> check_attachments(record, at)
     |> Enum.reverse()
   end
 
   defp normalize(record) do
+    sent = for {path, base64} <- Map.get(record, "attachments", %{}), do: {path, Base.decode64!(base64)}
+    names = Map.new(sent, fn {path, bytes} -> {path, Attachments.name(path, bytes)} end)
+    kept = &Attachments.write_kept(&1, names)
+
     %{
       "id" => record["id"],
       "kind" => record["kind"],
       "title" => record["title"],
-      "text" => record["text"],
-      "fields" => Map.get(record, "fields", %{}),
-      "sections" => Enum.with_index(Map.get(record, "sections", []), &normalize_section/2),
+      "text" => kept.(record["text"]),
+      "attachments" => Map.new(sent, fn {path, bytes} -> {names[path], bytes} end),
+      "fields" => Map.new(Map.get(record, "fields", %{}), fn {name, value} -> {name, kept.(value)} end),
+      "sections" => record |> Map.get("sections", []) |> Enum.with_index(&normalize_section/2) |> Enum.map(&Map.update!(&1, "text", kept)),
       "cites" => Enum.map(Map.get(record, "cites", []), &normalize_cite(&1, record["id"])),
       "supersedes" => Map.get(record, "supersedes", [])
     }
@@ -563,6 +586,32 @@ defmodule RecsService.Change do
 
       _ ->
         [%{at: "#{at}.supersedes", problem: "supersedes is a list of identifiers"} | errors]
+    end
+  end
+
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230 §attachments: A proposal as sent to the service
+  defp check_attachments(errors, record, at) do
+    case Map.get(record, "attachments", %{}) do
+      attachments when is_map(attachments) ->
+        given = if is_binary(record["text"]), do: Attachments.sent(record["text"]), else: []
+
+        for {path, bytes} <- attachments, reduce: errors do
+          errors ->
+            cond do
+              not (is_binary(bytes) and match?({:ok, _}, Base.decode64(bytes))) ->
+                [%{at: "#{at}.attachments.#{path}", problem: "the bytes of an attachment are in base64"} | errors]
+
+              path not in given ->
+                [%{at: "#{at}.attachments.#{path}", problem: "the record's text gives no attachment by this path"} | errors]
+
+              true ->
+                errors
+            end
+        end
+
+      _ ->
+        [%{at: "#{at}.attachments", problem: "attachments are an object of each one's bytes by its path"} | errors]
     end
   end
 end

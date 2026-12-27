@@ -1,15 +1,18 @@
 defmodule RecsService.Web do
   import Plug.Conn
 
-  alias RecsService.{CheckCopy, Reads, Writer}
+  alias RecsService.{Attachments, CheckCopy, DataDescriptions, Reads, Vectors, Writer}
 
-  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"])
+  @largest 100_000_000
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest)
 
   def init(opts) do
     %{
       writer: Keyword.get(opts, :writer, RecsService.Writer),
       relate: Keyword.get(opts, :relate, RecsService.Relate),
-      store: Keyword.get(opts, :store)
+      store: Keyword.get(opts, :store),
+      model: Keyword.get(opts, :model),
+      lean: Keyword.get(opts, :lean, [])
     }
   end
 
@@ -17,7 +20,18 @@ defmodule RecsService.Web do
     conn = conn |> Plug.Parsers.call(@parsers) |> fetch_query_params() |> versions_in_utc(opts)
     route(conn, conn.method, Enum.map(conn.path_info, &decoded/1), opts)
   rescue
+    # IO-197 §error: The service's answer to a record change
+    Plug.Parsers.RequestTooLargeError -> reply(conn, 503, %{"error" => "the change is larger than #{div(@largest, 1_000_000)} MB: send its attachments in more than one proposal"})
     error in Plug.Parsers.ParseError -> reply(conn, 400, %{"error" => Exception.message(error)})
+    error -> failed(conn, :error, error, Plug.Exception.status(error), Exception.message(error), __STACKTRACE__)
+  catch
+    :exit, why -> failed(conn, :exit, why, 500, Exception.format_exit(why), __STACKTRACE__)
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  defp failed(conn, kind, reason, status, why, stack) do
+    reply(conn, status, %{"error" => why})
+    :erlang.raise(kind, reason, stack)
   end
 
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
@@ -39,7 +53,7 @@ defmodule RecsService.Web do
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
       # ADR-185 §Consequences: Send each record change as its smallest unique representation
-      # IO-190: The service's answer to a record change
+      # IO-197: The service's answer to a record change
       # ADR-151 §Decision: Pass each version as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")
@@ -48,7 +62,7 @@ defmodule RecsService.Web do
           {:ok, done} -> reply(conn, 200, done)
           {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
           {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
-          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
+          {:error, error} -> reply(conn, 503, %{"error" => if(is_binary(error), do: error, else: inspect(error))})
         end
 
       _ ->
@@ -62,8 +76,11 @@ defmodule RecsService.Web do
     {id, former} = Reads.resolve(o.relate, id)
 
     case Reads.show(o.relate, id, read_opts(conn)) do
-      {:ok, shown} when is_nil(former) -> reply(conn, 200, shown)
-      {:ok, shown} -> reply(conn, 200, Map.put(shown, :renumbered_from, former))
+      {:ok, shown} ->
+        # UI-160 §6: The reply that shows a record
+        shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
+        reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
+
       :not_found -> reply(conn, 404, %{"error" => "no record #{id}"})
     end
   end
@@ -97,10 +114,19 @@ defmodule RecsService.Web do
     case conn.query_params["q"] do
       q when is_binary(q) and q != "" ->
         limit = String.to_integer(conn.query_params["limit"] || "20")
-        reply(conn, 200, Reads.search(o.relate, q, [limit: limit] ++ read_opts(conn)))
+        found = Reads.search(o.relate, q, [limit: limit] ++ read_opts(conn))
+        reply(conn, 200, if(o.model && conn.query_params["nearest"] in ~w(1 true), do: with_nearest(conn, o, q, found, limit), else: found))
 
       _ ->
         reply(conn, 400, %{"error" => "search needs q"})
+    end
+  end
+
+  # IO-218 §shown: An attachment in a record's text
+  defp route(conn, "GET", ["attachments", name], o) do
+    case Attachments.path(o.store && Attachments.folder(o.store), name) do
+      nil -> reply(conn, 404, %{"error" => "no attachment #{name}"})
+      path -> conn |> put_resp_content_type(MIME.from_path(name), nil) |> send_file(200, path)
     end
   end
 
@@ -156,15 +182,26 @@ defmodule RecsService.Web do
     end
   end
 
-  defp route(conn, "GET", ["checks", "citations"], o),
-    do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
+  # UI-161: The reply that says what a check of the citations finds
+  defp route(conn, "GET", ["checks", "citations"], o) do
+    opts = read_opts(conn)
+    reply(conn, 200, %{edges: Reads.check_citations(o.relate, opts), not_led_to: Reads.not_led_to(o.relate, opts)})
+  end
 
-  # UC-268 §8, §8b, §8c: Agree to a proposal
+  # UC-289 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do
       copy when is_binary(copy) and copy != "" -> reply(conn, 200, CheckCopy.check(o.relate, o.store, copy))
       _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
+    end
+  end
+
+  # UC-284 §4, §4b: Take the recs-db and the service of a newer release
+  defp route(conn, "GET", ["checks", "compile"], o) do
+    case DataDescriptions.check_standing(o.relate, o.lean) do
+      {:ok, answer} -> reply(conn, 200, answer)
+      {:error, why} -> reply(conn, 503, %{"error" => why})
     end
   end
 
@@ -182,6 +219,13 @@ defmodule RecsService.Web do
   end
 
   defp route(conn, _, _, _), do: reply(conn, 404, %{"error" => "nothing at #{conn.request_path}"})
+
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  defp with_nearest(conn, o, q, found, limit) do
+    if Reads.earlier?(o.relate, conn.query_params["as_of"]),
+      do: %{"found" => found, "nearest" => []},
+      else: Map.put(Vectors.nearest(o.relate, o.model, q, Enum.map(found, & &1["id"]), limit), "found", found)
+  end
 
   defp read_opts(conn) do
     [as_of: conn.query_params["as_of"], all: conn.query_params["all"] in ~w(1 true)]

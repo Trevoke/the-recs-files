@@ -1,0 +1,72 @@
+#+TITLE: EXLA 1.1.0 runs one computation at a time on a device, so a search waits for a record's vector unless the processor is given as two devices
+
+*What it establishes.* EXLA's =host= client holds one device, and a lock that
+lets one computation run on it at a time. A search whose vector is asked for
+while the vector of a long record is being made waits until that is done: 13
+seconds for a record of 2,800 tokens. With
+=XLA_FLAGS=--xla_force_host_platform_device_count=2= in the environment the
+VM is started with, and each of the two asked for on a device of its own, the
+search takes 1 second, and the process holds no more memory. Set from Elixir,
+with =System.put_env=, the flag does nothing.
+
+*On the sources.* Runs of 2026-12-27 on Linux x86-64, AMD Ryzen 7 7700X, held
+to 8 threads (=nice taskset -c 0-7=), the machine doing other work. bumblebee
+0.8.0, nx 1.1.0, axon 0.9.0, exla 1.1.0 with xla 0.12.0. The model was not
+F2LLM-v2-1.7B, whose weights were no longer on the machine, but a Qwen3 of the
+same shape (1.7 billion weights, 28 blocks, bf16) with weights drawn at random:
+it takes the same time and room, and its vectors mean nothing. The scripts were
+thrown away with their folder; what matters of them is below.
+
+* The lock is by device
+
+=lib/exla/defn.ex= of EXLA 1.1.0 locks the platform and the device it runs on:
+
+#+begin_src elixir
+defp run_key(%{client: %{platform: :host}, device_id: device_id}), do: [:host | device_id]
+#+end_src
+
+=q= embeds texts padded to 64 tokens, and =r= to 3,072, each made with
+=device_id:= in its options:
+
+#+begin_src elixir
+Bumblebee.Text.text_embedding(info, tokenizer, output_attribute: :hidden_state, output_pool: :last_token_pooling,
+  embedding_processor: :l2_norm, compile: [batch_size: 1, sequence_length: lengths],
+  defn_options: [compiler: EXLA, device_id: device])
+#+end_src
+
+Milliseconds:
+
+|                                                     | One device | Two devices, =r= on the second |
+|-----------------------------------------------------+------------+--------------------------------|
+| A query alone                                       | 241 to 244 | 212 to 216                     |
+| A record of 2,800 tokens alone                      | 13,033     | 12,786                         |
+| The first query asked while such a record runs      | 13,021     | 1,052                          |
+| Four more, one after another                        | 206 to 234 | 911 to 971                     |
+| That record, with the queries beside it             | 13,096     | 13,962                         |
+| Memory held (VmRSS) after both                      | 4.01 GB    | 4.01 GB                        |
+
+With one device the four more ran once the record was done. The weights are
+loaded once, onto the first device.
+
+* The flag is read from the environment the VM is started with
+
+#+begin_src elixir
+System.put_env("XLA_FLAGS", "--xla_force_host_platform_device_count=2")
+{:ok, _} = Application.ensure_all_started(:exla)
+IO.inspect({:devices, EXLA.Client.fetch!(:host).device_count})
+#+end_src
+
+#+begin_example
+{:devices, 1}
+#+end_example
+
+and, with =XLA_FLAGS= set in the shell that starts it:
+
+#+begin_example
+{:devices, 2}
+#+end_example
+
+* A stop does not wait for a computation
+
+=System.stop(0)= half a second into a record of 2,800 tokens, which takes 13
+seconds, ended the process within 1.5 seconds.

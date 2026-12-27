@@ -24,7 +24,8 @@ Why each part is there:
 
 - The title is the name of the type the block defines, split into words ("Loan id" for LoanId); what the type is, its docstring says.
 - The one line before the block cites each edge the record holds, its uses edges with the words the docstrings say; no edge goes in a docstring.
-- The Lean block defines one type, a structure or an inductive, so it compiles and the record says one thing. Where it does not compile, show the record keeper.
+- The Lean block defines one type, a structure or an inductive, so it compiles and the record says one thing.
+- `recs-db check form FILE` has the service compile it, with each standing data description that rests on it, and writes nothing. The service refuses the proposal where one does not compile: show the record keeper each, with what Lean says of it. Draft again one the proposal proposes; give a standing one a successor in the proposal.
 - Each docstring is one indicative sentence saying what the type, the field or the case is. No comment but a docstring.
 - Each invariant is a field named v and its number, from 1 in order, its docstring the invariant in one sentence, since a citation names it as §v1.
 - Each data description the type is built from is an imports edge, with no import line in the block.

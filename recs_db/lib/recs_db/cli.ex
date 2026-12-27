@@ -34,6 +34,8 @@ defmodule RecsDb.CLI do
     check form FILE     the proposal file propose would send, as a dry run
     check citations [--as-of STAMP]
                         standing records that cite one no longer standing
+    check compile       standing data descriptions the service's Lean does not
+                        compile
     check copy          whether the copy at records/store holds a record
                         change the records store lacks
 
@@ -76,6 +78,7 @@ defmodule RecsDb.CLI do
     "retire" => [:reason, :title],
     "check form" => [],
     "check citations" => [:as_of],
+    "check compile" => [],
     "check copy" => []
   }
   @commands for {command, _} <- @options, do: hd(String.split(command))
@@ -91,7 +94,8 @@ defmodule RecsDb.CLI do
 
   def usage, do: @usage
 
-  def run(argv, http, folder \\ &File.cwd!/0) do
+  def run(argv, http, folder \\ &File.cwd!/0, place \\ nil) do
+    place = place || fn -> RecsDb.Place.place(folder.()) end
     {flags, args, invalid} = OptionParser.parse(argv, strict: @option_types)
     unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
@@ -101,7 +105,7 @@ defmodule RecsDb.CLI do
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
       invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
       not of_their_kind?(args, flags) -> called_wrongly(args)
-      true -> command(args, flags |> Map.new(&given/1) |> Map.put(:folder, folder), answering(http))
+      true -> command(args, flags |> Map.new(&given/1) |> Map.merge(%{folder: folder, place: place}), answering(http))
     end
   end
 
@@ -146,7 +150,7 @@ defmodule RecsDb.CLI do
   defp json_holds?(_args, _values), do: true
 
   # UI-126 §3: The reply recs-db gives when it is called wrongly
-  # UI-118: The reply that lists the records a search finds
+  # UI-157: The reply that lists the records a search finds
   # IO-182 §2: Exit statuses and streams of recs-db
   defp of_their_kind?(args, flags) do
     identifier?(args) and Enum.all?(versions(args) ++ Keyword.get_values(flags, :as_of), &version?/1) and
@@ -166,17 +170,23 @@ defmodule RecsDb.CLI do
   # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: Relate's datetime reads a date alone and a time without seconds or offset, and refuses a day that does not exist
   defp version?(given) do
     given =~ ~r/\A(?!\d{4}-\d\z)\d{4}(-?(0[1-9]|1[0-2]|[0-2]\d\d|3[0-5]\d|36[0-6]|W(([0-4]\d|5[0-3])(-?\d)?|\d(-\d)?))|-\d\d?-\d\d?|\d{4})?([T ]([01]?\d|2[0-3])(:?[0-5]\d(:?[0-5]\d(\.\d+)?)?)?)?(Z|[+-](0\d|1[0-8])(:?\d\d)?|[+-]\d(:\d\d)?)?\z/ and
-      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d))/, given, capture: :all_but_first) do
+      case Regex.run(~r/\A(\d{4})(?|-(\d\d?)-(\d\d?)|(\d\d)(\d\d)|-?(\d{3})(?!\d)|-?(W)(\d\d?))/, given, capture: :all_but_first) do
         nil -> true
+        [year, "W", week] -> String.to_integer(week) in 1..weeks(String.to_integer(year))
+        [year, day] -> String.to_integer(day) in 1..if(Calendar.ISO.leap_year?(String.to_integer(year)), do: 366, else: 365)
         day -> apply(Calendar.ISO, :valid_date?, Enum.map(day, &String.to_integer/1))
       end
   end
+
+  # docs/knowledge-base/relates-datetime-reads-a-date-alone-and-a-time-without-seconds-or-offset-and-refuses-a-day-that-does-not-exist.org: It refuses a day of the year, or a week, that the year does not have
+  defp weeks(year), do: {year, 12, 28} |> :calendar.iso_week_number() |> elem(1)
 
   defp options(["check", check | _]), do: Map.get(@options, "check #{check}", [])
   defp options([cmd | _]), do: Map.get(@options, cmd, [])
   defp options([]), do: []
 
-  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f), &show/1)
+  # UI-160 §6: The reply that shows a record
+  defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f) ++ [{"led_to_by", true}], &show(&1, place(f)))
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
@@ -184,13 +194,12 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       {2, "search needs a word.\n" <> @usage}
     else
-      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-      render = fn
-        [] -> holds_none(words(given), f)
-        hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
-      end
+      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: []) ++ [{"nearest", true}]
 
-      get(http, "/search", f, q, render)
+      get(http, "/search", f, q, fn
+        %{"found" => found} = answer -> found(found, given, f) <> nearest(answer["nearest"]) <> not_compared(answer)
+        found -> found(found, given, f)
+      end)
     end
   end
 
@@ -219,7 +228,7 @@ defmodule RecsDb.CLI do
 
   defp command(["lineage", id], f, http),
     do: held(http, id, f, fn _held -> get(http, "/records/#{seg(id)}/lineage", f, read_q(f), &lineage/1) end)
-  defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context/1)
+  defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context(&1, place(f)))
 
   # DD-54: Category
   # UI-126 §5: The reply recs-db gives when it is called wrongly
@@ -247,7 +256,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-243 §var 2: Send a proposal
+  # UC-278 §var 2: Send a proposal
   # BR-221 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
@@ -278,8 +287,8 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-268 §5, §6: Agree to a proposal
-  # UC-247 §2: Abandon a proposal
+  # UC-289 §5, §6: Agree to a proposal
+  # UC-277 §2: Abandon a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command([move, trf], f, http) when move in ~w(accept abandon) do
@@ -311,7 +320,7 @@ defmodule RecsDb.CLI do
   defp command(["proposal", trf], %{file: path} = f, http) do
     case http.(:get, "/proposals/#{seg(trf)}?text=true", nil) do
       {:ok, 200, p} ->
-        case ProposalFile.write_review(path, p) do
+        case ProposalFile.write_review(path, p, place(f)) do
           :ok -> {0, path <> "\n"}
           {:error, message} -> {1, message <> "\n"}
         end
@@ -326,17 +335,39 @@ defmodule RecsDb.CLI do
   defp command(["proposal", trf], f, http) when not is_map_key(f, :file),
     do: get(http, "/proposals/#{seg(trf)}", f, [], &proposal/1)
 
-  # UI-149 §3: The reply that lists each edge to a record that no longer stands
+  # UI-161 §3, §4: The reply that says what a check of the citations finds
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
   defp command(["check", "citations"], f, http) do
     case http.(:get, path("/checks/citations", read_q(f)), nil) do
-      {:ok, 200, rows} when is_map_key(f, :json) -> {if(rows == [], do: 0, else: 1), JSON.encode!(rows) <> "\n"}
-      {:ok, 200, []} -> {0, "Every standing record cites only standing records.\n"}
-      {:ok, 200, rows} -> {1, lines(rows, &stale/1)}
-      other -> failed(other, f)
+      {:ok, 200, %{"edges" => edges, "not_led_to" => not_led_to} = found} ->
+        said =
+          [
+            if(edges == [], do: "Every standing record cites only standing records.\n", else: lines(edges, &stale/1)),
+            if(not_led_to == [], do: "A use case leads to every standing record.\n", else: lines(not_led_to, &"No use case leads to #{name(&1["id"], &1["title"])}."))
+          ]
+
+        {if(edges == [] and not_led_to == [], do: 0, else: 1), if(is_map_key(f, :json), do: JSON.encode!(found) <> "\n", else: Enum.join(said, "\n"))}
+
+      other ->
+        failed(other, f)
     end
   end
 
-  # UC-268 §8, §8a: Agree to a proposal
+  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  # UI-162: The reply that says which data descriptions Lean does not compile
+  # IO-179: recs-db's answer under --json
+  # IO-182 §0, §1: Exit statuses and streams of recs-db
+  defp command(["check", "compile"], f, http) do
+    case http.(:get, "/checks/compile", nil) do
+      {:ok, 200, %{"not_compiled" => not_compiled} = answer} ->
+        {if(not_compiled == [], do: 0, else: 1), if(is_map_key(f, :json), do: JSON.encode!(answer) <> "\n", else: compiled(answer))}
+
+      other ->
+        failed(other, f)
+    end
+  end
+
+  # UC-289 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-179: recs-db's answer under --json
   # IO-182 §0, §1: Exit statuses and streams of recs-db
@@ -387,7 +418,7 @@ defmodule RecsDb.CLI do
   defp called_wrongly([]), do: {2, @usage}
 
   # IO-158: A proposal file
-  # UC-243 §1: Send a proposal
+  # UC-278 §1: Send a proposal
   # BR-206: recs-db sends a file's records as the file holds them
   # BR-229: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
@@ -459,7 +490,7 @@ defmodule RecsDb.CLI do
 
       # IO-179: recs-db's answer under --json
       {:ok, status, _} = other when status in [400, 409] and is_map_key(f, :json) -> failed(other, f)
-      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}))}
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}), http)}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other, f)
     end
@@ -511,10 +542,25 @@ defmodule RecsDb.CLI do
     "#{who} #{edge} #{held_name(held)}.\n"
   end
 
-  # BR-248: A search finds each record holding any one of its words, whole
+  # BR-281: A search finds by its words each record that holds any of them
   defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(String.replace_invalid(&1), ~r/[\p{L}\p{N}]/u))
 
-  # UI-118 §2, §3: The reply that lists the records a search finds
+  # UI-157 §1, §2, §3: The reply that lists the records a search finds
+  defp found([], given, f), do: holds_none(words(given), f)
+  defp found(found, _given, _f), do: lines(found, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
+
+  # UI-157 §4, §5: The reply that lists the records a search finds
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  defp nearest([]), do: ""
+  defp nearest(nearest), do: "\nNearest in meaning, though they may not bear on the search:\n" <> lines(nearest, &name(&1["id"], &1["title"]))
+
+  # UI-157 §6: The reply that lists the records a search finds
+  defp not_compared(%{"without_vector" => none, "standing" => standing}) when none > 0,
+    do: "\n#{none} of #{standing} standing records cannot be compared by meaning yet: search again later.\n"
+
+  defp not_compared(_answer), do: ""
+
+  # UI-157 §2, §3: The reply that lists the records a search finds
   defp holds_none(words, f) do
     who = if f[:all], do: "No record", else: "No standing record"
     "#{who} holds #{Enum.join(words, " or ")}.\n"
@@ -559,6 +605,12 @@ defmodule RecsDb.CLI do
   end
 
   defp why(_reason), do: why(:eproto)
+
+  # IO-218 §shown: An attachment in a record's text
+  defp place(f) do
+    {:ok, place} = f.place.()
+    place
+  end
 
   defp read_q(f) do
     Enum.flat_map([as_of: "as_of", all: "all"], fn {k, name} ->
@@ -607,6 +659,17 @@ defmodule RecsDb.CLI do
       r["to_title"] <> " (#{r["status"]}#{succ})"
   end
 
+  # UI-162 §1, §2, §3: The reply that says which data descriptions Lean does not compile
+  # SG-31: A record name in a reply recs-db gives
+  defp compiled(%{"standing" => 0}), do: "No data description stands.\n"
+  defp compiled(%{"lean" => lean, "not_compiled" => []}), do: "Lean #{lean} compiles every standing data description.\n"
+
+  defp compiled(%{"lean" => lean, "not_compiled" => not_compiled}) do
+    Enum.map_join(not_compiled, "", fn d ->
+      "Lean #{lean} does not compile #{name(d["id"], d["title"])}:\n" <> Enum.map_join(d["says"], "", &"  #{one_line(&1)}\n")
+    end)
+  end
+
   defp status_note("Accepted"), do: ""
   defp status_note(nil), do: ""
   defp status_note(status), do: " (#{status})"
@@ -629,7 +692,7 @@ defmodule RecsDb.CLI do
       name(p["id"], p["title"]),
       status,
       if(p["records"] != [], do: ["Proposes:" | for(r <- p["records"], do: "  " <> name(r["id"], r["title"]) <> status_note(if(r["status"] == "Proposed", do: nil, else: r["status"])))], else: []),
-      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> r["reason"])], else: []),
+      if(p["retires"] != [], do: ["Retires:" | for(r <- p["retires"], do: "  " <> name(r["id"], r["title"]) <> ", because " <> unended(r["reason"]))], else: []),
       if(p["moves"] not in [nil, []], do: ["Moves:" | for(m <- p["moves"], do: "  " <> moved(m))], else: [])
     ]
     |> List.flatten()
@@ -640,11 +703,11 @@ defmodule RecsDb.CLI do
   # UI-119 §5: The reply that shows a record
   # ADR-193 §Consequences: Migrate the records once, in place
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  defp show(s) do
+  defp show(s, place) do
     r = s["record"]
-    text = &RecordText.fill(&1, s["cites"])
+    text = &RecordText.fill(&1, s["cites"], place)
     last = List.last(s["history"]) || %{}
-    reason = if last["reason"], do: ": " <> last["reason"], else: ""
+    reason = if last["reason"], do: ": " <> unended(last["reason"]), else: ""
 
     renumbered = if s["renumbered_from"], do: ["#{s["renumbered_from"]} was renumbered #{name(r["id"], r["title"])}."], else: []
 
@@ -653,19 +716,37 @@ defmodule RecsDb.CLI do
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
       # UI-119: The reply that shows a record
-      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{field(r[f])}"),
+      for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{RecordText.fill(field(r[f]), [], place)}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
       # UI-119: The reply that shows a record
-      text.(String.replace(r["text"], ~r/[\r\n]+\z/, "")),
+      text.(unended(r["text"])),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
-      if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: [])
+      if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: []),
+      led_to_by(s)
     ]
     |> List.flatten()
     |> Enum.join("\n")
     |> Kernel.<>("\n")
   end
+
+  # UI-160 §8: The reply that shows a record
+  defp led_to_by(%{"status" => status}) when status != "Accepted", do: []
+  defp led_to_by(%{"record" => %{"kind" => kind}}) when kind in ~w(UL BC), do: []
+  defp led_to_by(%{"led_to_by" => [], "record" => %{"kind" => "UC", "level" => level}}) when level in ["User goal", "Summary"], do: []
+  # UI-160 §7: The reply that shows a record
+  defp led_to_by(%{"led_to_by" => []}), do: ["", "No use case leads to it."]
+
+  # UI-160 §6: The reply that shows a record
+  # SG-31: A record name in a reply recs-db gives
+  defp led_to_by(%{"led_to_by" => [%{"edges" => fewest} | _] = leading}) do
+    {nearest, others} = Enum.split_while(leading, &(&1["edges"] == fewest))
+    more = if others == [], do: "", else: " and #{length(others)} more"
+    ["", "Led to by " <> Enum.map_join(nearest, ", ", &name(&1["id"], &1["title"])) <> more]
+  end
+
+  defp led_to_by(_shown), do: []
 
   # UI-119 §3: The reply that shows a record
   defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]
@@ -674,6 +755,10 @@ defmodule RecsDb.CLI do
   # UI-119: The reply that shows a record
   # SG-34: A proposal named in a reply
   defp proposed_by(q), do: ["Proposed by " <> name(q["id"], q["title"])]
+
+  # UI-119: The reply that shows a record
+  # IO-158: A proposal file
+  defp unended(text), do: String.replace(text, ~r/[\r\n]+\z/, "")
 
   defp field(v) when is_list(v), do: Enum.join(v, ", ")
   defp field(v), do: to_string(v)
@@ -698,10 +783,10 @@ defmodule RecsDb.CLI do
     if out == [], do: "Nothing supersedes it, and it supersedes nothing.\n", else: Enum.join(out, "\n") <> "\n"
   end
 
-  defp context(c) do
+  defp context(c, place) do
     r = c["record"]
     own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
-    text = &RecordText.fill(&1, own)
+    text = &RecordText.fill(&1, own, place)
 
     cited =
       for t <- c["cited"] do
@@ -709,8 +794,8 @@ defmodule RecsDb.CLI do
           "",
           name(t["id"], t["title"]) <> status_note(t["status"]),
           "  cited from " <> Enum.map_join(t["cited_from"], "; ", &((&1["from"] || "the record") <> sections(&1["sections"]))),
-          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"]))),
-          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"])], else: []),
+          for(s <- t["sections"], do: "  " <> section(s, &RecordText.fill(&1, t["cites"], place))),
+          if(t["sections"] == [], do: ["  " <> RecordText.fill(t["text"], t["cites"], place)], else: []),
           for(u <- t["uses"], do: "  uses " <> name(u["id"], u["title"]))
         ]
       end
@@ -721,30 +806,57 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # BR-217: recs-db points the service's refusal at the named record's heading
-  # IO-190: The service's answer to a record change
-  defp refused(refusals, file, headings, titles) do
+  @words ~w(reason says title)
+
+  # IO-157: A handle or an identifier in a file
+  @named ~r/\A[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})\z/
+
+  # BR-278: recs-db points the service's refusal at the named record's heading
+  # IO-197 §refused: The service's answer to a record change
+  # UI-156: The reply recs-db gives when the service refuses a record change
+  defp refused(refusals, file, headings, handle_titles, http) do
+    titles = Map.merge(titles(refusals, http), handle_titles)
+
     "The service refused the change:\n" <>
-      Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
-        "  #{rule}\n" <>
-          Enum.map_join(rows, "", fn row ->
-            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(titled(k, v, row, titles) || "none")}" end) <> "\n" <>
-              Enum.map_join(Enum.sort(row), "", fn {_, v} ->
-                Enum.map_join(List.wrap(v), "", fn h ->
-                  if is_binary(h) and Map.has_key?(headings, h), do: "      #{file}:#{headings[h]}\n", else: ""
-                end)
-              end)
-          end)
+      Enum.map_join(refusals, "", fn refusal ->
+        "  #{refusal["title"] || refusal["rule"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
       end)
   end
 
-  defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
-    section = if k == "record" and row["section"], do: " §#{row["section"]}", else: ""
-    "#{v}#{section}: #{titles[v]}"
+  defp found(row, file, headings, titles) do
+    fields = for {field, held} <- Enum.sort(row), held = List.wrap(held), held != [], do: {field, held}
+    said = for {field, held} <- fields, words = Enum.map_join(held, ", ", &one_line(named(field, &1, row, titles))), words != "", do: "#{field}: #{words}"
+    lines = for {_, held} <- fields, name <- held, is_map_key(headings, name), uniq: true, do: "      #{file}:#{headings[name]}\n"
+
+    "    #{Enum.join(said, ", ")}\n#{lines}"
   end
 
-  defp titled(_k, v, _row, titles) when is_list(v), do: Enum.map(v, &titled(nil, &1, %{}, titles))
-  defp titled(_k, v, _row, _titles), do: v
+  # SG-28: Citation
+  # SG-31: A record name in a reply recs-db gives
+  # SG-34: A proposal named in a reply
+  defp named(field, value, row, titles) when is_map_key(titles, value) and field not in @words do
+    name("#{value}#{if field == "record", do: sections(List.wrap(row["section"]))}", titles[value])
+  end
+
+  defp named(_field, value, _row, _titles), do: value
+
+  defp one_line(value), do: value |> to_string() |> String.replace(~r/\s*[\r\n]\s*\z/, "") |> String.replace(~r/\s*[\r\n]\s*/, " ")
+
+  defp titles(refusals, http) do
+    ids =
+      for %{"rows" => rows} <- refusals, row <- rows, {field, held} <- row, field not in @words, id <- List.wrap(held), is_binary(id) and id =~ @named, uniq: true, do: id
+
+    for id <- ids, {:ok, title} <- [title(id, http)], into: %{}, do: {id, title}
+  end
+
+  defp title("TRF-" <> _ = id, http) do
+    case http.(:get, "/proposals/#{seg(id)}", nil) do
+      {:ok, 200, %{"title" => title}} -> {:ok, title}
+      _ -> :none
+    end
+  end
+
+  defp title(id, http), do: lookup(http).(id)
 
   defp malformed(problems) do
     "The change is malformed:\n" <> Enum.map_join(problems, "", &"  #{&1["at"]}: #{&1["problem"]}\n")

@@ -1,0 +1,68 @@
+#+TITLE: A record a proposal retires needs no use case leading to it
+#+SOURCE_RECORD: ?leads
+#+PROPOSAL: TRF-258
+
+* ?leads A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-245
+:CITES: BR-225; UI-106 from 2; UI-106 from 3; UI-106 from 6; UI-106 from 8
+:USES: UL-142; UL-141; UL-136; UL-73; UL-132; UL-133; UL-130; UL-135; UL-15; UL-50; UL-50 from 1; UL-129 from 1
+:IDENTIFIER: BR-274
+:END:
+Rule: Leaving out each [[UL-142][edge]] from a [[UL-141][record]] to a record it [[UL-136][supersedes]], were a [[UL-73][proposal]] [[UL-132][accepted]], a chain of edges from a [[UL-133][standing]] use case would lead to each record the proposal [[UL-130][proposes]], and to each standing record the proposal does not [[UL-135][retire]] that a record the proposal supersedes or retires has an edge to; a use case of level User goal or Summary leads to itself, a use case leads to each [[UL-15][term]] that a record it leads to uses, and an edge of a standing record to a record the proposal supersedes leads to a [[UL-50][successor]] only where the proposal holds its move, as [[BR-225]] gives the moves.
+
+1. The one where a new rule is cited from the use case that governs it
+Given the use case `EX-18: Fine a late book` stands
+When Ola proposes the business rule `EX-6: A late book is fined`, the term `EX-14: Overdue` that rule uses, and a [[UL-50][successor]] of `EX-18: Fine a late book` whose step 2 [[UL-129][cites]] `EX-6: A late book is fined`
+Then the system proposes them, as the successor leads to `EX-6: A late book is fined`, and that rule to `EX-14: Overdue`, which it uses
+
+2. The one where no use case leads to a new rule
+Given the use case `EX-18: Fine a late book` stands
+When Ola proposes the business rule `EX-6: A late book is fined` alone
+Then the system refuses the proposal, as [[UI-106]] gives, naming `EX-6: A late book is fined`, to which no use case would lead
+
+3. The one where a successor drops the last edge to a standing rule
+Given the use case `EX-3: Renew a loan` stands, and its step 3 cites `EX-64: A loan is renewed only before it is due`, which no other record has an edge to
+When Ola proposes a successor of `EX-3: Renew a loan` whose step 3 cites no rule
+Then the system refuses the proposal, as [[UI-106]] gives, naming `EX-64: A loan is renewed only before it is due`, to which no use case would lead
+
+4. The one where a use case is retired with the only rule it cites
+Given the use case `EX-3: Renew a loan` stands, and its step 3 cites `EX-64: A loan is renewed only before it is due`, which no other record has an edge to
+When Ola proposes to retire `EX-3: Renew a loan` and `EX-64: A loan is renewed only before it is due` together
+Then the system proposes it, as `EX-64: A loan is renewed only before it is due`, which the proposal retires, needs no use case leading to it
+
+5. The one where the proposal moves the edge to the successor of a cited rule
+Given step 2 of the use case `EX-59: Lend a book` cites `EX-11: A loan lasts 14 days`, which no other record has an edge to
+When Ola proposes `EX-79: A loan lasts 21 days`, which supersedes `EX-11: A loan lasts 14 days`, and moves that edge to it
+Then the system proposes it, as `EX-59: Lend a book` leads to `EX-79: A loan lasts 21 days` through the moved edge
+
+6. The one where the proposal holds no move of the edge to a cited rule
+Given step 2 of the use case `EX-59: Lend a book` cites `EX-11: A loan lasts 14 days`, which no other record has an edge to
+When Ola proposes `EX-79: A loan lasts 21 days`, which supersedes `EX-11: A loan lasts 14 days`, and holds no move of that edge
+Then the system refuses the proposal, as [[UI-106]] gives, naming `EX-79: A loan lasts 21 days`, to which no use case would lead
+
+7. The one where a rule is retired with a successor of the use case that cites it
+Given step 2 of the use case `EX-59: Lend a book` cites `EX-11: A loan lasts 14 days`, which no other record has an edge to
+When Ola proposes to retire `EX-11: A loan lasts 14 days`, and proposes a successor of `EX-59: Lend a book` whose step 2 cites no rule
+Then the system proposes it, as `EX-11: A loan lasts 14 days`, which the proposal retires, needs no use case leading to it
+
+8. The one where the retired rule has the only edge to a term
+Given step 2 of the use case `EX-18: Fine a late book` cites `EX-6: A late book is fined`, and that rule uses `EX-14: Overdue`, which no other record has an edge to
+When Ola proposes to retire `EX-6: A late book is fined`, and proposes a successor of `EX-18: Fine a late book` whose step 2 cites no rule
+Then the system refuses the proposal, as [[UI-106]] gives, naming `EX-14: Overdue`, to which no use case would lead
+
+* Move UC-193 Create a proposal
+:PROPERTIES:
+:CITES: BR-245 from 5 to ?leads
+:END:
+
+* Move UC-243 Send a proposal
+:PROPERTIES:
+:CITES: BR-245 from 2b1 to ?leads
+:END:
+
+* Move UC-268 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-245 from 5b1 to ?leads
+:END:

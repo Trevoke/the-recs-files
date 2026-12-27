@@ -12,6 +12,8 @@ Librarian
 The library
 ** Level
 User goal
+** Stakeholders and interests
+- i1. Librarian – wants the book out on loan from the moment it is lent.
 ** Main success scenario
 1. The librarian lends a book.
 2. The library prints a loan slip, as [[?slip]] gives.

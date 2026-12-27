@@ -5,7 +5,9 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
   alias RecsService.Reads
 
   @rule "a_proposed_records_text_cites_a_record_with_no_words_of_its_own"
+  @title "A proposed record's text cites a record with no words of its own"
   @edge_rule "a_proposed_records_text_cites_in_double_brackets_only_records_it_has_an_edge_to"
+  @edge_title "A proposed record's text cites only records it has an edge to"
 
   setup %{conn: c}, do: seed_bounded_context(c)
 
@@ -22,7 +24,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244 §2: A proposed record's text cites a record with no words of its own
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]")) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
   end
 
@@ -52,7 +54,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244: A proposed record's text cites a record with no words of its own
     assert propose(w, fine_successor("UC-1", "BR-1", "[[BR-1 §1][the fine rule]]", %{"cites" => [%{"to" => "BR-1", "sections" => ["1"], "from" => "2"}]})) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]},
            "the proposal is refused for ?fine alone, whose step 2 cites a section of BR-1 with words of its own"
   end
 
@@ -78,8 +80,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     # BR-244: A proposed record's text cites a record with no words of its own
     # BR-224 §2: A proposed record's text cites only records it has an edge to
     assert propose(w, [late | use_case_leading_to([late])]) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
-                         %{rule: @edge_rule, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?late", "section" => nil, "cited" => "UL-1"}]},
+                         %{rule: @edge_rule, title: @edge_title, rows: [%{"record" => "?late", "cited" => "UL-1"}]}]},
            "the proposal is refused for ?late alone, as its text cites UL-1 with words of its own, outside every section, and as it has no edge to UL-1"
   end
 
@@ -102,11 +104,15 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     step = "The borrower [[UC-1 §2][renews the loan]]."
 
     # BR-244: A proposed record's text cites a record with no words of its own
+    # BR-279 §3: A proposed record's text cites the sections its edges mean
     assert propose(w, draft("UC", "?return", %{"title" => "Return a book", "text" => "3. #{step}\n",
                                                "sections" => [%{"kind" => "Step", "key" => "3", "text" => step}],
                                                "cites" => [%{"to" => "UC-1", "rel" => "CALLS", "from" => "3"}]})) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]}]},
-           "the proposal is refused for ?return alone, whose step 3 cites a section of UC-1 with words of its own"
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1"}]},
+                         %{rule: "a_proposed_records_text_cites_in_double_brackets_the_sections_its_edges_mean",
+                           title: "A proposed record's text cites the sections its edges mean",
+                           rows: [%{"record" => "?return", "section" => "3", "cited" => "UC-1", "cited_sections" => ["2"]}]}]},
+           "the proposal is refused for ?return alone, whose step 3 cites a section of UC-1 with words of its own, and whose edge means the whole of UC-1"
   end
 
   test "a revision whose record cites a business rule with words is refused and leaves the proposal as it was", %{writer: w, conn: c} do
@@ -116,7 +122,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
 
     # BR-244: A proposed record's text cites a record with no words of its own
     assert revise(w, "TRF-2", %{"records" => [fine_successor("UC-1", "BR-1", "[[BR-1][the fine rule]]", %{"handle" => nil, "id" => "UC-2"})]}) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "UC-2", "section" => "2", "cited" => "BR-1"}]}]},
            "the revision is refused for UC-2 alone, whose step 2 cites BR-1 with words of its own"
 
     # BR-244: A proposed record's text cites a record with no words of its own
@@ -132,15 +138,15 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesARecordWithNoWordsOfItsOwnT
     # BR-244: A proposed record's text cites a record with no words of its own
     # BR-224 §2: A proposed record's text cites only records it has an edge to
     assert propose(w, [due | use_case_leading_to([due])]) ==
-             {:refused, [%{rule: @rule, rows: [%{"record" => "?due-date", "section" => nil, "cited" => "UL-1"}]},
-                         %{rule: @edge_rule, rows: [%{"record" => "?due-date", "cited" => "UL-1"}]}]},
+             {:refused, [%{rule: @rule, title: @title, rows: [%{"record" => "?due-date", "section" => nil, "cited" => "UL-1"}]},
+                         %{rule: @edge_rule, title: @edge_title, rows: [%{"record" => "?due-date", "cited" => "UL-1"}]}]},
            "the proposal is refused for ?due-date alone, as its text cites UL-1 with words of its own and as it has no edge to UL-1"
   end
 
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
     for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
 
-    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "cited_sections" => []})})
 
     # DD-63: Identifier
     assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),

@@ -1,0 +1,80 @@
+#+TITLE: A vector of 2,048 numbers takes about 6 KB of a Relate store as INTEGER8 and 22 KB as FLOAT32, and each committed copy holds them all again
+
+*What it establishes.* Relate 1.2.0 holds a vector's numbers on disk in more
+bytes than their type has: a vector of 2,048 numbers that a model made takes
+about 22 KB as =FLOAT32=, not 8, and about 6 KB as =INTEGER8=, not 2.
+=relate clone= writes all nodes to one Parquet file, so each copy committed
+to git adds a whole new file, and a push sends it whole; =git gc= then packs
+the copies against one another to almost nothing. A vector index over
+=INTEGER8= gives the ten nearest that =FLOAT32= gives. Vectors on nodes of
+their own change no read of the records.
+
+*On the sources.* Runs of the =relate= v1.2.0 binary on Linux on 2026-12-27,
+on clones of this system's =records/store=: 1,429 records, 272 of them
+standing. The vectors are those =F2LLM-v2-1.7B= gives for the records' title
+and text, in PyTorch, except where the text says random. The scripts were
+thrown away with their folder; what matters of them is below.
+
+* What a vector takes on disk
+
+One vector for each record named, on the record's node, the store then copied
+with =relate clone=. Without vectors the copy is 2.52 MB.
+
+#+begin_src cypher
+UNWIND $rows AS x MATCH (r:Record {id: x.id}) SET r.e = vector(x.e, 2048, FLOAT32)
+#+end_src
+
+| The numbers held as                              | 1,429 records | 272 standing records |
+|--------------------------------------------------+---------------+----------------------|
+| =FLOAT32=                                        | 34.66 MB      | 8.58 MB              |
+| =FLOAT32=, rounded to four decimal places        | 26.78 MB      | 7.16 MB              |
+| =INTEGER16=                                      | not run       | 5.03 MB              |
+| =INTEGER8=, the largest of a vector made 127     | 12.04 MB      | 4.33 MB              |
+| a string, base64 of four-byte numbers            | not run       | 5.44 MB              |
+| a string, base64 of two-byte numbers             | 11.20 MB      | 4.16 MB              |
+
+Random numbers took more still: 54.99 MB as =FLOAT32= for the 1,429 records,
+and 54.94 MB as a plain list. =FLOAT16= is refused:
+
+#+begin_example
+preview feature 'float16-coordinate-types' is not enabled: set RELATE_PREVIEW=float16-coordinate-types
+#+end_example
+
+* What git takes for each copy committed
+
+Each vector on a node of its own, =(:Record)-[:HAS_VECTOR]->(:Vector)=, for
+the standing records. Three copies were committed in a new repository, one
+record written and one superseded between each, =gc.auto= 0, and pushed to a
+bare repository after each commit. Bytes:
+
+| Copy with                 | Copy      | Each commit adds | Each push adds | All three after =git gc= |
+|---------------------------+-----------+------------------+----------------+--------------------------|
+| =INTEGER8= vectors        | 4,246,898 | 3,536,207        | 3,536,207      | 2,999,354                |
+| =FLOAT32= vectors         | 8,525,303 | 7,752,877        | 7,752,877      | 6,707,337                |
+
+With no vectors a commit adds 1.96 MB. With vectors for all 1,429 records it
+adds 32.95 MB as =FLOAT32= and 10.66 MB as =INTEGER8=. After =git gc= each
+further commit takes between 0.01 and 0.22 MB, with vectors or without.
+
+* An index over INTEGER8 gives the ten nearest FLOAT32 gives
+
+22 searches, each a =FLOAT32= vector, against the 271 vectors, compared with
+the exact cosine of the =FLOAT32= vectors:
+
+#+begin_src cypher
+CREATE VECTOR INDEX near FOR (n:Vector) ON (n.e) OPTIONS {indexConfig: {`vector.dimensions`: 2048, `vector.similarity_function`: 'cosine'}}
+MATCH (n:Vector) SEARCH n IN (VECTOR INDEX near FOR $f LIMIT 10) SCORE AS s MATCH (r:Record)-[:HAS_VECTOR]->(n) RETURN r.id AS id, s ORDER BY s DESC
+#+end_src
+
+#+begin_example
+i8 ten nearest shared with f32 1.0 first the same 1.0
+#+end_example
+
+* Vectors on nodes of their own change no read of the records
+
+The service, at 9a7b13bf, was run on a store and then on the same store with
+272 such vectors written into it. 19 reads under =--json= gave the same bytes:
+show, lineage, projection with and without =--as-of=, cites, cited-by, uses,
+context, since, search, proposals, proposal, check citations and check copy.
+The clock node kept its version, so check copy found no record change the
+other side lacked.

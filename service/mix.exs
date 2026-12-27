@@ -1,6 +1,9 @@
 defmodule RecsService.MixProject do
   use Mix.Project
 
+  # docs/knowledge-base/exla-1-1-0-compiles-with-gcc-16-where-xla-0-12-0-takes-the-place-of-0-11-0-and-builds-for-cuda-where-nvcc-is-found-unless-told-not-to.org: With nvcc on the PATH
+  System.put_env(%{"XLA_TARGET" => "cpu", "EXLA_CPU_ONLY" => "1"})
+
   def project do
     [
       app: :recs_service,
@@ -15,7 +18,7 @@ defmodule RecsService.MixProject do
 
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :inets, :ssl],
       mod: {RecsService.Application, []}
     ]
   end
@@ -27,7 +30,10 @@ defmodule RecsService.MixProject do
     [
       {:boltx, "~> 0.0.6"},
       {:bandit, "~> 1.6"},
-      {:plug, "~> 1.16"}
+      {:plug, "~> 1.16"},
+      {:bumblebee, "0.8.0"},
+      {:exla, "1.1.0", only: [:dev, :prod]},
+      {:xla, "0.12.0", only: [:dev, :prod], runtime: false, override: true}
     ]
   end
 end

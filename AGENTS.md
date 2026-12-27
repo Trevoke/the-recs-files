@@ -12,10 +12,11 @@ goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
 record keeper's direction, through `recs-writing-records`.
 
-## The reification modality
+## The reification modalities
 
-This system's reification modality is `skills`: the `recs-*` skills under
-`skills/`, checked by the evals under `evals/`.
+This system's reification modalities are `skills`: the `recs-*` skills under
+`skills/`, checked by the evals under `evals/`; and `code`: the records service
+under `service/` and `recs-db` under `recs_db/`, checked by their tests.
 
 ## The records store (`recs-db`)
 
@@ -23,14 +24,14 @@ The records are kept in the records store, behind the service on
 `127.0.0.1:4790`, and read with `recs-db`, run from `recs_db/` as `./recs-db`;
 run with no arguments it prints its usage. Its read commands:
 
-- `show ID`: a record, its text and its status.
-- `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
+- `show ID`: a record, its text, its status and the use cases nearest to it that lead to it.
+- `search WORDS`: the records whose title, text or a section holds any one of the words, whole, then the standing records nearest in meaning.
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
+- `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run; the standing records that cite one no longer standing or that no use case leads to; whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
@@ -39,24 +40,35 @@ The records store is outside the repository, in the folder that
 The system has one service, whoever works on it and on whatever machine: the
 records are what it holds, and no pull, merge or checkout changes them.
 This system commits a copy of its records store at `records/store`, a backup: read
-no record from it. `recs-writing-records` says when another is made in its place:
+no record from it. Beside it, `records/store.attachments` holds the images and other
+files the records point to. `recs-writing-records` says when another is made in its place:
 on the machine the service runs on, while it runs, from the root of the
 repository, where `check copy` is run too, from `recs_db/` there, with:
 
 ```
 (
 store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
-copy=$(realpath -m records/store) kept=$(realpath -m "$store")
+copy=$(realpath -m records/store) kept=$(realpath -m "$store") attachments=$store
+while :; do case $attachments in */.) attachments=${attachments%/.} ;; ?*/) attachments=${attachments%/} ;; *) break ;; esac; done
+attachments=$attachments.attachments
 within() { case "$1/" in "${2%/}"/*) ;; *) return 1 ;; esac; }
 ! { within "$kept" "$copy" || within "$kept" "$copy.new" || within "$copy" "$kept"; } || { echo "the records store is not kept in a folder apart from records/store and records/store.new, which are for the copy: nothing was changed"; exit 1; }
 [ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
 rm -rf records/store.new &&
 mkdir -p records &&
 .relate/bin/relate clone "$store" records/store.new &&
+set -- records/store &&
+if [ -e "$attachments" ] || [ -L "$attachments" ]; then
+  listed=$(ls -A "$attachments") &&
+  if [ -n "$listed" ]; then
+    mkdir -p records/store.attachments && cp -R "$attachments/." records/store.attachments &&
+    printf '* -text\n' >records/store.attachments/.gitattributes && set -- "$@" records/store.attachments
+  fi
+fi &&
 rm -rf records/store &&
 mv records/store.new records/store &&
-git add --force -- records/store ':(exclude,glob)**/.cypherlite.*' &&
-git commit -m "records/store: a copy of the records store" -- records/store
+git add --force -- "$@" ':(exclude,glob)**/.cypherlite.*' &&
+git commit -m "records/store: a copy of the records store" -- "$@"
 )
 ```
 
@@ -66,6 +78,7 @@ If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
 
 ```
+mix deps.get
 RECS_RELATE_BIN=$PWD/../.relate/bin/relate nohup mix run --no-halt </dev/null >>"${TMPDIR:-/tmp}/recs-service.log" 2>&1 &
 ```
 
@@ -232,3 +245,8 @@ no `recs-*` counterpart and are used as-is. A new record, a successor, a
 retirement and a rename go through `recs-writing-records`.
 
 Writing and testing a skill is covered in `CONTRIBUTING.md`.
+
+# Pushing
+
+Push merged changes, each copy of the records store and what is committed with
+them to `origin/congruence`, and to no other branch.

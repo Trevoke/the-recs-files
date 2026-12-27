@@ -18,39 +18,29 @@ defmodule RecsService.Proposals.Moves do
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
-    check_held(tx, id, length(moves))
-    unmoved
+    {unmoved, check_held(tx, id, length(moves))}
   end
 
   # DD-58: Edge move
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
-  def check(_tx, [], _withdrawn, _place), do: :ok
-
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   def check(tx, moves, withdrawn, {label, offset}) do
-    errors =
-      moves
-      |> Enum.with_index(offset)
-      |> Enum.flat_map(fn {m, i} ->
-        cond do
-          not standing?(tx, m["record"]) or m["record"] in withdrawn ->
-            [%{at: "#{label}[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
+    moves
+    |> Enum.with_index(offset)
+    |> Enum.flat_map(fn {m, i} ->
+      cond do
+        not in_store?(tx, m["record"]) or m["record"] in withdrawn ->
+          [%{at: "#{label}[#{i}].record", problem: "a move of an edge is an edge of a standing record the proposal does not withdraw"}]
 
-          not holds_edge?(tx, m) ->
-            [%{at: "#{label}[#{i}].edge", problem: "the record does not hold the edge"}]
+        not holds_edge?(tx, m) ->
+          [%{at: "#{label}[#{i}].edge", problem: "the record does not hold the edge"}]
 
-          true ->
-            []
-        end
-      end)
-
-    if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
+        true ->
+          []
+      end
+    end)
   end
 
-  defp standing?(tx, id) do
-    tx
-    |> Relate.query!("MATCH (r:Record {id: $id})\n#{status("r")}RETURN now", %{id: id})
-    |> Enum.any?(&(&1["now"] == "Accepted"))
-  end
+  defp in_store?(tx, id), do: Relate.query!(tx, "MATCH (r:Record {id: $id}) RETURN r.id AS id", %{id: id}) != []
 
   defp holds_edge?(tx, %{"record" => record, "edge" => edge}) do
     tx
@@ -96,36 +86,22 @@ defmodule RecsService.Proposals.Moves do
   # BR-229 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6: Proposal
   defp check_held(tx, id, sent) do
-    case held(tx, id) do
-      [] ->
-        :ok
+    held = held(tx, id)
+    withdrawn = withdrawn(tx, id)
+    {unsent, sent} = Enum.split(held, length(held) - sent)
 
-      held ->
-        withdrawn = withdrawn(tx, id)
-        {unsent, sent} = Enum.split(held, length(held) - sent)
-
-        check(tx, unsent, withdrawn, {"proposal.moves", 0})
-        check(tx, sent, withdrawn, {"change.moves", 0})
-
-        errors =
-          successor_errors(tx, id, unsent, {"proposal.moves", 0}) ++ successor_errors(tx, id, sent, {"change.moves", 0})
-
-        if errors != [], do: Relate.rollback(tx, {:malformed, errors}), else: :ok
-    end
+    with [] <- check(tx, unsent, withdrawn, {"proposal.moves", 0}),
+         [] <- check(tx, sent, withdrawn, {"change.moves", 0}),
+         do: successor_errors(tx, id, unsent, {"proposal.moves", 0}) ++ successor_errors(tx, id, sent, {"change.moves", 0})
   end
 
-  def records(tx, id) do
-    tx
-    |> Relate.query!("MATCH (:Proposal {id: $id})-[:MOVES]->(m:EdgeMove) RETURN DISTINCT m.record AS record", %{id: id})
-    |> Enum.map(& &1["record"])
-  end
-
-  defp held(tx, id) do
+  def held(tx, id) do
     tx
     |> Relate.query!(
       """
       MATCH (:Proposal {id: $id})-[h:MOVES]->(m:EdgeMove)
-      RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS sections, m.successor AS successor
+      RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections, m.successor AS successor,
+             m.sections AS sections
       ORDER BY h.order
       """,
       %{id: id}
@@ -133,8 +109,9 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.map(fn m ->
       %{
         "record" => m["record"],
-        "edge" => %{"to" => m["to"], "rel" => m["rel"], "sections" => m["sections"], "from" => m["from"]},
-        "successor" => m["successor"]
+        "edge" => %{"to" => m["to"], "rel" => m["rel"], "sections" => m["edge_sections"], "from" => m["from"]},
+        "successor" => m["successor"],
+        "sections" => m["sections"]
       }
     end)
   end
@@ -173,7 +150,7 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Decision: Keep a node for each move of an edge
   def agree(tx, id, version) do
@@ -201,7 +178,7 @@ defmodule RecsService.Proposals.Moves do
       [order]
     else
       {record, holders, whole_edge?} = read_record(tx, move)
-      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders, whole_edge?)
+      {rewritten, places} = RecsService.EdgeMoves.rewrite(record, move, holders, whole_edge?, other_kind(tx, move))
       write_back(tx, move, record, rewritten)
       keep(tx, move, places, order, version)
       []
@@ -225,6 +202,28 @@ defmodule RecsService.Proposals.Moves do
       Map.take(move, ["record", "from", "to", "edge_sections", "successor", "sections"])
       |> Map.new(fn {k, v} -> {String.to_atom(k), v} end)
     )
+  end
+
+  # IO-164: An edge in a record's text
+  @described ~w(USES CALLS)
+  # BR-224: A proposed record's text cites only records it has an edge to
+  @cited ~w(SUPERSEDES CITES IMPORTS BELONGS_TO)
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp other_kind(tx, move) do
+    rels = if move["rel"] in @described, do: @cited, else: @described
+
+    tx
+    |> Relate.query!(
+      """
+      MATCH (:Record {id: $id})-[:HAS_SECTION*0..1]->(src)-[e]->(:Record {id: $to})
+      WHERE type(e) IN $rels AND size(coalesce(e.sections, [])) = 0
+      RETURN DISTINCT CASE WHEN src:Section THEN src.key ELSE null END AS from
+      """,
+      %{id: move["record"], to: move["to"], rels: rels}
+    )
+    |> Enum.map(& &1["from"])
   end
 
   @own ~w(id kind title text recorded_at former_id)

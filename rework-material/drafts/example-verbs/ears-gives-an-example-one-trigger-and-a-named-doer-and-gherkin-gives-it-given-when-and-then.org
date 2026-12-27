@@ -1,0 +1,101 @@
+#+TITLE: EARS gives an example one trigger and a named doer, and Gherkin gives it Given, When and Then
+#+STARTUP: overview
+
+*What it establishes.* An example in a business rule is Wynne's: a concrete
+case that shows one rule. Gherkin gives it its three parts, and leaves open
+how each is worded. EARS, a form for requirements and not for examples, is
+strict where Gherkin is not: the state first, at most one trigger, and a
+named system that does one thing or several. Read onto each other, Given is
+the state, When the one trigger, and Then what the named system does. What
+EARS does not give an example is its case, with names and values; what it
+does not give a rule is the examples that take its ambiguity away.
+
+*On the sources.* Nothing here was fetched anew. The quotes are those of
+[[./mavin-ears.org][Mavin's EARS — Reference]],
+[[./wynne-example-mapping.org][Wynne's Example Mapping — Reference]] and
+[[./published-business-rules-are-one-short-sentence-in-the-domains-words-and-their-examples-sit-either-side-of-the-rule.org][Published business rules are one short sentence in the domain's words, and their examples sit either side of the rule]],
+which say where each came from. The reading of one form onto the other is
+this entry's; no source read makes it.
+
+* An example shows one rule, and has a known outcome
+
+#+begin_quote
+Each example in an example map illustrates one (and only one) rule. The
+relationship between rule and example is critical. Without its examples, a
+rule may be ambiguous. Without a rule, an example lacks context. [Rose]
+#+end_quote
+
+#+begin_quote
+When the outcome (Then) is unclear, you don't have an example, you have a
+question. [Wynne]
+#+end_quote
+
+Wynne names an example by a phrase, "The one where the customer forgot his
+receipt", and leaves Given, When and Then to a later step. A rule everyone
+understands needs no example [Wynne].
+
+* Gherkin names three parts and does not hold their wording
+
+Rose's example of a rule and its scenario:
+
+#+begin_example
+Rule: Members pay reservation of $1 per item
+  Scenario: Reserving a single book
+    Given Andrew is a member
+    When he reserves one book
+    Then he is charged $1.00
+#+end_example
+
+The Gherkin reference's own example for the Rule keyword has "When 2 ninjas
+meet, they will fight", which holds an outcome in its When, and a second
+example with no When at all. Gherkin's changelog hopes the Rule keyword
+"will guide people towards thinking of scenarios as examples of business
+rules rather than a series of form submissions and link clicking": the
+keywords alone do not keep an example from becoming a script.
+
+* EARS holds the order, the one trigger and the named doer
+
+#+begin_example
+While <optional pre-condition>, when <optional trigger>, the <system name> shall <system response>
+#+end_example
+
+#+begin_quote
+The EARS ruleset states that a requirement must have: Zero or many
+preconditions; Zero or one trigger; One system name; One or many system
+responses. [Mavin]
+#+end_quote
+
+"The clauses are always in the same order, following temporal logic"
+[Mavin]. EARS calls this gently constraining natural language; it asks for
+no vocabulary of its own, so the verbs are the domain's.
+
+* The two read onto each other
+
+| EARS                             | An example                     | What it rules out                                      |
+|----------------------------------+--------------------------------+--------------------------------------------------------|
+| preconditions, zero or many      | Given, and an And for each     | a fact that already holds, told in the When            |
+| at most one trigger              | When, the one thing done       | "When Ola sends it, and the service refuses it"        |
+| one system name, then what it does | Then, with who does it named | "Then it is refused", which does not say by whom       |
+| shall                            | the present tense              | nothing: an example tells one case, and binds nothing  |
+
+The library's rule in both forms, written for this entry:
+
+#+begin_example
+When a borrower asks to renew a loan renewed twice already, the library
+shall refuse the renewal.
+
+Rule: A loan renews twice.
+
+1. The one where a borrower renews a loan a third time
+Given a borrower renewed a loan twice
+When the borrower renews it again
+Then the library refuses the renewal
+#+end_example
+
+* What EARS leaves to the rule
+
+A rule that always holds has no trigger, and EARS writes it as a plain
+"The <system name> shall ..." [Mavin]. A business rule says it more plainly
+still, with no "shall" and often no system: "Members pay reservation of $1
+per item" [Rose]. EARS is said to suit poorly what cannot be framed as
+behaviour under a condition (secondary, in [[./mavin-ears.org][Mavin's EARS — Reference]]).

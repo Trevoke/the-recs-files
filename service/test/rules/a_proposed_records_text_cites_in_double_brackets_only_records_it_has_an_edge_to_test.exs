@@ -36,9 +36,9 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
     # BR-224 §2: A proposed record's text cites only records it has an edge to
     # BR-244: A proposed record's text cites a record with no words of its own
     assert propose(w, [expiry | use_case_leading_to([expiry])]) ==
-             {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own",
+             {:refused, [%{rule: "a_proposed_records_text_cites_a_record_with_no_words_of_its_own", title: "A proposed record's text cites a record with no words of its own",
                            rows: [%{"record" => "?expiry", "section" => nil, "cited" => q}]},
-                         %{rule: @rule, rows: [%{"record" => "?expiry", "cited" => q}]}]},
+                         %{rule: @rule, title: "A proposed record's text cites only records it has an edge to", rows: [%{"record" => "?expiry", "cited" => q}]}]},
            "the proposal is refused for ?expiry alone, as it has no edge to the term its text cites and as it cites that term with words of its own"
   end
 
@@ -88,8 +88,8 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
 
   # BR-224: A proposed record's text cites only records it has an edge to
   # UL-129: Citation
-  test "the one where the text links a knowledge base heading and holds no edge for it", %{writer: w} do
-    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[file:docs/knowledge-base/evans-ubiquitous-language.org::*Citation][the heading]].\n"})
+  test "the one where the text links a page and holds no edge for it", %{writer: w} do
+    expiry = term("?expiry", %{"title" => "Expiry date", "text" => "Read [[https://www.rfc-editor.org/rfc/rfc3339][how a date is written]].\n"})
 
     assert {:ok, _} = propose(w, [expiry | use_case_leading_to([expiry])])
   end
@@ -106,7 +106,7 @@ defmodule RecsService.Rules.AProposedRecordsTextCitesInDoubleBracketsOnlyRecords
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do
     for id <- ~w(UL-10 BR-12 UL-9 UC-11), do: seed_standing(c, id)
 
-    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "gives_sections" => false})})
+    rows = rule_rows(c, @rule, %{"brackets" => for(r <- ~w(UL-10 BR-12 UL-9 UC-11), t <- ~w(UL-20 BR-14 UL-8 UC-13), do: %{"record" => r, "section" => nil, "cited" => t, "described" => true, "cited_sections" => []})})
 
     # DD-63: Identifier
     assert Enum.map(rows, &{&1["record"], &1["cited"]}) == for(r <- ~w(UL-9 UL-10 UC-11 BR-12), t <- ~w(UL-8 UL-20 UC-13 BR-14), do: {r, t}),

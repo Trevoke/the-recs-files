@@ -20,6 +20,25 @@ defmodule RecsService.RelateTest do
     assert [%{"n" => 1}] = rows!(c, "MATCH (p:Probe) RETURN count(p) AS n")
   end
 
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  test "of twice as many who ask as there are connections, each waits for one, and none is refused", %{conn: c} do
+    taken = fn -> DBConnection.run(c, fn _ -> Process.sleep(300) end) end
+    asking = for _ <- connections() ++ connections(), do: Task.async(fn -> for _ <- 1..6, do: taken.() end)
+    assert asking |> Task.await_many(30_000) |> List.flatten() |> Enum.all?(&(&1 == :ok))
+  end
+
+  # docs/knowledge-base/bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org: Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
+  test "a string longer than one chunk holds comes back whole, alone and among others", %{conn: c} do
+    for size <- [65_520, 65_535, 65_536, 131_100, 1_048_576] do
+      said = String.duplicate("a", size)
+      assert {:ok, [%{"s" => ^said}]} = RecsService.Relate.query(c, "RETURN $s AS s", %{s: said}), "#{size} bytes come back"
+
+      assert {:ok, [%{"s" => ^said, "t" => "2026-12-27T00:00:00.000000001Z" <> _}, %{"s" => "b"}]} =
+               RecsService.Relate.query(c, "UNWIND [$s, 'b'] AS s RETURN s, datetime('2026-12-27T00:00:00.000000001Z') AS t", %{s: said}),
+             "#{size} bytes come back with a version whole beside them, and the next row after them"
+    end
+  end
+
   @integers [0, 1, -1, -16, -17, 127, 128, -128, -129, 32_767, 32_768, -32_768, -32_769, 2_147_483_647, 2_147_483_648, -2_147_483_648, -2_147_483_649, 9_223_372_036_854_775_807]
 
   test "a value that is no datetime with an offset is read as it is, beside one that is", %{conn: c} do
@@ -50,11 +69,11 @@ defmodule RecsService.RelateTest do
     end
   end
 
-  test "a string of any length is read as it is, one whose record's length has the bytes a record starts with included", %{conn: c} do
+  test "a string of any length is read as it is, one whose row's length has the bytes a row starts with included", %{conn: c} do
     for size <- [15, 16, 255, 256, 45_418, 45_419, 45_420] do
       string = String.duplicate("a", size)
 
-      # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-record-and-hands-each-record-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a record as its length
+      # docs/knowledge-base/boltx-0-0-6-cuts-a-datetime-to-six-digits-as-it-reads-a-row-and-hands-each-row-whole-to-the-socket-module-of-its-client-first.org: A chunk of 45,425 bytes has the first two bytes of a row as its length
       assert {:ok, [%{"s" => string}]} == Reads.read(c, "RETURN $s AS s", %{s: string}), "a string of #{size} characters is read as it is"
     end
   end
@@ -82,10 +101,10 @@ defmodule RecsService.RelateTest do
       connections = connections()
 
       for refused <- [&Relate.query(&1, unquote(cypher)), &Reads.read(&1, unquote(cypher))] do
-        assert [{:error, _}, {:error, _}] = on_every_connection(c, refused)
+        assert Enum.all?(on_every_connection(c, refused), &match?({:error, _}, &1))
 
         # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
-        assert [{:ok, [%{"n" => 1}]}, {:ok, [%{"n" => 1}]}] == on_every_connection(c, &Relate.query(&1, "RETURN 1 AS n")),
+        assert Enum.map(connections, fn _ -> {:ok, [%{"n" => 1}]} end) == on_every_connection(c, &Relate.query(&1, "RETURN 1 AS n")),
                "each connection answers the read after the refused statement"
       end
 
@@ -112,7 +131,7 @@ defmodule RecsService.RelateTest do
                end)
 
       # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
-      assert [[%{"n" => 0}], [%{"n" => 0}]] == on_every_connection(c, &rows!(&1, "MATCH (p:Probe) RETURN count(p) AS n")),
+      assert Enum.map(connections, fn _ -> [%{"n" => 0}] end) == on_every_connection(c, &rows!(&1, "MATCH (p:Probe) RETURN count(p) AS n")),
              "nothing the transaction wrote, before the refused statement or after it, is in the store"
 
       assert connections == connections(), "the connections' processes are the same"

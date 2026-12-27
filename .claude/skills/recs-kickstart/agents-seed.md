@@ -13,7 +13,7 @@
 - Its git worktrees: <the folder they are made in, the setup and the baseline checks
   to run in each, and how a worktree's checks run that worktree's files; this line is
   left out where the record keeper wants none>.
-- <How the work is recorded and a change is merged in version control.>
+- <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing and the way a change is merged needs no push; do not ask>.
 - Its records are started from commit <the one the analysis ran against>.
 
 <!-- The recs files' text begins here. -->
@@ -29,21 +29,22 @@ The records are the source of truth for the reification. The people working on t
 system, and their context, are the source of truth for the records; a record
 goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
-record keeper's direction, through `recs-writing-records`.
+record keeper's direction, through `recs-writing-records`. Push only what "This system" says is pushed without a word from the record keeper: push nothing else unless they tell you to, and say of it that it is not pushed.
 
 ## The records store (`recs-db`)
 
 The records are kept in the records store, behind the system's service, and read
 with `recs-db`; run with no arguments it prints its usage. Its read commands:
 
-- `show ID`: a record, its text and its status.
-- `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
+- `show ID`: a record, its text, its status and the use cases nearest to it that lead to it.
+- `search WORDS`: the records whose title, text or a section holds any one of the words, whole,
+  then up to ten standing records nearest in meaning to the whole search, which may not bear.
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
+- `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run, the standing records that cite one no longer standing or that no use case leads to, and whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
@@ -55,15 +56,25 @@ said, and the command that starts it, which "This system" gives, to run on the
 machine the service runs on, from the root of a git worktree of the repository, in a
 terminal of its own, and wait.
 
+Say with the command that each start needs 7,000 MB of memory free, and that a
+start on a machine that lacks the Lean or the model its release pins downloads it:
+Lean and the model that searches compare records with, some 4.1 GB, 6.7 GB on disk,
+which needs the network and takes as long as the download does. A later start, another
+system's service there included, finds both and needs no network. Until the service
+has them, it says which it is fetching, and `recs-db` cannot reach the service: wait.
+
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
 them give the folder the service started on before, and no other; otherwise they
-move those files to another folder and start it again. Where it says anything else
-about how to start, that is what they do; where it names nothing to put right, stop.
+move those files to another folder and start it again. Where it says that Lean or the model
+could not be fetched, they put right what kept it, such as no network or no room on disk, and
+start it again. Where it says that one does not have its checksum, they start it again,
+once, and put nothing else in its place. Where it says anything else about how to
+start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
 offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
-the `recs-kickstart` skill, says, and read no more of that skill.
+the `recs-kickstart` skill, says, and read no more of that skill. Where they ask for both of a newer release, that your skills are of, do as `references/a-newer-release.md`, there, says.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
 the records as they were when it was made; read no record from it.

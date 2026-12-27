@@ -11,9 +11,12 @@ defmodule RecsDb.ProposalFile do
 
       outlines = outlines(chunks)
 
+      {items, unread} = with_attachments(items, path)
+
       faults =
-        file_faults(kept) ++
-          errors([source_record(elem(kept, 0), items, outlines)]) ++
+        unread ++
+          file_faults(kept) ++
+          errors([source_record(elem(kept, 0), chunks, outlines)]) ++
           item_faults ++
           added_with_identifier(items) ++
           List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
@@ -41,8 +44,11 @@ defmodule RecsDb.ProposalFile do
       {items, item_faults} = items(chunks, :revise)
       outlines = outlines(chunks)
 
+      {items, unread} = with_attachments(items, path)
+
       faults =
-        keyword_faults ++
+        unread ++
+          keyword_faults ++
           errors([revises(kept)]) ++
           item_faults ++
           named_twice(items) ++
@@ -67,6 +73,22 @@ defmodule RecsDb.ProposalFile do
           {:error, RecordInFile.refusal(path, line, message)}
       end
     end
+  end
+
+  # IO-218 §sent, §path: An attachment in a record's text
+  # IO-230 §attachments: A proposal as sent to the service
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp with_attachments(items, path) do
+    Enum.map_reduce(items, [], fn
+      {:record, r}, faults ->
+        read = for {given, line} <- RecordInFile.sent(r), do: {given, line, File.read(Path.expand(given, Path.dirname(path)))}
+        attachments = for {given, _, {:ok, bytes}} <- read, into: %{}, do: {given, Base.encode64(bytes)}
+        unread = for {given, line, {:error, why}} <- read, do: {line, "#{given} is no file recs-db can read: #{:file.format_error(why)}"}
+        {{:record, if(attachments == %{}, do: r, else: Map.put(r, "attachments", attachments))}, faults ++ unread}
+
+      item, faults ->
+        {item, faults}
+    end)
   end
 
   defp outlines(chunks),
@@ -150,16 +172,16 @@ defmodule RecsDb.ProposalFile do
 
   defp not_sent(_), do: :ok
 
-  defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, items, outlines) when s != "" do
+  defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, chunks, outlines) when s != "" do
     handles = for r <- outlines, r["handle"], do: r["handle"]
-    retired = for {:retire, r} <- items, do: r.id
+    retired = for %{heading: "* Retire " <> rest} <- chunks, do: hd(String.split(rest, " ", parts: 2))
 
     if s in handles or s in retired,
       do: :ok,
       else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
   end
 
-  defp source_record(_, _items, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
+  defp source_record(_, _chunks, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
 
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
   defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
@@ -318,7 +340,8 @@ defmodule RecsDb.ProposalFile do
          written = Enum.join(out, "\n"),
          true <- written != contents,
          :ok <- writable(path),
-         :ok <- replace(path, written) do
+         {:ok, %{mode: mode}} <- File.stat(path),
+         :ok <- replace(path, written, Bitwise.band(mode, 0o7777)) do
       :ok
     else
       # BR-221: recs-db writes the identifiers the service drew into the file
@@ -331,13 +354,13 @@ defmodule RecsDb.ProposalFile do
 
   # IO-183: A review file
   # BR-218: recs-db writes a review file whole, at the path asked for
-  def write_review(path, p) do
+  def write_review(path, p, place \\ nil) do
     head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
 
     entries =
       for r <- p["records"],
           not removed?(r, p),
-          do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || []))
+          do: "* #{r["id"]} #{r["title"]}\n" <> ends(RecsDb.RecordText.fill(r["text"], r["cites"] || [], place))
 
     retired = for r <- p["retires"], do: "* Retire #{r["id"]} #{r["title"]}\n" <> ends(r["reason"])
 
@@ -394,10 +417,14 @@ defmodule RecsDb.ProposalFile do
     with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
   end
 
-  defp replace(path, contents) do
+  # BR-221: recs-db writes the identifiers the service drew into the file
+  defp replace(path, contents, mode \\ nil) do
     temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
 
-    with :ok <- File.write(temporary, contents),
+    with :ok <- File.touch(temporary),
+         :ok <- give_mode(temporary, mode && 0o600),
+         :ok <- File.write(temporary, contents),
+         :ok <- give_mode(temporary, mode),
          :ok <- File.rename(temporary, path) do
       :ok
     else
@@ -406,6 +433,9 @@ defmodule RecsDb.ProposalFile do
         error
     end
   end
+
+  defp give_mode(_path, nil), do: :ok
+  defp give_mode(path, mode), do: File.chmod(path, mode)
 
   defp pair_line({line, i}, st, proposal, ids, spans) do
     block = RecsDb.RecordText.in_block?(spans, i)

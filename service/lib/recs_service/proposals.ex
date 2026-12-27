@@ -9,7 +9,7 @@ defmodule RecsService.Proposals do
     ids = draw(tx, c.records)
     records = Enum.map(c.records, &Handles.bind(&1, ids))
     moves = Moves.bind(c.moves, ids)
-    Moves.check(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]), {"change.moves", 0})
+    malformed = Moves.check(tx, moves, Enum.flat_map(records, & &1["supersedes"]) ++ Enum.map(c.retires, & &1["id"]), {"change.moves", 0})
 
     Relate.query!(
       tx,
@@ -25,7 +25,8 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: trf, title: c.title, ids: ids, abandoned: []},
-      params: params(trf, "propose", records, [], [], c.retires, moves: moves)
+      malformed: malformed,
+      params: params(trf, "propose", records, [], [], c.retires, moves: moves, held: moves)
     }
   end
 
@@ -44,8 +45,14 @@ defmodule RecsService.Proposals do
       %{id: id, t: version}
     )
 
+    # BR-202 §4: A proposal is accepted or abandoned once
     if c.title,
-      do: Relate.query!(tx, "MATCH (p:Proposal {id: $id}) SET p.title = $title", %{id: id, title: c.title})
+      do:
+        Relate.query!(
+          tx,
+          "MATCH (p:Proposal {id: $id}) WHERE NOT EXISTS { MATCH (p)-[:STATUS_CHANGE]->(:StatusChange) } SET p.title = $title",
+          %{id: id, title: c.title}
+        )
 
     Enum.each(replaced, &RecordWrites.replace(tx, &1, version))
     Enum.each(added, &RecordWrites.create(tx, &1, version))
@@ -72,7 +79,13 @@ defmodule RecsService.Proposals do
     set_retires(tx, id, c.retires)
 
     moves = Moves.bind(c.moves, ids)
-    unmoved = Moves.revise(tx, id, moves, c.remove)
+    {unmoved, malformed} = Moves.revise(tx, id, moves, c.remove)
+
+    # UC-199 §4a: Revise a proposal
+    whole = whole(tx, id)
+    sent = Enum.map(c.retires, & &1["id"])
+    retires = c.retires ++ Enum.reject(whole.retires, &(&1["id"] in sent))
+    supersedes = Enum.uniq(supersedes(added ++ replaced) ++ whole.supersedes)
 
     title =
       case Relate.query!(tx, "MATCH (p:Proposal {id: $id}) RETURN p.title AS title", %{id: id}) do
@@ -82,10 +95,13 @@ defmodule RecsService.Proposals do
 
     %{
       answer: %{proposal: id, title: title, ids: ids, abandoned: abandoned},
+      malformed: malformed,
       params:
-        params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- (unretired ++ unmoved), c.retires,
+        params(id, "revise", added ++ replaced, Enum.map(replaced, & &1["id"]), c.remove -- (unretired ++ unmoved), retires,
           unretired: unretired,
-          moves: moves
+          moves: moves,
+          supersedes: supersedes,
+          held: whole.held
         )
     }
   end
@@ -105,7 +121,7 @@ defmodule RecsService.Proposals do
   # BR-209 §1: A successor replaces only a standing record
   # BR-210 §1: A proposal retires only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  # UC-268 §5: Agree to a proposal
+  # UC-289 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
     title = close(tx, id, "Accepted", version)
 
@@ -124,7 +140,7 @@ defmodule RecsService.Proposals do
       |> Enum.map(& &1["id"])
 
     RecordWrites.supersede(tx, accepted, version)
-    held = Moves.records(tx, id)
+    held = Moves.held(tx, id)
     unmatched = Moves.agree(tx, id, version)
 
     retires =
@@ -161,7 +177,7 @@ defmodule RecsService.Proposals do
 
   # BR-152: Only a proposed or an accepted record changes status
   # BR-202: A proposal is accepted or abandoned once
-  # UC-247 §2: Abandon a proposal
+  # UC-277 §2: Abandon a proposal
   def write(tx, %{op: :abandon, proposal: id}, version) do
     title = close(tx, id, "Abandoned", version)
     abandoned = abandon_records(tx, id, nil, version)
@@ -171,6 +187,42 @@ defmodule RecsService.Proposals do
       params: params(id, "abandon", [], [], [], [], supersedes: [])
     }
   end
+
+  # UC-199 §4a: Revise a proposal
+  # BR-202 §4: A proposal is accepted or abandoned once
+  defp whole(tx, id) do
+    case Relate.query!(tx, "MATCH (:Proposal {id: $id})-[:STATUS_CHANGE]->(x:StatusChange) RETURN x.status AS status", %{id: id}) do
+      [] -> open(tx, id)
+      _ -> %{retires: [], supersedes: [], held: []}
+    end
+  end
+
+  defp open(tx, id) do
+    retires =
+      Relate.query!(
+        tx,
+        """
+        MATCH (:Proposal {id: $id})-[e:RETIRES]->(r:Record)
+        RETURN r.id AS id, e.reason AS reason ORDER BY #{RecsService.Ordering.cypher("r.id")}
+        """,
+        %{id: id}
+      )
+
+    supersedes =
+      Relate.query!(
+        tx,
+        """
+        MATCH (:Proposal {id: $id})-[:PROPOSES]->(n:Record)-[:SUPERSEDES]->(o:Record)
+        WHERE NOT EXISTS { MATCH (n)-[:STATUS_CHANGE]->(x:StatusChange) WHERE x.status <> 'Proposed' }
+        RETURN n.id AS new, o.id AS old
+        """,
+        %{id: id}
+      )
+
+    %{retires: retires, supersedes: supersedes, held: Moves.held(tx, id)}
+  end
+
+  defp supersedes(written), do: for(r <- written, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old})
 
   defp abandon_records(tx, id, only, version) do
     Relate.query!(
@@ -248,9 +300,9 @@ defmodule RecsService.Proposals do
 
     cites =
       Enum.flat_map(written, & &1["cites"]) ++
-        Enum.map(moves, &%{"from" => &1["record"], "to" => &1["successor"], "sections" => &1["sections"]})
+        Enum.map(moves, &%{"from" => &1["record"], "section" => &1["edge"]["from"], "to" => &1["successor"], "sections" => &1["sections"]})
 
-    supersedes = supersedes || for r <- written, old <- r["supersedes"], do: %{"new" => r["id"], "old" => old}
+    supersedes = supersedes || supersedes(written)
     new_ids = for r <- written, r["id"] not in revised, do: r["id"]
 
     %{
@@ -261,7 +313,10 @@ defmodule RecsService.Proposals do
       "removed" => removed,
       "unretired" => unretired,
       "cites" => cites,
-      "moves" => Enum.map(held, &%{"record" => &1}),
+      "moves" =>
+        for(%{"edge" => edge} = m <- held,
+            do: %{"record" => m["record"], "section" => edge["from"], "rel" => edge["rel"], "to" => edge["to"],
+                  "edge_sections" => edge["sections"], "successor" => m["successor"], "sections" => m["sections"]}),
       "supersedes" => supersedes,
       "retires" => retires,
       "status" => [],
@@ -271,9 +326,9 @@ defmodule RecsService.Proposals do
             do: %{"record" => r["id"], "field" => name}),
       "references" =>
         [%{"record" => proposal, "referenced" => proposal}] ++
-          Enum.map(cites, &%{"record" => &1["from"], "referenced" => &1["to"]}) ++
-          Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"]}) ++
-          Enum.map(retires, &%{"record" => proposal, "referenced" => &1["id"]}) ++
+          Enum.map(cites, &%{"record" => &1["from"], "section" => &1["section"], "referenced" => &1["to"], "rel" => &1["rel"] || "MOVES"}) ++
+          Enum.map(supersedes, &%{"record" => &1["new"], "referenced" => &1["old"], "rel" => "SUPERSEDES"}) ++
+          Enum.map(retires, &%{"record" => proposal, "referenced" => &1["id"], "rel" => "RETIRES"}) ++
           Enum.map(revised ++ removed ++ unretired, &%{"record" => proposal, "referenced" => &1})
     }
   end

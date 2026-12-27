@@ -1,5 +1,5 @@
 defmodule RecsService.EdgeMoves do
-  # BR-225: A proposal moves each standing record's edge to what it supersedes
+  # BR-277: A proposal moves each standing record's edge to what it supersedes
   # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
   # ADR-191 §Consequences: Keep a node for each move of an edge
@@ -27,42 +27,74 @@ defmodule RecsService.EdgeMoves do
   # IO-164: An edge in a record's text
   # IO-107: A block in a record's text
   # BR-244: A proposed record's text cites a record with no words of its own
+  # BR-279: A proposed record's text cites the sections its edges mean
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
     sections = record["sections"] || []
     held_spans = verbatim_spans(text, sections)
 
     whole =
-      for {at, name, described, gives_sections} <- scan(text), not in_ranges?(held_spans, at),
-          do: bracket(id, name, nil, described, gives_sections)
+      for {at, name, described, cited_sections} <- scan(text), not in_ranges?(held_spans, at),
+          do: bracket(id, name, nil, described, cited_sections)
 
     held =
       for %{"key" => key} = section <- sections,
-          {_, name, described, gives_sections} <- scan(section["text"] || ""),
-          do: bracket(id, name, key, described, gives_sections)
+          {_, name, described, cited_sections} <- scan(section["text"] || ""),
+          do: bracket(id, name, key, described, cited_sections)
 
     Enum.uniq(whole ++ held)
   end
 
   # IO-164: An edge in a record's text
-  defp bracket(id, name, section, described, gives_sections),
-    do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "gives_sections" => gives_sections}
+  defp bracket(id, name, section, described, cited_sections),
+    do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "cited_sections" => cited_sections}
 
   # BR-244 §2: A proposed record's text cites a record with no words of its own
-  defp verbatim_spans(text, sections) do
-    {spans, _} =
-      Enum.flat_map_reduce(sections, 0, fn section, cursor ->
-        s = section["text"] || ""
-        rest = binary_part(text, cursor, byte_size(text) - cursor)
+  defp verbatim_spans(text, sections), do: text |> places(sections) |> Enum.reject(&is_nil/1)
 
-        case s != "" and :binary.match(rest, s) do
-          {at, len} -> {[{cursor + at, cursor + at + len}], cursor + at + len}
-          _ -> {[], cursor}
+  # IO-181 §Section: The text of an I/O record
+  defp places(text, sections) do
+    {places, _} =
+      Enum.map_reduce(sections, {0, nil}, fn section, {cursor, before} ->
+        s = section["text"] || ""
+
+        case place(text, s, section["key"], cursor, before) do
+          {a, b} -> {{a, b}, {max(cursor, b), {s, a, b}}}
+          nil -> {nil, {cursor, before}}
         end
       end)
 
-    spans
+    places
   end
+
+  # IO-181 §Section: The text of an I/O record
+  defp place(_, "", _, _, _), do: nil
+
+  defp place(text, s, key, cursor, before) do
+    shared = with {^s, a, b} <- before, do: {a, b}, else: (_ -> nil)
+
+    if shared && key in entry_keys(text, elem(shared, 0)) do
+      shared
+    else
+      case :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
+        {a, len} -> {a, a + len}
+        :nomatch -> shared
+      end
+    end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  defp entry_keys(text, at) do
+    line = text |> binary_part(0, at) |> String.split("\n") |> List.last()
+
+    case Regex.run(~r/^- (.+?):\s*$/u, line) do
+      [_, keys] -> keys |> String.replace(~r/\[\[[^\[\]]*\]\[([^\[\]]*)\]\]/u, "\\1") |> String.split(",") |> Enum.map(&entry_key/1)
+      nil -> []
+    end
+  end
+
+  # IO-181 §Section: The text of an I/O record
+  defp entry_key(written), do: written |> String.trim() |> String.downcase() |> String.replace(~r/ +/, "-")
 
   defp scan(text) do
     ranges = blocks(text)
@@ -71,21 +103,28 @@ defmodule RecsService.EdgeMoves do
     |> Regex.scan(text, return: :index)
     |> Enum.reject(fn [{at, _} | _] -> in_ranges?(ranges, at) end)
     |> Enum.map(fn
-      [{at, _}, {n, nl}, {_, sl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false, sl > 0}
-      [{at, _}, _, _, {n, nl}, {_, sl} | _] -> {at, binary_part(text, n, nl), true, sl > 0}
+      [{at, _}, {n, nl}, {s, sl} | _] when n >= 0 -> {at, binary_part(text, n, nl), false, sections(binary_part(text, s, sl))}
+      [{at, _}, _, _, {n, nl}, {s, sl} | _] -> {at, binary_part(text, n, nl), true, sections(binary_part(text, s, sl))}
     end)
     |> Enum.filter(fn {_, name, _, _} -> Regex.match?(@name, name) end)
   end
 
-  def rewrite(record, move, holders, whole_edge? \\ false) do
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  def rewrite(record, move, holders, whole_edge? \\ false, others \\ nil) do
     spans = section_spans(record)
     held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
     normal = normalized(record.text)
+    claimed = claimed_spans(spans, move, holders, others)
+    left = left_to_whole(spans, move, others)
+    found_in = fn s -> Enum.sort(citations(s, move, described?(move)) ++ other_form(s, move, others)) end
 
     text_found =
       record.text
-      |> citations(move)
+      |> citations(move, described?(move))
+      |> Enum.reject(fn {at, _} -> Enum.any?(left, &inside?(&1, at)) end)
+      |> Enum.concat(Enum.reject(other_form(record.text, move, others), fn {at, _} -> Enum.any?(claimed, &inside?(&1, at)) end))
+      |> Enum.sort()
       |> Enum.filter(fn {at, _} -> not in_ranges?(text_blocks, at) and inside?(held, at) end)
 
     moved = MapSet.new(text_found, &elem(&1, 0))
@@ -95,7 +134,7 @@ defmodule RecsService.EdgeMoves do
       record.sections
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = section, {_, start, _}} ->
-        {s2, places} = apply_places(s, "section:" <> k, decided(citations(s, move), [fn a -> start + a end], moved), move)
+        {s2, places} = apply_places(s, "section:" <> k, decided(found_in.(s), [fn a -> start + a end], moved), move)
         {Map.put(section, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -104,7 +143,7 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        cites = citations(s, move)
+        cites = found_in.(s)
         found = if cites == [], do: [], else: decided(cites, placements(record.text, normal, s), moved)
         {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
@@ -205,17 +244,10 @@ defmodule RecsService.EdgeMoves do
   end
 
   defp section_spans(%{text: text, sections: sections}) do
-    {spans, _} =
-      Enum.map_reduce(sections, 0, fn %{"key" => k, "text" => s}, cursor ->
-        rest = binary_part(text, cursor, byte_size(text) - cursor)
-
-        case :binary.match(rest, s) do
-          {at, len} -> {{k, cursor + at, cursor + at + len}, cursor + at + len}
-          :nomatch -> raise ArgumentError, "a section is a verbatim span of the record's text"
-        end
-      end)
-
-    spans
+    Enum.zip_with(sections, places(text, sections), fn
+      %{"key" => k}, {a, b} -> {k, a, b}
+      _, nil -> raise ArgumentError, "a section is a verbatim span of the record's text"
+    end)
   end
 
   defp held_spans(spans, %{"from" => nil}, holders, _), do: {:outside, for({k, a, b} <- spans, k in holders, do: {a, b})}
@@ -225,25 +257,41 @@ defmodule RecsService.EdgeMoves do
   defp held_spans(spans, %{"from" => from}, _, false),
     do: {:inside, for({k, a, b} <- spans, k == from, do: {a, b}), for({_, a, b} <- spans, do: {a, b})}
 
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp claimed_spans(_, _, _, nil), do: []
+
+  defp claimed_spans(spans, %{"from" => from}, holders, others),
+    do: Enum.map(others, &held_spans(spans, %{"from" => &1}, [from | holders], from == nil or nil in others))
+
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp left_to_whole(spans, %{"from" => from}, others) when from != nil and is_list(others),
+    do: if(nil in others, do: [{:outside, for({_, a, b} <- spans, do: {a, b})}], else: [])
+
+  defp left_to_whole(_, _, _), do: []
+
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  defp other_form(_, _, nil), do: []
+  defp other_form(s, move, _), do: citations(s, move, not described?(move))
+
   defp inside?({:inside, ranges, nil}, at), do: in_ranges?(ranges, at)
   defp inside?({:inside, ranges, sections}, at), do: in_ranges?(ranges, at) or not in_ranges?(sections, at)
   defp inside?({:outside, ranges}, at), do: not in_ranges?(ranges, at)
 
   defp in_ranges?(ranges, at), do: Enum.any?(ranges, fn {a, b} -> at >= a and at < b end)
 
-  defp citations(s, move) do
+  defp citations(s, move, described?) do
     wanted = MapSet.new(move["edge_sections"])
 
     @cited
     |> Regex.scan(s, return: :index)
     |> Enum.flat_map(fn
       [{at, len}, {n, nl}, {sa, sl}] ->
-        if not described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
+        if not described? and binary_part(s, n, nl) == move["to"] and MapSet.new(sections(binary_part(s, sa, sl))) == wanted,
           do: [{at, len}],
           else: []
 
       [{at, len}, _, _, {n, nl}, _] ->
-        if described?(move) and binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
+        if described? and binary_part(s, n, nl) == move["to"] and MapSet.size(wanted) == 0, do: [{at, len}], else: []
     end)
   end
 

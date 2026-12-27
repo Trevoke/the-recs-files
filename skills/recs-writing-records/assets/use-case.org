@@ -28,7 +28,7 @@
 <what holds when it succeeds>
 
 ** Stakeholders and interests
-- i1. <stakeholder> – <what they want>
+- i1. <stakeholder> – wants <what they want of it, which serves the vision>
 
 ** Main success scenario
 1. <a step>
@@ -42,4 +42,4 @@
 var 1. <a variation>
 
 ** Business rules
-- <step keys>: [[<identifier or handle of the business rule>]]
+- <step keys>: [[<identifier or handle of the business rule> <§its sections, as the edge has them>]]

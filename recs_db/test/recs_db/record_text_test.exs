@@ -18,6 +18,9 @@ defmodule RecsDb.RecordTextTest do
   ** Trigger
   A record keeper sends a proposal for review.
 
+  ** Stakeholders and interests
+  - i1. Record keeper – wants to read the proposal before it is agreed to.
+
   ** Main success scenario
   1. The record keeper asks the agent for a proposal.
   2. The agent shows the record keeper the proposal.
@@ -40,10 +43,16 @@ defmodule RecsDb.RecordTextTest do
   end
 
   # IO-162: The text of a use case
-  test "a use case's steps and extensions are its sections, an extension's text without its final colon" do
+  test "a use case's interests, steps and extensions are its sections, an extension's text without its final colon" do
     assert {:ok, _, sections} = form("UC", @uc)
 
     assert sections == [
+             %{
+               "kind" => "Interest",
+               "key" => "i1",
+               "stakeholder" => "Record keeper",
+               "text" => "wants to read the proposal before it is agreed to."
+             },
              %{
                "kind" => "Step",
                "key" => "1",
@@ -66,7 +75,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "an interest gives its key, its stakeholder and its text; a variation its key after var" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSummary\n** Stakeholders and interests\n- i1. Record keeper – wants the records to hold.\n" <>
         "** Main success scenario\n1. x\n** Technology and data variations\nvar 1a. Over HTTP.\n"
 
     assert {:ok, _, [interest, _step, variation]} = form("UC", text)
@@ -84,7 +93,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "a field's lines are joined by a space, its backquotes taken out" do
     text =
-      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nL\n** Main success scenario\n1. x\n"
+      "** Primary actor\nRecord\nkeeper\n** Scope\n`The recs files`\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
 
     assert {:ok, %{"actor" => "Record keeper", "scope" => "The recs files"}, _} = form("UC", text)
   end
@@ -92,7 +101,7 @@ defmodule RecsDb.RecordTextTest do
   # BR-201 §1: recs-db reads no line of a block as a heading, edge or section
   test "no line of a block is read as a section" do
     text =
-      "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
+      "** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Main success scenario\n1. x\n#+begin_example\n2. not a step\n#+end_example\n"
 
     assert {:ok, _, [%{"key" => "1"}]} = form("UC", text)
   end
@@ -148,8 +157,8 @@ defmodule RecsDb.RecordTextTest do
   # IO-162: The text of a use case
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
-      @head <>
-        "** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
+      String.replace(@head, "\nL\n", "\nSummary\n") <>
+        "** Stakeholders and interests\n- i1. A – wants it.\n** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
 
     assert {:ok, fields, _} = form("UC", text)
 
@@ -187,6 +196,48 @@ defmodule RecsDb.RecordTextTest do
                @head <>
                  "** Main success scenario\n1. x\n** Technology and data variations\nOver HTTP.\n"
              )
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a use case whose level is User goal or Summary, with no interest, is refused, at the section that holds none where there is one" do
+    scenario = "** Main success scenario\n1. x\n"
+
+    for level <- ["User goal", "Summary"], head = String.replace(@head, "\nL\n", "\n#{level}\n") do
+      why = "this use case has no interest, and its level is #{level}"
+      assert form("UC", head <> scenario) == {:error, 0, why}, "a use case of level #{level} with no Stakeholders and interests is refused at its first line"
+      assert form("UC", head <> "** Stakeholders and interests\n\n" <> scenario) == {:error, 6, why}, "one whose Stakeholders and interests is empty is refused at that heading"
+
+      assert {:ok, _, [%{"kind" => "Interest"}, _]} = form("UC", head <> "** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n" <> scenario),
+             "one with an interest is read"
+    end
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a level that is none of Summary, User goal and Subfunction is refused at its line" do
+    for level <- ["user goal", "Task"], head = String.replace(@head, ~r/\*\* Level\n.*\n/, "** Level\n#{level}\n") do
+      assert form("UC", head <> "** Main success scenario\n1. x\n") == {:error, 5, "#{level} is no level: Summary, User goal or Subfunction"},
+             "#{level} is refused at the line that gives it"
+    end
+  end
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a use case whose level is Subfunction is refused at the first section only the other levels hold" do
+    head = String.replace(@head, "\nL\n", "\nSubfunction\n")
+    scenario = "** Main success scenario\n1. x\n"
+    assert {:ok, %{"level" => "Subfunction"}, [_]} = form("UC", head <> scenario), "a Subfunction with no interest is read"
+
+    for {name, body} <- [
+          {"Stakeholders and interests", "- i1. Borrower – wants to keep the book."},
+          {"Trigger", "A borrower asks."},
+          {"Minimal guarantee", "Nothing is lost."},
+          {"Success guarantee", "The loan is found."}
+        ] do
+      assert form("UC", head <> "** #{name}\n#{body}\n" <> scenario) == {:error, 6, "a use case whose level is Subfunction holds no #{name}"},
+             "a Subfunction with a #{name} is refused at its heading"
+    end
   end
 
   @br "Rule: Each term belongs to exactly one bounded context.\n\n1. The one where Ola proposes a term in no bounded context\nGiven the bounded context \"Sales\" stands\nWhen Ola proposes the term \"Quote\" in no bounded context\nThen the recs files refuse the proposal, naming \"Quote\"\n"
@@ -992,6 +1043,102 @@ defmodule RecsDb.RecordTextTest do
       # BR-229: A file or object not wholly in its form is refused whole
       assert form("IO", "D.\n\nFormat: F.\n\n#{opener}\n") == {:error, 4, sentence},
              "#{opener}, the text's last line, is refused at its own line as having nothing under it"
+    end
+  end
+
+  @renewal_refused """
+  The reply the library's desk gives a borrower whose renewal it refuses names the book and the day it is due back. Say '[title of the book] cannot be renewed; it is due back on [due date].'
+
+  1. Where another borrower has reserved the book, say 'Another borrower has reserved it.'
+  2. Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'
+
+  It then ends as [[EX-31 §2]] gives.
+
+  Each due date in it is written as [[EX-20]] gives.
+
+  Example:
+
+      Dune cannot be renewed; it is due back on 4 June 2027. Ask at the desk for help.
+
+  Example, where another borrower has reserved the book:
+
+      Dune cannot be renewed; it is due back on 4 June 2027. Another borrower has reserved it. Ask at the desk for help.
+  """
+
+  test "a UI record's conditions are its sections, each keyed by its number, its text the rest of its line" do
+    # IO-156: The text of a UI record
+    assert form("UI", @renewal_refused) ==
+             {:ok, %{},
+              [
+                %{"kind" => "Section", "key" => "1", "text" => "Where another borrower has reserved the book, say 'Another borrower has reserved it.'"},
+                %{
+                  "kind" => "Section",
+                  "key" => "2",
+                  "text" => "Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'"
+                }
+              ]},
+           "the sections are §1 and §2, each with the text after its number"
+  end
+
+  defp ui(head, examples \\ "Example:\n\n    z\n"), do: form("UI", head <> "\n\n" <> examples)
+
+  test "a UI record with no conditions has no sections" do
+    # IO-156: The text of a UI record
+    assert ui("The desk's reply. Say 'Yes.'\nIt is one line.\n\nIt is as [[EX-22]] gives.") == {:ok, %{}, []},
+           "a text of an opening and prose is read with no section"
+  end
+
+  test "a UI record's conditions in two paragraphs are numbered on" do
+    # IO-156: The text of a UI record
+    assert {:ok, %{}, [%{"key" => "1"}, %{"key" => "2"}, %{"key" => "3"}]} = ui("R.\n\n1. a.\n2. b.\n\nProse.\n\n3. c."),
+           "the condition after the prose is §3"
+  end
+
+  test "no section is read from a UI record's example or from a line inside a block" do
+    # IO-156: The text of a UI record
+    # BR-201: recs-db reads no line of a block as a heading, edge or section
+    assert ui("R.\n#+begin_example\n1. x\n#+end_example", "Example:\n\n    1. y\n\n    2. z\n\nExample, in a block:\n\n#+begin_example\n1. x\n\nz\n#+end_example\n") ==
+             {:ok, %{}, []},
+           "no numbered line of a block or of an example is a section"
+  end
+
+  test "a UI record's example may show its reply after more than one blank line" do
+    # IO-156: The text of a UI record
+    assert ui("R.", "Example:\n\n\n    z\n\nExample, again:\n\n\n\n    y\n") == {:ok, %{}, []},
+           "the blank lines before the text each example shows are taken"
+  end
+
+  test "a UI record's text out of its form is refused at the first line that is out of it" do
+    example = "Example:\n\n    z"
+
+    for {text, at, sentence} <- [
+          {"", 0, "this UI record's text is empty"},
+          {"\nR.\n\n" <> example, 0, "this line is blank where the text opens with who gives the reply and when"},
+          {"1. a.\n\n" <> example, 0, "this line opens no text that says who gives the reply and when"},
+          {example, 0, "this line opens no text that says who gives the reply and when"},
+          {"R.\n1. a.\n\n" <> example, 1, "this condition follows a line that is none, with no blank line between"},
+          {"R.\n\nProse.\n1. a.\n\n" <> example, 3, "this condition follows a line that is none, with no blank line between"},
+          {"R.\n\n1. a.\n3. b.\n\n" <> example, 3, "this condition's key is 3 where the next number is 2"},
+          {"R.\n\n1. a.\n1. b.\n\n" <> example, 3, "this condition's key is 1 where the next number is 2"},
+          {"R.\n\n01. a.\n\n" <> example, 2, "this condition's key is 01 where the next number is 1"},
+          {"R.\n\n1. a,\n   on two lines.\n\n" <> example, 3, ~s(this line is no condition: a number, ". " and its text, on one line)},
+          {"R.\n\n1. \n\n" <> example, 2, ~s(this line is no condition: a number, ". " and its text, on one line)},
+          {"R.\n\n\n1. a.\n\n" <> example, 2, "this line is blank where a paragraph opens: one blank line parts two paragraphs"},
+          {"R.\n\n1. a.", 0, "this UI record's text has no example"},
+          {"R.\n\nExample: z", 2, ~s(this line holds text after "Example:")},
+          {"R.\n\nExample:", 2, "this example shows no reply"},
+          {"R.\n\nExample:\n    z", 3, "this line follows the line opening the example with no blank line between"},
+          {"R.\n\nExample:\n\nz", 4, "this line is no text the example shows: that is indented four spaces or in a block"},
+          {"R.\n\nExample:\n\n    z\ny", 5, "this line follows the text the example shows with no blank line between"},
+          {"R.\n\nExample:\n\n    z\n\n1. a.", 6, "this paragraph is no example, and the examples come last"},
+          {"R.\n\nExample:\n\n#+begin_example\nz\n#+end_example\n\n\nExample:\n\n    z", 8,
+           "this line is blank where a paragraph opens: one blank line parts two paragraphs"},
+          {"R.\n\n1. a.\n3. b.\n\nExample: z", 3, "this condition's key is 3 where the next number is 2"}
+        ] do
+      # IO-156: The text of a UI record
+      # UI-125: The reply recs-db gives when it refuses a file
+      # BR-229: A file or object not wholly in its form is refused whole
+      assert form("UI", text) == {:error, at, sentence}, "#{inspect(text)} is refused at line #{at}, saying #{inspect(sentence)}"
     end
   end
 end

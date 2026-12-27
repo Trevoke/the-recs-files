@@ -157,6 +157,18 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:10: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
   end
 
+  # IO-158: A proposal file
+  # BR-229: A file or object not wholly in its form is refused whole
+  # UI-125: The reply recs-db gives when it refuses a file
+  test "a retirement with no reason, of the source record, is refused at its heading, whatever else the file retires" do
+    for {before, line} <- [{"", 4}, {"* Retire EX-5 Return a book\nGone.\n\n", 7}] do
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n#{before}* Retire EX-4 Use pub/sub for job notifications\n")
+
+      assert ProposalFile.read(p) == {:error, "#{p}:#{line}: the retirement of EX-4 gives no reason"},
+             "the refusal names the reason left out, at line #{line}, and not the source record"
+    end
+  end
+
   test "a handle that heads no record of the file is refused" do
     p =
       file(
@@ -238,16 +250,16 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a Move under an edge name it does not read is refused at the line" do
     p = moving(":SUPERSEDES: EX-3 to ?renew")
-    assert {:error, "#{p}:20: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
   end
 
   test "a Move to a name that heads no record of the file is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
-    assert {:error, "#{p}:20: ?absent heads no record of this file"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: ?absent heads no record of this file"} == ProposalFile.read(p)
   end
 
   test "a moved record's title is given for checking" do
-    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 18}]}} =
+    assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 20}]}} =
              ProposalFile.read("test/fixtures/move-proposal")
   end
 
@@ -283,7 +295,7 @@ defmodule RecsDb.ProposalFileTest do
 
   test "a Move line that is no move of an edge is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
-    assert {:error, "#{p}:20: this line is no move of an edge"} == ProposalFile.read(p)
+    assert {:error, "#{p}:22: this line is no move of an edge"} == ProposalFile.read(p)
   end
 
   @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
@@ -352,6 +364,18 @@ defmodule RecsDb.ProposalFileTest do
     assert File.read!(p) == text, "the read-only file's contents are as they were"
     # UI-123 §1: The reply recs-db gives when a proposal is made
     assert Bitwise.band(File.stat!(p).mode, 0o777) == 0o444, "the read-only file's mode is as it was"
+  end
+
+  test "write_pairs keeps the mode of the file it writes into" do
+    for mode <- [0o600, 0o664, 0o755] do
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: SG\n:END:\nx\n")
+      File.chmod!(p, mode)
+      assert :ok = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "SG-4"})
+
+      # BR-221 §1: recs-db writes the identifiers the service drew into the file
+      assert {File.read!(p) =~ ":IDENTIFIER: SG-4\n", Bitwise.band(File.stat!(p).mode, 0o777)} == {true, mode},
+             "the file holds the identifier, and its mode is #{Integer.to_string(mode, 8)} still"
+    end
   end
 
   test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
