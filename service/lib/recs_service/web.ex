@@ -48,7 +48,7 @@ defmodule RecsService.Web do
           {:ok, done} -> reply(conn, 200, done)
           {:refused, refusals} -> reply(conn, 409, %{"refused" => refusals})
           {:malformed, problems} -> reply(conn, 400, %{"malformed" => problems})
-          {:error, error} -> reply(conn, 503, %{"error" => inspect(error)})
+          {:error, error} -> reply(conn, 503, %{"error" => if(is_binary(error), do: error, else: inspect(error))})
         end
 
       _ ->
@@ -159,7 +159,7 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
 
-  # UC-268 §8, §8b, §8c: Agree to a proposal
+  # UC-271 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do

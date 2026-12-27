@@ -173,13 +173,13 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert agree(w, "TRF-2") == {:refused, [%{rule: @rule, rows: [%{"record" => "BR-1"}]}]},
            "agreeing to the proposal is refused for BR-1 alone, to which no use case would lead"
 
-    # UC-268 §i1: Agree to a proposal
+    # UC-271 §i1: Agree to a proposal
     assert match?({:ok, %{"history" => [], "retires" => [], "moves" => [],
                           "records" => [%{"id" => "UC-3", "status" => "Proposed"}]}},
                   Reads.proposal(c, "TRF-2")),
            "the proposal is still open, proposing UC-3 alone, with no retirement and no move"
 
-    # UC-268 §i1: Agree to a proposal
+    # UC-271 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-1")),
            "UC-1, which the proposal supersedes, still stands"
   end
@@ -213,7 +213,7 @@ defmodule RecsService.Rules.AUseCaseLeadsToEachRecordAProposalAddsOrWouldCutOffT
     assert match?({:ok, %{proposal: "TRF-2"}}, agree(w, "TRF-2")),
            "the proposal is accepted"
 
-    # UC-268 §5: Agree to a proposal
+    # UC-271 §5: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "UC-3")),
            "UC-3, the successor the proposal proposes, stands"
   end

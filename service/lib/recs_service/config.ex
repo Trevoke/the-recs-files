@@ -12,6 +12,9 @@ defmodule RecsService.Config do
       Path.expand("../../../.relate/bin/relate", __DIR__)
   end
 
+  # BR-275: A proposal's data descriptions compile, with those that rest on them
+  def lean_bin, do: Path.expand(System.get_env("RECS_LEAN_BIN") || "~/.local/share/the-recs-files/lean/bin/lean")
+
   # BR-254 §1, §2, §3, §4, §5: RECS_STORE names another folder for the records store
   # UI-152 §2: The reply the service gives when a start fails
   def store do

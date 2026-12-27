@@ -370,8 +370,11 @@ defmodule RecsService.RelateCase do
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
 
+    # IO-165: The text of a data description
+    text = if kind == "DD", do: "#+begin_src lean\n#+end_src\n", else: "Text of #{handle}"
+
     Map.merge(
-      %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => "Text of #{handle}"},
+      %{"handle" => handle, "kind" => kind, "title" => "Title of #{handle}", "text" => text},
       Map.merge(overrides, fields)
     )
   end

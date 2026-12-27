@@ -147,7 +147,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-193: Create a proposal`,
-`UC-243: Send a proposal` and `UC-268: Agree to a proposal`. Read them with
+`UC-270: Send a proposal` and `UC-271: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills
@@ -196,8 +196,13 @@ skills from. Then open a project and ask for `recs-kickstart`.
 
 ```sh
 (cd recs_db && mix test)
-(cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate mix test)
+(cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_LEAN_BIN=/path/to/lean mix test)
 ```
+
+`RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1, which the service
+compiles data descriptions with. Without it, the service looks for
+`~/.local/share/the-recs-files/lean/bin/lean`; where Lean is not there, it applies
+no change that proposes a data description.
 
 The evals are in `CONTRIBUTING.md`.
 

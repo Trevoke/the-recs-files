@@ -1,7 +1,7 @@
 defmodule RecsService.Writer do
   use GenServer
 
-  alias RecsService.{Change, Relate, Rules}
+  alias RecsService.{Change, DataDescriptions, Relate, Rules}
 
   # ADR-205 §Decision: Take each record change's version from Relate's clock
   @stamp """
@@ -32,7 +32,7 @@ defmodule RecsService.Writer do
   end
 
   @impl true
-  def init(opts), do: {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load()}}
+  def init(opts), do: {:ok, %{conn: Keyword.fetch!(opts, :conn), rules: Rules.load(), lean: Keyword.get(opts, :lean, [])}}
 
   @impl true
   def handle_call({:apply_op, change, opts}, _from, state) do
@@ -55,12 +55,22 @@ defmodule RecsService.Writer do
 
         refusals = Rules.check(tx, state.rules, params, handles)
 
+        # BR-275: A proposal's data descriptions compile, with those that rest on them
+        {refusals, uncompiled} =
+          case malformed == [] and unmatched == [] && DataDescriptions.check(tx, params, handles, state.lean) do
+            {:ok, more} -> {Enum.sort_by(refusals ++ more, & &1.rule), nil}
+            {:error, why} -> {refusals, why}
+            false -> {refusals, nil}
+          end
+
         cond do
-          # UC-243 §2a, §2a1: Send a proposal
+          # UC-270 §2a, §2a1: Send a proposal
           # UC-199 §4a: Revise a proposal
           malformed != [] and not Enum.any?(refusals, &(&1.rule in @before_a_move)) -> Relate.rollback(tx, {:malformed, malformed})
           refusals != [] -> Relate.rollback(tx, {:refused, refusals})
           unmatched != [] -> Relate.rollback(tx, {:malformed, RecsService.Proposals.Moves.unmatched(unmatched)})
+          # IO-190 §error: The service's answer to a record change
+          uncompiled -> Relate.rollback(tx, uncompiled)
           dry_run -> Relate.rollback(tx, {:dry_run, version})
           true -> Map.put(done.answer, :version, version)
         end
