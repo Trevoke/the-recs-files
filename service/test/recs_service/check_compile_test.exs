@@ -70,7 +70,7 @@ defmodule RecsService.CheckCompileTest do
 
   test "where Lean is not there, or does not end in time, that is said, and the check ends", ctx do
     loans!(ctx.writer)
-    # UC-284 §4b: Take the recs-db and the service of a newer release
+    # UC-301 §4b: Take the recs-db and the service of a newer release
     assert get(ctx, "/checks/compile", bin: "/no/lean") == {503, %{"error" => "Lean, which compiles data descriptions, is not at /no/lean"}}
     assert {503, %{"error" => "Lean had not compiled DD-2 0.3 seconds after the first data description was begun"}} = get(ctx, "/checks/compile", bin: stand_in("sleep 30\n"), within: 300)
   end

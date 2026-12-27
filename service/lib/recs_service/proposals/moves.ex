@@ -14,7 +14,7 @@ defmodule RecsService.Proposals.Moves do
 
   def bind(moves, ids), do: Enum.map(moves, &Map.update!(&1, "successor", fn s -> Map.get(ids, s, s) end))
 
-  # IO-160: A revision file
+  # IO-203: A revision file
   def revise(tx, id, moves, remove) do
     unmoved = drop(tx, id, Enum.uniq(Enum.map(moves, & &1["record"]) ++ remove))
     hold(tx, id, moves, next_order(tx, id))
@@ -22,7 +22,7 @@ defmodule RecsService.Proposals.Moves do
   end
 
   # DD-58: Edge move
-  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  # BR-321: A proposal moves each standing record's edge to what it supersedes
   def check(tx, moves, withdrawn, {label, offset}) do
     moves
     |> Enum.with_index(offset)
@@ -83,7 +83,7 @@ defmodule RecsService.Proposals.Moves do
     n
   end
 
-  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6: Proposal
   defp check_held(tx, id, sent) do
     held = held(tx, id)
@@ -150,8 +150,8 @@ defmodule RecsService.Proposals.Moves do
     |> Enum.any?()
   end
 
-  # BR-277: A proposal moves each standing record's edge to what it supersedes
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-191 §Decision: Keep a node for each move of an edge
   def agree(tx, id, version) do
     tx
@@ -204,12 +204,12 @@ defmodule RecsService.Proposals.Moves do
     )
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   @described ~w(USES CALLS)
-  # BR-224: A proposed record's text cites only records it has an edge to
+  # BR-307: A proposed record's text cites only records it has an edge to
   @cited ~w(SUPERSEDES CITES IMPORTS BELONGS_TO)
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-279: A proposed record's text cites the sections its edges mean
   defp other_kind(tx, move) do
     rels = if move["rel"] in @described, do: @cited, else: @described

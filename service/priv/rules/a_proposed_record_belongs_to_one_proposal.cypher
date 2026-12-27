@@ -1,4 +1,4 @@
-// BR-205: A proposed record belongs to one proposal
+// BR-301: A proposed record belongs to one proposal
 UNWIND $revised + $removed AS id
 MATCH (r:Record {id: id})
 OPTIONAL MATCH (q:Proposal)-[:PROPOSES]->(r)

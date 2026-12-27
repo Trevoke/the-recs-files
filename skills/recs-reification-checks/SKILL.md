@@ -26,4 +26,4 @@ Write the reification checks of an epic or a user story from the records it reif
 
 ## Speak in the ubiquitous language
 
-Speak in the system's terms, in the checks you write and what you report: one concept, one term, never a synonym. Where the records have no word for something, or its word is spelled like another term of its bounded context, build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case, and report them apart, for the record keeper to choose from; no candidate enters any file before they agree to it.
+Speak in the system's UL terms, in the checks you write and what you report: one concept, one UL term, never a synonym. Where the records have no word for something, or its word is spelled like another UL term of its bounded context, build candidate words from UL terms the ubiquitous language already defines, none spelled like a UL term of its bounded context, whatever its case, and report them apart, for the record keeper to choose from; no candidate enters any file before they agree to it.

@@ -10,7 +10,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     )
   end
 
-  # BR-214 §2: A record a revision removes from its proposal is abandoned
+  # BR-303 §2: A record a revision removes from its proposal is abandoned
   test "a proposed record may be revised", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
     assert {:ok, _} = revise(w, "TRF-1", %{"records" => [revised("UL-1", %{"title" => "New title"})]})
@@ -45,7 +45,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     assert ["a_proposal_is_accepted_or_abandoned_once", "revise_only_proposed"] == broken_rules(revise(w, "TRF-2", %{"records" => [revised("UL-2")]}))
   end
 
-  # BR-264 §3: A record change names only what the records store holds
+  # BR-317 §3: A record change names only what the records store holds
   # IO-197: The service's answer to a record change
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
@@ -70,7 +70,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   test "refuses revising a record that does not exist whose number is past 64 bits", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
-    # BR-264 §3: A record change names only what the records store holds
+    # BR-317 §3: A record change names only what the records store holds
     # IO-197: The service's answer to a record change
     assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
              {:refused,

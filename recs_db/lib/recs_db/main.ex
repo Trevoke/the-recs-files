@@ -10,7 +10,7 @@ defmodule RecsDb.Main do
   defp bytes(argument), do: List.to_string(argument)
 
   # UI-151: The reply recs-db gives when the service cannot be reached or fails
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-169: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
   def main(argv) do
     {service, argv} = argv |> Enum.map(&as_given/1) |> service()
@@ -20,7 +20,7 @@ defmodule RecsDb.Main do
   end
 
   # UI-151: The reply recs-db gives when the service cannot be reached or fails
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-169: The reply recs-db gives when it is called wrongly
   # IO-182 §2, §3: Exit statuses and streams of recs-db
   defp write(:stderr, out) do
     # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
@@ -66,7 +66,7 @@ defmodule RecsDb.Main do
   defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 
   # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
-  # UI-126: The reply recs-db gives when it is called wrongly
+  # UI-169: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
     if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
@@ -81,7 +81,7 @@ defmodule RecsDb.Main do
     end
   end
 
-  # UC-278 §1, §2c: Send a proposal
+  # UC-304 §1, §2c: Send a proposal
   defp ask(service, method, path, body) do
     with {:ok, service} <- place(service), do: RecsDb.HTTP.request(service, method, path, body)
   end

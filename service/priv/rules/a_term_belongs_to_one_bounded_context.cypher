@@ -1,5 +1,5 @@
-// BR-203: A term belongs to one bounded context
-// ADR-162 §Decision: Each term and each bounded context is a record of its own
+// BR-299: A UL term belongs to one bounded context
+// ADR-222 §Decision: Each UL term and each bounded context is a record of its own
 CALL {
   UNWIND $cites AS c
   WITH DISTINCT c.from AS id

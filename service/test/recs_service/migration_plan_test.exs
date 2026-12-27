@@ -57,7 +57,7 @@ defmodule RecsService.MigrationPlanTest do
              Migration.plan(@rows, @grouping, Map.delete(@titles, "2026-11-28T03:00:00.000000000Z"), %{})
   end
 
-  test "each standing term with no bounded context is linked, from the grouping or as placed; sequences end at each kind's count" do
+  test "each standing UL term with no bounded context is linked, from the grouping or as placed; sequences end at each kind's count" do
     {:ok, plan} = Migration.plan(@rows, [hd(@grouping)], @titles, %{"UL-20261015-bbbb" => "Record management"})
     assert plan.links == [%{"term" => "UL-1", "bc" => "BC-1"}, %{"term" => "UL-2", "bc" => "BC-1"}]
     assert plan.sequences == %{"ADR" => 1, "BC" => 1, "UL" => 2, "TRF" => 3}

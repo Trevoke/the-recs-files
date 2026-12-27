@@ -1,32 +1,32 @@
 defmodule RecsService.EdgeMoves do
-  # BR-277: A proposal moves each standing record's edge to what it supersedes
-  # ADR-195 §Decision: Move an edge to a superseded record's successor, in place
+  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
   # ADR-191 §Consequences: Keep a node for each move of an edge
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-157: A handle or an identifier in a file
+  # IO-201: A handle or an identifier in a file
   @edge_name "[^ \\[\\]§\\r\\n]+"
   @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
   @description "[^\\[\\]\\r\\n]+"
   @cited Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})\\]\\[(#{@description}))\\]\\]", "u")
-  # BR-244: A proposed record's text cites a record with no words of its own
+  # BR-315: A proposed record's text cites a record with no words of its own
   # ADR-169 §Consequences: Hold the write rules in the records service
   @bracket Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})(#{@sections})\\]\\[(#{@description}))\\]\\]", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
   @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
 
-  # IO-164: An edge in a record's text
-  # IO-157: A handle or an identifier in a file
+  # IO-225: An edge in a record's text
+  # IO-201: A handle or an identifier in a file
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
-  # BR-224 §5: A proposed record's text cites only records it has an edge to
-  # IO-164: An edge in a record's text
+  # BR-307 §5: A proposed record's text cites only records it has an edge to
+  # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # BR-244: A proposed record's text cites a record with no words of its own
+  # BR-315: A proposed record's text cites a record with no words of its own
   # BR-279: A proposed record's text cites the sections its edges mean
   def brackets(%{"id" => id} = record) do
     text = record["text"] || ""
@@ -45,14 +45,14 @@ defmodule RecsService.EdgeMoves do
     Enum.uniq(whole ++ held)
   end
 
-  # IO-164: An edge in a record's text
+  # IO-225: An edge in a record's text
   defp bracket(id, name, section, described, cited_sections),
     do: %{"record" => id, "cited" => name, "section" => section, "described" => described, "cited_sections" => cited_sections}
 
-  # BR-244 §2: A proposed record's text cites a record with no words of its own
+  # BR-315 §2: A proposed record's text cites a record with no words of its own
   defp verbatim_spans(text, sections), do: text |> places(sections) |> Enum.reject(&is_nil/1)
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp places(text, sections) do
     {places, _} =
       Enum.map_reduce(sections, {0, nil}, fn section, {cursor, before} ->
@@ -67,7 +67,7 @@ defmodule RecsService.EdgeMoves do
     places
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp place(_, "", _, _, _), do: nil
 
   defp place(text, s, key, cursor, before) do
@@ -83,7 +83,7 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp entry_keys(text, at) do
     line = text |> binary_part(0, at) |> String.split("\n") |> List.last()
 
@@ -93,7 +93,7 @@ defmodule RecsService.EdgeMoves do
     end
   end
 
-  # IO-181 §Section: The text of an I/O record
+  # IO-181 §section: The text of an I/O record
   defp entry_key(written), do: written |> String.trim() |> String.downcase() |> String.replace(~r/ +/, "-")
 
   defp scan(text) do
@@ -109,7 +109,7 @@ defmodule RecsService.EdgeMoves do
     |> Enum.filter(fn {_, name, _, _} -> Regex.match?(@name, name) end)
   end
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   def rewrite(record, move, holders, whole_edge? \\ false, others \\ nil) do
     spans = section_spans(record)
     held = held_spans(spans, move, holders, whole_edge?)
@@ -203,7 +203,7 @@ defmodule RecsService.EdgeMoves do
     to_string(before ++ String.to_charlist(cited) ++ Enum.drop(rest, width))
   end
 
-  # IO-162: The text of a use case
+  # IO-216: The text of a use case
   defp normalized(text) do
     {chars, _} =
       for(<<c::utf8 <- text>>, do: <<c::utf8>>)
@@ -269,7 +269,7 @@ defmodule RecsService.EdgeMoves do
 
   defp left_to_whole(_, _, _), do: []
 
-  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   defp other_form(_, _, nil), do: []
   defp other_form(s, move, _), do: citations(s, move, not described?(move))
 

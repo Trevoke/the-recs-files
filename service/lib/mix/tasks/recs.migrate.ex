@@ -11,7 +11,7 @@ defmodule Mix.Tasks.Recs.Migrate do
 
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
 
-  # ADR-193 §Consequences: Migrate the records once, in place
+  # ADR-223 §Consequences: Migrate the records once, in place
   @impl true
   def run(args) do
     opts = options(args)

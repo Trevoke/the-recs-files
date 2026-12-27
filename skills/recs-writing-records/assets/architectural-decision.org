@@ -3,7 +3,7 @@
 :KIND: ADR
 :SUPERSEDES: <each record it supersedes>
 :CITES: <each record it cites>
-:USES: <each term its text uses>
+:USES: <each UL term its text uses>
 :END:
 ** Context
 <the forces at play, and the options>

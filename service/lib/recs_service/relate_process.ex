@@ -6,12 +6,14 @@ defmodule RecsService.RelateProcess do
 
   # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
   # docs/knowledge-base/relate-serve-read-only-lets-a-transaction-delete-and-never-commit-it-beside-the-stores-writer.org: relate serve --read-only lets a transaction delete and never commit it, beside the store's writer
+  # ADR-227 §Decision: Run each read with Cypher in a read-only Relate of its own
   @reads ~S"""
   ulimit -v "$1"
   shift
   exec 3<&0
   "$@" </dev/null &
   relate=$!
+  echo "reads with relate $relate"
   (cat <&3 >/dev/null; kill -KILL $relate) >/dev/null 2>&1 &
   waiting=$!
   wait $relate
@@ -127,7 +129,7 @@ defmodule RecsService.RelateProcess do
     {program, args} =
       case Keyword.get(opts, :read_only) do
         nil -> {bin, args ++ ["--mcp", "stdio"]}
-        # BR-284 §2: No record change waits for a standing record's vector
+        # ADR-227 §Consequences: Run each read with Cypher in a read-only Relate of its own
         memory -> {"/bin/sh", ["-c", @reads, "sh", "#{memory}", bin | args ++ ["--read-only"]]}
       end
 
@@ -142,7 +144,7 @@ defmodule RecsService.RelateProcess do
       end
 
     os_pid = with {:os_pid, os_pid} <- Port.info(os_port, :os_pid), do: os_pid
-    state = %{port: os_port, os_pid: os_pid, output: "", exit_status: nil, address: nil}
+    state = %{port: os_port, os_pid: os_pid, reader: nil, output: "", exit_status: nil, address: nil}
 
     case await_listening(state, Keyword.get(opts, :tries, 100)) do
       {:ok, state} ->
@@ -181,6 +183,7 @@ defmodule RecsService.RelateProcess do
           opened? <- [String.starts_with?(line, failed)],
           line <- [String.replace_prefix(line, failed, "")],
           String.trim(line) != "",
+          not String.match?(line, ~r/^reads with relate \d+$/),
           do: {opened?, error?, line}
 
     case Enum.find(lines, &elem(&1, 0)) || Enum.find(lines, &elem(&1, 1)) || List.first(lines) do
@@ -207,13 +210,17 @@ defmodule RecsService.RelateProcess do
         # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: A connection to the Bolt port is no sign that the store is open
         case Regex.run(~r{serve: Bolt listening on (bolt://127\.0\.0\.1:\d+) }, state.output) do
           [_, address] ->
-            {:ok, %{state | address: address}}
+            {:ok, %{state | address: address, reader: reader_of(state.output)}}
 
           nil ->
             Process.sleep(50)
             await_listening(state, tries - 1)
         end
     end
+  end
+
+  defp reader_of(output) do
+    with [_, pid] <- Regex.run(~r/^reads with relate (\d+)$/m, output), do: String.to_integer(pid)
   end
 
   @impl true
@@ -243,6 +250,7 @@ defmodule RecsService.RelateProcess do
 
   defp stop_os_process(%{port: port} = state) do
     # docs/knowledge-base/relate-serve-with-mcp-stdio-beside-bolt-ends-as-its-standard-input-closes-and-sigterm-then-ends-it-with-no-shutdown.org: relate serve with --mcp stdio beside --bolt ends as its standard input closes, and SIGTERM then ends it with no shutdown
+    if state.reader, do: signal("KILL", %{os_pid: state.reader})
     if Port.info(port), do: Port.close(port)
 
     # docs/knowledge-base/relate-serve-opens-its-bolt-port-before-its-store-and-releases-the-store-lock-only-when-its-os-process-exits.org: relate serve opens its Bolt port before its store and releases the store lock only when its OS process exits
