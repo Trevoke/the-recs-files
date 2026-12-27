@@ -48,3 +48,27 @@ done
 '2026-12-16T24:00:00Z' -> refused
 '2026-12-16T09:60:00Z' -> refused
 #+end_example
+
+* It refuses a day of the year, or a week, that the year does not have
+
+A run of the same command line on 2026-12-27: 2026 has 365 days, 2025 has 52
+weeks, and 2020, 2024 and 2026 have the last day or week asked for here. No
+year has a day or a week 0.
+
+#+begin_src sh
+for t in 2026-365 2026-366 2024-366 2026-000 2020-W53 2025-W53 2026-W53-7 2026-W00-1; do
+  read=$($R --csv --noheader --param "t=\"$t\"" 'RETURN toString(datetime($t)) AS t' 2>/dev/null </dev/null) || read=refused
+  echo "'$t' -> $read"
+done
+#+end_src
+
+#+begin_example
+'2026-365' -> 2026-12-31T00:00:00Z
+'2026-366' -> refused
+'2024-366' -> 2024-12-31T00:00:00Z
+'2026-000' -> refused
+'2020-W53' -> 2020-12-28T00:00:00Z
+'2025-W53' -> refused
+'2026-W53-7' -> 2027-01-03T00:00:00Z
+'2026-W00-1' -> refused
+#+end_example
