@@ -740,8 +740,15 @@ defmodule RecsDb.RecordText do
         {:error, at + 1, "this line follows the line opening the example with no blank line between"}
 
       true ->
-        with {:ok, shown} <- io_shown(at + 2, Enum.drop(rest, 1), spans), do: ui_next_example(shown, lines, spans)
+        {from, shown_lines} = ui_after_blanks(at + 2, Enum.drop(rest, 1))
+        with {:ok, shown} <- io_shown(from, shown_lines, spans), do: ui_next_example(shown, lines, spans)
     end
+  end
+
+  # IO-156: The text of a UI record
+  defp ui_after_blanks(at, lines) do
+    {blank, rest} = Enum.split_while(lines, &(&1 == ""))
+    if rest != [] and io_shown_line?(hd(rest)), do: {at + length(blank), rest}, else: {at, lines}
   end
 
   # IO-156: The text of a UI record

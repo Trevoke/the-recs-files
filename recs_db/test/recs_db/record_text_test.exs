@@ -1051,6 +1051,12 @@ defmodule RecsDb.RecordTextTest do
            "no numbered line of a block or of an example is a section"
   end
 
+  test "a UI record's example may show its reply after more than one blank line" do
+    # IO-156: The text of a UI record
+    assert ui("R.", "Example:\n\n\n    z\n\nExample, again:\n\n\n\n    y\n") == {:ok, %{}, []},
+           "the blank lines before the text each example shows are taken"
+  end
+
   test "a UI record's text out of its form is refused at the first line that is out of it" do
     example = "Example:\n\n    z"
 
