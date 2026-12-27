@@ -188,6 +188,7 @@ IO-187,,skills/recs-writing-records/SKILL.md,70,70
 BR-269,,skills/recs-writing-records/SKILL.md,70,70
 UC-262,9,skills/recs-writing-records/SKILL.md,71,71
 ADR-203,Decision,skills/recs-writing-records/SKILL.md,71,71
+ADR-171,Consequences,skills/recs-writing-records/SKILL.md,71,71
 UC-262,9a1,skills/recs-writing-records/SKILL.md,70,71
 UC-262,8a,skills/recs-writing-records/SKILL.md,72,72
 UC-262,8b1,skills/recs-writing-records/SKILL.md,73,73
@@ -381,6 +382,7 @@ SG-32,,skills/recs-kickstart/SKILL.md,14,14
 UC-267,1a,skills/recs-kickstart/SKILL.md,18,18
 UC-267,1a1,skills/recs-kickstart/SKILL.md,18,18
 UC-252,,skills/recs-kickstart/SKILL.md,18,18
+ADR-171,Consequences,skills/recs-kickstart/SKILL.md,18,18
 UC-267,2,skills/recs-kickstart/SKILL.md,20,20
 UC-267,3,skills/recs-kickstart/SKILL.md,21,21
 UL-120,,skills/recs-kickstart/SKILL.md,21,21
@@ -394,6 +396,7 @@ UI-93,,skills/recs-kickstart/SKILL.md,22,22
 UC-188,2b1,skills/recs-kickstart/SKILL.md,23,23
 BR-259,,skills/recs-kickstart/SKILL.md,22,23
 IO-187,,skills/recs-kickstart/SKILL.md,22,22
+UC-267,8,skills/recs-kickstart/SKILL.md,22,22
 UC-267,4b,skills/recs-kickstart/SKILL.md,23,23
 UC-267,4b1,skills/recs-kickstart/SKILL.md,23,23
 UC-267,4b2,skills/recs-kickstart/SKILL.md,23,23
@@ -431,12 +434,12 @@ ADR-201,Decision,skills/recs-kickstart/SKILL.md,32,32
 ADR-171,Decision,skills/recs-kickstart/SKILL.md,32,32
 BR-258,,skills/recs-kickstart/SKILL.md,32,32
 UC-267,10,skills/recs-kickstart/SKILL.md,33,33
+UC-267,i2,skills/recs-kickstart/SKILL.md,33,33
 UC-267,11,skills/recs-kickstart/SKILL.md,34,34
 UC-267,11a,skills/recs-kickstart/SKILL.md,34,34
 IO-187,host,skills/recs-kickstart/SKILL.md,34,34
 UC-267,11b,skills/recs-kickstart/SKILL.md,34,34
 UC-267,11b1,skills/recs-kickstart/SKILL.md,34,34
-UC-267,i2,skills/recs-kickstart/SKILL.md,34,34
 UC-267,i4,skills/recs-kickstart/SKILL.md,34,34
 ADR-203,Decision,skills/recs-kickstart/SKILL.md,34,34
 UC-267,7,skills/recs-kickstart/SKILL.md,38,44
@@ -487,7 +490,6 @@ UC-262,9,skills/recs-kickstart/agents-seed.md,68,87
 ADR-203,Consequences,skills/recs-kickstart/agents-seed.md,68,71
 ADR-203,Decision,skills/recs-kickstart/agents-seed.md,69,87
 BR-254,,skills/recs-kickstart/agents-seed.md,75,75
-UC-267,i2,skills/recs-kickstart/agents-seed.md,79,79
 ADR-209,Consequences,skills/recs-kickstart/agents-seed.md,82,82
 BR-254,1,skills/recs-kickstart/agents-seed.md,90,91
 BR-270,1,skills/recs-kickstart/agents-seed.md,94,96
