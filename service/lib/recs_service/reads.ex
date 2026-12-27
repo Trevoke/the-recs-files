@@ -354,7 +354,6 @@ defmodule RecsService.Reads do
   end
 
   # ADR-204 §Consequences: Write each record change under a version of its own
-  # ADR-205 §Decision: Take each record change's version from Relate's clock
   defp latest(conn) do
     [%{"last" => last}] = rows(conn, "MATCH (k:Clock {id: 'recs'}) RETURN toString(k.last) AS last", %{})
     last

@@ -1,4 +1,4 @@
-#+TITLE: Boltx 0.0.6 cuts a datetime to six digits as it reads a record, and hands each record whole to the socket module of its client first
+#+TITLE: Boltx 0.0.6 cuts a datetime to six digits as it reads a row, and hands each row whole to the socket module of its client first
 
 *What it establishes.* Relate 1.2.0 sends a datetime over Bolt with every
 digit, as its seconds since 1970, its nanoseconds and its offset in seconds,
@@ -6,13 +6,13 @@ the seconds counted in UTC whatever the offset. Boltx 0.0.6 reads it into a
 =NaiveDateTime=, which keeps six digits of a second, and keeps nothing of
 the rest. Boltx reads from a socket through the module its client names beside
 it, =:gen_tcp= or =:ssl=, and asks that module for each message of one
-chunk whole: a module put there is given a record, from its first byte =B1=,
+chunk whole: a module put there is given a row, from its first byte =B1=,
 =71= after it, to the two zero bytes that end the message, before Boltx reads
-it. A record of more than 65,535 bytes comes in more than one chunk, and
+it. A row of more than 65,535 bytes comes in more than one chunk, and
 Boltx raises on it. Boltx asks the module for the two bytes of a chunk's
 length by themselves before the chunk, and the length 45,425 is =B1 71=, the
-two bytes a record starts with: two bytes given alone are a length, never a
-record.
+two bytes a row starts with: two bytes given alone are a length, never a
+row.
 
 *On the sources.* A run on 2026-12-22, on Linux, of Boltx 0.0.6 against
 =relate serve= 1.2.0 on a store of its own, with the script below as
@@ -57,7 +57,7 @@ for cypher <- ["RETURN datetime('2026-12-22T21:39:28.694951473Z') AS t", "RETURN
 end
 #+end_src
 
-* A record reaches the socket module with every digit, and leaves Boltx with six
+* A row reaches the socket module with every digit, and leaves Boltx with six
 
 =B3 49= opens a datetime of three parts. =CA 6B2AEE10= is its seconds, the
 same for the first two, =CA 296C1E31= the nanoseconds 694951473, and =00= or
@@ -74,7 +74,7 @@ recv 14: 14 bytes, B17191B349FFCA1DCD6500000000
 RETURN datetime('1969-12-31T23:59:59.5Z') AS t -> [%{"t" => %Boltx.Types.DateTimeWithTZOffset{naive_datetime: ~N[1969-12-31 23:59:59.500000], ...}}]
 #+end_example
 
-* A record of more than one chunk is not read
+* A row of more than one chunk is not read
 
 The last statement of the script gives a string of 81,600 characters:
 
@@ -83,12 +83,12 @@ recv 65537: 65537 bytes, B17192CA00013EC0D200013EC03031323334353637383961
 UNWIND range(1, 17) AS i WITH collect('0123456789abcdef') AS a UNWIND  -> %{code: :failure, message: %MatchError{term: "0123456789abcdef0123456789abcdef[...]
 #+end_example
 
-* A chunk of 45,425 bytes has the first two bytes of a record as its length
+* A chunk of 45,425 bytes has the first two bytes of a row as its length
 
 The script below, =lengths.exs=, run as the first is, against a
-=relate serve= started as there, on the same day, reads a string whose record
-is one byte shorter than 45,425 bytes, one whose record is as long, and one
-whose record is one byte longer, and prints each answer of the socket that starts with =B1 71=:
+=relate serve= started as there, on the same day, reads a string whose row
+is one byte shorter than 45,425 bytes, one whose row is as long, and one
+whose row is one byte longer, and prints each answer of the socket that starts with =B1 71=:
 
 #+begin_src sh
 mix run --no-start lengths.exs 18377
@@ -137,4 +137,4 @@ recv 45428: 45428 bytes, B17191D1B16C6161
 #+end_example
 
 Boltx asks for a chunk with the two bytes that follow it, so each =recv= of
-a record is two bytes longer than the record.
+a row is two bytes longer than the row.
