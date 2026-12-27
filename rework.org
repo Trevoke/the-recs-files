@@ -50,6 +50,7 @@ Evidence: =docs/knowledge-base/=. Walked-back, superseded and research lines mov
 
 ** Placement tests
 - [ ] The placement tests (=UL-20261015-es61=) are redone.
+  - Asked whether a weighed choice that those who use the system meet is an architectural decision or a business rule, the record keeper answered "It depends on the triage" (2026-12-27). The triage below splits first, at each reason among others, so it is two records: what holds, by its own test, and why that way was taken, an architectural decision. The draft of seven questions (rework-material/drafts/placement-tests/) is being revised by it.
 - Draft: the 12-question triage flow (split first; then ADR, UI, IO, PERF, DD, UL, BR, use-case fields, trigger, extension, variation, step; first yes wins). Source: =cockburn-spokes/triage.md=.
 - PERF is Cockburn's narrow sense: a target for how long one use case takes to deliver its goal, or how often it happens — a measure that bears on the user's experience. Internal timeouts are extension timeouts; internal capacities are an extension plus an architectural decision.
   - Stone: the five seconds becomes a performance target on /Interrupt a release/; the two seconds is an extension timeout; the 1024 queue is an extension in /Subscribe/ plus an architectural decision.
