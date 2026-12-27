@@ -1,0 +1,99 @@
+#+TITLE: The agent asks when a word takes a second meaning
+#+SOURCE_RECORD: ?second
+#+PROPOSAL: TRF-272
+
+* ?second The agent asks when a word takes a second meaning
+:PROPERTIES:
+:KIND: BR
+:USES: UL-133; UL-110; UL-144; UL-141
+:IDENTIFIER: BR-288
+:END:
+Rule: As soon as a draft uses a word in a second meaning within one bounded context, a meaning in which no [[UL-133][standing record]] uses it there while one uses it in another, and a reader could take the one for the other, the [[UL-110][agent]] shows the [[UL-144][record keeper]] each meaning the word has there, with a [[UL-141][record]] that uses it so, and asks whether the word may keep them all or something is to be done. No rule settles it in their place.
+
+1. The one where a word takes a second meaning
+Given a standing record of `EX-2: Lending` says that a loan is due on its last day
+When Ola's agent drafts for that bounded context a record that says a fine is due, for a fine that is owed
+Then the agent shows Ola both meanings of due, each with the record that uses it so, and asks whether the word may keep both
+
+2. The one where it takes a third
+Given standing records of `EX-2: Lending` use due of a loan's last day and of a fine that is owed, as Ola let them
+When Ola's agent drafts a record that says a book is due, for one the library expects from the printer
+Then the agent shows Ola all three meanings, and asks again
+
+3. The one where both meanings stand already
+Given standing records of `EX-2: Lending` use due of a loan's last day and of a fine that is owed, as Ola let them
+When Ola's agent drafts another record that says a fine is due
+Then the agent does not ask, as the word takes no new meaning
+
+4. The one where the other meaning is in another bounded context
+Given a standing record of `EX-2: Lending` says that a loan is due on its last day
+When Ola's agent drafts for another bounded context a record that says a payment is due
+Then the agent does not ask, as a word means what it means within its bounded context
+
+5. The one where no reader takes the one for the other
+Given a standing record of `EX-2: Lending` says that a borrower takes a book home
+When Ola's agent drafts a record that says a payment takes ten seconds
+Then the agent does not ask
+
+* ?draft Draft a record in its category's form
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-272
+:CITES: IO-102 from 1; IO-155 from 1; IO-166 from 1; IO-181 from 1; IO-200 from 1; IO-204 from 1; IO-205 from 1; IO-207 from 1; IO-209 from 1; BR-181 from 2; BR-199 from 2; BR-216 from 2; BR-228 from 2; BR-231 from 2; BR-233 from 2; BR-275 from 2b; IO-207 from 2b; BR-215 from 2c; ?second from 2e; ?second from 2e1
+:USES: UL-144; UL-107 from 1; UL-110 from 1; UL-141 from 1; UL-107 from 2; UL-110 from 2; UL-141 from 2; UL-15 from 2a; UL-141 from 2a; UL-15 from 2a1; UL-110 from 2a1; UL-144 from 2a1; UL-73 from 2a2; UL-110 from 2a2; UL-141 from 2a2; UL-141 from 2b; UL-110 from 2b1; UL-141 from 2b1; UL-144 from 2b1; UL-15 from 2c; UL-141 from 2c; UL-15 from 2c1; UL-110 from 2c1; UL-141 from 2c1; UL-144 from 2c1; UL-118 from 2d; UL-122 from 2d; UL-141 from 2d; UL-110 from 2d1; UL-141 from var 2; UL-144 from var 2; UL-141 from var 2'; UL-110 from var 2b; UL-144 from var 2b; UL-110 from 2e1; UL-144 from 2e2; UL-144 from 2e2a; UL-50 from 2e2a; UL-133 from 2e2a
+:CALLS: UC-189 from 2a1; UC-189 from 2c1; UC-151 from 2d1; UC-189 from 2e1
+:IDENTIFIER: UC-287
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The system gives the [[UL-110][agent]] the template and the examples for the [[UL-141][record's]] [[UL-107][category]], whose form [[IO-205]], [[IO-209]], [[IO-204]], [[IO-207]], [[IO-181]], [[IO-102]], [[IO-166]], [[IO-155]] or [[IO-200]] gives.
+2. The [[UL-110][agent]] drafts the [[UL-141][record]] in its [[UL-107][category's]] form from them.
+
+** Extensions
+2a. The [[UL-141][record]] needs a [[UL-15][term]] the ubiquitous language does not define:
+    2a1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which word names the [[UL-15][term]].
+    2a2. The [[UL-110][agent]] drafts its ubiquitous language [[UL-141][record]] into the [[UL-73][proposal]]; continue at 2.
+2b. The [[UL-141][record]] is a data description whose Lean, as [[IO-207]] gives it, does not compile:
+    2b1. The [[UL-110][agent]] shows the [[UL-144][record keeper]] each [[UL-141][record]] that does not compile; back to 2.
+2c. The [[UL-141][record]] is a [[UL-15][term]] spelled like another term of its bounded context:
+    2c1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] which word names the [[UL-141][record's]] [[UL-15][term]] in place of that spelling; back to 2.
+2d. The [[UL-141][record]] rests on a fact about the [[UL-118][system's]] subject or its tools that no heading of the [[UL-122][knowledge base]] establishes:
+    2d1. The [[UL-110][agent]] [[UC-151][adds the fact to the knowledge base]]; back to 2.
+2e. The draft uses a word in a second meaning within one bounded context:
+    2e1. The [[UL-110][agent]] [[UC-189][asks the record keeper]] whether the word may keep each meaning it has there.
+    2e2. The [[UL-144][record keeper]] lets it keep them; back to 2.
+        2e2a. The [[UL-144][record keeper]] gives one meaning another word: back to 2, the draft saying that word, with a [[UL-50][successor]] for each [[UL-133][standing record]] that uses the first word in that meaning.
+
+** Technology and data variations
+var 2. The [[UL-144][record keeper]] drafts the [[UL-141][record]] by hand, from the same template and examples.
+var 2'. The [[UL-141][record]] is a use case, a business rule, a data description with its Lean, an I/O record, a UI record, a style guide record, a ubiquitous language record, a bounded context or an architectural decision, each drafted in its own form.
+var 2b. The system compiles the Lean, or the [[UL-144][record keeper]] compiles it on their side, the [[UL-110][agent]] helping.
+
+** Business rules
+- 2: [[BR-216]]; [[BR-181]]; [[BR-231]]; [[BR-199]]; [[BR-228]]; [[BR-233]]
+- 2b: [[BR-275]]
+- 2c: [[BR-215]]
+- 2e, 2e1: [[?second]]
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-272 from 3 to ?draft; UC-272 from 3a1 to ?draft
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-272 from 2 to ?draft
+:END:
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CALLS: UC-272 from 4 to ?draft
+:END:
