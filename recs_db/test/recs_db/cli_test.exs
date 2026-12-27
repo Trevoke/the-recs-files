@@ -1102,13 +1102,12 @@ defmodule RecsDb.CLITest do
     refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
                                 "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
-    assert out =~ "    proposal: TRF-7, retired: EX-4, status: Retired\n      #{path}:11\n"
+    assert out =~ "    proposal: TRF-7, retired: EX-4: Use pub/sub for job notifications, status: Retired\n      #{path}:11\n"
   end
 
-  # IO-158: A proposal file
-  # IO-197 §refused: The service's answer to a record change
-  test "a refusal gives a retirement's reason without the line end that ends it, and its other line ends as they are" do
-    for {reason, given} <- [{"Gone.\n", "Gone."}, {"Gone.", "Gone."}, {"Sent by email,\n\nand by no broker.\n", "Sent by email,\n\nand by no broker."}] do
+  # UI-156: The reply recs-db gives when the service refuses a record change
+  test "a refusal gives a retirement's reason on one line, each line end in it as one space, and one that ends it left out" do
+    for {reason, given} <- [{"Gone.\n", "Gone."}, {"Gone.", "Gone."}, {"Gone. \r\n\n", "Gone."}, {"Sent by email, \n\n  and by no broker.\n", "Sent by email, and by no broker."}] do
       refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
       {1, out} = CLI.run(["accept", "TRF-7"], fake([{{:post, "/changes"}, {409, refused}}]))
 
@@ -1133,6 +1132,57 @@ defmodule RecsDb.CLITest do
                                 "rows" => [%{"record" => "?renew", "section" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
     {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    cited: EX-12, record: ?renew §5: Renew a loan, rel: CITES, section: 5\n      #{path}:4\n"
+  end
+
+  # UI-156: The reply recs-db gives when the service refuses a record change
+  test "a refusal gives each rule by its title, and each thing found on one line, its records by their record names and its empty fields left out" do
+    path = copy("move-proposal")
+
+    held =
+      for {id, title} <- [{"EX-3", "Renew a loan"}, {"EX-5", "Return a book"}, {"EX-15", "Renew a loan for a fixed period"}, {"EX-59", "Lend a book"}],
+          do: {{:get, "/records/#{id}"}, {200, %{"record" => %{"id" => id, "title" => title}}}}
+
+    refused = %{"refused" => [
+      %{"rule" => "a_move_of_an_edge_acts_on_a_standing_record", "title" => "A proposal moves each standing record's edge to what it supersedes",
+        "rows" => [%{"record" => "EX-3", "section" => "2", "rel" => "CITES", "to" => "EX-59", "edge_sections" => ["4", "4a"], "successor" => "?renew", "sections" => ["5"],
+                     "status" => "Superseded", "version" => "2026-11-30T09:12:00.000000000Z", "reason" => nil, "successors" => ["EX-15", "?renew"]}]},
+      %{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record",
+        "rows" => [%{"proposal" => nil, "retired" => "EX-5", "status" => "Retired", "reason" => "EX-3\nsays it.", "successors" => []},
+                   %{"proposal" => "TRF-9", "retired" => "EX-99", "status" => "Proposed", "reason" => "", "successors" => []},
+                   %{"proposal" => "TRF-8", "retired" => "EX-99"}]}]}
+
+    trf9 = {{:get, "/proposals/TRF-9"}, {200, %{"id" => "TRF-9", "title" => "Close the desk"}}}
+
+    # IO-182 §1: Exit statuses and streams of recs-db
+    # SG-28: Citation
+    # SG-31: A record name in a reply recs-db gives
+    # SG-34: A proposal named in a reply
+    # BR-278: recs-db points the service's refusal at the named record's heading
+    assert CLI.run(["propose", path], fake([trf9 | held] ++ [{{:post, "/changes"}, {409, refused}}])) ==
+             {1, """
+             The service refused the change:
+               A proposal moves each standing record's edge to what it supersedes
+                 edge_sections: 4, 4a, record: EX-3 §2: Renew a loan, rel: CITES, section: 2, sections: 5, status: Superseded, successor: ?renew: Renew a loan, successors: EX-15: Renew a loan for a fixed period, ?renew: Renew a loan, to: EX-59: Lend a book, version: 2026-11-30T09:12:00.000000000Z
+                   #{path}:4
+               A proposal retires only a standing record
+                 reason: EX-3 says it., retired: EX-5: Return a book, status: Retired
+                 proposal: TRF-9: Close the desk, retired: EX-99, status: Proposed
+                 proposal: TRF-8, retired: EX-99
+             """},
+           "each rule is given by its title, the line of ?renew's heading is given once, and EX-99 and TRF-8, which the store does not hold, as the service names them"
+  end
+
+  # UI-156: The reply recs-db gives when the service refuses a record change
+  test "a refusal gives what Lean says over several lines on one line" do
+    refused = %{"refused" => [%{"rule" => "a_proposals_data_descriptions_compile_with_those_that_rest_on_them",
+                                "title" => "A proposal's data descriptions compile, with those that rest on them",
+                                "rows" => [%{"record" => "?quote", "says" => "8:17: Type mismatch\n  loan\nhas type\n  LoanId\nbut is expected to have type\n  Nat\n"}]}]}
+    path = copy("define-a-quote")
+    {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
+
+    assert out == "The service refused the change:\n  A proposal's data descriptions compile, with those that rest on them\n" <>
+                    "    record: ?quote: Quote, says: 8:17: Type mismatch loan has type LoanId but is expected to have type Nat\n      #{path}:4\n",
+           "what Lean says is on the line of the record it says it of"
   end
 
   # BR-278 §1: recs-db points the service's refusal at the named record's heading
@@ -1398,10 +1448,10 @@ defmodule RecsDb.CLITest do
 
   # UC-276 §5b1: Agree to a proposal
   # BR-202 §3: A proposal is accepted or abandoned once
-  test "a refused accept prints the rule that refused it and what it found" do
-    refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
+  test "a refused accept prints the title of the rule that refused it and what it found" do
+    refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "title" => "A proposal is accepted or abandoned once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
     {1, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {409, refused}}]))
-    assert out == "The service refused the change:\n  a_proposal_is_accepted_or_abandoned_once\n    proposal: TRF-14, status: Abandoned\n"
+    assert out == "The service refused the change:\n  A proposal is accepted or abandoned once\n    proposal: TRF-14, status: Abandoned\n"
   end
 
   # UC-277 §2: Abandon a proposal

@@ -241,13 +241,13 @@ defmodule RecsDb.MainTest do
 
     test "a dry run the service refuses, answered 409, ends 1, the reply given to the same refusal sent without --dry-run on standard output alone" do
       refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
-      port = serve(JSON.encode!(refused), "409 Conflict")
+      port = serve_bytes([answer(JSON.encode!(refused), "409 Conflict"), answer(~s({"error":"no record EX-4"}), "404 Not Found")])
       path = RecsDb.TestTmp.path("lend-a-book")
       File.cp!("test/fixtures/lend-a-book", path)
       # UC-278 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
-      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn :post, "/changes", _ -> {:ok, 409, JSON.encode!(refused)} end),
+      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn _, _, _ -> {:ok, 409, JSON.encode!(refused)} end),
              "propose sent without --dry-run and answered 409 ends 1"
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)

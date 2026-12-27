@@ -459,7 +459,7 @@ defmodule RecsDb.CLI do
 
       # IO-179: recs-db's answer under --json
       {:ok, status, _} = other when status in [400, 409] and is_map_key(f, :json) -> failed(other, f)
-      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}))}
+      {:ok, 409, %{"refused" => refusals}} -> {1, refused(refusals, Keyword.get(opts, :file), Keyword.get(opts, :headings, %{}), Keyword.get(opts, :handle_titles, %{}), http)}
       {:ok, 400, %{"malformed" => problems}} -> {1, malformed(problems)}
       other -> failed(other, f)
     end
@@ -725,32 +725,57 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
+  @words ~w(reason says title)
+
+  # IO-157: A handle or an identifier in a file
+  @named ~r/\A[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})\z/
+
   # BR-278: recs-db points the service's refusal at the named record's heading
-  # IO-197: The service's answer to a record change
-  defp refused(refusals, file, headings, titles) do
+  # IO-197 §refused: The service's answer to a record change
+  # UI-156: The reply recs-db gives when the service refuses a record change
+  defp refused(refusals, file, headings, handle_titles, http) do
+    titles = Map.merge(titles(refusals, http), handle_titles)
+
     "The service refused the change:\n" <>
-      Enum.map_join(refusals, "", fn %{"rule" => rule, "rows" => rows} ->
-        "  #{rule}\n" <>
-          Enum.map_join(rows, "", fn row ->
-            "    " <> Enum.map_join(Enum.sort(row), ", ", fn {k, v} -> "#{k}: #{field(titled(k, v, row, titles) || "none")}" end) <> "\n" <>
-              Enum.map_join(Enum.sort(row), "", fn {_, v} ->
-                Enum.map_join(List.wrap(v), "", fn h ->
-                  if is_binary(h) and Map.has_key?(headings, h), do: "      #{file}:#{headings[h]}\n", else: ""
-                end)
-              end)
-          end)
+      Enum.map_join(refusals, "", fn refusal ->
+        "  #{refusal["title"] || refusal["rule"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
       end)
   end
 
-  defp titled("reason", v, _row, _titles) when is_binary(v), do: unended(v)
+  defp found(row, file, headings, titles) do
+    fields = for {field, held} <- Enum.sort(row), held = List.wrap(held), held != [], do: {field, held}
+    said = for {field, held} <- fields, words = Enum.map_join(held, ", ", &one_line(named(field, &1, row, titles))), words != "", do: "#{field}: #{words}"
+    lines = for {_, held} <- fields, name <- held, is_map_key(headings, name), uniq: true, do: "      #{file}:#{headings[name]}\n"
 
-  defp titled(k, v, row, titles) when is_binary(v) and is_map_key(titles, v) do
-    section = if k == "record" and row["section"], do: " §#{row["section"]}", else: ""
-    "#{v}#{section}: #{titles[v]}"
+    "    #{Enum.join(said, ", ")}\n#{lines}"
   end
 
-  defp titled(_k, v, _row, titles) when is_list(v), do: Enum.map(v, &titled(nil, &1, %{}, titles))
-  defp titled(_k, v, _row, _titles), do: v
+  # SG-28: Citation
+  # SG-31: A record name in a reply recs-db gives
+  # SG-34: A proposal named in a reply
+  defp named(field, value, row, titles) when is_map_key(titles, value) and field not in @words do
+    name("#{value}#{if field == "record", do: sections(List.wrap(row["section"]))}", titles[value])
+  end
+
+  defp named(_field, value, _row, _titles), do: value
+
+  defp one_line(value), do: value |> to_string() |> String.replace(~r/\s*[\r\n]\s*\z/, "") |> String.replace(~r/\s*[\r\n]\s*/, " ")
+
+  defp titles(refusals, http) do
+    ids =
+      for %{"rows" => rows} <- refusals, row <- rows, {field, held} <- row, field not in @words, id <- List.wrap(held), is_binary(id) and id =~ @named, uniq: true, do: id
+
+    for id <- ids, {:ok, title} <- [title(id, http)], into: %{}, do: {id, title}
+  end
+
+  defp title("TRF-" <> _ = id, http) do
+    case http.(:get, "/proposals/#{seg(id)}", nil) do
+      {:ok, 200, %{"title" => title}} -> {:ok, title}
+      _ -> :none
+    end
+  end
+
+  defp title(id, http), do: lookup(http).(id)
 
   defp malformed(problems) do
     "The change is malformed:\n" <> Enum.map_join(problems, "", &"  #{&1["at"]}: #{&1["problem"]}\n")
