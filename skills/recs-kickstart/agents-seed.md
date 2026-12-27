@@ -1,3 +1,22 @@
+# This system
+
+- Its reification modalities: <each one the record keeper chose, such as code or
+  skills, with where it lives and how it is checked>.
+- Its service is at <`http://127.0.0.1:4790`, or the place docs/records-service.place
+  names>.
+- Its records store is in <the folder that `docs/records-store.name` names under
+  `~/.local/share/the-recs-files/stores/`, outside the repository, or the folder
+  the record keeper named for it>.
+- The command that starts its service: <`recs-service`; where the record keeper named
+  a folder of their own for the records store, `RECS_STORE=`, that folder's absolute
+  path in single quotes and a space before it>.
+- Its git worktrees: <the folder they are made in, the setup and the baseline checks
+  to run in each, and how a worktree's checks run that worktree's files; this line is
+  left out where the record keeper wants none>.
+- <How the work is recorded and a change is merged in version control.>
+- Its records were started from commit <the one the analysis ran against>.
+
+<!-- The recs files' text begins here. -->
 # How to work with this system
 
 This system keeps records as the source of truth for its reification, and uses strict taxonomy and
@@ -12,17 +31,10 @@ goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
 record keeper's direction, through `recs-writing-records`.
 
-## The reification modalities
-
-This system's reification modalities: <each one the record keeper chose, such as
-code or skills, with where it lives and how it is checked>.
-
 ## The records store (`recs-db`)
 
-The records are kept in the records store, behind the service on
-<`http://127.0.0.1:4790`, or the place the record keeper named for this
-system's service>, and read with `recs-db`; run with no arguments it prints
-its usage. Its read commands:
+The records are kept in the records store, behind the system's service, and read
+with `recs-db`; run with no arguments it prints its usage. Its read commands:
 
 - `show ID`: a record, its text and its status.
 - `search WORDS`: the records whose title, text or a section holds any one of the words, whole.
@@ -35,23 +47,13 @@ its usage. Its read commands:
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
-The records store is in <the folder that `docs/records-store.name` names under
-`~/.local/share/the-recs-files/stores/`, outside the repository, or the folder
-the record keeper named for it>.
-
 Run `recs-db` in the git worktree you work in. The system has one service, whoever
 works on it and on whatever machine: a record change one of them agrees to is there
 for the others at once, with nothing to pull. Where `recs-db` cannot reach it, have
 no other started in its place: give the record keeper its reply, in the words it
-said, and the command that starts it, which is run on the machine the service runs
-on, from the root of a git worktree of the repository, in a terminal of its own, and
-wait:
-
-```
-<`recs-service`; where the record keeper named a folder of their own for the
-records store, `RECS_STORE=`, that folder's absolute path in single quotes and a
-space before it>
-```
+said, and the command that starts it, which "This system" gives, to run on the
+machine the service runs on, from the root of a git worktree of the repository, in a
+terminal of its own, and wait.
 
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
@@ -244,12 +246,6 @@ from, with the code that shows it and its output where it can be run. Read it
 before explaining a mechanism, and add to it when a fact costs you a run to
 establish.
 
-<Where the record keeper wants git worktrees: the folder they are made in, the
-setup and the baseline checks to run in each, and how a worktree's checks run
-that worktree's files. Left out where they want none.>
-
-<How the work is recorded and a change is merged in version control.>
-
 # Which skills to use
 
 This system's development flow lives in the `recs-*` skills. Where a `recs-*`
@@ -260,3 +256,4 @@ worktrees — use the `recs-*` one.
 Where the system has a `superpowers:*` skill with no `recs-*` counterpart, it is
 used as-is. A new record, a successor, a retirement and a rename go through
 `recs-writing-records`.
+<!-- The recs files' text ends here. -->
