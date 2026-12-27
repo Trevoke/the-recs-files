@@ -43,7 +43,7 @@ with `recs-db`; run with no arguments it prints its usage. Its read commands:
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
+- `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
@@ -72,7 +72,7 @@ start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
 offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
-the `recs-kickstart` skill, says, and read no more of that skill.
+the `recs-kickstart` skill, says, and read no more of that skill. Where they ask for both of a newer release, that your skills are of, do as `references/a-newer-release.md`, there, says.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
 the records as they were when it was made; read no record from it.
