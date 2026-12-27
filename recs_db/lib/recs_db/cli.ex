@@ -184,13 +184,12 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       {2, "search needs a word.\n" <> @usage}
     else
-      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: [])
-      render = fn
-        [] -> holds_none(words(given), f)
-        hits -> lines(hits, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
-      end
+      q = [{"q", Enum.join(given, " ")}] ++ read_q(f) ++ if(f[:limit], do: [{"limit", f[:limit]}], else: []) ++ [{"nearest", true}]
 
-      get(http, "/search", f, q, render)
+      get(http, "/search", f, q, fn
+        %{"found" => found} = answer -> found(found, given, f) <> nearest(answer["nearest"]) <> not_compared(answer)
+        found -> found(found, given, f)
+      end)
     end
   end
 
@@ -513,6 +512,21 @@ defmodule RecsDb.CLI do
 
   # BR-281: A search finds by its words each record that holds any of them
   defp words(given), do: given |> Enum.flat_map(&String.split/1) |> Enum.filter(&String.match?(String.replace_invalid(&1), ~r/[\p{L}\p{N}]/u))
+
+  # UI-157 §1, §2, §3: The reply that lists the records a search finds
+  defp found([], given, f), do: holds_none(words(given), f)
+  defp found(found, _given, _f), do: lines(found, fn h -> name(h["id"], h["title"]) <> sections_hit(h["sections"]) end)
+
+  # UI-157 §4, §5: The reply that lists the records a search finds
+  # BR-280: A search gives up to ten standing records nearest in meaning
+  defp nearest([]), do: ""
+  defp nearest(nearest), do: "\nNearest in meaning, though they may not bear on the search:\n" <> lines(nearest, &name(&1["id"], &1["title"]))
+
+  # UI-157 §6: The reply that lists the records a search finds
+  defp not_compared(%{"without_vector" => none, "standing" => standing}) when none > 0,
+    do: "\n#{none} of #{standing} standing records cannot be compared by meaning yet: search again later.\n"
+
+  defp not_compared(_answer), do: ""
 
   # UI-157 §2, §3: The reply that lists the records a search finds
   defp holds_none(words, f) do

@@ -174,7 +174,7 @@ defmodule RecsDb.CLITest do
     hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}]
     {0, out} = CLI.run(["search", "bounded", "context"], fake([]) |> always(200, hits))
     assert out == "UL-20261015-jvrn: Term\n"
-    assert_received {:request, :get, "/search?q=bounded+context", nil}
+    assert_received {:request, :get, "/search?q=bounded+context&nearest=true", nil}
   end
 
   test "uses, cites and cited-by list records by record name" do
@@ -2190,7 +2190,7 @@ defmodule RecsDb.CLITest do
 
   describe "a search that finds no record" do
     defp found_none do
-      fake(for q <- ["renewl+overdew", "renewl+overdew&all=true", "renewl"], do: {{:get, "/search?q=#{q}"}, {200, []}})
+      fake(for q <- ["renewl+overdew", "renewl+overdew&all=true", "renewl"], do: {{:get, "/search?q=#{q}&nearest=true"}, {200, []}})
     end
 
     test "ends with status 0 and says no standing record holds any of the words, joined by 'or'" do
@@ -2237,7 +2237,7 @@ defmodule RecsDb.CLITest do
       # UI-157 §2: The reply that lists the records a search finds
       # BR-281: A search finds by its words each record that holds any of them
       # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
+      assert CLI.run(["search", word], fake([{{:get, "/search?q=x%E9&nearest=true"}, {200, []}}])) == {0, "No standing record holds " <> word <> ".\n"},
              "search #{inspect(word)} asks the service for x%E9 and, finding no record, ends 0, saying no standing record holds the word as given"
     end
 
@@ -2258,9 +2258,60 @@ defmodule RecsDb.CLITest do
 
       # UI-157: The reply that lists the records a search finds
       # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan"}, {200, hits}}])) ==
+      assert CLI.run(["search", "loan"], fake([{{:get, "/search?q=loan&nearest=true"}, {200, hits}}])) ==
                {0, "EX-3: Renew a loan (at 1, 2, 3a)\nEX-36: Loan\n"},
              "search loan lists 'EX-3: Renew a loan (at 1, 2, 3a)' then 'EX-36: Loan', in the service's order, and ends 0"
+    end
+  end
+
+  describe "a search the service also answers by meaning" do
+    @near_renew %{"id" => "EX-3", "title" => "Renew a loan", "kind" => "UC", "similarity" => 0.7}
+    @near_twice %{"id" => "EX-12", "title" => "A loan renews twice", "kind" => "BR", "similarity" => 0.6}
+    @found_loan %{"id" => "EX-36", "title" => "Loan", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}
+
+    defp searched(args, answer), do: CLI.run(["search" | args], fake([], {200, Map.merge(%{"found" => [], "nearest" => [], "without_vector" => 0, "standing" => 272}, answer)}))
+
+    test "lists those found by their words, then, under a line of their own, those nearest in meaning, in the service's order" do
+      found = [%{"id" => "EX-5", "title" => "Return a book", "sections" => ["1", "3a"]}, @found_loan]
+
+      # UI-157: The reply that lists the records a search finds
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert searched(["loan"], %{"found" => found, "nearest" => [@near_renew, @near_twice]}) ==
+               {0, "EX-5: Return a book (at 1, 3a)\nEX-36: Loan\n\nNearest in meaning, though they may not bear on the search:\nEX-3: Renew a loan\nEX-12: A loan renews twice\n"}
+    end
+
+    test "lists those nearest in meaning after saying that no record holds a word" do
+      for {all, who} <- [{[], "No standing record"}, {["--all"], "No record"}] do
+        # UI-157 §2, §3, §4: The reply that lists the records a search finds
+        assert searched(["renewl", "overdew" | all], %{"nearest" => [@near_renew, @near_twice]}) ==
+                 {0, "#{who} holds renewl or overdew.\n\nNearest in meaning, though they may not bear on the search:\nEX-3: Renew a loan\nEX-12: A loan renews twice\n"}
+      end
+    end
+
+    test "leaves out the line above those nearest in meaning, and the empty line, where none is given" do
+      # UI-157 §5: The reply that lists the records a search finds
+      assert searched(["loan"], %{"found" => [@found_loan]}) == {0, "EX-36: Loan\n"}
+      # UI-157 §5: The reply that lists the records a search finds
+      assert CLI.run(["search", "loan", "--as-of", "2026-12-26T14:19:29Z"], fake([], {200, %{"found" => [@found_loan], "nearest" => []}})) == {0, "EX-36: Loan\n"},
+             "nor does it say how many cannot be compared where the service compared none"
+    end
+
+    test "ends with how many standing records cannot be compared by meaning yet" do
+      # UI-157 §5, §6: The reply that lists the records a search finds
+      assert searched(["loan"], %{"found" => [@found_loan], "without_vector" => 272}) ==
+               {0, "EX-36: Loan\n\n272 of 272 standing records cannot be compared by meaning yet: search again later.\n"}
+
+      # UI-157 §2, §4, §6: The reply that lists the records a search finds
+      assert searched(["prolong"], %{"nearest" => [@near_twice], "without_vector" => 3}) ==
+               {0, "No standing record holds prolong.\n\nNearest in meaning, though they may not bear on the search:\nEX-12: A loan renews twice\n\n" <>
+                 "3 of 272 standing records cannot be compared by meaning yet: search again later.\n"}
+    end
+
+    test "under --json gives the value the service answered with, on one line" do
+      answer = %{"found" => [], "nearest" => [@near_renew], "without_vector" => 0, "standing" => 1}
+      {0, line} = CLI.run(["--json", "search", "prolong"], fake([], {200, answer}))
+      # IO-179: recs-db's answer under --json
+      assert String.ends_with?(line, "}\n") and JSON.decode!(line) == answer
     end
   end
 
@@ -2308,7 +2359,7 @@ defmodule RecsDb.CLITest do
 
   describe "a search for a word of any script" do
     test "is sent to the service" do
-      for {word, path} <- [{"é", "/search?q=%C3%A9"}, {"٣", "/search?q=%D9%A3"}] do
+      for {word, path} <- [{"é", "/search?q=%C3%A9&nearest=true"}, {"٣", "/search?q=%D9%A3&nearest=true"}] do
         # BR-281: A search finds by its words each record that holds any of them
         # IO-179: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
@@ -2926,7 +2977,7 @@ defmodule RecsDb.CLITest do
 
       calls = [
         {"--json", ["proposals"], "[]\n", {:get, "/proposals"}},
-        {"--all", ["search", "loan"], "No record holds loan.\n", {:get, "/search?q=loan&all=true"}},
+        {"--all", ["search", "loan"], "No record holds loan.\n", {:get, "/search?q=loan&all=true&nearest=true"}},
         {"--proposed", ["projection", "UC"], "No use case is proposed.\n", {:get, "/projections/UC?proposed=true"}},
         {"--dry-run", ["propose", path], "The change would be applied; nothing was written.\n", {:post, "/changes"}}
       ]
@@ -3134,7 +3185,7 @@ defmodule RecsDb.CLITest do
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["--json", "search", "loan", "--limit", "1"], fake([], {200, []})) == {0, "[]\n"}, "--json search loan --limit 1 ends 0 with the service's answer"
       # UI-157: The reply that lists the records a search finds
-      assert_received {:request, :get, "/search?q=loan&limit=1", nil}, "search loan --limit 1 asks the service for one record"
+      assert_received {:request, :get, "/search?q=loan&limit=1&nearest=true", nil}, "search loan --limit 1 asks the service for one record"
     end
 
     test "given an empty argument for an identifier, end 2 with the sentence that the command was given the wrong arguments, then the list, sending no request" do
@@ -3238,9 +3289,9 @@ defmodule RecsDb.CLITest do
     test "which the list gives a command that reads are sent to the service" do
       calls = [
         {["show", "EX-5", "--as-of", @version], "/records/EX-5?as_of=#{@asked_version}"},
-        {["search", "loan", "--all"], "/search?q=loan&all=true"},
-        {["search", "loan", "--limit", "5"], "/search?q=loan&limit=5"},
-        {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}"},
+        {["search", "loan", "--all"], "/search?q=loan&all=true&nearest=true"},
+        {["search", "loan", "--limit", "5"], "/search?q=loan&limit=5&nearest=true"},
+        {["search", "loan", "--as-of", @version], "/search?q=loan&as_of=#{@asked_version}&nearest=true"},
         {["uses", "EX-5", "--all"], "/records/EX-5/uses?all=true"},
         {["uses", "EX-5", "--as-of", @version], "/records/EX-5/uses?as_of=#{@asked_version}"},
         {["cites", "EX-5", "--as-of", @version], "/records/EX-5/cites?as_of=#{@asked_version}"},
