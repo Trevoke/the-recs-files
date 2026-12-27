@@ -9,13 +9,13 @@ Every command is run in bash from the root of a worktree with the branch trf-202
 
 1. The tools, with the Lean 4.37.1 that is on this machine already: `first 1 >$P/env.sh`. Each run of tests is in a subshell that reads it first, as its step gives, in a network, a home and stores of its own.
 
-2. The tests, for `BR-290 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all` and `UI-165 §1: The reply recs-db gives to a read with Cypher`: `block 2 >$P/tests.patch; git apply -C1 $P/tests.patch`.
+2. The tests, for `BR-290 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all` and `UI-165 §1, §2: The reply recs-db gives to a read with Cypher`: `block 2 >$P/tests.patch; git apply -C1 $P/tests.patch`.
 
        diff --git a/recs_db/test/recs_db/cli_test.exs b/recs_db/test/recs_db/cli_test.exs
-       index 74d11499..c7a7c30a 100644
+       index d47fd10c..4a8185d9 100644
        --- a/recs_db/test/recs_db/cli_test.exs
        +++ b/recs_db/test/recs_db/cli_test.exs
-       @@ -1698,6 +1698,25 @@ defmodule RecsDb.CLITest do
+       @@ -1706,6 +1706,25 @@ defmodule RecsDb.CLITest do
           test "read sends Cypher and prints the rows as JSON" do
             {0, out} = CLI.run(["read", "MATCH (r:Record) RETURN count(r) AS n"], fake([]) |> always(200, %{"rows" => [%{"n" => 3}]}))
             assert JSON.decode!(out) == [%{"n" => 3}]
@@ -41,7 +41,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
           end
         
           test "a service that does not answer is named with its address" do
-       @@ -1802,6 +1821,10 @@ defmodule RecsDb.CLITest do
+       @@ -1810,6 +1829,10 @@ defmodule RecsDb.CLITest do
             # IO-182 §1: Exit statuses and streams of recs-db
             assert CLI.run(["read", "RETRUN 1"], fake([]) |> always(400, %{"error" => reason})) == {1, reason <> "\n"},
                    "read of a statement the service refuses ends 1 with the service's reason alone"
@@ -52,7 +52,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
           end
         
           test "show names each proposal that proposes the record, with no status, and no proposal that no longer would retire it" do
-       @@ -3180,7 +3203,7 @@ defmodule RecsDb.CLITest do
+       @@ -3188,7 +3211,7 @@ defmodule RecsDb.CLITest do
                 {["proposals"], []},
                 {["proposal", "TRF-7"], ["--file"]},
                 {["projection", "UL", "EX-2"], ["--proposed", "--as-of"]},
@@ -61,7 +61,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                 {["propose", proposing], ["--dry-run"]},
                 {["supersede", superseding], ["--dry-run"]},
                 {["revise", revising], ["--dry-run"]},
-       @@ -3226,7 +3249,7 @@ defmodule RecsDb.CLITest do
+       @@ -3234,7 +3257,7 @@ defmodule RecsDb.CLITest do
                     {"since", ["VERSION", "[--as-of VERSION]"]},
                     {"proposals", []},
                     {"proposal", ["TRF-N", "[--file PATH]"]},
@@ -70,15 +70,15 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                     {"propose", ["FILE", "[--dry-run]"]},
                     {"supersede", ["FILE", "[--dry-run]"]},
                     {"revise", ["FILE", "[--dry-run]"]},
-       @@ -3407,7 +3430,7 @@ defmodule RecsDb.CLITest do
+       @@ -3415,7 +3438,7 @@ defmodule RecsDb.CLITest do
                   {args, query} <- [{["since", time], "since=#{asked}"} | for([command | _] = args when command != "read" <- taking_as_of(), do: {args ++ ["--as-of", time], "as_of=#{asked}"})] do
                 said = Enum.join(["--json" | args], " ")
         
-       -        # UI-169: The reply recs-db gives when it is called wrongly
+       -        # UI-126: The reply recs-db gives when it is called wrongly
        +        # IO-213: A time given to recs-db
                 # IO-182 §0: Exit statuses and streams of recs-db
                 assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
-                # UI-169: The reply recs-db gives when it is called wrongly
+                # UI-126: The reply recs-db gives when it is called wrongly
        diff --git a/service/test/recs_service/cypher_read_test.exs b/service/test/recs_service/cypher_read_test.exs
        new file mode 100644
        index 00000000..94510936
@@ -212,7 +212,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
        +  end
        +end
        diff --git a/service/test/recs_service/web_test.exs b/service/test/recs_service/web_test.exs
-       index 648a2b85..38d720f7 100644
+       index 189f3c4c..4435742d 100644
        --- a/service/test/recs_service/web_test.exs
        +++ b/service/test/recs_service/web_test.exs
        @@ -193,7 +193,7 @@ defmodule RecsService.WebTest do
@@ -372,7 +372,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
        +After the first kill =relate serve= sees its standard input close and ends by
        +itself, which writes the store's own bookkeeping.
        diff --git a/recs_db/lib/recs_db/cli.ex b/recs_db/lib/recs_db/cli.ex
-       index cb645aea..68c30726 100644
+       index 24100551..009d3cc9 100644
        --- a/recs_db/lib/recs_db/cli.ex
        +++ b/recs_db/lib/recs_db/cli.ex
        @@ -24,7 +24,9 @@ defmodule RecsDb.CLI do
@@ -410,7 +410,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
           end
         
        diff --git a/service/lib/recs_service/reads.ex b/service/lib/recs_service/reads.ex
-       index 29436f50..a407e6d0 100644
+       index 5db1aa91..995aad30 100644
        --- a/service/lib/recs_service/reads.ex
        +++ b/service/lib/recs_service/reads.ex
        @@ -35,7 +35,7 @@ defmodule RecsService.Reads do
@@ -422,7 +422,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                 RETURN r.id AS record, m {.*, at: toString(m.at)} AS m
                 """,
                 Map.put(params, :p, p(opts))
-       @@ -833,8 +833,11 @@ defmodule RecsService.Reads do
+       @@ -835,8 +835,11 @@ defmodule RecsService.Reads do
             end
           end
         
@@ -435,7 +435,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                    Relate.rollback(tx, {:rows, Relate.query!(tx, cypher, params)})
                  end) do
               {:error, {:rows, rows}} -> {:ok, rows}
-       @@ -842,4 +845,75 @@ defmodule RecsService.Reads do
+       @@ -844,4 +847,75 @@ defmodule RecsService.Reads do
               {:error, other} -> {:error, inspect(other)}
             end
           end
@@ -527,7 +527,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                   answer
               end
        diff --git a/service/lib/recs_service/web.ex b/service/lib/recs_service/web.ex
-       index 3ffb9ea8..41cc934e 100644
+       index 94bb1ba0..af4322ea 100644
        --- a/service/lib/recs_service/web.ex
        +++ b/service/lib/recs_service/web.ex
        @@ -208,8 +208,11 @@ defmodule RecsService.Web do
@@ -545,7 +545,7 @@ Every command is run in bash from the root of a worktree with the branch trf-202
                   {:error, message} -> reply(conn, 400, %{"error" => message})
                 end
 
-5. The whole suite of the service, for `BR-241: Work is reported done only on checks run after its last change`: `(first 1; first 5) >$P/suite.sh; bash $P/suite.sh` ends each part with "0 failures", in some five minutes; run it in the background, with its output in a file of $P. A test that depends on timing and fails there is run alone once before it is called a failure.
+5. The whole suite of the service, for `BR-241: Work is reported done only on checks run after its last change`: `(first 1; first 5) >$P/suite.sh; bash $P/suite.sh` ends each part with "0 failures", in five minutes or more; run it in the background, with its output in a file of $P. A test that depends on timing and fails there is run alone once before it is called a failure.
 
 6. Commit by name: `block 6 >$P/commit.sh; bash $P/commit.sh`. Then replace false at the top of this file with the SHA of that commit, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
 
