@@ -48,6 +48,9 @@ old files over: see "If you have records of 1.0.0-beta" below.
 - **Search by words and by meaning.** A search gives the records that hold your
   words, then up to ten more that are near in meaning. The model runs on your
   machine, and a search sends nothing off it.
+- **Other ways to find a record.** `recs-db show` says which use cases lead to a
+  record; terms are listed one bounded context at a time; and `recs-db read` takes
+  a query in Cypher. Most reads can be asked as of an earlier day.
 - **Data descriptions that are checked.** A data description is written in Lean,
   and a proposal whose Lean does not compile is refused.
 - **Images.** A record can hold a screenshot or any other file. It is sent with

@@ -26,6 +26,10 @@ defmodule RecsService.Relate do
           refusal = DBConnection.ConnectionError.exception(message: RecsService.Relate.describe(error), severity: :debug)
           {:disconnect, refusal, state}
 
+        # docs/knowledge-base/relate-closes-the-connection-of-a-statement-that-deletes-what-an-earlier-one-of-its-transaction-made.org: Relate closes the connection of a statement that deletes what an earlier one of its transaction made
+        {:error, _closed} ->
+          {:disconnect, DBConnection.ConnectionError.exception(message: "Relate closed the connection", severity: :debug), state}
+
         answer ->
           answer
       end
@@ -43,7 +47,8 @@ defmodule RecsService.Relate do
         uri: RecsService.RelateProcess.address(Keyword.fetch!(opts, :relate)),
         auth: [username: "neo4j", password: "none"],
         pool_size: Keyword.get(opts, :pool_size, 6),
-        queue_target: 1_000,
+        queue_target: Keyword.get(opts, :queue_target, 1_000),
+        queue_interval: Keyword.get(opts, :queue_interval, 1_000),
         backoff_type: :rand_exp
       ] ++ name_opt(Keyword.get(opts, :name, __MODULE__))
 
@@ -62,8 +67,8 @@ defmodule RecsService.Relate do
     error -> {:error, Exception.message(error)}
   end
 
-  def transaction(conn, fun) do
-    Boltx.transaction(conn, fn tx -> fun.(tx) end, timeout: 60_000)
+  def transaction(conn, fun, within \\ 60_000) do
+    Boltx.transaction(conn, fn tx -> fun.(tx) end, timeout: within)
   rescue
     error -> {:error, {:relate, Exception.message(error)}}
   catch

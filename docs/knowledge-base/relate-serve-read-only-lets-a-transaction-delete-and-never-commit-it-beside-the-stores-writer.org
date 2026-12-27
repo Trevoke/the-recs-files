@@ -1,0 +1,22 @@
+#+TITLE: relate serve --read-only lets a transaction delete and never commit it, beside the store's writer
+
+*What it establishes.* A =relate serve --read-only= (Relate 1.2.0) opens a
+store that another =relate serve= writes, takes no writer lock, and makes no
+file in it. It holds the store as it was when it opened: a commit the writer
+makes later is not seen. A transaction there creates, sets and deletes as in a
+writing one, and its =COMMIT= is refused with
+=WriteOnReadOnlyAccessDatabase=, so nothing of it can stay. A write outside a
+transaction is refused the same way. Killed in the middle of a statement, it is
+gone in under 10 ms, and the writer goes on.
+
+It listens once the store is open: some 100 ms on this system's records store,
+of 1,574 records, where it takes some 40 MB resident more for each thread's
+arena, 130 MB in all. It does not answer with 1 GB of address space, and does
+with 3.
+
+=--read-only=live= follows the writer's commits instead. It was not needed.
+
+*On the sources.* Runs on Linux on 2026-12-27, 16 cores, on clones of this
+system's records store. 150 read-only servers opened while the writer made
+5,039 commits, and checkpointed, each found every commit whole or not at all:
+none failed to open. Twenty starts took 100 to 110 ms each.

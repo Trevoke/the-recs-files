@@ -162,10 +162,11 @@ usual place with `curl -s http://127.0.0.1:4790/projections/ADR`; at another,
 put that place in the command.
 
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
-`lineage`, `projection`, `context`, `since`, `proposals`, `proposal` and
-`read`. It writes with `propose`, `supersede`, `revise`, `accept`, `abandon` and
-`retire`. It checks with `check form FILE`, `check citations`, `check compile`
-and `check copy`.
+`lineage`, `projection`, `context`, `since`, `proposals`, `proposal`, and `read`,
+which takes a query in Cypher and finds the standing records alone. It writes
+with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+checks with `check form FILE`, `check citations`, `check compile` and
+`check copy`.
 
 ## Changing the records
 

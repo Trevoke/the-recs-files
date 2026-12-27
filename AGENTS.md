@@ -29,7 +29,8 @@ run with no arguments it prints its usage. Its read commands:
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
-- `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
+- `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals. `projection UL` lists the bounded contexts, and `projection UL BC-N` the UL terms of one.
+- `read CYPHER`: where none of these answers it, what a Cypher query finds in the standing records; `--as-of` a day, which is its first moment in UTC, or a day and a time, as they stood then, and `--all`, every record, each with its `status`. A `Record` has an `id`, `kind`, `title`, `text` and its fields, such as `level`; `HAS_SECTION` joins it to each `Section`, with its `key`, `kind`, such as `Example`, and `text`; `CITES`, `USES`, `CALLS`, `IMPORTS` and `BELONGS_TO` go from either to a `Record`. Match by label and by `id`, and give no path without a length.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
 - `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run; the standing records that cite one no longer standing or that no use case leads to; whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 

@@ -42,7 +42,8 @@ with `recs-db`; run with no arguments it prints its usage. Its read commands:
 - `uses ID`, `cites ID`, `cited-by ID`: the edges of a record.
 - `lineage ID`: the records a record supersedes, and its successors.
 - `context USE-CASE`: the neighbourhood of a use case.
-- `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
+- `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals. `projection UL` lists the bounded contexts, and `projection UL BC-N` the UL terms of one.
+- `read CYPHER`: where none of these answers it, what a Cypher query finds in the standing records; `--as-of` a day, which is its first moment in UTC, or a day and a time, as they stood then, and `--all`, every record, each with its `status`. A `Record` has an `id`, `kind`, `title`, `text` and its fields, such as `level`; `HAS_SECTION` joins it to each `Section`, with its `key`, `kind`, such as `Example`, and `text`; `CITES`, `USES`, `CALLS`, `IMPORTS` and `BELONGS_TO` go from either to a `Record`. Match by label and by `id`, and give no path without a length.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
 - `check form FILE`, `check citations`, `check copy`, `check compile`: a proposal file as a dry run, the standing records that cite one no longer standing or that no use case leads to, and whether the copy at `records/store` holds a record change the records store lacks; and which standing data descriptions the service's Lean does not compile.
 
@@ -77,24 +78,35 @@ offer the record keeper the download of both, as `references/the-binaries.md`, i
 the `recs-kickstart` skill, says, and read no more of that skill. Where they ask for both of a newer release, that your skills are of, do as `references/a-newer-release.md`, there, says.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
-the records as they were when it was made; read no record from it.
+the records as they were when it was made; read no record from it. Beside it,
+`records/store.attachments` holds the images and other files the records point to.
 `recs-writing-records` says when another is made in its place: on the machine the
 service runs on, while it runs, from the root of the git worktree you work in, with:
 
 ```
 (
 store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
-copy=$(realpath -m records/store) kept=$(realpath -m "$store")
+copy=$(realpath -m records/store) kept=$(realpath -m "$store") attachments=$store
+while :; do case $attachments in */.) attachments=${attachments%/.} ;; ?*/) attachments=${attachments%/} ;; *) break ;; esac; done
+attachments=$attachments.attachments
 within() { case "$1/" in "${2%/}"/*) ;; *) return 1 ;; esac; }
 ! { within "$kept" "$copy" || within "$kept" "$copy.new" || within "$copy" "$kept"; } || { echo "the records store is not kept in a folder apart from records/store and records/store.new, which are for the copy: nothing was changed"; exit 1; }
 [ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
 rm -rf records/store.new &&
 mkdir -p records &&
 ~/.local/share/the-recs-files/bin/relate clone "$store" records/store.new &&
+set -- records/store &&
+if [ -e "$attachments" ] || [ -L "$attachments" ]; then
+  listed=$(ls -A "$attachments") &&
+  if [ -n "$listed" ]; then
+    mkdir -p records/store.attachments && cp -R "$attachments/." records/store.attachments &&
+    printf '* -text\n' >records/store.attachments/.gitattributes && set -- "$@" records/store.attachments
+  fi
+fi &&
 rm -rf records/store &&
 mv records/store.new records/store &&
-git add --force -- records/store ':(exclude,glob)**/.cypherlite.*' &&
-git commit -m "records/store: a copy of the records store" -- records/store
+git add --force -- "$@" ':(exclude,glob)**/.cypherlite.*' &&
+git commit -m "records/store: a copy of the records store" -- "$@"
 )
 ```
 

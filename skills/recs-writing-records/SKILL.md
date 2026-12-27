@@ -17,7 +17,7 @@ Read the records with recs-db: `recs-db show ID` for one record, `recs-db search
 
 ## The categories
 
-The ten categories are those of step 1 below, each with its prefix. `recs-db projection PREFIX` lists a category's standing records, and with `--proposed` its proposed ones.
+The ten categories are those of step 1 below, each with its prefix. `recs-db projection PREFIX` lists a category's standing records, and with `--proposed` its proposed ones; `recs-db projection UL` lists the bounded contexts, and `recs-db projection UL BC-N` the UL terms of one.
 
 ## Making a proposal
 

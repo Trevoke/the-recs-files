@@ -1,0 +1,73 @@
+#+TITLE: Relate refuses no record change and turns no read beside an open transaction, and writes none of it before its commit
+
+*What it establishes.* On a writing =relate serve --bolt= (Relate 1.2.0), a
+transaction that takes 1,201 of 1,492 records out of the store, and is rolled
+back, is seen by no one else. While it is open, another read finds all 1,492, and
+a record change is made and committed, on the same records too: neither waits, and
+neither is refused. The open transaction goes on finding what it found before the
+record change. A =kill -9= of =relate serve= while it is open leaves every byte
+of the store as it was, and one of the Elixir that holds it leaves every record:
+the store opens again whole. So a query can be run over the standing records
+alone by taking the others out, and rolling back.
+
+It costs 40 to 60 ms on 1,492 records with 23,392 nodes. The other way, a =relate
+clone= opened by a =relate serve= of its own, which commits the same, takes some
+3.8 s, and leaves a folder where it is killed.
+
+*On the sources.* Runs of Relate 1.2.0 on Linux on 2026-12-27, on clones of this
+system's records store, through the service's own =RecsService.Relate=, the
+machine under a load of 25.
+
+* Another read and a record change go on beside the open transaction
+
+#+begin_src elixir
+taking = Task.async(fn -> Relate.transaction(c, fn tx ->
+  Relate.query(tx, "MATCH (r:Record) #{status} WITH r, status WHERE coalesce(status, '') <> 'Accepted' DETACH DELETE r")
+  send(me, :taken); Process.sleep(2500)
+  Relate.query(tx, "MATCH (r:Record) RETURN count(r) AS n") |> IO.inspect(label: "in it")
+  Relate.rollback(tx, :undone) end) end)
+receive do :taken -> :ok end
+IO.inspect(Relate.query(c, "MATCH (r:Record) RETURN count(r) AS n"), label: "another read beside")
+#+end_src
+
+#+begin_example
+another read beside: {:ok, [%{"n" => 1492}]}
+in it: {:ok, [%{"n" => 291}]}
+after: {:ok, [%{"n" => 1492}]}
+#+end_example
+
+Three such transactions, each open for 3 s, beside five proposals made and
+accepted, each two record changes; then each transaction's count before and after
+them:
+
+#+begin_example
+{:proposed_and_accepted, 378, :ok}
+{:proposed_and_accepted, 341, :ok}
+{:proposed_and_accepted, 386, :ok}
+{:proposed_and_accepted, 309, :ok}
+{:proposed_and_accepted, 295, :ok}
+[error: {true, [%{"n" => 291, "t" => 518647}]}, error: {true, [%{"n" => 291, "t" => 518647}]}, error: {true, [%{"n" => 291, "t" => 518647}]}]
+{:after, [%{"e" => 53455, "n" => 23422}], [%{"n" => 1497, "t" => 3071886}]}
+#+end_example
+
+The numbers are milliseconds; =true= says that the count was the same twice, and
+=error= is what a rolled back transaction gives.
+
+* A kill leaves the store as it was
+
+A transaction with the records taken out is held open, and =kill -9= sent to the
+Elixir that holds it, then, in a second run, to =relate serve=; the files are
+summed before and after, and the store opened again:
+
+#+begin_example
+{:in_it, [%{"n" => 291, "t" => 518647}]}
+killed vm
+{"look", [%{"e" => 53430, "n" => 23392}], [%{"n" => 1492, "t" => 3071861}]}
+{:in_it, [%{"n" => 291, "t" => 518647}]}
+killed relate
+no byte of the store changed
+{"look", [%{"e" => 53430, "n" => 23392}], [%{"n" => 1492, "t" => 3071861}]}
+#+end_example
+
+After the first kill =relate serve= sees its standard input close and ends by
+itself, which writes the store's own bookkeeping.
