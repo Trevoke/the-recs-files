@@ -114,6 +114,36 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
            "a line of the block that org has a comma before compiles"
   end
 
+  test "a block whose lines are written in capitals is compiled, and refused where it does not compile", %{writer: w} do
+    for {begins, ends} <- [{"#+BEGIN_SRC lean", "#+end_src"}, {"#+Begin_Src Lean", "#+End_Src"}, {"#+begin_src lean", "#+END_SRC"}] do
+      text = "#{begins}\nstructure A where\n  a : Missing\n#{ends}\n"
+
+      # BR-262: A file or object is read in any case or order only where this rule says
+      # BR-275: A proposal's data descriptions compile, with those that rest on them
+      assert {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`" <> _}]}]} =
+               propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true),
+             "the block between #{begins} and #{ends} is compiled"
+    end
+  end
+
+  test "a sound data description in capitals, and one importing it, are let through", %{writer: w} do
+    a = draft("DD", "?a", %{"text" => "#+BEGIN_SRC LEAN\n#{@loan_id}#+END_SRC\n"})
+
+    # BR-262: A file or object is read in any case or order only where this rule says
+    # BR-275: A proposal's data descriptions compile, with those that rest on them
+    assert match?({:ok, _}, propose(w, led([a, described("?b", @lasting, ["?a"])]))), "both are proposed"
+  end
+
+  test "a data description whose text holds no Lean block is refused", %{writer: w} do
+    for text <- ["A loan's identifier.\n", "#+begin_src lean\nstructure A where\n", "#+begin_src elixir\n1\n#+end_src\n"] do
+      # IO-165: The text of a data description
+      # BR-275: A proposal's data descriptions compile, with those that rest on them
+      assert propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true) ==
+               {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "its text holds no Lean block"}]}]},
+             "#{inspect(text)} does not pass as compiled"
+    end
+  end
+
   # BR-275: A proposal's data descriptions compile, with those that rest on them
   # IO-190 §error: The service's answer to a record change
   describe "where Lean" do

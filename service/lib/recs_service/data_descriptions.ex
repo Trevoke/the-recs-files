@@ -19,7 +19,7 @@ defmodule RecsService.DataDescriptions do
                all |> in_order(checked) |> Enum.map(&{&1, all[&1].lean}) |> Lean.compile(lean) do
           rows =
             for id <- checked,
-                says <- said[id],
+                says <- if(all[id].block?, do: said[id], else: ["its text holds no Lean block"]),
                 do: %{"record" => Map.get(handles, id, id), "says" => by_handle(says, handles)}
 
           {:ok, if(rows == [], do: [], else: [%{rule: @rule, rows: rows}])}
@@ -120,17 +120,19 @@ defmodule RecsService.DataDescriptions do
          stands: stands,
          proposed: r["proposed"],
          imports: imports,
-         lean: lean_file(imports, block)
+         block?: block != nil,
+         lean: lean_file(imports, block || "")
        }}
     end)
   end
 
   # IO-165: The text of a data description
   # IO-107: A block in a record's text
+  # BR-262: A file or object is read in any case or order only where this rule says
   defp lean(text) do
-    case Regex.run(~r/\A(.*?)^#\+begin_src lean[^\n]*\n(.*?)^#\+end_src/ms, text) do
+    case Regex.run(~r/\A(.*?)^#\+begin_src lean(?:[ \t\r][^\n]*)?\n(.*?)^#\+end_src/msi, text) do
       [_, before, block] -> {before, Regex.replace(~r/^,(?=,*(\*|#\+))/m, block, "")}
-      nil -> {text, ""}
+      nil -> {text, nil}
     end
   end
 
