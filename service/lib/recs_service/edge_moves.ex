@@ -85,11 +85,13 @@ defmodule RecsService.EdgeMoves do
     text_blocks = blocks(record.text)
     normal = normalized(record.text)
     claimed = claimed_spans(spans, move, holders, others)
+    left = left_to_whole(spans, move, others)
     found_in = fn s -> Enum.sort(citations(s, move, described?(move)) ++ other_form(s, move, others)) end
 
     text_found =
       record.text
       |> citations(move, described?(move))
+      |> Enum.reject(fn {at, _} -> Enum.any?(left, &inside?(&1, at)) end)
       |> Enum.concat(Enum.reject(other_form(record.text, move, others), fn {at, _} -> Enum.any?(claimed, &inside?(&1, at)) end))
       |> Enum.sort()
       |> Enum.filter(fn {at, _} -> not in_ranges?(text_blocks, at) and inside?(held, at) end)
@@ -235,7 +237,13 @@ defmodule RecsService.EdgeMoves do
   defp claimed_spans(_, _, _, nil), do: []
 
   defp claimed_spans(spans, %{"from" => from}, holders, others),
-    do: Enum.map(others, &held_spans(spans, %{"from" => &1}, [from | holders], nil in others))
+    do: Enum.map(others, &held_spans(spans, %{"from" => &1}, [from | holders], from == nil or nil in others))
+
+  # BR-279: A proposed record's text cites the sections its edges mean
+  defp left_to_whole(spans, %{"from" => from}, others) when from != nil and is_list(others),
+    do: if(nil in others, do: [{:outside, for({_, a, b} <- spans, do: {a, b})}], else: [])
+
+  defp left_to_whole(_, _, _), do: []
 
   # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
   defp other_form(_, _, nil), do: []

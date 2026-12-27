@@ -101,6 +101,36 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert text_of(c, hold_id) == "2. Ola [[#{new}][lends]] it, as [[#{new} §5]] and [[#{new}]] say.\n", "no citation of #{lend_id} is left"
   end
 
+  for order <- [["CITES", "CALLS"], ["CALLS", "CITES"]] do
+    # BR-279: A proposed record's text cites the sections its edges mean
+    # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+    test "agreeing keeps a citation outside every section to the whole record's calls edge, the moves given #{Enum.join(order, " then ")}", %{writer: w, conn: c} do
+      lend = draft("UC", "?lend", %{"title" => "Lend a book", "text" => "4. x\n", "sections" => [%{"kind" => "Step", "key" => "4", "text" => "x"}]})
+      step = "It is done, as [[?lend]] says."
+      edges = [%{"to" => "?lend", "rel" => "CALLS"}, %{"to" => "?lend", "from" => "2"}]
+      text = "Ola [[?lend][lends]] books, as [[?lend]] says.\n2. #{step}\n"
+      hold = draft("UC", "?hold", %{"title" => "Hold a book", "text" => text, "sections" => [%{"kind" => "Step", "key" => "2", "text" => step}], "cites" => edges})
+      %{"?lend" => lend_id, "?hold" => hold_id, "?use-case" => use_case} = standing!(w, [lend, hold] ++ use_case_leading_to([lend, hold]))
+
+      successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend_id], "text" => "7. x\n", "sections" => [%{"kind" => "Step", "key" => "7", "text" => "x"}]})
+      moves = %{"CITES" => {"2", ["7"]}, "CALLS" => {nil, []}}
+
+      given =
+        for rel <- unquote(order), {from, sections} = moves[rel] do
+          %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => [], "from" => from}, "successor" => "?lend2", "sections" => sections}
+        end
+
+      # UC-278 §2: Send a proposal
+      {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: given ++ [leading_move(use_case, lend_id, "?lend2")])
+      # UC-281 §5: Agree to a proposal
+      {:ok, _} = agree(w, p)
+
+      # BR-279: A proposed record's text cites the sections its edges mean
+      assert text_of(c, hold_id) == "Ola [[#{new}][lends]] books, as [[#{new}]] says.\n2. It is done, as [[#{new} §7]] says.\n",
+             "the citation outside every section is of #{new} whole, and the step's is of its section 7"
+    end
+  end
+
   defp text_of(conn, id) do
     {:ok, %{record: %{"text" => text}}} = Reads.show(conn, id)
     text

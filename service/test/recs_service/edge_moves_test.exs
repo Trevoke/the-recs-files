@@ -361,6 +361,19 @@ defmodule RecsService.EdgeMovesTest do
     assert r.text == "1. As [[UL-13]].\n2. As [[UL-130]].\nOutside [[UL-130]].\n"
   end
 
+  # BR-279: A proposed record's text cites the sections its edges mean
+  # ADR-195 §Consequences: Move an edge to a superseded record's successor, in place
+  test "a section's edge leaves a citation outside every section to the whole record's edge of the other kind, which takes it" do
+    text = "See [[UC-1]].\n2. As [[UC-1]] says.\n"
+    record = %{text: text, sections: [%{"key" => "2", "text" => "As [[UC-1]] says."}], fields: %{}}
+    cites = %{"from" => "2", "rel" => "CITES", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => ["7"]}
+    {r, _} = EdgeMoves.rewrite(record, cites, ["2"], false, [nil])
+    assert r.text == "See [[UC-1]].\n2. As [[UC-3 §7]] says.\n"
+    calls = %{"from" => nil, "rel" => "CALLS", "to" => "UC-1", "edge_sections" => [], "successor" => "UC-3", "sections" => []}
+    {r, _} = EdgeMoves.rewrite(record, calls, ["2"], true, ["2"])
+    assert r.text == "See [[UC-3]].\n2. As [[UC-1]] says.\n"
+  end
+
   # IO-164: An edge in a record's text
   test "a described citation is not the edge of a move that names sections" do
     text = "The library [[UL-13][lent]] it.\n"
