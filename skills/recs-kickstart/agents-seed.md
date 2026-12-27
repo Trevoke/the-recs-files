@@ -14,7 +14,7 @@
   to run in each, and how a worktree's checks run that worktree's files; this line is
   left out where the record keeper wants none>.
 - <How the work is recorded and a change is merged in version control.>
-- Its records were started from commit <the one the analysis ran against>.
+- Its records are started from commit <the one the analysis ran against>.
 
 <!-- The recs files' text begins here. -->
 # How to work with this system
@@ -63,7 +63,7 @@ about how to start, that is what they do; where it names nothing to put right, s
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
 offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
-the `recs-kickstart` skill, says. Read no more of that skill: the records are started.
+the `recs-kickstart` skill, says, and read no more of that skill.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
 the records as they were when it was made; read no record from it.
