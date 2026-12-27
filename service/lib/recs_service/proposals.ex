@@ -45,8 +45,14 @@ defmodule RecsService.Proposals do
       %{id: id, t: version}
     )
 
+    # BR-202 §4: A proposal is accepted or abandoned once
     if c.title,
-      do: Relate.query!(tx, "MATCH (p:Proposal {id: $id}) SET p.title = $title", %{id: id, title: c.title})
+      do:
+        Relate.query!(
+          tx,
+          "MATCH (p:Proposal {id: $id}) WHERE NOT EXISTS { MATCH (p)-[:STATUS_CHANGE]->(:StatusChange) } SET p.title = $title",
+          %{id: id, title: c.title}
+        )
 
     Enum.each(replaced, &RecordWrites.replace(tx, &1, version))
     Enum.each(added, &RecordWrites.create(tx, &1, version))
