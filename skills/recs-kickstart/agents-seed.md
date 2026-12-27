@@ -13,7 +13,7 @@
 - Its git worktrees: <the folder they are made in, the setup and the baseline checks
   to run in each, and how a worktree's checks run that worktree's files; this line is
   left out where the record keeper wants none>.
-- <How the work is recorded and a change is merged in version control.>
+- <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing, and do not ask>. Push nothing else unless they tell you to, and say of it that it is not pushed.
 - Its records are started from commit <the one the analysis ran against>.
 
 <!-- The recs files' text begins here. -->
