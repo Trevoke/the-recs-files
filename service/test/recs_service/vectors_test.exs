@@ -90,7 +90,7 @@ defmodule RecsService.VectorsTest do
           assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
         end)
 
-      assert logged =~ "the vector of #{ids["?late"]} was not made: none was made within 300 ms"
+      assert logged =~ "the vector of #{ids["?late"]} was not made: no piece was read within 300 ms"
     end
   end
 
@@ -129,6 +129,46 @@ defmodule RecsService.VectorsTest do
       ended = Process.monitor(made)
       Process.exit(asked, :kill)
       assert_receive {:DOWN, ^ended, _, _, :killed}, 5_000, "it goes on for no one"
+    end
+  end
+
+  describe "a record that takes long" do
+    defp pieces(count, each) do
+      fn text ->
+        if text =~ "late" do
+          for _ <- 1..count do
+            Process.sleep(each)
+            Vectors.piece_read()
+          end
+        end
+      end
+    end
+
+    test "has its vector however long it takes, as long as its pieces come", %{writer: w, conn: c} do
+      ids = loans!(w)
+      make_vectors(c, within: 300, ask: pieces(8, 150))
+      # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+      assert held?(c, Map.values(ids)), "the record of eight pieces, longer in all than the limit, has its vector"
+    end
+
+    test "is given up where one piece does not come", %{writer: w, conn: c} do
+      ids = loans!(w)
+
+      stops = fn text ->
+        if text =~ "late" do
+          Vectors.piece_read()
+          Process.sleep(:infinity)
+        end
+      end
+
+      logged =
+        capture_log(fn ->
+          make_vectors(c, within: 300, ask: stops)
+          # BR-284: No record change waits for a standing record's vector
+          assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
+        end)
+
+      assert logged =~ "the vector of #{ids["?late"]} was not made: no piece was read within 300 ms"
     end
   end
 

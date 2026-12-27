@@ -48,6 +48,15 @@ defmodule RecsService.ModelTest do
     assert length(c.model.of_search.(lines(5))) == 8, "a search is read in pieces too"
   end
 
+  test "a long text says of each piece that it is read", c do
+    Process.put(:recs_waiting, self())
+    c.model.of_record.("A loan\n" <> lines(20))
+    Process.delete(:recs_waiting)
+    said = Stream.repeatedly(fn -> receive(do: ({:piece_read, _} -> true), after: (0 -> false)) end) |> Enum.take_while(& &1)
+    # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+    assert length(said) == length(Model.pieces(c.tokenizer, "A loan\n", lines(20)))
+  end
+
   test "a model that cannot be read is said with its folder and why" do
     folder = make_folder!("recs-test-model")
     # UI-158: The reply the service gives when a start fails

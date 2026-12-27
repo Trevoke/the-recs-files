@@ -52,6 +52,7 @@ defmodule RecsService.Model do
   defp vector(serving, tokenizer, head, body) do
     for {piece, tokens} <- pieces(tokenizer, head, body) do
       %{embedding: numbers} = Nx.Serving.run(serving, piece)
+      RecsService.Vectors.piece_read()
       Nx.multiply(numbers, tokens)
     end
     |> Enum.reduce(&Nx.add/2)

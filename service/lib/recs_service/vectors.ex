@@ -7,7 +7,7 @@ defmodule RecsService.Vectors do
   @most 10
   @again_within 5_000
   @pause_at_most 5_000
-  @given_up_after 120_000
+  @given_up_after 60_000
   @search_given_up_after 30_000
 
   # BR-284: No record change waits for a standing record's vector
@@ -69,7 +69,7 @@ defmodule RecsService.Vectors do
   defp made?(model, held, record), do: get_in(held, [record["id"], "made_from"]) == made_from(model, record)
 
   defp make(conn, model, record) do
-    with {:ok, numbers} <- numbers(model.of_record, text(record), Map.get(model, :within, @given_up_after)),
+    with {:ok, numbers} <- numbers(model.of_record, text(record), {:each_piece, Map.get(model, :within, @given_up_after)}),
          {:ok, _} <- write(conn, model, record, one_byte_each(numbers)) do
       :made
     else
@@ -79,19 +79,42 @@ defmodule RecsService.Vectors do
     end
   end
 
+  # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+  def piece_read do
+    with asking when is_pid(asking) <- Process.get(:recs_waiting), do: send(asking, {:piece_read, self()})
+    :ok
+  end
+
   # BR-284: No record change waits for a standing record's vector
-  defp numbers(of, text, within) do
+  defp numbers(of, text, limit) do
     asking = self()
-    {pid, monitor} = spawn_monitor(fn -> exit({:said, said(of, text)}) end)
+
+    {pid, monitor} =
+      spawn_monitor(fn ->
+        if match?({:each_piece, _}, limit), do: Process.put(:recs_waiting, asking)
+        exit({:said, said(of, text)})
+      end)
+
     spawn(fn -> end_with(asking, pid) end)
+    awaited(pid, monitor, limit)
+  end
+
+  # ADR-218 §Consequences: Read each text in pieces of up to 256 tokens to make its vector
+  defp awaited(pid, monitor, limit) do
+    {within, late} =
+      case limit do
+        {:each_piece, within} -> {within, "no piece was read within #{within} ms"}
+        within -> {within, "none was made within #{within} ms"}
+      end
 
     receive do
+      {:piece_read, ^pid} -> awaited(pid, monitor, limit)
       {:DOWN, ^monitor, _, _, {:said, said}} -> said
       {:DOWN, ^monitor, _, _, why} -> {:error, "it exited: " <> Exception.format_exit(why)}
     after
       within ->
         Process.exit(pid, :kill)
-        receive do: ({:DOWN, ^monitor, _, _, _} -> {:error, "none was made within #{within} ms"})
+        receive do: ({:DOWN, ^monitor, _, _, _} -> {:error, late})
     end
   end
 
