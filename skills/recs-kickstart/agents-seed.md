@@ -42,9 +42,10 @@ the record keeper named for it>.
 Run `recs-db` in the git worktree you work in. The system has one service, whoever
 works on it and on whatever machine: a record change one of them agrees to is there
 for the others at once, with nothing to pull. Where `recs-db` cannot reach it, have
-no other started in its place: give the record keeper its reply and the command that
-starts it, which is run on the machine the service runs on, from the root of a git
-worktree of the repository, in a terminal of its own, and wait:
+no other started in its place: give the record keeper its reply, in the words it
+said, and the command that starts it, which is run on the machine the service runs
+on, from the root of a git worktree of the repository, in a terminal of its own, and
+wait:
 
 ```
 <`recs-service`; where the record keeper named a folder of their own for the
@@ -52,15 +53,18 @@ records store, `RECS_STORE=`, that folder's absolute path in single quotes and a
 space before it>
 ```
 
-A start that fails says why: ask them for all it said. Where it says how to start,
-that is what they do; where it names nothing to put right, stop.
+A start that fails says why: ask them for all it said. Where it says that the folder
+holds other files and no records store: where `RECS_STORE` names that folder, have
+them give the folder the service started on before, and no other; otherwise they
+move those files to another folder and start it again. Where it says anything else
+about how to start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` or `recs-service` is not on this machine, offer the record keeper
 the download of both, as `references/the-binaries.md`, in the directory of the
 `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
 Where `records/store` holds a copy of the records store, it is a backup: it holds
-the records as they were when it was made, and no record is read from it.
+the records as they were when it was made; read no record from it.
 `recs-writing-records` says when another is made in its place: on the machine the
 service runs on, while it runs, from the root of the git worktree you work in, with:
 
