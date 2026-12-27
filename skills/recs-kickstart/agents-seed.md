@@ -13,7 +13,7 @@
 - Its git worktrees: <the folder they are made in, the setup and the baseline checks
   to run in each, and how a worktree's checks run that worktree's files; this line is
   left out where the record keeper wants none>.
-- <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing, and do not ask>. Push nothing else unless they tell you to, and say of it that it is not pushed.
+- <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing and the way a change is merged needs no push; do not ask>.
 - Its records are started from commit <the one the analysis ran against>.
 
 <!-- The recs files' text begins here. -->
@@ -29,7 +29,7 @@ The records are the source of truth for the reification. The people working on t
 system, and their context, are the source of truth for the records; a record
 goes out of date when they move on and it does not, and bringing it back is
 theirs to direct. Make no record change on your own; make one only at the
-record keeper's direction, through `recs-writing-records`.
+record keeper's direction, through `recs-writing-records`. Push only what "This system" says is pushed without a word from the record keeper: push nothing else unless they tell you to, and say of it that it is not pushed.
 
 ## The records store (`recs-db`)
 

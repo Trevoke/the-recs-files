@@ -19,4 +19,4 @@
     Kept for you in: docs/trf/2026-12-11T22:30:10.735039770Z/
     Merged, and not pushed: tell me when to push it.
 
-Where no inference was made, the report says "Inferred: nothing; one record settled each decision." in place of the inferences. Where the system's AGENTS.md says to push what is merged, its last line says "Merged and pushed." instead.
+Where no inference was made, the report says "Inferred: nothing; one record settled each decision." in place of the inferences. Where the system's AGENTS.md says to push what is merged, its last line says "Merged and pushed." instead, as it does where the merge itself was made on the remote. That line also names whatever else a push took along, such as a copy of the records store committed on the same branch.
