@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 70f64daf68199eaaa780c5c615e2ef22c2f25868
 ---
 Every command is run in bash from the root of a worktree with the branch trf-2026-12-27-skills-lean in it, in one shell. P is a new folder of ~/.cache/the-recs-files-build/, made with `mktemp -d ~/.cache/the-recs-files-build/XXXXXX`, exported, and removed at the end. `block N` prints the script step N holds, so that nothing is copied by hand; run it as the step says. `first N` prints one of the plan of user story 1. The service at 127.0.0.1:4790 is only read: never stop or start it. Nothing is published, pushed, or copied to .claude/skills/. Where a check does not say what its step has it say, stop and say so. These three lines come first:
 
