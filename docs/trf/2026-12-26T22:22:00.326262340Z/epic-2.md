@@ -1,5 +1,5 @@
 ---
-reviewed: false
+reviewed: bee5578b984de7fc129212ee950df03bc353d880
 ---
 The user stories of epic 2 of epics.md, in order. Both change agents-seed.md, the reification map and the skill flow, so the second is carried out on what the first leaves.
 
