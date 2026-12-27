@@ -534,6 +534,19 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    # IO-218 §shown: An attachment in a record's text
+    # BR-266 §1: --service names the service's place for one call of recs-db
+    test "show gives an attachment at the place the record was asked for at: the one --service names, or the one the file names" do
+      name = String.duplicate("8d", 32) <> ".png"
+      record = put_in(@record, ["record", "text"], "[[attachment:#{name}][The renewal screen]]\n")
+
+      for named <- [:option, :file] do
+        port = serve(JSON.encode!(record))
+        {status, out, _} = ended(["show", "UL-20261015-jvrn"], if(named == :option, do: port, else: {:place, at(port) <> "\n"}))
+        assert status == "0\n" and out =~ "[[#{at(port)}/attachments/#{name}][The renewal screen]]", "where the #{named} names the service"
+      end
+    end
+
     test "a call asks at one place until it ends, where the file names another between its first request and its second" do
       dir = RecsDb.TestTmp.dir()
       path = given("define-a-quote")

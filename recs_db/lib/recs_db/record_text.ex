@@ -82,8 +82,24 @@ defmodule RecsDb.RecordText do
 
   # IO-164: An edge in a record's text
   def described_edges(line) do
-    for [pair, "", "", name, _] <- Regex.scan(@edge, line), do: {pair, name}
+    for [pair, "", "", name, _] <- Regex.scan(@edge, line), not attachment?(pair), do: {pair, name}
   end
+
+  # IO-218 §sent, §kept, §shown, §path, §hash, §extension, §words: An attachment in a record's text
+  @kept_name "[0-9a-f]{64}(?:\\.[A-Za-z0-9]+)?"
+  @words "\\]\\[#{@description}\\]\\]"
+  @sent Regex.compile!("\\[\\[file:(#{@description})#{@words}", "u")
+  @kept Regex.compile!("\\[\\[attachment:(#{@kept_name}#{@words})", "u")
+  @shown Regex.compile!("^\\[\\[http://[^/\\[\\]]+/attachments/(#{@kept_name}#{@words})$", "u")
+
+  # IO-218 §sent: An attachment in a record's text
+  def sent(lines) do
+    spans = spans(lines)
+
+    for {line, i} <- Enum.with_index(lines), not in_block?(spans, i), [_, path] <- Regex.scan(@sent, line), do: {path, i}
+  end
+
+  defp attachment?(pair), do: String.starts_with?(pair, ["[[file:", "[[attachment:"])
 
   def in_block?(spans, i), do: Enum.any?(spans, fn {a, b} -> i >= a and i <= b end)
 
@@ -107,11 +123,23 @@ defmodule RecsDb.RecordText do
       |> Enum.find_value(fn [pair] ->
         cond do
           not String.ends_with?(pair, "]]") -> {:error, i, "#{pair} opens an edge that does not close on its line"}
+          attachment?(pair) -> attachment_fault(pair, i)
+          shown = Regex.run(@shown, pair) -> {:error, i, "#{pair} is an attachment as recs-db shows it; a file gives it as [[attachment:#{Enum.at(shown, 1)}"}
           not edge_in_form?(pair) -> {:error, i, "#{pair} is no edge recs-db reads"}
           true -> nil
         end
       end)
     end)
+  end
+
+  # IO-218 §sent, §kept: An attachment in a record's text
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp attachment_fault(pair, i) do
+    cond do
+      Regex.match?(@sent, pair) or Regex.match?(@kept, pair) -> nil
+      String.starts_with?(pair, "[[file:") -> {:error, i, "#{pair} is no attachment recs-db reads, which is [[file:its path][words that say what it shows]]"}
+      true -> {:error, i, "#{pair} is no attachment recs-db reads, which is [[attachment:the name it is kept under][words that say what it shows]]"}
+    end
   end
 
   defp edge_in_form?(pair) do
@@ -125,9 +153,11 @@ defmodule RecsDb.RecordText do
 
   # IO-164: An edge in a record's text
   # ADR-152 §Decision: Write each edge in a record's text with no record name
-  def fill(text, _edges) when text in [nil, ""], do: text || ""
+  # IO-218 §shown: An attachment in a record's text
+  def fill(text, edges, place \\ nil)
+  def fill(text, _edges, _place) when text in [nil, ""], do: text || ""
 
-  def fill(text, edges) do
+  def fill(text, edges, place) do
     titles = Map.new(edges, &{&1["to"], &1["title"]})
     lines = String.split(text, "\n")
 
@@ -140,9 +170,13 @@ defmodule RecsDb.RecordText do
     lines
     |> Enum.with_index()
     |> Enum.map_join("\n", fn {line, i} ->
-      if in_block?(spans, i), do: line, else: fill_line(line, titles)
+      if in_block?(spans, i), do: line, else: line |> fill_line(titles) |> show_attachments(place)
     end)
   end
+
+  # IO-218 §shown: An attachment in a record's text
+  defp show_attachments(line, nil), do: line
+  defp show_attachments(line, place), do: Regex.replace(@kept, line, fn _, kept -> "[[#{place}/attachments/#{kept}" end)
 
   defp fill_line(line, titles) do
     Regex.replace(@edge, line, fn
