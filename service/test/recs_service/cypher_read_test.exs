@@ -2,8 +2,9 @@ defmodule RecsService.CypherReadTest do
   use RecsService.RelateCase, async: false
   import Plug.Conn
   import Plug.Test
+  import ExUnit.CaptureLog
 
-  alias RecsService.{CypherReads, Relate, Web}
+  alias RecsService.{CypherReads, Relate, RelateProcess, Web}
 
   setup %{conn: conn}, do: seed_bounded_context(conn)
 
@@ -152,31 +153,31 @@ defmodule RecsService.CypherReadTest do
 
   # UI-151: The reply recs-db gives when the service cannot be reached or fails
   @tag timeout: 180_000
-  test "a service with two reads with Cypher that do not end tells a third why it got no turn, before the time a read is given is over" do
+  test "a service with a read with Cypher that does not end tells a second why it got no turn, before the time a read is given is over" do
     assert {:answering, %{http_port: port}} = service = run_service()
     never = JSON.encode!(%{"cypher" => @never})
-    both = for _ <- 1..2, do: sent(port, "POST", "/read", never)
+    first = sent(port, "POST", "/read", never)
     Process.sleep(1_000)
-    third = heard(sent(port, "POST", "/read", never), 90_000)
+    second = heard(sent(port, "POST", "/read", never), 90_000)
 
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
-    assert third =~ "HTTP/1.0 503", "the third is answered that the service failed"
+    assert second =~ "HTTP/1.0 503", "the second is answered that the service failed"
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
-    assert third =~ "this one got no turn", "and why"
+    assert second =~ "this one got no turn", "and why"
 
-    Enum.each(both, &:gen_tcp.close/1)
+    :gen_tcp.close(first)
     stop_service(service)
   end
 
-  test "a read with Cypher that gets no turn beside two slow ones is told why, as a service that fails", ctx do
+  test "a read with Cypher that gets no turn beside a slow one is told why, as a service that fails", ctx do
     turns = start_supervised!({CypherReads, name: nil})
 
-    for _ <- 1..2, do: spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
+    spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
     Process.sleep(1_500)
 
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1 AS one", %{}, turns: turns, wait: 300) ==
-             {503, %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"}}
+             {503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"}}
 
     # BR-284 §2: No record change waits for a standing record's vector
     assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
@@ -203,6 +204,55 @@ defmodule RecsService.CypherReadTest do
     assert ticks < 30 and reading == 0, "nothing is left working: #{ticks} ticks of a second, #{reading} still reading"
     # BR-284 §2: No record change waits for a standing record's vector
     assert {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
+  end
+
+  defp children(os_pid) do
+    for pid <- File.ls!("/proc"), pid =~ ~r/^\d+$/,
+        {:ok, stat} <- [File.read("/proc/#{pid}/stat")],
+        [_, parent | _] = stat |> String.split(")") |> List.last() |> String.split(),
+        parent == "#{os_pid}",
+        {:ok, line} <- [File.read("/proc/#{pid}/cmdline")],
+        do: {pid, String.split(line, <<0>>)}
+  end
+
+  # BR-256: However the service ends, nothing it started still holds its records store
+  test "a relate serve that reads is ended with its read, the shell that waits to end it gone", ctx do
+    bin = RecsService.Config.relate_bin()
+    {:ok, relate} = RelateProcess.start_link(bin: bin, store: ctx.store, name: nil, read_only: 4_194_304)
+    started = children(RelateProcess.os_pid(relate))
+    assert [reader] = for({pid, args} <- started, hd(args) != "/bin/sh", "--read-only" in args, do: pid)
+    assert [waiting] = for({pid, ["/bin/sh" | _]} <- started, do: pid)
+    on_exit(fn -> if File.read("/proc/#{reader}/cmdline") |> inspect() =~ "read-only", do: System.cmd("kill", ["-KILL", reader]) end)
+
+    {_, 0} = System.cmd("kill", ["-KILL", waiting])
+    GenServer.stop(relate)
+
+    # BR-256: However the service ends, nothing it started still holds its records store
+    assert wait_until(fn -> File.read("/proc/#{reader}/cmdline") in [{:error, :enoent}, {:ok, ""}] end), "the relate serve of the read has ended"
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a read with Cypher whose relate does not start is told why in one line", ctx do
+    none = Path.join(Path.dirname(ctx.store), "no-records-store")
+    conn = conn(:post, "/read", JSON.encode!(%{"cypher" => "RETURN 1"})) |> put_req_header("content-type", "application/json")
+    conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn, store: none, cypher: []))
+    %{"error" => why} = JSON.decode!(conn.resp_body)
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert conn.status == 503 and why =~ ~r/\Arelate did not start for the read with Cypher: [^\n{}]+\z/, "one line, in no terms of Elixir: #{why}"
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a query Relate refuses writes no error in the log", ctx do
+    said =
+      capture_log(fn ->
+        for query <- ["THIS IS NOT CYPHER", "MATCH (r:Record) RETRUN r", "RETURN 1/0"], _ <- 1..4 do
+          assert {400, _} = asked(ctx, query, %{})
+          Process.sleep(100)
+        end
+      end)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    refute said =~ "[error]", said
   end
 
   # BR-256: However the service ends, nothing it started still holds its records store

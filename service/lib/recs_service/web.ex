@@ -228,7 +228,7 @@ defmodule RecsService.Web do
 
         case CypherReads.run(o.store, o.cypher, read) do
           # UI-151: The reply recs-db gives when the service cannot be reached or fails
-          :no_turn -> reply(conn, 503, %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"})
+          :no_turn -> reply(conn, 503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"})
           # UI-151: The reply recs-db gives when the service cannot be reached or fails
           {:failed, why} -> reply(conn, 503, %{"error" => why})
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})

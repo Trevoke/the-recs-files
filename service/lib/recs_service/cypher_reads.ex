@@ -4,9 +4,10 @@ defmodule RecsService.CypherReads do
 
   alias RecsService.{Relate, RelateProcess}
 
+  # ADR-227 §Decision: Run each read with Cypher in a read-only Relate of its own
   # docs/knowledge-base/relate-serve-goes-on-running-a-statement-its-client-has-given-up-and-only-the-end-of-its-process-ends-it.org: relate serve goes on running a statement its client has given up, and only the end of its process ends it
-  # BR-284 §2: No record change waits for a standing record's vector
-  @turns 2
+  # ADR-227 §Consequences: Run each read with Cypher in a read-only Relate of its own
+  @turns 1
   @wait 40_000
   @within 60_000
   @memory 4_194_304
@@ -46,7 +47,8 @@ defmodule RecsService.CypherReads do
       case RelateProcess.start_link(reader) do
         {:ok, relate} -> asked(relate, opts, fun)
         {:error, _} when starts > 1 -> alone(store, opts, fun, starts - 1)
-        {:error, why} -> {:failed, "relate did not start for the read with Cypher: " <> inspect(why)}
+        # UI-158: The reply the service gives when a start fails
+        {:error, why} -> {:failed, "relate did not start for the read with Cypher: " <> RecsService.Start.reason(why)}
       end
     after
       Process.flag(:trap_exit, trapping)
@@ -74,8 +76,8 @@ defmodule RecsService.CypherReads do
         found -> found
       end
     after
-      stop(relate)
       stop(conn)
+      stop(relate)
     end
   end
 
