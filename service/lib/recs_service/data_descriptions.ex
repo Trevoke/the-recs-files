@@ -4,8 +4,8 @@ defmodule RecsService.DataDescriptions do
   @rule "a_proposals_data_descriptions_compile_with_those_that_rest_on_them"
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  # UI-106: The reply that says why a write rule refused a record change
-  # IO-190 §refused, §error: The service's answer to a record change
+  # UI-155: The reply that says why a write rule refused a record change
+  # IO-197 §refused, §error: The service's answer to a record change
   def check(tx, params, handles, lean \\ [])
 
   def check(tx, %{"op" => op} = params, handles, lean)

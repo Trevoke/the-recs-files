@@ -45,7 +45,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
   end
 
   # BR-264 §3: A record change names only what the records store holds
-  # IO-190: The service's answer to a record change
+  # IO-197: The service's answer to a record change
   test "refuses revising a record that does not exist", %{writer: w} do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
@@ -70,7 +70,7 @@ defmodule RecsService.Rules.ReviseOnlyProposedTest do
     {:ok, %{proposal: "TRF-1"}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])])
 
     # BR-264 §3: A record change names only what the records store holds
-    # IO-190: The service's answer to a record change
+    # IO-197: The service's answer to a record change
     assert revise(w, "TRF-1", %{"records" => [revised("UL-9223372036854775808")]}) ==
              {:refused,
               [

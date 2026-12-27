@@ -39,7 +39,7 @@ defmodule RecsService.Web do
   defp route(conn, "POST", ["changes"], o) do
     case conn.body_params do
       # ADR-185 §Consequences: Send each record change as its smallest unique representation
-      # IO-190: The service's answer to a record change
+      # IO-197: The service's answer to a record change
       # ADR-151 §Decision: Pass each version as a string, to the nanosecond
       %{"op" => _} = body ->
         op = Map.delete(body, "dry_run")
@@ -159,7 +159,7 @@ defmodule RecsService.Web do
   defp route(conn, "GET", ["checks", "citations"], o),
     do: reply(conn, 200, Reads.check_citations(o.relate, read_opts(conn)))
 
-  # UC-271 §8, §8b, §8c: Agree to a proposal
+  # UC-276 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
     case conn.query_params["copy"] do

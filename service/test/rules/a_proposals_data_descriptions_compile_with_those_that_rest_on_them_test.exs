@@ -18,7 +18,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
 
     # BR-275 §1: A proposal's data descriptions compile, with those that rest on them
     # IO-165: The text of a data description
-    # IO-190 §refused: The service's answer to a record change
+    # IO-197 §refused: The service's answer to a record change
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "?renewal", "says" => "4:9: Unknown identifier `LoanIdentifier`" <> _}]}]} =
              propose(w, led([described("?renewal", "structure Renewal where\n  loan : LoanIdentifier\n", ["DD-1"])], "?renew")),
            "the proposal is refused for ?renewal alone, with what Lean says of LoanIdentifier at line 4 of its Lean file"
@@ -69,7 +69,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     assert {:refused, [%{rule: @rule, rows: [%{"record" => "DD-4"}]}]} = revise(w, "TRF-2", %{"title" => "Name each loan"}),
            "a revision of the proposal that leaves it so is refused for DD-4 alone"
 
-    # UC-271 §i1: Agree to a proposal
+    # UC-276 §i1: Agree to a proposal
     assert match?({:ok, %{status: "Accepted"}}, Reads.show(c, "DD-1")), "DD-1, which the proposal supersedes, still stands"
   end
 
@@ -160,14 +160,14 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     two = "structure A where\n  a : Missing\n  b : Gone\n"
 
     # BR-275: A proposal's data descriptions compile, with those that rest on them
-    # UI-106: The reply that says why a write rule refused a record change
+    # UI-155: The reply that says why a write rule refused a record change
     assert propose(w, led([described("?a", two)]), dry_run: true) ==
              {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`"}, %{"record" => "?a", "says" => "3:6: Unknown identifier `Gone`"}]}]},
            "each row is what Lean says of the type, and no more"
   end
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  # IO-190 §error: The service's answer to a record change
+  # IO-197 §error: The service's answer to a record change
   describe "where Lean" do
     setup %{conn: c} do
       dir = make_folder!("recs-lean-test")
@@ -178,11 +178,11 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
       bin = Path.join(dir, "lean")
       w = writer_with.(bin: bin)
 
-      # IO-190 §error: The service's answer to a record change
+      # IO-197 §error: The service's answer to a record change
       assert propose(w, led([described("?a", @loan_id)])) == {:error, "Lean, which compiles data descriptions, is not at #{bin}"},
              "the proposal of a data description is answered with why it could not be applied"
 
-      # IO-190 §error: The service's answer to a record change
+      # IO-197 §error: The service's answer to a record change
       body = JSON.encode!(%{"op" => "propose", "title" => "Lend a book", "source" => "?a", "records" => led([described("?a", @loan_id)])})
       answer = conn(:post, "/changes", body) |> put_req_header("content-type", "application/json") |> Web.call(Web.init(writer: w, relate: c))
       assert {answer.status, JSON.decode!(answer.resp_body)} == {503, %{"error" => "Lean, which compiles data descriptions, is not at #{bin}"}},
@@ -196,7 +196,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     test "is not there, a proposal another write rule refuses is refused by it", %{writer_with: writer_with, dir: dir} do
       w = writer_with.(bin: Path.join(dir, "lean"))
 
-      # IO-190 §refused: The service's answer to a record change
+      # IO-197 §refused: The service's answer to a record change
       assert {:refused, [%{rule: "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off"}]} = propose(w, described("?a", @loan_id)),
              "the refusal names the rule that needs no Lean"
     end
@@ -206,7 +206,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
       File.write!(bin, "#!/bin/sh\necho 'Stack overflow detected. Aborting.' >&2\nexit 134\n")
       File.chmod!(bin, 0o755)
 
-      # IO-190 §error: The service's answer to a record change
+      # IO-197 §error: The service's answer to a record change
       assert propose(writer_with.(bin: bin), led([described("?a", @loan_id)])) ==
                {:error, "Lean could not compile ?a: it ended with status 134: Stack overflow detected. Aborting."},
              "the answer names the data description by its handle, and gives what Lean wrote"
@@ -216,7 +216,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
       bin = Path.join(dir, "lean")
       File.write!(bin, "")
 
-      # IO-190 §error: The service's answer to a record change
+      # IO-197 §error: The service's answer to a record change
       assert propose(writer_with.(bin: bin), led([described("?a", @loan_id)])) == {:error, "Lean could not compile ?a: #{bin} cannot be run: permission denied"},
              "the answer says that the file cannot be run"
     end
@@ -225,7 +225,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
       w = writer_with.(within: 2_000)
       endless = "structure A where\n  a : Nat\n\npartial def on (n : Nat) : Nat := on (n + 1)\n#eval on 0\n"
 
-      # IO-190 §error: The service's answer to a record change
+      # IO-197 §error: The service's answer to a record change
       assert propose(w, led([described("?a", endless)])) == {:error, "Lean had not compiled ?a 2.0 seconds after the first data description was begun"},
              "the answer names the data description by its handle, and says how long Lean was given"
       {running, 0} = System.cmd("ps", ["-eo", "args"])

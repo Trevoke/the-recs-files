@@ -7,11 +7,11 @@ defmodule RecsService.Lean do
   # docs/knowledge-base/lean-lets-a-name-nothing-defines-pass-in-an-argument-and-a-proof-left-out-by-sorry-unless-it-is-told-not-to-and-reads-an-import-from-the-compiled-file-of-its-name-in-lean-path.org: lean lets a name nothing defines pass in an argument, and a proof left out by sorry, unless it is told not to, and reads an import from the compiled file of its name in LEAN_PATH
   @options ["--json", "-DautoImplicit=false", "-E", "hasSorry"]
 
-  # UI-106: The reply that says why a write rule refused a record change
+  # UI-155: The reply that says why a write rule refused a record change
   @of_the_option ~r/\n\nNote: It is not possible to treat `[^\n]*?` as an implicitly bound variable here because the `autoImplicit` option is set to `false`\./
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  # IO-190 §error: The service's answer to a record change
+  # IO-197 §error: The service's answer to a record change
   def compile(files, opts \\ []) do
     bin = Keyword.get_lazy(opts, :bin, &Config.lean_bin/0)
     within = Keyword.get(opts, :within, @within)

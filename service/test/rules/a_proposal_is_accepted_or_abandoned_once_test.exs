@@ -47,7 +47,7 @@ defmodule RecsService.Rules.AProposalIsAcceptedOrAbandonedOnceTest do
   end
 
   # BR-202 §4: A proposal is accepted or abandoned once
-  # IO-190 §refused: The service's answer to a record change
+  # IO-197 §refused: The service's answer to a record change
   test "a refused revision that gives a new title names the proposal by the title it keeps", %{writer: w} do
     a = draft("ADR", "?b")
     {:ok, _} = propose(w, [a | use_case_leading_to([a])], title: "Answer in JSON")
