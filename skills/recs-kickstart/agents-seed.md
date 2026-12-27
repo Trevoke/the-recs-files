@@ -31,7 +31,7 @@ its usage. Its read commands:
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
+- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
@@ -39,10 +39,13 @@ The records store is in <the folder that `docs/records-store.name` names under
 `~/.local/share/the-recs-files/stores/`, outside the repository, or the folder
 the record keeper named for it>.
 
-Run `recs-db` in the git worktree you work in. Where it cannot reach the
-service, give the record keeper its reply and the command that starts it, which
-they run from the root of a git worktree of the repository, in a terminal of
-their own, and wait:
+Run `recs-db` in the git worktree you work in. The system has one service, whoever
+works on it and on whatever machine: a record change one of them agrees to is there
+for the others at once, with nothing to pull. Where `recs-db` cannot reach it, have
+no other started in its place: give the record keeper its reply, in the words it
+said, and the command that starts it, which is run on the machine the service runs
+on, from the root of a git worktree of the repository, in a terminal of its own, and
+wait:
 
 ```
 <`recs-service`; where the record keeper named a folder of their own for the
@@ -50,18 +53,20 @@ records store, `RECS_STORE=`, that folder's absolute path in single quotes and a
 space before it>
 ```
 
-A start that fails says why: ask them for all it said. Where it says how to start,
-that is what they do; where it names nothing to put right, stop.
+A start that fails says why: ask them for all it said. Where it says that the folder
+holds other files and no records store: where `RECS_STORE` names that folder, have
+them give the folder the service started on before, and no other; otherwise they
+move those files to another folder and start it again. Where it says anything else
+about how to start, that is what they do; where it names nothing to put right, stop.
 
-Where `recs-db` or `recs-service` is not on this machine, offer the record keeper
-the download of both, as `references/the-binaries.md`, in the directory of the
-`recs-kickstart` skill, says. Read no more of that skill: the records are started.
+Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
+offer the record keeper the download of both, as `references/the-binaries.md`, in the directory of
+the `recs-kickstart` skill, says. Read no more of that skill: the records are started.
 
-Where `records/store` holds a copy of the records store, whoever clones the
-repository has the records: the service takes them up as it starts. The copy
-holds the records as they were when it was made. One is made, in the place of the
-one before, while the service runs, from the root of a git worktree of the
-repository, with:
+Where `records/store` holds a copy of the records store, it is a backup: it holds
+the records as they were when it was made; read no record from it.
+`recs-writing-records` says when another is made in its place: on the machine the
+service runs on, while it runs, from the root of the git worktree you work in, with:
 
 ```
 (
@@ -82,13 +87,11 @@ git commit -m "records/store: a copy of the records store" -- records/store
 
 Where the command that starts the service sets `RECS_STORE`, put that setting, as
 it stands there, on a line of its own after the `(`. The command stops at the
-first line that fails: say what it said.
+first line that fails.
 
-Where a pull, a merge or a checkout has changed the copy in the worktree since the
-service started, have the record keeper stop the service and start it again, from
-the root of that git worktree, at once, before you read a record and before a
-proposal is accepted: only as it starts does the service take up what the copy
-holds, and where each holds a record change the other lacks, it refuses to start.
+A pull, a merge or a checkout that changes the copy changes no record: the records
+are what the service holds, and as it starts it reads the copy only where its
+records store is missing. Go on as before, and have no one start it again for that.
 
 ## Records are read through recs-db
 

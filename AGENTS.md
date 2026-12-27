@@ -30,21 +30,37 @@ run with no arguments it prints its usage. Its read commands:
 - `context USE-CASE`: the neighbourhood of a use case.
 - `projection KIND`: the standing records of a kind (UC, BR, UI, SG, IO, DD, PERF, UL, BC, ADR); `--proposed` lists its proposals.
 - `proposals`, `proposal TRF-N`: the open proposals and a proposal.
-- `check form FILE`, `check citations`: a proposal file as a dry run, and the standing records that cite one no longer standing.
+- `check form FILE`, `check citations`, `check copy`: a proposal file as a dry run, the standing records that cite one no longer standing, and whether the copy at `records/store` holds a record change the records store lacks.
 
 The vision is `docs/vision.org`, a single file with no identifiers.
 
 The records store is outside the repository, in the folder that
 `docs/records-store.name` names under `~/.local/share/the-recs-files/stores/`.
-This system commits a copy of its records store at `records/store`, made with
-`relate clone` while the service runs, from the root of the repository:
+The system has one service, whoever works on it and on whatever machine: the
+records are what it holds, and no pull, merge or checkout changes them.
+This system commits a copy of its records store at `records/store`, a backup: read
+no record from it. `recs-writing-records` says when another is made in its place:
+on the machine the service runs on, while it runs, from the root of the
+repository, where `check copy` is run too, from `recs_db/` there, with:
 
 ```
-.relate/bin/relate clone ~/.local/share/the-recs-files/stores/$(cat docs/records-store.name) records/store.new &&
-  rm -rf records/store && mv records/store.new records/store
+(
+store=${RECS_STORE:-~/.local/share/the-recs-files/stores/"$(cat docs/records-store.name)"} || exit 1
+copy=$(realpath -m records/store) kept=$(realpath -m "$store")
+within() { case "$1/" in "${2%/}"/*) ;; *) return 1 ;; esac; }
+! { within "$kept" "$copy" || within "$kept" "$copy.new" || within "$copy" "$kept"; } || { echo "the records store is not kept in a folder apart from records/store and records/store.new, which are for the copy: nothing was changed"; exit 1; }
+[ ! -e records/store ] || { [ -e records/store/manifest.json ] && [ -d records/store/nodes ]; } || { echo "records/store holds something other than a copy of the records store: nothing was changed"; exit 1; }
+rm -rf records/store.new &&
+mkdir -p records &&
+.relate/bin/relate clone "$store" records/store.new &&
+rm -rf records/store &&
+mv records/store.new records/store &&
+git add --force -- records/store ':(exclude,glob)**/.cypherlite.*' &&
+git commit -m "records/store: a copy of the records store" -- records/store
+)
 ```
 
-Where an interrupted copy left `records/store.new`, remove it first.
+The command stops at the first line that fails.
 
 If `curl -s 127.0.0.1:4790/projections/ADR` answers nothing, start the service
 from `service/`:
