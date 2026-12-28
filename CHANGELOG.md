@@ -66,7 +66,8 @@ network_access = true
 - **Other ways to find a record.** `recs-db show` says which use cases lead to a
   record; the words you defined are listed by the part of the business they belong
   to; and `recs-db read` takes a query in Cypher, a language for asking graph
-  databases. Most reads can be asked as of an earlier day.
+  databases, one at a time and for a minute at most. Most reads can be asked as of
+  an earlier day.
 - **Descriptions of data that are checked.** A data description is a record that
   says what parts a thing has and what each may hold. It is written in Lean, a
   language a program can check, and one that does not compile is refused.
