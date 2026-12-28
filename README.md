@@ -138,7 +138,7 @@ Ctrl-C stops it.
 
 The service compiles data descriptions with Lean 4.37.1, which its binary does
 not carry. The first start on a machine downloads it from its release on GitHub,
-says so, and answers once it has it: 661 MB to download, and 3.3 GB on disk, in
+says so, and answers once it has it: 661 MB to download, in
 `~/.local/share/the-recs-files/lean-4.37.1/`. While it unpacks it, it needs 4 GB
 of disk and half a gigabyte of memory. A start that cannot download it is
 refused, and says why. Later starts, and those of another system's service, find
@@ -149,8 +149,9 @@ A search also gives the records nearest in meaning, which the service finds with
 the model F2LLM-v2-1.7B, on the machine's processor:
 
 - Its first start on a machine downloads the model too, from huggingface.co, says
-  so, and answers once it has it: 3,450 MB to download, and as much on disk, in
+  so, and answers once it has it: 3,450 MB to download, in
   `~/.local/share/the-recs-files/F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83/`.
+  With Lean it takes 7.0 GB on disk.
 - A start needs 7,000 MB of memory free, and is refused, before it downloads
   anything, where less is. The service holds some 4 GB while it runs.
 - Each start takes some seconds more, to load it.

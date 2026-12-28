@@ -27,8 +27,8 @@ The service runs in a terminal of yours until you press Ctrl-C, and you start it
 again after the machine restarts. At its first start it says what it downloads, and
 then nothing until that is done: some ten minutes at 50 megabits a second. A
 download that is stopped starts from the beginning. It is ready when it says
-"Running" and `127.0.0.1:4790`, some seven seconds after the last download, or after
-you start it later.
+"Running" and `127.0.0.1:4790`, within half a minute or so of the last download, or
+of a later start.
 
 **With Codex,** the commands your agent runs cannot reach the service, even on
 `127.0.0.1`, unless you let them each time it asks, or put this in
@@ -140,8 +140,8 @@ network_access = true
   proposal may bring some 70 MB of them at most.
 - **Performance records,** which say how long a use case may take, have no template
   yet.
-- **A start from the download to the last step** has been tried in parts, not yet
-  as one.
+- **Starting a system's records.** One start has been walked through, to the first
+  use case agreed to, with the downloads already made.
 - **Moving to a later release** is done when you ask for it: your agent does not
   offer it, nor say that your programs are older than its skills.
 - **The skills have not been measured.** The tests that run them with real agents
