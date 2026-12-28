@@ -1423,3 +1423,8 @@ Not matters of records: improvements to how the work is done.
   - [X] Owed by the skills: UC-248 (the download offered) and UC-250 §1a, §8, §9 in recs-kickstart; docs/reification-skills-map.csv rows of UC-241 and UC-242, now UC-250 and UC-251; skills/skill-flow.dot.
   - [X] Small, for the record keeper: Ctrl-C in the last moments of a start of recs-service says nothing, where UI-143 §4 has "it was stopped first" (Erlang gives no way to take it); closing the terminal leaves the service running, and it keeps its place.
     - Left as it is (the foreman's, 2026-12-27).
+- [ ] After the release, from the first walk of recs-kickstart from end to end (2026-12-28: 16 min 43 s to the first use case accepted, 14 requests, all that stands true of the library), none of it in the way of the release:
+  - The start says nothing for half a minute while the model loads, and its ready line is a log line; the refusal over a missing docs/records-store.name does not say to ask for recs-kickstart (records and code: UI-182, UI-135).
+  - Three architectural decisions came into the proposal that were not in the steps the record keeper had agreed to: when a reason becomes a decision of its own is unclear in recs-kickstart; new UL terms are first seen in the proposal, where recs-writing-records asks about each word before.
+  - No text says what to hand over where the record keeper stops halfway; the agent did it well unasked.
+  - The git worktrees question is asked of one who works alone on main; two UL terms that use each other are refused by the dry run with no warning in the text.
