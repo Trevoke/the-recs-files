@@ -532,9 +532,9 @@ UC-309,2,skills/recs-kickstart/entry-point-analyzer-prompt.md,1,39
 UC-309,10,skills/recs-kickstart/failure-text-analyzer-prompt.md,1,42
 UC-309,2,skills/recs-kickstart/history-analyzer-prompt.md,1,37
 UC-309,10,skills/recs-kickstart/history-analyzer-prompt.md,1,37
-UC-309,5,skills/recs-kickstart/interviewing.md,1,35
-UC-309,6,skills/recs-kickstart/interviewing.md,1,35
-BR-219,,skills/recs-kickstart/interviewing.md,34,35
+UC-309,5,skills/recs-kickstart/interviewing.md,1,37
+UC-309,6,skills/recs-kickstart/interviewing.md,1,37
+BR-219,,skills/recs-kickstart/interviewing.md,36,37
 ADR-171,Decision,skills/recs-kickstart/agents-seed.md,1,282
 IO-196,line,skills/recs-kickstart/agents-seed.md,1,17
 UC-309,7,skills/recs-kickstart/agents-seed.md,3,4

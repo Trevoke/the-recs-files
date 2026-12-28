@@ -59,7 +59,7 @@ terminal of its own, and wait.
 
 Say with the command that each start needs 7,000 MB of memory free, and that a
 start on a machine that lacks the Lean or the model its release pins downloads it:
-Lean and the model that searches compare records with, some 4.1 GB, 6.7 GB on disk,
+Lean and the model that searches compare records with, some 4.1 GB, 7.0 GB on disk,
 which needs the network and takes as long as the download does. A later start, another
 system's service there included, finds both and needs no network. Until the service
 has them, it says which it is fetching, and `recs-db` cannot reach the service: wait.
