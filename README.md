@@ -222,18 +222,18 @@ The skills need two programs, `recs-db` and `recs-service`, which run on x86-64
 Linux only. Install the skills first: your agent then shows you the command that
 downloads the programs, and runs it once you agree.
 
-`packaging/build.mjs` builds a package for each harness, and pushing a `v*`
-tag publishes them, once the release of that tag is made:
-
-| Harness | Install |
+| Your agent | Install |
 |---|---|
 | Claude Code | `claude plugin marketplace add Trevoke/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
 | Codex | `codex plugin marketplace add Trevoke/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
-| pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v<version>` |
+| pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v1.0.0-beta.2` |
 | Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
 
 Elsewhere, copy (or link) `skills/recs-*` into a directory the harness reads
 skills from. Then open your system's repository and ask for `recs-kickstart`.
+
+`packaging/build.mjs` builds the packages, and pushing a `v*` tag publishes them,
+once the release of that tag is made.
 
 ## Other directories
 
