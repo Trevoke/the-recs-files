@@ -11,7 +11,7 @@ defmodule RecsService.CheckCopyTest do
   @holds_one %{"copy" => true, "holds" => true}
   @holds_none %{"copy" => true, "holds" => false}
 
-  # ADR-203 §Decision: Copy the records store with relate clone while the service runs
+  # ADR-226 §Decision: Copy the records store with relate clone while the service runs
   # docs/knowledge-base/a-committed-copy-of-records-store-opens-only-once-its-lock-files-name-each-directorys-role.org: A committed copy of records/store opens only once its lock files name each directory's role
   defp copy_of!(store) do
     copy = Path.join(make_folder!("recs-test-check-copy"), "records/store")
@@ -76,7 +76,7 @@ defmodule RecsService.CheckCopyTest do
     assert CheckCopy.latest(ctx.conn) == abandoned, "an abandonment gives the latest"
   end
 
-  # UC-289 §8: Agree to a proposal
+  # UC-302 §8: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
   test "a copy of the records store holds no record change it lacks, as made and once the records store has gone on, and one that holds no record change neither", ctx do
     empty = copy_of!(ctx.store)
@@ -91,7 +91,7 @@ defmodule RecsService.CheckCopyTest do
     assert checked(ctx, copy) == {200, @holds_none}, "a copy the records store has gone on from holds none it lacks"
   end
 
-  # UC-289 §8b: Agree to a proposal
+  # UC-302 §8b: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   test "a copy with a record change of its own holds one the records store lacks, whether or not the records store has one the copy lacks", ctx do
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})
@@ -104,8 +104,8 @@ defmodule RecsService.CheckCopyTest do
     assert checked(ctx, copy) == {200, @holds_one}, "a copy holds one the records store lacks where each holds one the other lacks"
   end
 
-  # UC-289 §8b1, §8c1: Agree to a proposal
-  # ADR-203 §Consequences: Copy the records store with relate clone while the service runs
+  # UC-302 §8b1, §8c1: Agree to a proposal
+  # ADR-226 §Consequences: Copy the records store with relate clone while the service runs
   # docs/knowledge-base/writing-a-fresh-checkouts-two-lock-files-and-cloning-it-changes-nothing-git-holds-and-the-version-of-its-latest-change-is-read-without-its-sections.org: Writing a fresh checkout's two lock files and cloning it changes nothing git holds, and the version of its latest change is read without its sections
   test "a check adds the two lock files to the copy and changes nothing else in it, leaves the records store alone beside itself, and the service writes on", ctx do
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})
@@ -120,7 +120,7 @@ defmodule RecsService.CheckCopyTest do
     assert %{"?late" => _} = late_book_fined!(ctx.writer, %{"title" => "A lost book is replaced"}), "the service still writes"
   end
 
-  # UC-289 §8a: Agree to a proposal
+  # UC-302 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   test "where what is there is the records store itself, by its path or a link, there is no copy", ctx do
     link = Path.join(make_folder!("recs-test-check-copy"), "store")
@@ -131,7 +131,7 @@ defmodule RecsService.CheckCopyTest do
     end
   end
 
-  # UC-289 §8c: Agree to a proposal
+  # UC-302 §8c: Agree to a proposal
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   # docs/knowledge-base/a-git-merge-of-two-copies-of-records-store-conflicts-and-the-half-merged-copy-cannot-be-read-until-one-side-is-taken-whole.org: A git merge of two copies of records/store conflicts, and the half-merged copy cannot be read until one side is taken whole
   test "a copy that cannot be read is said so, with the cause a start gives and not the copy's path before it", ctx do
@@ -175,7 +175,7 @@ defmodule RecsService.CheckCopyTest do
     for query <- ["", "?copy="], do: assert({400, %{"error" => "check copy needs copy"}} = check(ctx, query))
   end
 
-  # UC-289 §8, §8b: Agree to a proposal
+  # UC-302 §8, §8b: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
   test "a running service checks a copy against the records store it writes, and answers on", ctx do
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})

@@ -3,7 +3,7 @@
 :KIND: UI
 :SUPERSEDES: <each record it supersedes>
 :CITES: <each record it cites>
-:USES: <each term its text uses>
+:USES: <each UL term its text uses>
 :END:
 <Who gives the reply, and when; what it holds in every condition.> Say '<the words, each [slot] named by what fills it>'.
 

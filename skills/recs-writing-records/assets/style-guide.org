@@ -3,7 +3,7 @@
 :KIND: SG
 :SUPERSEDES: <each record it supersedes>
 :CITES: <each style guide record it varies or is built from>
-:USES: <each term its text uses>
+:USES: <each UL term its text uses>
 :END:
 In <where the rule applies>, <the rule, in the imperative>.
 

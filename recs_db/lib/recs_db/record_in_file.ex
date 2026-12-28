@@ -1,5 +1,5 @@
-# IO-126: A record in a file
-# BR-229: A file or object not wholly in its form is refused whole
+# IO-229: A record in a file
+# BR-309: A file or object not wholly in its form is refused whole
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
 
@@ -11,7 +11,7 @@ defmodule RecsDb.RecordInFile do
   def identifier?(name), do: name =~ @identifier
 
   # BR-201: recs-db reads no line of a block as a heading, edge or section
-  # BR-229 §2: A file or object not wholly in its form is refused whole
+  # BR-309 §2: A file or object not wholly in its form is refused whole
   def split(lines, path) do
     case RecordText.block_spans(lines) do
       {:unclosed, i} ->
@@ -95,7 +95,7 @@ defmodule RecsDb.RecordInFile do
     for {path, i} <- record.text_lines |> Enum.map(&elem(&1, 0)) |> RecordText.sent(), do: {path, elem(Enum.at(record.text_lines, i), 1) + 1}
   end
 
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   def payload(record), do: Map.reject(record, fn {k, _} -> is_atom(k) end)
 
   def citation(value) do
@@ -126,10 +126,10 @@ defmodule RecsDb.RecordInFile do
 
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
-  # IO-164: An edge in a record's text
-  # IO-157: A handle or an identifier in a file
+  # IO-225: An edge in a record's text
+  # IO-201: A handle or an identifier in a file
   # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
-  # BR-204: recs-db refuses a file that shows it would break an invariant
+  # BR-300: recs-db refuses a file that shows it would break an invariant
   def check_handles(records, path) do
     case handle_fault(records) do
       nil -> :ok
@@ -283,9 +283,9 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
-  # IO-164: An edge in a record's text
-  # IO-126: A record in a file
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-225: An edge in a record's text
+  # IO-229: A record in a file
+  # BR-309: A file or object not wholly in its form is refused whole
   defp words_fault(lines, cites) do
     used_or_called = for %{"rel" => rel, "to" => to} <- cites, rel in ~w(USES CALLS), into: MapSet.new(), do: to
     spans =

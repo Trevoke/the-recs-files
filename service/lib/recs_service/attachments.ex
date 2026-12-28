@@ -75,7 +75,7 @@ defmodule RecsService.Attachments do
     error in ArgumentError -> {:error, error.message}
   end
 
-  # ADR-220 §Decision: Copy the records store with relate clone while the service runs
+  # ADR-226 §Decision: Copy the records store with relate clone while the service runs
   # BR-293 §5: Every attachment a record points to is kept
   def take!(from, folder) do
     case File.ls(from) do
@@ -101,6 +101,7 @@ defmodule RecsService.Attachments do
   defp take_one!(file, folder, name) do
     case File.read(file) do
       {:ok, bytes} ->
+        # UI-182 §2: The reply the service gives when a start goes on past what it met
         if name(name, bytes) == name,
           do: put!(folder, name, &File.write(&1, bytes, [:sync])),
           else: say(["the service did not take ", file, ": it is not as it was sent\n"])

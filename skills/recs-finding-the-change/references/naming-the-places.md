@@ -12,7 +12,7 @@
 `tests/test_receipts.py` cites `EX-16: Print a receipt for every loan`, which no longer stands: it was retired, and nothing replaces it.
 ```
 
-Where the place says a term of a withdrawn record:
+Where the place says a UL term of a withdrawn record:
 
 ```
 `AGENTS.md` says "loan", for `EX-36: Loan` (Lending), which no longer stands: it was superseded by `EX-46: Loan` (Lending).

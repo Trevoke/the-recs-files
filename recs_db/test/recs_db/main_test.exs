@@ -191,7 +191,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["show"], 1)
 
-      # UI-126 §3: The reply recs-db gives when it is called wrongly
+      # UI-169 §3: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"2\n", "", "show was given the wrong arguments.\n" <> RecsDb.CLI.usage()},
              "show with no identifier ends 2, 'show was given the wrong arguments.' then the list on standard error and nothing on standard output"
@@ -216,10 +216,10 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-278 §1a1: Send a proposal
+      # UC-304 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
              "propose of a file out of its form ends 1, the one line pointing at the KIND line on standard output and nothing on standard error"
     end
@@ -231,10 +231,10 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
-      # UC-278 §1a1: Send a proposal
+      # UC-304 §1a1: Send a proposal
       # UI-125: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
-      # BR-229: A file or object not wholly in its form is refused whole
+      # BR-309: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:18: [[EX-3 §2: Renew a loan]] is no edge recs-db reads\n", ""},
              "propose of a file holding an edge out of its form ends 1, the one line pointing at the edge's line on standard output and nothing on standard error"
     end
@@ -244,7 +244,7 @@ defmodule RecsDb.MainTest do
       port = serve_bytes([answer(JSON.encode!(refused), "409 Conflict"), answer(~s({"error":"no record EX-4"}), "404 Not Found")])
       path = RecsDb.TestTmp.path("lend-a-book")
       File.cp!("test/fixtures/lend-a-book", path)
-      # UC-278 §2a1, §var 2: Send a proposal
+      # UC-304 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {1, reply} = RecsDb.CLI.run(["propose", path], fn _, _, _ -> {:ok, 409, JSON.encode!(refused)} end),
@@ -252,7 +252,7 @@ defmodule RecsDb.MainTest do
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
 
-      # UC-278 §2a1, §var 2: Send a proposal
+      # UC-304 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
       assert {status, File.read!(out), errors} == {"1\n", reply, ""},
@@ -276,7 +276,7 @@ defmodule RecsDb.MainTest do
             {["é"], "é is no command recs-db reads.\n" <> RecsDb.CLI.usage()},
             {["propose", "é.org"], "cannot read é.org: no such file or directory\n"}
           ] do
-        # UI-126 §1, §6: The reply recs-db gives when it is called wrongly
+        # UI-169 §1, §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert ended(args, 1) == {"2\n", "", said},
                "#{Enum.join(args, " ")} ends 2, #{inspect(said)} on standard error and nothing on standard output"
@@ -304,13 +304,13 @@ defmodule RecsDb.MainTest do
           cmd <- [["proposals"], ["propose", path]],
           flags <- [[], ["--json"]] do
         # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
-        # UC-278 §2c1: Send a proposal
+        # UC-304 §2c1: Send a proposal
         # IO-182 §3: Exit statuses and streams of recs-db
         assert ended(flags ++ cmd, service) == {"3\n", "", "cannot reach the service at #{service}: connection refused\n"},
                "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line 'cannot reach the service at #{service}: connection refused' on standard error and nothing on standard output"
       end
 
-      # UC-278 §2c1: Send a proposal
+      # UC-304 §2c1: Send a proposal
       assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
     end
 
@@ -384,7 +384,7 @@ defmodule RecsDb.MainTest do
         said = Enum.join(argv, " ")
 
         # UI-93: The reply that lists the open proposals
-        # IO-179: recs-db's answer under --json
+        # IO-215: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended == expected, "#{said} ends 0, the answer of the service at port #{named} on standard output and nothing on standard error"
         # BR-266 §1: --service names the service's place for one call of recs-db
@@ -464,7 +464,7 @@ defmodule RecsDb.MainTest do
         assert File.read!(Path.join(dir, "docs/records-service.place")) == place, "#{said} leaves the file for the place as it was"
       end
 
-      # UC-278 §2c1: Send a proposal
+      # UC-304 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
     end
@@ -474,7 +474,7 @@ defmodule RecsDb.MainTest do
         port = serve_proposals()
 
         # UI-93: The reply that lists the open proposals
-        # IO-179: recs-db's answer under --json
+        # IO-215: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert ended(flags ++ ["proposals"], {:place, at(port) <> "\n"}, RecsDb.TestTmp.dir(), [], before) == proposals_ended(flags),
                "#{before}#{Enum.join(flags ++ ["proposals"], " ")} ends 0 with the answer of the service the file names"
@@ -484,7 +484,7 @@ defmodule RecsDb.MainTest do
       end
     end
 
-    # UC-289 §8a, §8b: Agree to a proposal
+    # UC-302 §8a, §8b: Agree to a proposal
     # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
     # IO-182 §0, §1: Exit statuses and streams of recs-db
     test "check copy finds the copy of the worktree it is run in, from the root and from a folder under it, and writes its answer to standard output alone" do
@@ -560,7 +560,7 @@ defmodule RecsDb.MainTest do
 
       first = serve_bytes([looked_up, answer(JSON.encode!(made))])
 
-      # UC-278 §1, §2: Send a proposal
+      # UC-304 §1, §2: Send a proposal
       assert ended(["propose", path], {:place, at(first) <> "\n"}, dir) == {"0\n", "TRF-7: Define a quote proposed at V\n", ""},
              "propose, which asks for a title and then sends, is answered by the service the file named at its first request"
 
@@ -578,7 +578,7 @@ defmodule RecsDb.MainTest do
                "#{Enum.join(flags ++ cmd, " ")} ends 3, the one line naming the address as the file writes it on standard error and nothing on standard output"
       end
 
-      # UC-278 §2c1: Send a proposal
+      # UC-304 §2c1: Send a proposal
       assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
     end
 
@@ -609,11 +609,11 @@ defmodule RecsDb.MainTest do
         assert ended == {"3\n", "", "cannot reach the service: #{dir}/docs/records-service.place does not name a place: #{why}\n"},
                "#{said} ends 3, the one line saying #{inspect(why)} on standard error and nothing on standard output"
 
-        # UC-278 §2c: Send a proposal
+        # UC-304 §2c: Send a proposal
         refute_received {:request, ^port}, "#{said} sends nothing"
       end
 
-      # UC-278 §2c1: Send a proposal
+      # UC-304 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
     end
@@ -636,13 +636,12 @@ defmodule RecsDb.MainTest do
       File.write!(path, String.replace(File.read!(path), ":KIND: UC", ":KIND: F"))
 
       for place <- ["127.0.0.1:4800\n", ""] do
-        # UC-278 §1b1: Send a proposal
-        # UI-126 §3: The reply recs-db gives when it is called wrongly
+        # UI-169 §3: The reply recs-db gives when it is called wrongly
         assert ended(["show"], {:place, place}) == {"2\n", "", "show was given the wrong arguments.\n" <> RecsDb.CLI.usage()},
                "show with no identifier ends 2 with its own sentence, the file holding #{inspect(place)}"
 
-        # UC-278 §1a1: Send a proposal
-        # BR-229: A file or object not wholly in its form is refused whole
+        # UC-304 §1a1: Send a proposal
+        # BR-309: A file or object not wholly in its form is refused whole
         assert ended(["propose", path], {:place, place}) == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
                "propose of a file out of its form ends 1 with the line it refuses, the file for the place holding #{inspect(place)}"
       end
@@ -697,7 +696,7 @@ defmodule RecsDb.MainTest do
         ]
       )
 
-      # UC-278 §2c1: Send a proposal
+      # UC-304 §2c1: Send a proposal
       assert {File.read!(sent), File.read!(looked_up)} == {File.read!("test/fixtures/lend-a-book"), File.read!("test/fixtures/define-a-quote")},
              "the proposal files are as they were"
     end
@@ -737,7 +736,7 @@ defmodule RecsDb.MainTest do
       ]
 
       for {{args, said}, ended} <- Enum.zip(calls, each_ended(for({args, _} <- calls, do: {args, 1}), @lc_all_c)) do
-        # UI-126 §1, §2, §5, §6: The reply recs-db gives when it is called wrongly
+        # UI-169 §1, §2, §5, §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert ended == {"2\n", "", warned <> said},
                "#{Enum.join(args, " ")} under LC_ALL=C ends 2, #{inspect(said)} on standard error after Elixir's own warning, and nothing on standard output"

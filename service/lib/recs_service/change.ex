@@ -3,7 +3,7 @@ defmodule RecsService.Change do
 
   # DD-54: Category
   @kinds ~w(UC BR DD IO UI PERF SG UL ADR BC)
-  # IO-167: A proposal as sent to the service
+  # IO-230: A proposal as sent to the service
   @section_kinds ~w(Step Extension Variation Interest Example Violation Section)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
   @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
@@ -99,8 +99,8 @@ defmodule RecsService.Change do
     edge: ~w(to rel sections from)
   }
 
-  # BR-229 §7: A file or object not wholly in its form is refused whole
-  # IO-167: A proposal as sent to the service
+  # BR-309 §7: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
   defp unread_members(op) do
     unread(op, :change, "change") ++
       each(op["records"], "change.records", fn r, at ->
@@ -124,7 +124,7 @@ defmodule RecsService.Change do
 
   # IO-203: A revision file
   # IO-191: A revision as sent to the service
-  # BR-229: A file or object not wholly in its form is refused whole
+  # BR-309: A file or object not wholly in its form is refused whole
   defp named_twice(op) do
     named =
       each(op["records"], "change.records", &[{&1["id"], &2}]) ++
@@ -136,7 +136,7 @@ defmodule RecsService.Change do
     for {_id, at} <- named -- Enum.uniq_by(named, &elem(&1, 0)), do: %{at: at, problem: "a revision names a record once"}
   end
 
-  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v5: Proposal
   defp unheaded_handles(op) do
     records = if is_list(op["records"]), do: Enum.filter(op["records"], &is_map/1), else: []
@@ -153,7 +153,7 @@ defmodule RecsService.Change do
     end)
   end
 
-  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v8: Proposal
   defp source_errors(source, records, retires, listed?) do
     cond do
@@ -197,7 +197,7 @@ defmodule RecsService.Change do
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
 
-  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-58 §v1, §v2: Edge move
   defp move(move, at) when is_map(move) do
     edge = move["edge"]
@@ -232,8 +232,8 @@ defmodule RecsService.Change do
 
   defp move(_, at), do: {:error, [%{at: at, problem: "a move of an edge is an object"}]}
 
-  # BR-229: A file or object not wholly in its form is refused whole
-  # IO-167: A proposal as sent to the service
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
   defp need_identifier(errors, map, key, at) do
     case map[key] do
       id when is_binary(id) ->
@@ -246,8 +246,8 @@ defmodule RecsService.Change do
     end
   end
 
-  # BR-229: A file or object not wholly in its form is refused whole
-  # IO-160: A revision file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203: A revision file
   defp need_successor(errors, move, at) do
     case move["successor"] do
       s when is_binary(s) ->
@@ -272,8 +272,8 @@ defmodule RecsService.Change do
     end
   end
 
-  # BR-229: A file or object not wholly in its form is refused whole
-  # IO-167: A proposal as sent to the service
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
   defp check_move_edge(errors, edge, at) when is_map(edge) do
     eat = "#{at}.edge"
     rel = Map.get(edge, "rel", "CITES")
@@ -307,8 +307,8 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # BR-262 §9: A file or object is read in any case or order only where this rule says
-  # BR-229 §8: A file or object not wholly in its form is refused whole
+  # BR-316 §9: A file or object is read in any case or order only where this rule says
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
     dropped = dropped_handles(records, raw_records)

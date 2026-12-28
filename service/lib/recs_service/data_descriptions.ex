@@ -34,7 +34,7 @@ defmodule RecsService.DataDescriptions do
   @check_within 100_000
   @now %{"version" => "9999-12-31T23:59:59.999999999Z", "proposal" => "", "supersedes" => [], "retires" => [], "moves" => []}
 
-  # UC-284 §4, §5, §5a1: Take the recs-db and the service of a newer release
+  # UC-301 §4, §5, §5a1: Take the recs-db and the service of a newer release
   # UI-162 §1, §2: The reply that says which data descriptions Lean does not compile
   def check_standing(conn, lean \\ []) do
     all = held(conn, @now)
@@ -112,7 +112,7 @@ defmodule RecsService.DataDescriptions do
     end
   end
 
-  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  # BR-321: A proposal moves each standing record's edge to what it supersedes
   defp held(tx, params) do
     withdrawn =
       Enum.map(params["supersedes"], & &1["old"]) ++ Enum.map(params["retires"], & &1["id"])
@@ -155,9 +155,9 @@ defmodule RecsService.DataDescriptions do
     end)
   end
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   # IO-107: A block in a record's text
-  # BR-262: A file or object is read in any case or order only where this rule says
+  # BR-316: A file or object is read in any case or order only where this rule says
   defp lean(text) do
     case Regex.run(~r/\A(.*?)^#\+begin_src lean(?:[ \t\r][^\n]*)?\n(.*?)^#\+end_src/msi, text) do
       [_, before, block] -> {before, Regex.replace(~r/^,(?=,*(\*|#\+))/m, block, "")}
@@ -165,7 +165,7 @@ defmodule RecsService.DataDescriptions do
     end
   end
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   defp place(before, id) do
     case :binary.match(before, "[[" <> id <> "]") do
       {at, _} -> {0, at}
@@ -173,7 +173,7 @@ defmodule RecsService.DataDescriptions do
     end
   end
 
-  # IO-165: The text of a data description
+  # IO-226: The text of a data description
   defp lean_file([], block), do: block
 
   defp lean_file(imports, block),

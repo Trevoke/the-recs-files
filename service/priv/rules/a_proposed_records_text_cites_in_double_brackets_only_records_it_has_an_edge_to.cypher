@@ -1,4 +1,4 @@
-// BR-224: A proposed record's text cites only records it has an edge to
+// BR-307: A proposed record's text cites only records it has an edge to
 UNWIND $brackets AS b
 MATCH (r:Record {id: b.record})
 WHERE NOT EXISTS {

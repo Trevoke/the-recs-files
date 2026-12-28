@@ -1,8 +1,8 @@
 defmodule RecsDb.ProposalFile do
   alias RecsDb.RecordInFile
 
-  # IO-158: A proposal file
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
   def read(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -34,9 +34,9 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # IO-160: A revision file
+  # IO-203: A revision file
   # IO-191: A revision as sent to the service
-  # BR-229: A file or object not wholly in its form is refused whole
+  # BR-309: A file or object not wholly in its form is refused whole
   def read_revision(path) do
     with {:ok, lines} <- lines(path),
          {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
@@ -116,7 +116,7 @@ defmodule RecsDb.ProposalFile do
     |> elem(1)
   end
 
-  # BR-230 §2, §4: recs-db does not send a file twice
+  # BR-310 §2, §4: recs-db does not send a file twice
   defp added_with_identifier(items),
     do:
       for(
@@ -241,8 +241,8 @@ defmodule RecsDb.ProposalFile do
 
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
-  # IO-158: A proposal file
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
   defp move(%{at: at, lines: lines}, rest) do
     [id | title] = String.split(rest, " ", parts: 2)
 
@@ -306,8 +306,8 @@ defmodule RecsDb.ProposalFile do
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 
-  # IO-158: A proposal file
-  # BR-229: A file or object not wholly in its form is refused whole
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
   def check_titles(titles, path, lookup) do
     Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
       case lookup.(id) do
@@ -326,7 +326,7 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
-  # BR-221: recs-db writes the identifiers the service drew into the file
+  # BR-306: recs-db writes the identifiers the service drew into the file
   def write_pairs(path, proposal, ids) do
     with {:ok, contents} <- File.read(path),
          lines = String.split(contents, "\n"),
@@ -344,7 +344,7 @@ defmodule RecsDb.ProposalFile do
          :ok <- replace(path, written, Bitwise.band(mode, 0o7777)) do
       :ok
     else
-      # BR-221: recs-db writes the identifiers the service drew into the file
+      # BR-306: recs-db writes the identifiers the service drew into the file
       # UI-92 §2: The reply recs-db gives when a proposal is revised
       false -> :ok
       {:error, reason} -> {:error, "cannot write #{path}: #{:file.format_error(reason)}"}
@@ -352,7 +352,7 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # IO-183: A review file
+  # IO-220: A review file
   # BR-218: recs-db writes a review file whole, at the path asked for
   def write_review(path, p, place \\ nil) do
     head = "#+TITLE: #{p["id"]}: #{p["title"]}\n#+STATUS: #{p["status"] || "open"}\n"
@@ -370,7 +370,7 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  # BR-214: A record a revision removes from its proposal is abandoned
+  # BR-303: A record a revision removes from its proposal is abandoned
   # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
   defp removed?(record, proposal) do
     case List.last(record["history"] || []) do
@@ -409,7 +409,7 @@ defmodule RecsDb.ProposalFile do
   defp ends(""), do: ""
   defp ends(text), do: if(String.ends_with?(text, "\n"), do: text, else: text <> "\n")
 
-  # BR-221 §5: recs-db writes the identifiers the service drew into the file
+  # BR-306 §5: recs-db writes the identifiers the service drew into the file
   # UI-123 §1: The reply recs-db gives when a proposal is made
   # UI-92 §2: The reply recs-db gives when a proposal is revised
   # docs/knowledge-base/a-read-only-file-in-a-folder-one-can-write-into-is-replaced-by-a-rename-and-refuses-only-an-open-to-write-into-it.org: A read-only file in a folder one can write into is replaced by a rename, and refuses only an open to write into it
@@ -417,7 +417,7 @@ defmodule RecsDb.ProposalFile do
     with {:ok, file} <- File.open(path, [:append]), do: File.close(file)
   end
 
-  # BR-221: recs-db writes the identifiers the service drew into the file
+  # BR-306: recs-db writes the identifiers the service drew into the file
   defp replace(path, contents, mode \\ nil) do
     temporary = "#{path}.#{System.unique_integer([:positive])}.tmp"
 

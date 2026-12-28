@@ -1,4 +1,4 @@
-// BR-244: A proposed record's text cites a record with no words of its own
+// BR-315: A proposed record's text cites a record with no words of its own
 UNWIND $brackets AS b
 WITH b
 WHERE b.described

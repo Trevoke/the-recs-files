@@ -130,11 +130,11 @@ defmodule RecsService.Reads do
     {for(e <- edges, e["visible"], do: Map.delete(e, "visible")), record}
   end
 
-  # UI-147: The reply that lists a record's edges
+  # UI-177: The reply that lists a record's edges
   defp edge_order(edges),
     do: edges |> Enum.sort_by(&{place(&1, "from"), Ordering.key(&1["to"]), rel_and_sections(&1)}) |> without_ord()
 
-  # UI-147: The reply that lists a record's edges
+  # UI-177: The reply that lists a record's edges
   defp place(edge, section), do: {not is_nil(edge[section]), edge["ord"]}
 
   defp rel_and_sections(edge), do: {edge["rel"], edge["sections"]}
@@ -150,7 +150,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-193 §Consequences: Migrate the records once, in place
+  # ADR-223 §Consequences: Migrate the records once, in place
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
       [%{"id" => ^id}] -> {id, nil}
@@ -564,8 +564,8 @@ defmodule RecsService.Reads do
     %{predecessors: predecessors, successors: successors}
   end
 
-  # UI-160 §6: The reply that shows a record
-  # BR-274: A use case leads to each record a proposal adds or would cut off
+  # UI-181 §6: The reply that shows a record
+  # BR-319: A use case leads to each record a proposal adds or would cut off
   def led_to_by(conn, id, opts \\ []) do
     standing = standing_edges(conn, opts)
     held_by = for {from, r} <- standing, to <- r["to"], reduce: %{}, do: (held -> Map.update(held, to, [from], &[from | &1]))
@@ -576,8 +576,8 @@ defmodule RecsService.Reads do
     |> Enum.map(fn {from, edges} -> %{"id" => from, "title" => standing[from]["title"], "edges" => edges} end)
   end
 
-  # UI-161 §4: The reply that says what a check of the citations finds
-  # BR-274: A use case leads to each record a proposal adds or would cut off
+  # UI-178 §4: The reply that says what a check of the citations finds
+  # BR-319: A use case leads to each record a proposal adds or would cut off
   def not_led_to(conn, opts \\ []) do
     standing = standing_edges(conn, opts)
     use_cases = for {id, %{"kind" => "UC"}} <- standing, do: id
@@ -623,7 +623,7 @@ defmodule RecsService.Reads do
   end
 
   # DD-63: Identifier
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   def check_citations(conn, opts \\ []) do
     moves = moves_after(conn, opts, :all)
 
@@ -654,7 +654,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UI-149: The reply that lists each edge to a record that no longer stands
+  # UI-178: The reply that says what a check of the citations finds
   # UL-136: Superseded
   @has_superseded "EXISTS { MATCH (n)-[:STATUS_CHANGE]->(a:StatusChange {status: 'Accepted'}) WHERE a.at <= datetime($p) }"
 
@@ -718,7 +718,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # UC-289 §6, §6a: Agree to a proposal
+  # UC-302 §6, §6a: Agree to a proposal
   def attention(conn, proposal) do
     withdrawn =
       rows(
@@ -814,8 +814,8 @@ defmodule RecsService.Reads do
         retires =
           rows(conn, "MATCH (:Proposal {id: $id})-[e:RETIRES]->(o:Record) RETURN o.id AS id, o.title AS title, e.reason AS reason ORDER BY #{Ordering.cypher("id")}", %{id: id})
 
-        # IO-183 §moved: A review file
-        # SG-31: A record name in a reply recs-db gives
+        # IO-220 §moved: A review file
+        # SG-42: A record name in a reply recs-db gives
         moves =
           rows(
             conn,
@@ -840,7 +840,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # BR-290 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all
+  # BR-322 §1, §2, §3, §4: A read with Cypher finds only records that stand, unless asked for all
   # docs/knowledge-base/relate-refuses-no-record-change-and-turns-no-read-beside-an-open-transaction-and-writes-none-of-it-before-its-commit.org: Relate refuses no record change and turns no read beside an open transaction, and writes none of it before its commit
   def read(conn, cypher, params \\ %{}, opts \\ []) do
     answer =
@@ -860,7 +860,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # BR-290 §1, §2, §3: A read with Cypher finds only records that stand, unless asked for all
+  # BR-322 §1, §2, §3: A read with Cypher finds only records that stand, unless asked for all
   # docs/knowledge-base/relate-closes-the-connection-of-a-statement-that-deletes-what-an-earlier-one-of-its-transaction-made.org: Relate closes the connection of a statement that deletes what an earlier one of its transaction made
   defp leave_what_stands(tx, opts) do
     turned = for {id, moves} <- moves_after(tx, opts, :all), do: stood_then(tx, id, moves, opts)
@@ -905,7 +905,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+  # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
   # ADR-191 §Consequences: Keep a node for each move of an edge
   defp stood_then(tx, id, moves, opts) do
     now = state(tx, id)

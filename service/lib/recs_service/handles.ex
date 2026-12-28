@@ -1,11 +1,11 @@
 defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  # IO-164: An edge in a record's text
-  # IO-157: A handle or an identifier in a file
+  # IO-225: An edge in a record's text
+  # IO-201: A handle or an identifier in a file
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
-  # BR-265 §1, §2: An identifier takes the place of a handle only inside an edge
-  # IO-126: A record in a file
+  # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
+  # IO-229: A record in a file
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-107: A block in a record's text
   def replace_edges(text, ids) when is_binary(text), do: map_outside_blocks(text, &edges_in(&1, ids))

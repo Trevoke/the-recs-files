@@ -17,7 +17,6 @@ defmodule RecsDb.AttachmentsTest do
     path
   end
 
-  # line 9 is the first line of the text
   defp proposal(text),
     do: file("screen.org", "#+TITLE: Show the renewal\n#+SOURCE_RECORD: ?screen\n\n* ?screen The renewal screen\n:PROPERTIES:\n:KIND: UI\n:USES: EX-36\n:END:\n", text)
 

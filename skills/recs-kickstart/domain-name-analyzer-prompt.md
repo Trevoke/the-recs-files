@@ -4,7 +4,7 @@ Dispatch a subagent with this text, each `[…]` in it filled in.
 
 ```
 Report the words the system at [path] uses for its domain, to help the record
-keeper define its terms, each in its bounded context. You only read.
+keeper define its UL terms, each in its bounded context. You only read.
 
 ## What the record keeper named
 

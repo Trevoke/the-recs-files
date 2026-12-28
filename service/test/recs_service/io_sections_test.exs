@@ -59,8 +59,8 @@ defmodule RecsService.IoSectionsTest do
     {:ok, shown} = Reads.show(c, slip_id)
 
     # IO-181 §section: The text of an I/O record
-    # IO-167: A proposal as sent to the service
-    # UI-119: The reply that shows a record
+    # IO-230: A proposal as sent to the service
+    # UI-181: The reply that shows a record
     assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == @slip_sections,
            "the I/O record is shown with its sections, kind, key and text, in the record's order"
   end

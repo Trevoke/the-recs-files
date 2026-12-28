@@ -3,7 +3,7 @@
 :KIND: UC
 :SUPERSEDES: <each record it supersedes>
 :CITES: <each record it cites, with its sections and "from" the key of the section that cites it>
-:USES: <each term its text uses>
+:USES: <each UL term its text uses>
 :CALLS: <each use case a step calls>
 :END:
 ** Primary actor

@@ -3,7 +3,7 @@ defmodule RecsService.Fetch do
   @silent_for 60_000
 
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
-  # UI-153: The reply the service gives when it fetches what its binary does not carry
+  # UI-182 §1: The reply the service gives when a start goes on past what it met
   def fetch!(%{name: name} = pinned, folder, opts \\ []) do
     # UI-158 §14: The reply the service gives when a start fails
     with {:error, why} <- other_than(pinned, folder), do: not_fetched!(name, pinned.address, why)

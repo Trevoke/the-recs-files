@@ -7,7 +7,7 @@ defmodule RecsService.CheckCopy do
 
   @latest "MATCH (k:Clock {id: 'recs'}) WHERE k.last > datetime('1970-01-01T00:00:00Z') RETURN toString(k.last) AS last"
 
-  # UC-289 §8, §8b, §8c: Agree to a proposal
+  # UC-302 §8, §8b, §8c: Agree to a proposal
   # UI-150 §1, §2, §3: The reply that says whether the copy holds a record change the records store lacks
   def check(held, store, copy) do
     if same_folder?(store, copy) do

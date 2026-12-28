@@ -2,8 +2,9 @@ defmodule RecsService.CypherReadTest do
   use RecsService.RelateCase, async: false
   import Plug.Conn
   import Plug.Test
+  import ExUnit.CaptureLog
 
-  alias RecsService.{CypherReads, Relate, Web}
+  alias RecsService.{CypherReads, Relate, RelateProcess, Web}
 
   setup %{conn: conn}, do: seed_bounded_context(conn)
 
@@ -77,24 +78,24 @@ defmodule RecsService.CypherReadTest do
     renewed(ctx)
     {:ok, _} = propose(ctx.writer, [draft("BR", "?later", %{"title" => "Renew a loan"}), use_case("?uc2", "Lend", ["?later"])])
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @renew) == [%{"id" => "BR-2"}], "the superseded and the proposed one are left out"
-    # BR-290: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, "MATCH (s:Section)<-[:HAS_SECTION]-(r) RETURN DISTINCT r.id AS id") == [%{"id" => "UC-1"}], "nor is a section of theirs found"
   end
 
   test "a query as of an earlier version finds the records that stood then, with their text and edges as they were", ctx do
     before = renewed(ctx)
 
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @renew, %{"as_of" => before}) == [%{"id" => "BR-1"}], "the record since superseded is found, and its successor is not"
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @edge, %{"as_of" => before}) == [%{"id" => "BR-1", "text" => "1. As [[BR-1]] gives.", "section" => "As [[BR-1]] gives."}],
            "the edge since moved goes where it went, and the text and the section name it"
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, @edge) == [%{"id" => "BR-2", "text" => "1. As [[BR-2]] gives.", "section" => "As [[BR-2]] gives."}], "asked for no version, the edge goes where it goes now"
-    # BR-290 §2: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, "MATCH (n) WHERE n:Record OR n:StatusChange AND n.status = 'Superseded' RETURN n.id AS id ORDER BY id", %{"as_of" => before}) == [%{"id" => "BC-99"}, %{"id" => "BR-1"}, %{"id" => "UC-1"}],
            "nothing made since is found"
     # IO-213 §day: A time given to recs-db
@@ -105,9 +106,9 @@ defmodule RecsService.CypherReadTest do
     before = renewed(ctx)
     query = "MATCH (r:Record {kind: 'BR'}) RETURN r.id AS id, r.status AS status ORDER BY id"
 
-    # BR-290 §3: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §3: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, query, %{"all" => true}) == [%{"id" => "BR-1", "status" => "Superseded"}, %{"id" => "BR-2", "status" => "Accepted"}], "both are found, each with its status"
-    # BR-290 §2, §3: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §2, §3: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, query, %{"all" => true, "as_of" => before}) == [%{"id" => "BR-1", "status" => "Accepted"}], "as of a version, each has the status it had"
   end
 
@@ -118,7 +119,7 @@ defmodule RecsService.CypherReadTest do
 
     for more <- [%{}, %{"all" => true}, %{"as_of" => before}], cypher <- ["MATCH (r:Record {id: 'BC-99'}) SET r.title = 'x'", "MATCH (n) DETACH DELETE n", "CREATE (:Record {id: 'X'})", "RETRUN 1"] do
       asked(ctx, cypher, more)
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert held.() == was, "#{cypher}, asked with #{inspect(more)}, leaves the records store as it was"
     end
   end
@@ -126,7 +127,7 @@ defmodule RecsService.CypherReadTest do
   test "an index or a constraint a query would make is not there after the read", ctx do
     for {made, dropped} <- [{"CREATE INDEX probe FOR (r:Record) ON (r.title)", "DROP INDEX probe"}, {"CREATE CONSTRAINT probe FOR (r:Record) REQUIRE r.nothing IS UNIQUE", "DROP CONSTRAINT probe"}] do
       assert {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert match?({:error, _}, Relate.query(ctx.conn, dropped)), "#{dropped} finds nothing to drop"
     end
   end
@@ -152,31 +153,31 @@ defmodule RecsService.CypherReadTest do
 
   # UI-151: The reply recs-db gives when the service cannot be reached or fails
   @tag timeout: 180_000
-  test "a service with two reads with Cypher that do not end tells a third why it got no turn, before the time a read is given is over" do
+  test "a service with a read with Cypher that does not end tells a second why it got no turn, before the time a read is given is over" do
     assert {:answering, %{http_port: port}} = service = run_service()
     never = JSON.encode!(%{"cypher" => @never})
-    both = for _ <- 1..2, do: sent(port, "POST", "/read", never)
+    first = sent(port, "POST", "/read", never)
     Process.sleep(1_000)
-    third = heard(sent(port, "POST", "/read", never), 90_000)
+    second = heard(sent(port, "POST", "/read", never), 90_000)
 
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
-    assert third =~ "HTTP/1.0 503", "the third is answered that the service failed"
+    assert second =~ "HTTP/1.0 503", "the second is answered that the service failed"
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
-    assert third =~ "this one got no turn", "and why"
+    assert second =~ "this one got no turn", "and why"
 
-    Enum.each(both, &:gen_tcp.close/1)
+    :gen_tcp.close(first)
     stop_service(service)
   end
 
-  test "a read with Cypher that gets no turn beside two slow ones is told why, as a service that fails", ctx do
+  test "a read with Cypher that gets no turn beside a slow one is told why, as a service that fails", ctx do
     turns = start_supervised!({CypherReads, name: nil})
 
-    for _ <- 1..2, do: spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
+    spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
     Process.sleep(1_500)
 
     # UI-151: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1 AS one", %{}, turns: turns, wait: 300) ==
-             {503, %{"error" => "two reads with Cypher run at a time, and this one got no turn: ask again once they have ended"}}
+             {503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"}}
 
     # BR-284 §2: No record change waits for a standing record's vector
     assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
@@ -205,6 +206,71 @@ defmodule RecsService.CypherReadTest do
     assert {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
   end
 
+  defp children(os_pid) do
+    for pid <- File.ls!("/proc"), pid =~ ~r/^\d+$/,
+        {:ok, stat} <- [File.read("/proc/#{pid}/stat")],
+        [_, parent | _] = stat |> String.split(")") |> List.last() |> String.split(),
+        parent == "#{os_pid}",
+        {:ok, line} <- [File.read("/proc/#{pid}/cmdline")],
+        do: {pid, String.split(line, <<0>>)}
+  end
+
+  # BR-256: However the service ends, nothing it started still holds its records store
+  test "a relate serve that reads is ended with its read, the shell that waits to end it gone", ctx do
+    bin = RecsService.Config.relate_bin()
+    {:ok, relate} = RelateProcess.start_link(bin: bin, store: ctx.store, name: nil, read_only: 4_194_304)
+    started = children(RelateProcess.os_pid(relate))
+    assert [reader] = for({pid, args} <- started, hd(args) != "/bin/sh", "--read-only" in args, do: pid)
+    assert [waiting] = for({pid, ["/bin/sh" | _]} <- started, do: pid)
+    store = ctx.store
+    on_exit(fn ->
+      with {:ok, line} <- File.read("/proc/#{reader}/cmdline"), true <- String.contains?(line, store), do: System.cmd("kill", ["-KILL", reader])
+    end)
+
+    {_, 0} = System.cmd("kill", ["-KILL", waiting])
+    GenServer.stop(relate)
+
+    # BR-256: However the service ends, nothing it started still holds its records store
+    assert wait_until(fn -> File.read("/proc/#{reader}/cmdline") in [{:error, :enoent}, {:ok, ""}] end), "the relate serve of the read has ended"
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a read with Cypher whose relate does not start is told why in one line", ctx do
+    none = Path.join(Path.dirname(ctx.store), "no-records-store")
+    conn = conn(:post, "/read", JSON.encode!(%{"cypher" => "RETURN 1"})) |> put_req_header("content-type", "application/json")
+    conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn, store: none, cypher: []))
+    %{"error" => why} = JSON.decode!(conn.resp_body)
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert conn.status == 503 and why =~ ~r/\Arelate did not start for the read with Cypher: [^\n{}]+\z/, "one line, in no terms of Elixir: #{why}"
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a read with Cypher whose relate does not start and says nothing is told that", ctx do
+    silent = Path.join(Path.dirname(ctx.store), "silent-relate")
+    File.write!(silent, "#!/bin/sh\nexit 1\n")
+    File.chmod!(silent, 0o755)
+    before = System.get_env("RECS_RELATE_BIN")
+    System.put_env("RECS_RELATE_BIN", silent)
+    on_exit(fn -> if before, do: System.put_env("RECS_RELATE_BIN", before), else: System.delete_env("RECS_RELATE_BIN") end)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    assert asked(ctx, "RETURN 1", %{}) == {503, %{"error" => "relate did not start for the read with Cypher: relate said nothing"}}
+  end
+
+  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  test "a query Relate refuses writes no error in the log", ctx do
+    said =
+      capture_log(fn ->
+        for query <- ["THIS IS NOT CYPHER", "MATCH (r:Record) RETRUN r", "RETURN 1/0"], _ <- 1..4 do
+          assert {400, _} = asked(ctx, query, %{})
+          Process.sleep(100)
+        end
+      end)
+
+    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    refute said =~ "[error]", said
+  end
+
   # BR-256: However the service ends, nothing it started still holds its records store
   test "a service that is killed while it reads with Cypher leaves no relate serve behind" do
     assert {:answering, %{http_port: port, service: {{os_pid, _}, _}}} = run_service()
@@ -223,11 +289,11 @@ defmodule RecsService.CypherReadTest do
 
     for n <- 1..8 do
       asked(ctx, "MATCH (n) DETACH DELETE n", %{"as_of" => before})
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert found(ctx, @renew) == [%{"id" => "BR-2"}], "the read after deleting query #{n} is answered"
     end
 
-    # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
     assert {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
   end
 
@@ -242,18 +308,18 @@ defmodule RecsService.CypherReadTest do
 
     for n <- 1..5 do
       rule = draft("BR", "?rule#{n}", %{"title" => "Rule #{n}"})
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
-      # BR-290 §4: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
     end
 
     for [%{"n" => n, "standing" => standing}] <- readers |> Task.await_many(60_000) |> Enum.concat() do
-      # BR-290: A read with Cypher finds only records that stand, unless asked for all
+      # BR-322: A read with Cypher finds only records that stand, unless asked for all
       assert n == standing and n in 1..6, "each read finds records that stand and no other"
     end
 
-    # BR-290 §1: A read with Cypher finds only records that stand, unless asked for all
+    # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert found(ctx, standing) == [%{"n" => 6, "standing" => 6}], "each record change is there after the reads"
   end
 end

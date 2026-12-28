@@ -45,7 +45,7 @@ are the hub; most other categories are spokes that a use case's steps cite.
 | UI | User interface: what the user is shown |
 | SG | Style guide: a rule that UI records cite |
 | PERF | Performance target on one use case |
-| UL | Ubiquitous language: what a term means (Evans) |
+| UL | Ubiquitous language: what a UL term means (Evans) |
 | BC | Bounded context |
 | ADR | Architectural decision: a pattern the codebase follows, and why (Nygard) |
 
@@ -193,7 +193,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-283: Create a proposal`,
-`UC-278: Send a proposal` and `UC-289: Agree to a proposal`. Read them with
+`UC-304: Send a proposal` and `UC-302: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills
@@ -201,8 +201,8 @@ The records that govern this are the use cases, starting from
 - `recs-kickstart`: start here in a system that keeps no records yet. It
   writes a first slice of records with the record keeper's agreement, and the
   system's AGENTS.md from `skills/recs-kickstart/agents-seed.md`.
-- `recs-writing-records`: proposes, supersedes and retires records, at the
-  record keeper's direction.
+- `recs-writing-records`: proposes, supersedes and retires records, UL terms among
+  them, at the record keeper's direction.
 - `recs-brainstorming`, `recs-finding-the-change`,
   `recs-writing-plans`, `recs-executing-plans`,
   `recs-subagent-driven-development`, `recs-test-driven-development`,

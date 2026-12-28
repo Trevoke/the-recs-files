@@ -368,11 +368,11 @@ defmodule RecsService.RelateCase do
         do: connection
   end
 
-  # BR-274: A use case leads to each record a proposal adds or would cut off
+  # BR-319: A use case leads to each record a proposal adds or would cut off
   def draft(kind, handle, overrides \\ %{}) do
     fields = if kind == "UC", do: %{"fields" => Map.merge(%{"level" => "User goal"}, Map.get(overrides, "fields", %{}))}, else: %{}
 
-    # IO-165: The text of a data description
+    # IO-226: The text of a data description
     text = if kind == "DD", do: "#+begin_src lean\n#+end_src\n", else: "Text of #{handle}"
 
     Map.merge(
@@ -381,8 +381,8 @@ defmodule RecsService.RelateCase do
     )
   end
 
-  # BR-274 §1: A use case leads to each record a proposal adds or would cut off
-  # BR-227: A record has edges only to its category and those it points to
+  # BR-319 §1: A use case leads to each record a proposal adds or would cut off
+  # BR-308: A record has edges only to its category and those it points to
   def use_case_leading_to(records, handle \\ "?use-case") do
     {steps, through} =
       records
@@ -401,7 +401,7 @@ defmodule RecsService.RelateCase do
     [use_case | Enum.reject(through, &is_nil/1)]
   end
 
-  # BR-277: A proposal moves each standing record's edge to what it supersedes
+  # BR-321: A proposal moves each standing record's edge to what it supersedes
   def leading_move(record, to, successor, step \\ "1")
 
   def leading_move(term, "BC-" <> _ = to, successor, _step) do
@@ -487,13 +487,13 @@ defmodule RecsService.RelateCase do
                 "successor" => "?renew2", "sections" => ["5"]}, overrides)
   end
 
-  # BR-244 §1: A proposed record's text cites a record with no words of its own
+  # BR-315 §1: A proposed record's text cites a record with no words of its own
   def late_book_fined!(writer, overrides \\ %{}) do
     late = draft("BR", "?late", Map.merge(%{"title" => "A late book is fined"}, overrides))
     standing!(writer, [late | use_case_leading_to([late], "?fine")])
   end
 
-  # BR-244 §1, §2: A proposed record's text cites a record with no words of its own
+  # BR-315 §1, §2: A proposed record's text cites a record with no words of its own
   def fine_successor(use_case, rule, bracket, overrides \\ %{}) do
     step = "The library fines the borrower, as #{bracket} says."
 
