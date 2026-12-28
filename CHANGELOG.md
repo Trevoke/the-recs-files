@@ -120,7 +120,10 @@ network_access = true
   can read and change the records, so keep it on your own machine, or on a network
   you trust. A web page open in your browser may be able to reach it too. Some
   libraries it is built with have published security advisories, not yet taken up.
-  <!-- A second system on one machine: its line goes here once the record keeper has said. -->
+- **A second system on one machine** needs a place of its own: `recs-kickstart`
+  stops where it finds another system's records, and says how to name one, such as
+  `http://127.0.0.1:4800`. Each service holds some 4 GB, and needs 7,000 MB free to
+  start, so a laptop of 16 GB runs one at a time.
 - **Behind a proxy.** The service's first start does not use one: `https_proxy` is
   not read, and the start is refused where it cannot reach GitHub and huggingface.co
   directly.
