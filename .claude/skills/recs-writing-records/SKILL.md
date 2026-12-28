@@ -1,6 +1,6 @@
 ---
 name: recs-writing-records
-description: Use when the record keeper changes the standing records - a decision or a term to record, a record to supersede or retire, a proposal to review, agree to, revise or abandon — for systems that keep records as their source of truth.
+description: Use when the record keeper changes the standing records - a decision or a UL term to record, a record to supersede or retire, a proposal to review, agree to, revise or abandon — for systems that keep records as their source of truth.
 ---
 
 # Writing Records
@@ -29,7 +29,7 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
    What only completes the rest stays with it: a condition, an exception, what becomes of whatever breaks a rule. A reason that weighs no other way makes no record.
 
    Then ask of each record, in this order. The first yes is its category:
-   1. Does it say what a word means? A term (UL). Or what one part of the work, with a language of its own, is there for? A bounded context (BC).
+   1. Does it say what a word means? A ubiquitous language term (UL), a UL term for short. Or what one part of the work, with a language of its own, is there for? A bounded context (BC).
    2. Does it say what someone, or the system, does to reach a goal, step after step, or what is done when a step goes otherwise, as when a wait runs out? A use case (UC).
    3. Does it say what a person is shown? What a reply or a screen tells them, or a part of one: a UI record (UI). How one building block looks or is worded, whatever reply or screen it stands in: a style guide record (SG).
    4. Is it something those who use the system cannot observe: how the inside is built, or why it was made this way and not another? An architectural decision (ADR).
@@ -42,13 +42,13 @@ The ten categories are those of step 1 below, each with its prefix. `recs-db pro
    Where a standing record already decides it, ask the record keeper whether to supersede that record (below); where they leave it as it is, stop.
 3. **Draft it** in its category's form, from the template in `assets/` and the example in `references/`, each named for the category (`assets/use-case.org`, `references/use-case.md`); a performance record has neither yet. Replace each `<slot>`, and leave out each edge, section or line the record has none of. Name each record the proposal adds by a handle (`?renew`), never an identifier: the service draws the identifiers. A second decision found while drafting goes back to step 1. Then:
    - **No word takes a second meaning unasked,** even one the record keeper chose. Before the dry run, compare each word of the draft with what it means in the standing records of its bounded context: a loan is due on its last day, a fine that is due is owed. Where none of them uses it as you do, and a reader could take one meaning for the other, stop and propose nothing: show the record keeper each meaning, with a record that uses it so, and ask whether the word may keep them all. Where they give one another word, your draft says it, and each standing record that used the first word so takes a successor.
-   - Where the record rests on what another record says, cite that record; never restate it. Its text gives the citation with the sections its edge has and no words, not as `recs-db show` prints it: `[[EX-12 §2]]` for the edge `EX-12 §2 from 3b`. Only a term it uses, or a use case it calls, has the words the sentence says.
+   - Where the record rests on what another record says, cite that record; never restate it. Its text gives the citation with the sections its edge has and no words, not as `recs-db show` prints it: `[[EX-12 §2]]` for the edge `EX-12 §2 from 3b`. Only a UL term it uses, or a use case it calls, has the words the sentence says.
    - Give each section that cites an edge of its own: `EX-12 §2 from 2; EX-12 §2 from 3b`. A section with none to that record goes by the whole record's edge, the one with no "from", and never by another section's: step 3b1 does not go by the edge of 3b. Text outside every section, such as a use case's list of business rules, goes by the whole record's edge too, or, where there is none, by any section's.
    - An image, such as a screenshot or a wireframe, or any other file text cannot hold, is written on one line of the text, in no block, as `[[file:PATH][WORDS]]`: PATH from the folder of the proposal file, and WORDS saying what it shows to a reader who does not open it. recs-db sends the file with the proposal, and the service keeps it. One the service keeps already is written `[[attachment:NAME][WORDS]]` and not sent again: NAME is what follows `/attachments/` in the address `recs-db show` gives for it, and the address itself is refused. What can be written as text, the source of a diagram included, goes in a block instead.
    - A short title that tells a reader of its category why and when to open it.
    - Behaviour that two or more use cases share is a use case of its own, of level Subfunction, that each calls.
    - **Each interest of a use case serves the vision.** Weigh each against `docs/vision.org`: what the stakeholder wants is part of what its one sentence promises, or of a need it says the system meets. Where one is not, even one the record keeper gave you, stop and propose nothing: ask them whether the interest goes or the vision changes. A Subfunction holds no interest, and serves those of the use cases that call it.
-4. **A word the records do not define.** Stop before drafting around it. Build candidate words from terms the ubiquitous language already defines, none spelled like a term of its bounded context, whatever its case, and one concept going by one term. Ask the record keeper which word names it, and wait. Once they agree, draft the term's record into the same proposal. A term you draft that is spelled like another term of its bounded context is asked about the same way.
+4. **A word the records do not define.** Stop before drafting around it. Build candidate words from UL terms the ubiquitous language already defines, none spelled like a UL term of its bounded context, whatever its case, and one concept going by one UL term. Ask the record keeper which word names it, and wait. Once they agree, draft the UL term's record into the same proposal. A UL term you draft that is spelled like another UL term of its bounded context is asked about the same way.
 5. **A fact no heading of the knowledge base establishes.** Where the record rests on a fact about the system's subject or its tools, establish it, by a run or from a source, and add it to the knowledge base with where it came from and, where it can be run, the code that shows it and its output. Where neither a run nor a source establishes it, rest nothing on it, add no entry, and tell the record keeper what you looked for, and where.
 6. **The use case that governs it.** Find the use case that governs the record and draft its successor, citing the record at the step that governs it. Where that use case already leads to the record this one supersedes, it needs no successor. Where no use case governs it, ask the record keeper which one does.
 7. **Find what the proposal changes.**
@@ -115,7 +115,7 @@ A standing record is an accepted record that is not withdrawn. A withdrawn or ab
 | Excuse | Reality |
 |--------|---------|
 | "This record change is too small to ask about" | Records change only through a proposal the record keeper agrees to. Draft, show, wait. |
-| "I'll call it a 'checker' for now and rename later" | A new term enters a record only once the record keeper agrees to it. Propose candidates and wait. |
-| "Cutoff and deadline are close enough" | A concept goes by one term, and no synonym. |
+| "I'll call it a 'checker' for now and rename later" | A new UL term enters a record only once the record keeper agrees to it. Propose candidates and wait. |
+| "Cutoff and deadline are close enough" | A concept goes by one UL term, and no synonym. |
 | "It's only a wording fix, so I'll edit it in place" | Every change to what an accepted record says supersedes it, a wording fix included. |
 | "Nothing cites this record any more, so I'll delete it" | Retire it. A withdrawn record stays readable, and its identifier stays taken. |

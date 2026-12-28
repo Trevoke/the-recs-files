@@ -24,5 +24,5 @@ Why each part is there:
 - The title states the rule, so a reader knows from it alone whether to open the record.
 - The text opens with "Rule:" and the rule in one sentence, in the words the domain already uses, saying what holds rather than what a system does.
 - The examples carry what the rule leaves open: chosen so that one falls on each side of its line, each named by "The one where" and the case, played out in Given, When and Then.
-- Given says the state the example starts from; When, the one thing an actor or the system does, and which of them does it; Then, what the system or an actor then does, or what then holds. When and Then are in the present tense, and where a term has a verb for what is done, they use that verb: "renews", for a renewal. What was done before belongs in Given.
+- Given says the state the example starts from; When, the one thing an actor or the system does, and which of them does it; Then, what the system or an actor then does, or what then holds. When and Then are in the present tense, and where a UL term has a verb for what is done, they use that verb: "renews", for a renewal. What was done before belongs in Given.
 - The examples are numbered from 1, a blank line between two, since a citation names an example by its number.
