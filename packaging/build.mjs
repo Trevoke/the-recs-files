@@ -104,7 +104,7 @@ pull requests there; changes made here are overwritten.
 
 The skills need two programs, \`recs-db\` and \`recs-service\`, which run on x86-64
 Linux with glibc 2.39 or later, and on nothing else. They need 7,000 MB of memory
-free and 6.7 GB of disk. They are not in this package: your agent shows you the
+free and 8 GB of disk. They are not in this package: your agent shows you the
 command that downloads them, and runs it once you agree.
 
 \`\`\`sh

@@ -10,7 +10,7 @@ These files are the programs: `recs-service`, which holds the records, and
 
 The service needs 7,000 MB of memory free to start, and holds some 4 GB while it
 runs. Its first start on a machine downloads 4.1 GB, Lean 4.37.1 and the model
-F2LLM-v2-1.7B, and they take 6.7 GB of disk.
+F2LLM-v2-1.7B. With the programs, unpacked, they take some 7.6 GB of disk.
 
 The skills come apart, as a package for
 [Claude Code, Codex, pi or Antigravity](https://github.com/Trevoke/the-recs-files#installing).

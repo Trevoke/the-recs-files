@@ -17,7 +17,7 @@ database, read and changed with a program. Nothing carries the old files over: s
   have the first with glibc, and the second in the package `libstdc++6`.
 - 7,000 MB of memory free each time the service starts: `free -m` shows it, under
   "available". The service holds some 4 GB while it runs.
-- 6.7 GB of disk, and the network. The two programs are 141 MB to download. The
+- 8 GB of disk, and the network. The two programs are 141 MB to download. The
   first start on a machine then downloads 4.1 GB, once: Lean 4.37.1, which checks
   the records that describe data, and F2LLM-v2-1.7B, the model that searches by
   meaning. Later starts need no network.
@@ -26,7 +26,9 @@ database, read and changed with a program. Nothing carries the old files over: s
 The service runs in a terminal of yours until you press Ctrl-C, and you start it
 again after the machine restarts. At its first start it says what it downloads, and
 then nothing until that is done: some ten minutes at 50 megabits a second. A
-download that is stopped starts from the beginning.
+download that is stopped starts from the beginning. It is ready when it says
+"Running" and `127.0.0.1:4790`, some seven seconds after the last download, or after
+you start it later.
 
 **With Codex,** the commands your agent runs cannot reach the service, even on
 `127.0.0.1`, unless you let them each time it asks, or put this in

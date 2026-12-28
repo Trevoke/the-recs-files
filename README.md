@@ -8,7 +8,7 @@ For example, in a lending library: "A loan renews twice." Ask for a third
 renewal, and your agent shows you that record and asks whether it is to change.
 
 **You need** x86-64 Linux with glibc 2.39 or later (Ubuntu 24.04, say), 7,000 MB
-of memory free, and 6.7 GB of disk. It does not run on macOS, Windows or arm64.
+of memory free, and 8 GB of disk. It does not run on macOS, Windows or arm64.
 
 [Install](#installing) · [What is new, and what does not work yet](CHANGELOG.md)
 
