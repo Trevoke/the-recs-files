@@ -7,7 +7,7 @@ Every command is run in bash from the root of a worktree with this plan in it, i
        block() { sed -n "/^$1\. /,/^$(($1 + 1))\. /p" $plan | sed -n 's/^       //p; s/^$//p'; }
        first() { (plan=docs/trf/2026-12-31T17:23:21.884917385Z/epic-1-story-1-task-1.md; block $1); }
 
-1. The tools, in a home and a network of the tests' own: `block 1 >$P/env.sh`. Each run of tests is in a subshell that reads it first, as its step gives. `(. $P/env.sh; tests before service $near)` says `110 tests, 0 failures`; the first run compiles for some minutes.
+1. The tools, in a home and a network of the tests' own: `block 1 >$P/env.sh`. Each run of tests is in a subshell that reads it first, as its step gives. `(. $P/env.sh; tests before service $near)` says `109 tests, 0 failures`; the first run compiles for some minutes.
 
        main=/home/stag/src/workbench/recs-files-relatedb
        mkdir -p $P/home/.config $P/tmp $P/out
@@ -243,7 +243,7 @@ Every command is run in bash from the root of a worktree with this plan in it, i
           defp entry_keys(text, at) do
             line = text |> binary_part(0, at) |> String.split("\n") |> List.last()
 
-4. The whole of the service's tests, some 13 minutes, in the background: `(. $P/env.sh; tests whole service)` says `1027 tests, 0 failures (7 excluded)`. Where the test of two starts at once in start_copy_test.exs alone fails, make the whole run again: it tests a race, and the record keeper has ruled that it is not looked into.
+4. The whole of the service's tests, some 13 minutes, in the background: `(. $P/env.sh; tests whole service)` says `1028 tests, 0 failures (7 excluded)`. Where the test of two starts at once in start_copy_test.exs alone fails, make the whole run again: it tests a race, and the record keeper has ruled that it is not looked into.
 5. Commit by name: `block 5 >$P/commit.sh; bash $P/commit.sh`, with your attribution lines added to the message. Then replace false at the top of this file with the SHA of that commit, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
 
        git diff --name-only HEAD -- service recs_db >$P/files
