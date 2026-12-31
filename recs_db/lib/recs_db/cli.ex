@@ -299,7 +299,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-304 §var 2: Send a proposal
+  # UC-310 §var 2: Send a proposal
   # BR-306 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
@@ -330,7 +330,7 @@ defmodule RecsDb.CLI do
 
   defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
 
-  # UC-302 §5, §6: Agree to a proposal
+  # UC-311 §5, §6: Agree to a proposal
   # UC-298 §2: Abandon a proposal
   # UI-166: The reply recs-db gives when a proposal is accepted or abandoned
   # IO-192: An agreement or an abandonment as sent to the service
@@ -411,7 +411,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-302 §8, §8a: Agree to a proposal
+  # UC-311 §8, §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-215: recs-db's answer under --json
   # IO-182 §0, §1: Exit statuses and streams of recs-db
@@ -466,7 +466,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-224: A proposal file
-  # UC-304 §1: Send a proposal
+  # UC-310 §1: Send a proposal
   # BR-302: recs-db sends a file's records as the file holds them
   # BR-309: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do

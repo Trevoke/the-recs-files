@@ -126,7 +126,7 @@ defmodule RecsService.AttachmentsTest do
     assert {text(c, "UI-1"), kept(store)} == {"The screen:\n[[attachment:#{@name}][The renewal screen]]\n", [@name]}
   end
 
-  # UC-304 §var 2: Send a proposal
+  # UC-310 §var 2: Send a proposal
   test "a dry run of a proposal with an image is answered, and keeps none", %{writer: w, store: store} do
     assert {:ok, %{dry_run: true}} = propose(w, leading([renewal()]), dry_run: true)
     assert kept(store) == {:error, :enoent}
