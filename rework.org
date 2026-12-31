@@ -1439,7 +1439,7 @@ The release waits. Before it, one at a time, then the list is looked at again: (
 - [ ] (1) The choices agents made: the 35 inferences of 2026-12-16 and 17 were compared with the standing records and tried. Five are in no record. Ruled (record keeper, 2026-12-31):
   - A call wrong in several ways gets one sentence, of the first thing wrong; a service that hangs up or does not answer in time is told in the system's words; where the service redirects recs-db, the line names the address given: agreed.
   - =check form= and the other checks, called wrongly, name the whole command: agreed.
-  - An option given twice where one is expected is an error (the first --service counted).
+  - An option given twice: the last one counts, as OptionParser has it, and --no-json and --json=false are read by its rules too (record keeper, 2026-12-31, in place of their answer a little earlier that it is an error; today the first --service counts, and the two spellings are refused).
   - They are user-facing, so they go into records: the use cases or their variations, the UI and I/O records, perhaps a business rule on how recs-db reads its options, and an architectural decision that recs-db defers to Elixir's OptionParser for its arguments.
   - State: being drafted, in rework-material/drafts/calling-recs-db/. Owed after it: the code.
 - The machine was started again on 2026-12-29 at 23:09 and the service with it was gone until it was started on 2026-12-31 at 10:57; its 297 standing records were whole. Nothing starts it with the machine.
