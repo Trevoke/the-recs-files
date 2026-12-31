@@ -318,6 +318,19 @@ defmodule RecsDb.RecordTextTest do
              form("ADR", "** Context\nx\n** Context\ny\n** Decision\nz\n** Consequences\nw\n")
   end
 
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "an architectural decision with nothing, or blank lines alone, under a heading is refused at the first such heading" do
+    for {text, at, name} <- [
+          {"** Context\n** Decision\ny\n** Consequences\nz\n", 0, "Context"},
+          {"** Context\nx\n** Decision\n\n  \n** Consequences\nz\n", 2, "Decision"},
+          {"** Context\nx\n** Decision\ny\n** Consequences\n", 4, "Consequences"},
+          {"** Context\nx\n** Decision\n** Consequences\n", 2, "Decision"}
+        ] do
+      assert form("ADR", text) == {:error, at, "#{name} has nothing under it"}, "#{inspect(text)} is refused at #{name}"
+    end
+  end
+
   # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "a business rule's example holding a block with a blank line and a numbered line stays whole" do
     text =

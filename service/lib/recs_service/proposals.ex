@@ -121,7 +121,7 @@ defmodule RecsService.Proposals do
   # BR-209 §1: A successor replaces only a standing record
   # BR-210 §1: A proposal retires only a standing record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  # UC-302 §5: Agree to a proposal
+  # UC-311 §5: Agree to a proposal
   def write(tx, %{op: :agree, proposal: id}, version) do
     title = close(tx, id, "Accepted", version)
 

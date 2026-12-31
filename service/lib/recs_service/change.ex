@@ -375,13 +375,30 @@ defmodule RecsService.Change do
           [%{at: at, problem: "a record is named by its identifier, or by a handle if it is new"}]
       end
 
-    case name_errors ++ body_errors(record, at) do
-      [] -> {:ok, normalize(record) |> Map.put("handle", record["handle"])}
+    with [] <- name_errors ++ body_errors(record, at),
+         [] <- held_twice(record, at) do
+      {:ok, normalize(record) |> Map.put("handle", record["handle"])}
+    else
       errors -> {:error, errors}
     end
   end
 
   defp proposed_record(_, at, _), do: {:error, [%{at: at, problem: "a record is an object"}]}
+
+  # BR-309 §8: A file or object not wholly in its form is refused whole
+  # DD-68 §v4: Proposed record
+  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  defp held_twice(record, at) do
+    held =
+      for {cite, i} <- Enum.with_index(Map.get(record, "cites", [])) do
+        edge = normalize_cite(cite, nil)
+        {Map.update!(edge, "sections", &Enum.sort/1), "#{at}.cites[#{i}]"}
+      end
+
+    superseded = for {id, i} <- Enum.with_index(Map.get(record, "supersedes", [])), do: {id, "#{at}.supersedes[#{i}]"}
+    edges = held ++ superseded
+    for {_edge, twice_at} <- edges -- Enum.uniq_by(edges, &elem(&1, 0)), do: %{at: twice_at, problem: "no edge is held twice"}
+  end
 
   defp body_errors(record, at) do
     []
