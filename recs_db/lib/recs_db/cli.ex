@@ -63,7 +63,7 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
-  # UI-169: The reply recs-db gives when it is called wrongly
+  # UI-183: The reply recs-db gives when it is called wrongly
   @options %{
     "show" => [:as_of],
     "search" => [:all, :limit, :as_of],
@@ -88,18 +88,24 @@ defmodule RecsDb.CLI do
     "check compile" => [],
     "check copy" => []
   }
-  @commands for {command, _} <- @options, do: hd(String.split(command))
+  @commands for {command, _} <- @options, do: String.split(command)
 
-  # UI-169: The reply recs-db gives when it is called wrongly
-  # IO-182 §2: Exit statuses and streams of recs-db
-  # docs/knowledge-base/optionparser-reads-no-json-and-json-false-as-a-boolean-option-and-refuses-both-as-a-count.org: OptionParser reads "--no-json" and "--json=false" as a boolean option, and refuses both as a count
-  @option_types [as_of: :string, all: :count, proposed: :count, dry_run: :count, limit: :integer, reason: :string, title: :string, json: :count, service: :string, file: :string]
-  @option_names for {option, _} <- @option_types, do: "--" <> String.replace(Atom.to_string(option), "_", "-")
+  # ADR-228 §Decision: Read what recs-db is called with by OptionParser's rules
+  @option_types [as_of: :string, all: :boolean, proposed: :boolean, dry_run: :boolean, limit: :integer, reason: :string, title: :string, json: :boolean, service: :string, file: :string]
+  # docs/knowledge-base/optionparser-turns-an-option-off-in-two-spellings-no-list-of-options-gives-and-keeps-the-last-of-one-given-twice.org: OptionParser turns an option off in two spellings no list of options gives, and keeps the last of one given twice
+  @option_names for {option, type} <- @option_types, before <- if(type == :boolean, do: ["--", "--no-"], else: ["--"]), do: before <> String.replace(Atom.to_string(option), "_", "-")
 
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   @no_copy "There is no copy at records/store."
 
   def usage, do: @usage
+
+  # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+  # BR-266 §1: --service names the service's place for one call of recs-db
+  def service(argv) do
+    {flags, _args, _invalid} = OptionParser.parse(argv, strict: @option_types)
+    flags[:service]
+  end
 
   def run(argv, http, folder \\ &File.cwd!/0, place \\ nil) do
     place = place || fn -> RecsDb.Place.place(folder.()) end
@@ -107,19 +113,21 @@ defmodule RecsDb.CLI do
     unread = Enum.find(invalid, fn {option, _} -> option not in @option_names end)
 
     cond do
-      # UI-169 §2: The reply recs-db gives when it is called wrongly
+      # UI-183 §1: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       unread -> {2, "#{elem(unread, 0)} is no option recs-db reads.\n" <> @usage}
-      invalid != [] or not takes?(args, Keyword.keys(flags)) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
+      invalid != [] or not takes?(args, flags) or not json_holds?(args, Keyword.values(Keyword.delete(flags, :service))) -> called_wrongly(args)
       not of_their_kind?(args, flags) -> called_wrongly(args)
-      true -> command(args, flags |> Map.new(&given/1) |> Map.merge(%{folder: folder, place: place}), answering(http))
+      true -> command(args, flags |> Enum.reject(&off?/1) |> Map.new(&given/1) |> Map.merge(%{folder: folder, place: place}), answering(http))
     end
   end
 
-  # UI-169: The reply recs-db gives when it is called wrongly
-  # IO-182 §2: Exit statuses and streams of recs-db
+  # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+  defp off?({_option, value}), do: value == false
+
+  # IO-213 §clock, §offset: A time given to recs-db
   defp given({:as_of, version}), do: {:as_of, String.upcase(version)}
-  defp given({option, value}), do: {option, @option_types[option] == :count or value}
+  defp given(flag), do: flag
 
   defp answering(http) do
     fn method, path, body ->
@@ -130,7 +138,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp fails?(404, answer), do: not not_held?(decoded(answer))
   defp fails?(status, _answer), do: status >= 500
@@ -150,16 +158,16 @@ defmodule RecsDb.CLI do
   end
 
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
-  defp takes?(args, options), do: options -- [:json, :service | options(args)] == [] and [:proposed, :as_of] -- options != []
+  defp takes?(args, flags), do: Keyword.keys(flags) -- [:json, :service | options(args)] == [] and not (flags[:proposed] == true and is_binary(flags[:as_of]))
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
   defp json_holds?(_args, _values), do: true
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # UI-157: The reply that lists the records a search finds
   # IO-182 §2: Exit statuses and streams of recs-db
   defp of_their_kind?(args, flags) do
@@ -167,7 +175,7 @@ defmodule RecsDb.CLI do
       Keyword.get(flags, :limit, 1) >= 1
   end
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
   defp identifier?(["projection", _prefix, ""]), do: false
@@ -177,7 +185,7 @@ defmodule RecsDb.CLI do
   defp versions(_args), do: []
 
   # IO-213 §day, §clock, §offset: A time given to recs-db
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp version?(given) do
     case Regex.run(~r/\A(\d{4})-(\d\d)-(\d\d)(?:[Tt ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?\z/, given, capture: :all_but_first) do
@@ -195,7 +203,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
-      # UI-169 §4: The reply recs-db gives when it is called wrongly
+      # UI-183 §4: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       {2, "search needs a word.\n" <> @usage}
     else
@@ -236,7 +244,7 @@ defmodule RecsDb.CLI do
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context(&1, place(f)))
 
   # DD-54: Category
-  # UI-169 §5: The reply recs-db gives when it is called wrongly
+  # UI-183 §5: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
@@ -447,11 +455,15 @@ defmodule RecsDb.CLI do
   defp copy_checked(%{"holds" => true}), do: {1, "The copy at records/store holds a record change the records store lacks."}
   defp copy_checked(%{"holds" => false}), do: {0, "The copy at records/store holds no record change the records store lacks."}
 
-  # UI-169 §1, §3, §7: The reply recs-db gives when it is called wrongly
+  # UI-183 §2, §3, §7: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
-  defp called_wrongly([cmd | _]) when cmd in @commands, do: {2, "#{cmd} was given the wrong arguments.\n" <> @usage}
-  defp called_wrongly([cmd | _]), do: {2, "#{cmd} is no command recs-db reads.\n" <> @usage}
   defp called_wrongly([]), do: {2, @usage}
+
+  defp called_wrongly(args) do
+    words = Enum.take(args, if(hd(args) == "check", do: 2, else: 1))
+    wrong = if words in @commands, do: "was given the wrong arguments", else: "is no command recs-db reads"
+    {2, "#{Enum.join(words, " ")} #{wrong}.\n" <> @usage}
+  end
 
   # IO-224: A proposal file
   # UC-304 §1: Send a proposal
@@ -620,18 +632,18 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
-  # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
-  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)

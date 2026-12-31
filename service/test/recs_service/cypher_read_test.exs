@@ -133,7 +133,7 @@ defmodule RecsService.CypherReadTest do
   end
 
   # BR-284 §2: No record change waits for a standing record's vector
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "beside as many slow reads with Cypher as a service is sent, a read, a search and a record change go through" do
     assert {:answering, %{http_port: port}} = service = run_service()
     slow = for _ <- 1..8, do: sent(port, "POST", "/read", JSON.encode!(%{"cypher" => @never}))
@@ -151,7 +151,7 @@ defmodule RecsService.CypherReadTest do
     stop_service(service)
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   @tag timeout: 180_000
   test "a service with a read with Cypher that does not end tells a second why it got no turn, before the time a read is given is over" do
     assert {:answering, %{http_port: port}} = service = run_service()
@@ -160,9 +160,9 @@ defmodule RecsService.CypherReadTest do
     Process.sleep(1_000)
     second = heard(sent(port, "POST", "/read", never), 90_000)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert second =~ "HTTP/1.0 503", "the second is answered that the service failed"
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert second =~ "this one got no turn", "and why"
 
     :gen_tcp.close(first)
@@ -175,7 +175,7 @@ defmodule RecsService.CypherReadTest do
     spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
     Process.sleep(1_500)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1 AS one", %{}, turns: turns, wait: 300) ==
              {503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"}}
 
@@ -183,9 +183,9 @@ defmodule RecsService.CypherReadTest do
     assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a query with Cypher that is given up runs no longer", ctx do
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, @never, %{}, within: 2_000) == {503, %{"error" => "a read with Cypher is given 2 s, and this one had not ended"}}
     {ticks, reading} = working(ctx.store)
     # BR-284 §2: No record change waits for a standing record's vector
@@ -197,7 +197,7 @@ defmodule RecsService.CypherReadTest do
     Relate.query!(ctx.conn, "UNWIND range(1, 12) AS i CREATE (:Knot {i: i})")
     Relate.query!(ctx.conn, "MATCH (a:Knot), (b:Knot) WHERE a.i < b.i CREATE (a)-[:TIED]->(b)")
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert {503, %{"error" => "relate ended as the read with Cypher ran" <> _}} = asked(ctx, "MATCH (a:Knot)-[*1..12]-(b:Knot) RETURN count(*) AS n", %{}, memory: 3_000_000)
     {ticks, reading} = working(ctx.store)
     # BR-284 §2: No record change waits for a standing record's vector
@@ -234,17 +234,17 @@ defmodule RecsService.CypherReadTest do
     assert wait_until(fn -> File.read("/proc/#{reader}/cmdline") in [{:error, :enoent}, {:ok, ""}] end), "the relate serve of the read has ended"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a read with Cypher whose relate does not start is told why in one line", ctx do
     none = Path.join(Path.dirname(ctx.store), "no-records-store")
     conn = conn(:post, "/read", JSON.encode!(%{"cypher" => "RETURN 1"})) |> put_req_header("content-type", "application/json")
     conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn, store: none, cypher: []))
     %{"error" => why} = JSON.decode!(conn.resp_body)
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert conn.status == 503 and why =~ ~r/\Arelate did not start for the read with Cypher: [^\n{}]+\z/, "one line, in no terms of Elixir: #{why}"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a read with Cypher whose relate does not start and says nothing is told that", ctx do
     silent = Path.join(Path.dirname(ctx.store), "silent-relate")
     File.write!(silent, "#!/bin/sh\nexit 1\n")
@@ -253,11 +253,11 @@ defmodule RecsService.CypherReadTest do
     System.put_env("RECS_RELATE_BIN", silent)
     on_exit(fn -> if before, do: System.put_env("RECS_RELATE_BIN", before), else: System.delete_env("RECS_RELATE_BIN") end)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1", %{}) == {503, %{"error" => "relate did not start for the read with Cypher: relate said nothing"}}
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a query Relate refuses writes no error in the log", ctx do
     said =
       capture_log(fn ->
@@ -267,7 +267,7 @@ defmodule RecsService.CypherReadTest do
         end
       end)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     refute said =~ "[error]", said
   end
 
