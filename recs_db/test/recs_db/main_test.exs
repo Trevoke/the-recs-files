@@ -314,11 +314,12 @@ defmodule RecsDb.MainTest do
       assert File.read!(path) == File.read!("test/fixtures/lend-a-book"), "the proposal file is as it was"
     end
 
-    test "a service that cannot be reached for a cause of any kind ends 3, the line giving the system's words for it on standard error alone" do
+    test "a service that cannot be reached for a cause of any kind ends 3, the line giving its address as given and the system's words for it on standard error alone" do
       for {serving, service, why} <- [
             {"a server closing the connection with nothing sent", fn -> "http://127.0.0.1:#{serve_bytes("")}" end, "connection reset by peer"},
             {"a server closing the connection in the middle of its body", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 200 OK\r\ncontent-length: 10\r\n\r\n[]")}" end, "connection reset by peer"},
             {"a server sending what is not HTTP and closing the connection", fn -> "http://127.0.0.1:#{serve_bytes("hello")}" end, "connection reset by peer"},
+            {"a server redirecting to an address nothing answers at", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: http://127.0.0.1:1/proposals\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}" end, "connection refused"},
             {"a server redirecting to what is no address", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 302 Found\r\nlocation: http://[::1\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")}" end, "invalid argument"},
             {"a server answering with a status that is no number", fn -> "http://127.0.0.1:#{serve_bytes("HTTP/1.1 abc OK\r\n\r\n")}" end, "protocol error"}
           ],
@@ -401,12 +402,27 @@ defmodule RecsDb.MainTest do
       assert_reaches([fn url, _ -> ["--service", url] end, fn url, _ -> ["--service=#{url}"] end])
     end
 
-    test "--service given more than once, in either spelling, reaches the service the first names and no other" do
+    test "--service given more than once, in either spelling, reaches the service the last names and no other" do
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
       assert_reaches([
-        fn first, second -> ["--service=#{first}", "--service", second] end,
-        fn first, second -> ["--service", first, "--service=#{second}"] end,
-        fn first, second -> ["--service=#{first}", "--service=#{second}"] end
+        fn last, first -> ["--service=#{first}", "--service", last] end,
+        fn last, first -> ["--service", first, "--service=#{last}"] end,
+        fn last, first -> ["--service=#{first}", "--service=#{last}"] end
       ])
+    end
+
+    test "--service after a bare -- is an argument, and the service the file names is asked" do
+      [after_dashes, in_file] = for _ <- 1..2, do: serve("[]")
+
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert ended(["--json", "search", "--", "--service", at(after_dashes)], {:place, at(in_file) <> "\n"}) == {"0\n", "[]\n", ""},
+             "the search is answered, on standard output alone"
+
+      # BR-259 §1: A committed file names another place for a system's service
+      assert_received {:request, ^in_file}, "the service the file names is asked"
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+      refute_received {:request, ^after_dashes}, "nothing is sent to the place given after --"
     end
 
     test "--service=URL, before the command or after it, ends 3 where nothing answers at URL, the address and why on standard error alone, sending nothing to the service the file names" do
