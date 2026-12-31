@@ -1,0 +1,52 @@
+* OptionParser turns an option off in two spellings no list of options gives, and keeps the last of one given twice
+
+Established from its documentation, `OptionParser.parse/2` in Elixir 1.19.5, read on 2026-12-31, and by a run the same day, Elixir 1.19.5 on Erlang/OTP 28.3.
+
+The documentation says that an option typed `:boolean` "may be passed as `--no-SWITCH` as well which will set the option to `false`"; that the modifier `:keep` "keeps duplicate elements instead of overriding them"; that an option not in `strict` "is returned in the invalid options list", as is one that "can't be parsed according to the given type"; and that "the separator `--` implies options should no longer be processed".
+
+It does not say that "=true" and "=false" after a `:boolean` option set it, as the run shows. Typed `:count`, an option refuses both spellings that turn it off: each is among the invalid options.
+
+Without `:keep`, an option given twice is read once, with its last value, and nothing says that there was another; "--json --no-json" is off.
+
+An option in `strict` with a value it cannot take, or with none, is among the invalid options, as one not in `strict` is; what tells them apart is its name. The start of an option's name is no option, nor is a single letter with no alias. After "--", "--service" is an argument.
+
+`options.exs`:
+
+#+begin_src elixir
+for type <- [:boolean, :count],
+    argv <- [~w[--json], ~w[--json --json], ~w[--no-json], ~w[--json=false], ~w[--json --no-json], ~w[--json=x],
+             ~w[--service a --service=b], ~w[--service=], ~w[--service], ~w[--serv a], ~w[-j], ~w[search -- --service a]] do
+  IO.puts("#{type} #{Enum.join(argv, " ")}: #{inspect(OptionParser.parse(argv, strict: [json: type, service: :string]))}")
+end
+#+end_src
+
+#+begin_src sh
+elixir options.exs
+#+end_src
+
+#+begin_example
+boolean --json: {[json: true], [], []}
+boolean --json --json: {[json: true], [], []}
+boolean --no-json: {[json: false], [], []}
+boolean --json=false: {[json: false], [], []}
+boolean --json --no-json: {[json: false], [], []}
+boolean --json=x: {[], [], [{"--json", "x"}]}
+boolean --service a --service=b: {[service: "b"], [], []}
+boolean --service=: {[service: ""], [], []}
+boolean --service: {[], [], [{"--service", nil}]}
+boolean --serv a: {[], [], [{"--serv", nil}]}
+boolean -j: {[], [], [{"-j", nil}]}
+boolean search -- --service a: {[], ["search", "--service", "a"], []}
+count --json: {[json: 1], [], []}
+count --json --json: {[json: 2], [], []}
+count --no-json: {[], [], [{"--no-json", nil}]}
+count --json=false: {[], [], [{"--json", "false"}]}
+count --json --no-json: {[json: 1], [], [{"--no-json", nil}]}
+count --json=x: {[], [], [{"--json", "x"}]}
+count --service a --service=b: {[service: "b"], [], []}
+count --service=: {[service: ""], [], []}
+count --service: {[], [], [{"--service", nil}]}
+count --serv a: {[], [], [{"--serv", nil}]}
+count -j: {[], [], [{"-j", nil}]}
+count search -- --service a: {[], ["search", "--service", "a"], []}
+#+end_example
