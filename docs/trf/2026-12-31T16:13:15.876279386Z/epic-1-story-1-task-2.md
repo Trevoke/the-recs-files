@@ -41,6 +41,5 @@ Every command is run in bash from the root of a worktree with the branch trf-202
 5. Commit by name: `block 5 >$P/commit.sh; bash $P/commit.sh`; `git status --short` then lists nothing. Then replace false at the top of this file with the SHA of that commit, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
 
        git diff --name-only -z HEAD >$P/files
-       git add --pathspec-from-file=$P/files --pathspec-file-nul -u
        git commit -q -m "Every citation names a record that stands, up to 2026-12-31T16:13:15.876279386Z" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
        Claude-Session: https://claude.ai/code/session_015f8R6hmufueYd4hZcXfsDz" --pathspec-from-file=$P/files --pathspec-file-nul
