@@ -1,0 +1,212 @@
+#+TITLE: An edge is held once, and the agent puts right once what the service finds out of its form
+#+SOURCE_RECORD: ?moves
+#+PROPOSAL: TRF-288
+
+* ?moves A proposal moves each standing record's edge to what it supersedes
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-321
+:CITES: ADR-192 §Decision; ADR-225 §Decision; UI-155 from 2; UI-155 from 3; UI-155 from 5; UI-155 from 9; UI-155 from 10; DD-67; BR-316
+:USES: UL-73; UL-129; UL-132; UL-133; UL-134; UL-135; UL-136; UL-141; UL-142; UL-155; UL-50 from 1; UL-130 from 3; UL-131 from 3; UL-134 from 6
+:IDENTIFIER: BR-323
+:END:
+Rule: Leaving out the [[UL-142][edges]] of each [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]], a proposal is [[UL-132][accepted]] only while it holds a move of each edge of a [[UL-133][standing record]] to a record it supersedes: each edge by which the record [[UL-129][cites]], uses, calls or imports it, and each edge from a [[UL-155][UL term]] to it as the UL term's bounded context, each moved as [[ADR-225 §Decision]] gives. Where edges so moved come to be one edge, as [[DD-67]] and [[BR-316]] give an edge, the record holds it once. A supersede edge, a proposal's edges, as [[ADR-192 §Decision]] gives them, and the edges of a [[UL-134][withdrawn]] record or of a record of an open proposal are never moved: a proposal that holds a move of one is refused when it is made, revised or agreed to, naming the move.
+
+1. The one where the move is held
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and moves that edge to step 5 of its [[UL-50][successor]]
+When Ola agrees to Ola's proposal
+Then step 2 of `EX-5: Return a book` cites step 5 of the successor
+
+2. The one where the move is missing
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-5: Return a book`, the edge at its step 2, and `EX-3: Renew a loan`, as [[UI-155]] gives
+
+3. The one where Mara's use case is [[UL-131][accepted]] after Ola [[UL-130][proposed]]
+Given Ola's proposal supersedes `EX-3: Renew a loan`, and moves each edge of a standing record to it
+  And Mara's use case `EX-71: Pay a fine`, whose step 3 cites `EX-3: Renew a loan`, has since been accepted
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-71: Pay a fine`, the edge at its step 3, and `EX-3: Renew a loan`, as [[UI-155]] gives
+
+4. The one where the record takes a successor in the proposal
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes both, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then `EX-5: Return a book` and `EX-3: Renew a loan` are superseded
+
+5. The one where the move of a UL term's edge to its bounded context is missing
+Given the UL term `EX-36: Loan` belongs to the bounded context `EX-2: Lending`
+  And Ola's proposal supersedes `EX-2: Lending`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming `EX-36: Loan`, the edge to its bounded context, and `EX-2: Lending`, as [[UI-155]] gives
+
+6. The one where a [[UL-134][withdrawn]] use case cites the superseded record
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+  And Ola's proposal supersedes `EX-59: Lend a book`, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 2 of `EX-3: Renew a loan` still cites step 4 of `EX-59: Lend a book`
+
+7. The one where a use case of Mara's open proposal cites the superseded record
+Given step 3 of the use case `EX-71: Pay a fine`, in Mara's open proposal, cites `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 3 of `EX-71: Pay a fine` still cites `EX-3: Renew a loan`
+
+8. The one where the successor's supersede edge stays
+Given Ola's proposal supersedes `EX-3: Renew a loan` with a successor, and moves each edge of a standing record to it
+When Ola agrees to Ola's proposal
+Then the successor's supersede edge still names `EX-3: Renew a loan`
+
+9. The one where the edge of a withdrawn use case is moved
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+  And Ola's proposal supersedes `EX-59: Lend a book`, and moves that edge to step 5 of its successor
+When Ola agrees to Ola's proposal
+Then the system refuses to accept it, naming the move of the edge at step 2 of `EX-3: Renew a loan` to step 5 of the successor, as [[UI-155]] gives
+
+10. The one where the edge of a withdrawn use case is moved when the proposal is made
+Given step 2 of the withdrawn use case `EX-3: Renew a loan`, superseded by `EX-15: Renew a loan for a fixed period`, cites step 4 of `EX-59: Lend a book`
+When Ola proposes a successor of `EX-59: Lend a book`, and moves that edge to step 5 of the successor
+Then the system refuses the proposal, naming the move of the edge at step 2 of `EX-3: Renew a loan` to step 5 of the successor, as [[UI-155]] gives
+
+11. The one where the proposal retires the record that holds the edge
+Given step 2 of the use case `EX-5: Return a book` cites step 4 of `EX-3: Renew a loan`
+  And Ola's proposal supersedes `EX-3: Renew a loan` and retires `EX-5: Return a book`, and holds no move of that edge
+When Ola agrees to Ola's proposal
+Then Ola's proposal is accepted, and step 2 of `EX-5: Return a book` still cites step 4 of `EX-3: Renew a loan`
+
+12. The one where two edges come to be one
+Given step 2 of the use case `EX-5: Return a book` cites step 3 of `EX-3: Renew a loan` by one edge, and step 4 of `EX-3: Renew a loan` by another
+  And Ola's proposal supersedes `EX-3: Renew a loan`, and moves both edges to step 5 of its successor
+When Ola agrees to Ola's proposal
+Then step 2 of `EX-5: Return a book` holds one edge to step 5 of the successor, and `EX-5: Return a book` takes no successor
+
+* ?file recs-db refuses a file that shows it would break an invariant
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-300
+:CITES: BR-309; DD-64 §v3, §v5, §v6, §v8; DD-68 §v4
+:USES: UL-73; UL-76; UL-79; UL-104; UL-126; UL-135; UL-141; UL-142; UL-155 from 1
+:IDENTIFIER: BR-324
+:END:
+Rule: recs-db refuses a proposal file or a revision file, and sends nothing, where the file shows that its [[UL-73][proposal]] would break an [[UL-104][invariant]] of [[DD-64 §v3, §v5, §v6, §v8]] or [[DD-68 §v4]]: two [[UL-141][records]] headed by one [[UL-76][handle]]; a handle in an [[UL-142][edge]] or in a text that heads no record of the file; a move of an edge to a name that heads no record of the file; an edge given twice in one record; or a [[UL-79][source record]] that names neither a record of the file by its handle nor a record the file [[UL-135][retires]] by its [[UL-126][identifier]]; pointing at the line, as [[BR-309]] gives.
+
+1. The one where an edge names a handle a record of the file heads
+Given Ola's proposal file proposals/loan.org holds the [[UL-155][UL terms]] drafted as ?loan and ?due-date, and ?due-date uses ?loan
+When Ola sends the proposal
+Then recs-db sends it
+
+2. The one where an edge names a handle no record of the file heads
+Given line 9 of Ola's proposal file proposals/loan.org reads ":USES: ?due-date"
+  And no record of the file is headed ?due-date
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/loan.org:9
+
+3. The one where two records are headed by one handle
+Given lines 5 and 14 of Ola's proposal file proposals/loan.org each head a record ?loan
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/loan.org:14
+
+4. The one where the source record heads no record of the file
+Given line 2 of Ola's proposal file proposals/renew.org reads "#+SOURCE_RECORD: ?renewal"
+  And the file heads ?renew, and retires no record
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:2
+
+5. The one where one record is given an edge twice
+Given line 9 of Ola's proposal file proposals/renew.org, in the edges of the use case drafted as ?renew, reads ":CITES: EX-12 §1 from 2; EX-6 from 3; EX-12 §1 from 2"
+When Ola sends the proposal
+Then recs-db refuses the whole file and sends nothing, pointing at proposals/renew.org:9
+
+* ?send Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-310
+:CITES: BR-201 from 1; BR-259 from 1; BR-266 from 1; BR-302 from 1; IO-191 from 1; IO-203 from 1; IO-224 from 1; IO-230 from 1; BR-306 from 2; BR-318 from 2; UI-92 from 2; UI-123 from 2; ?file from 1a; BR-309 from 1a; BR-291 from 1a1; UI-125 from 1a1; UI-125 from 1a1a; BR-310 from 1b; UI-125 from 1b1; UI-93 from 1c1; IO-220 from 1c1; BR-209 from 2a1; BR-210 from 2a1; UI-170 from 2a1; BR-278 from 2a2; UI-97 from 2a2; UI-170 from 2b; BR-152 from 2b1; BR-196 from 2b1; BR-211 from 2b1; BR-223 from 2b1; BR-226 from 2b1; BR-275 from 2b1; BR-278 from 2b1; BR-279 from 2b1; BR-293 from 2b1; BR-297 from 2b1; BR-299 from 2b1; BR-301 from 2b1; BR-304 from 2b1; BR-305 from 2b1; BR-307 from 2b1; BR-308 from 2b1; BR-315 from 2b1; BR-317 from 2b1; BR-319 from 2b1; ?moves from 2b1; UI-155 from 2b1; UI-184 from 2c1; BR-306 from var 2; UI-124 from var 2; ADR-169 §Consequences from var 2; UI-170 §8 from 2d; BR-309 from 2d; BR-291 from 2d1; UI-170 §8 from 2d1a
+:USES: UL-50; UL-73; UL-75; UL-133; UL-141; UL-142; UL-144; UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-110 from 1; UL-141 from 1; UL-142 from 1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-110 from 1a1; UL-110 from 1a1a; UL-144 from 1a1a; UL-110 from 1b1; UL-144 from 1b1; UL-73 from 1c; UL-110 from 1c; UL-73 from 1c1; UL-79 from 1c1; UL-110 from 1c1; UL-138 from 1c1; UL-73 from 1c1a; UL-110 from 1c1a; UL-144 from 1c1a; UL-73 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-141 from 2a; UL-73 from 2a1; UL-110 from 2a2; UL-133 from 2a2; UL-141 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-144 from 2b1; UL-110 from 2c1; UL-144 from 2c1; UL-73 from var 2; UL-110 from var 2; UL-110 from 2d1; UL-110 from 2d1a; UL-144 from 2d1a
+:IDENTIFIER: UC-312
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-224]] and [[IO-230]] give, or the revision of an open proposal, as [[IO-203]] and [[IO-191]] give: each [[UL-141][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-142][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file; recs-db answers as [[UI-123]] gives for a proposal, and as [[UI-92]] gives for a revision.
+
+** Extensions
+1a. recs-db refuses the file:
+    1a1. The [[UL-110][agent]] puts right what recs-db's reply points at, as [[UI-125]] gives; back to 1.
+        1a1a. recs-db refuses the file put right too: the [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-125]] gives; the use case fails.
+1b. recs-db refuses the file as one sent already:
+    1b1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-125]] gives; the use case fails.
+1c. The [[UL-110][agent]] sent the [[UL-73][proposal]], or the revision, before, and the service could not be reached, or failed:
+    1c1. The [[UL-110][agent]] validates that no open [[UL-73][proposal]] was made from the file, from the [[UL-138][title]] and the [[UL-79][source record]] of each, as [[UI-93]] gives them, or, for a revision, that the open proposal does not hold what the file changes, as [[IO-220]] gives it; back to 1.
+        1c1a. The [[UL-73][proposal]] was made, or revised, from the file: the [[UL-110][agent]] names it to the [[UL-144][record keeper]], and does not send the file again; the use case succeeds.
+2a. A [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]], as [[UI-170]] gives.
+    2a2. The [[UL-110][agent]] names the [[UL-141][record]] and the change that took it out of [[UL-133][standing]], as [[UI-97]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]], as [[UI-170]] gives:
+    2b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-155]] gives; the use case fails.
+2c. The service cannot be reached, or fails:
+    2c1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-184]] gives; the use case fails.
+2d. The service finds what it was sent out of its form, as [[UI-170 §8]] gives:
+    2d1. The [[UL-110][agent]] puts right what recs-db's reply points at; back to 1.
+        2d1a. The service finds it out of its form again: the [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-170 §8]] gives; the use case fails.
+
+** Technology and data variations
+var 2. The [[UL-110][agent]] sends the [[UL-73][proposal]] as a dry run: the system answers as it would at 2, 2a, 2b and 2d, and makes, revises and writes nothing, as [[ADR-169 §Consequences]] gives; where nothing refuses it, recs-db answers as [[UI-124]] gives.
+
+** Business rules
+- 1: [[BR-201]]; [[BR-302]]; [[BR-259]]; [[BR-266]]
+- 1a: [[BR-309]]; [[?file]]
+- 1a1: [[BR-291]]
+- 1b: [[BR-310]]
+- 2: [[BR-306]]; [[BR-318]]
+- 2a1: [[BR-209]]; [[BR-210]]
+- 2a2: [[BR-278]]
+- 2b1: [[BR-317]]; [[BR-293]]; [[BR-223]]; [[BR-152]]; [[BR-196]]; [[BR-301]]; [[BR-305]]; [[BR-211]]; [[BR-308]]; [[BR-226]]; [[BR-319]]; [[BR-275]]; [[BR-307]]; [[BR-279]]; [[BR-315]]; [[BR-297]]; [[BR-304]]; [[BR-299]]; [[BR-278]]; [[?moves]]
+- 2d: [[BR-309]]
+- 2d1: [[BR-291]]
+- var 2: [[BR-306]]
+
+* Move BR-275 A proposal's data descriptions compile, with those that rest on them
+:PROPERTIES:
+:CITES: BR-321 to ?moves
+:END:
+
+* Move BR-319 A use case leads to each record a proposal adds or would cut off
+:PROPERTIES:
+:CITES: BR-321 to ?moves
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-310 from 5 to ?send
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-310 from 5 to ?send
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-310 from 4 to ?send
+:END:
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CALLS: UC-310 from 7 to ?send
+:END:
+
+* Move UC-311 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-321 from 5b1 to ?moves
+:END:
