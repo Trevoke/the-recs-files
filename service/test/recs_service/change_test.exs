@@ -358,6 +358,49 @@ defmodule RecsService.ChangeTest do
     assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
   end
 
+  # BR-309 §8: A file or object not wholly in its form is refused whole
+  # DD-68 §v4: Proposed record
+  # IO-197 §malformed: The service's answer to a record change
+  test "an edge a proposed record holds twice is malformed, in a proposal and in a revision, at its second place" do
+    step = %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}
+
+    for {edges, at} <- [
+          {%{"cites" => [step, step]}, "cites[1]"},
+          {%{"cites" => [step, %{"to" => "UL-1", "rel" => "USES"}, Map.put(step, "rel", "CITES")]}, "cites[2]"},
+          {%{"cites" => [%{"to" => "UL-1", "rel" => "USES"}, %{"to" => "UL-1", "rel" => "USES", "sections" => []}]}, "cites[1]"},
+          {%{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}, %{"to" => "BC-1", "rel" => "BELONGS_TO"}]}, "cites[1]"},
+          {%{"supersedes" => ["UC-3", "UC-3"]}, "supersedes[1]"},
+          # BR-316 §8: A file or object is read in any case or order only where this rule says
+          {%{"cites" => [%{step | "sections" => ["3", "4"]}, %{step | "sections" => ["4", "3"]}]}, "cites[1]"}
+        ] do
+      proposal = %{"op" => "propose", "title" => "t", "source" => "?n", "records" => [draft("?m"), Map.merge(draft("?n"), edges)]}
+      revision = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("?m"), draft("UC-2") |> Map.delete("handle") |> Map.put("id", "UC-2") |> Map.merge(edges)]}
+
+      for op <- [proposal, revision] do
+        assert Change.parse_op(op) == {:malformed, [%{at: "change.records[1].#{at}", problem: "no edge is held twice"}]},
+               "#{op["op"]} names the second of #{inspect(edges)}"
+      end
+    end
+  end
+
+  # DD-67: Edge
+  # DD-68 §v4: Proposed record
+  test "two edges that differ in their kind, their record, their sections or the section they are held from are two edges" do
+    cites = [
+      %{"to" => "UC-1", "sections" => ["4"], "from" => "2"},
+      %{"to" => "UC-1", "sections" => ["4"], "from" => "3"},
+      %{"to" => "UC-1", "sections" => ["4"]},
+      %{"to" => "UC-1", "sections" => ["3", "4"], "from" => "2"},
+      %{"to" => "UC-1", "from" => "2"},
+      %{"to" => "UC-1", "rel" => "CALLS", "from" => "2"},
+      %{"to" => "UC-3", "sections" => ["4"], "from" => "2"}
+    ]
+
+    twice_named = [Map.put(draft("?a"), "cites", cites), Map.put(draft("?b"), "cites", cites)]
+    assert {:ok, %{records: [%{"cites" => held}, %{"cites" => held}]}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => twice_named})
+    assert length(held) == length(cites), "each of two records holds every one of them"
+  end
+
   # BR-309 §7: A file or object not wholly in its form is refused whole
   # IO-230: A proposal as sent to the service
   test "a member the service does not read is refused in a record, a section, an edge, a retirement and a move" do

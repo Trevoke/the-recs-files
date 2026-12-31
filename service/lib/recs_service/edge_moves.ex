@@ -76,11 +76,21 @@ defmodule RecsService.EdgeMoves do
     if shared && key in entry_keys(text, elem(shared, 0)) do
       shared
     else
-      case :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
+      case on_its_line(text, s, key, cursor) || :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
         {a, len} -> {a, a + len}
         :nomatch -> shared
       end
     end
+  end
+
+  # IO-181 §section: The text of an I/O record
+  defp on_its_line(text, s, key, cursor) do
+    ~r/^- .+?:\s+/mu
+    |> Regex.scan(text, return: :index, offset: cursor)
+    |> Enum.find_value(fn [{at, len}] ->
+      from = at + len
+      if key in entry_keys(text, from) and String.starts_with?(binary_part(text, from, byte_size(text) - from), s), do: {from, byte_size(s)}
+    end)
   end
 
   # IO-181 §section: The text of an I/O record

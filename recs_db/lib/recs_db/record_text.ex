@@ -265,8 +265,12 @@ defmodule RecsDb.RecordText do
     with {:ok, sections} <- h2_sections(lines),
          nil <- named_once(sections, @adr, "an architectural decision") do
       names = Enum.map(sections, & &1.name)
+      empty = Enum.find(sections, &(body_text(&1.body) == ""))
 
       cond do
+        names == @adr and empty != nil ->
+          {:error, empty.at, "#{empty.name} has nothing under it"}
+
         names == @adr ->
           {:ok, %{},
            Enum.map(

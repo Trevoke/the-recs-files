@@ -421,6 +421,19 @@ defmodule RecsService.EdgeMovesTest do
     assert Enum.map(r.sections, & &1["text"]) == ["As [[UC-1]] gives.", "As [[UC-1]] gives.", "More. As [[UC-3]] gives."]
   end
 
+  # IO-181 §section: The text of an I/O record
+  # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
+  test "an entry whose whole text stands in the prose before it too is found on its own line, and its move leaves the prose to the whole record's edge" do
+    prose = "The day is written. As [[UC-1]] gives."
+
+    for {line, keys} <- [{"- day: As [[UC-1]] gives.", ["day"]}, {"- [[UL-9][due date]], day: As [[UC-1]] gives.", ["due-date", "day"]}, {"- day:  As [[UC-1]] gives.", ["day"]}] do
+      record = io([prose, "", line, "- last: As [[UC-1]] gives."], Enum.map(keys ++ ["last"], &{&1, "As [[UC-1]] gives."}))
+      {r, _} = EdgeMoves.rewrite(record, %{@cites | "from" => "day"}, ["day"], true)
+
+      assert r.text == "#{prose}\n\n#{String.replace(line, "UC-1", "UC-3")}\n- last: As [[UC-1]] gives.\n", "the move of day in #{inspect(line)} rewrites its own line"
+    end
+  end
+
   # BR-279: A proposed record's text cites the sections its edges mean
   # IO-181 §section: The text of an I/O record
   test "brackets gives no citation outside every section where an entry of two keys is followed by one ending with the same words" do
