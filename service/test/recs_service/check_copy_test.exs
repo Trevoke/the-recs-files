@@ -151,7 +151,7 @@ defmodule RecsService.CheckCopyTest do
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   @tag :capture_log

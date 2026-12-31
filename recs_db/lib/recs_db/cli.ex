@@ -63,7 +63,7 @@ defmodule RecsDb.CLI do
     "BC" => "bounded context"
   }
 
-  # UI-169: The reply recs-db gives when it is called wrongly
+  # UI-183: The reply recs-db gives when it is called wrongly
   @options %{
     "show" => [:as_of],
     "search" => [:all, :limit, :as_of],
@@ -138,7 +138,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp fails?(404, answer), do: not not_held?(decoded(answer))
   defp fails?(status, _answer), do: status >= 500
@@ -162,12 +162,12 @@ defmodule RecsDb.CLI do
   # IO-182 §2: Exit statuses and streams of recs-db
   defp takes?(args, flags), do: Keyword.keys(flags) -- [:json, :service | options(args)] == [] and not (flags[:proposed] == true and is_binary(flags[:as_of]))
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp json_holds?([cmd | args], values) when cmd in ~w(read accept abandon retire), do: Enum.all?(args ++ values, &(not is_binary(&1) or String.valid?(&1)))
   defp json_holds?(_args, _values), do: true
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # UI-157: The reply that lists the records a search finds
   # IO-182 §2: Exit statuses and streams of recs-db
   defp of_their_kind?(args, flags) do
@@ -175,7 +175,7 @@ defmodule RecsDb.CLI do
       Keyword.get(flags, :limit, 1) >= 1
   end
 
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp identifier?([cmd, ""]) when cmd in ~w(show uses cites cited-by lineage context proposal accept abandon retire), do: false
   defp identifier?(["projection", _prefix, ""]), do: false
@@ -185,7 +185,7 @@ defmodule RecsDb.CLI do
   defp versions(_args), do: []
 
   # IO-213 §day, §clock, §offset: A time given to recs-db
-  # UI-169 §3: The reply recs-db gives when it is called wrongly
+  # UI-183 §3: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp version?(given) do
     case Regex.run(~r/\A(\d{4})-(\d\d)-(\d\d)(?:[Tt ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?\z/, given, capture: :all_but_first) do
@@ -203,7 +203,7 @@ defmodule RecsDb.CLI do
 
   defp command(["search" | given], f, http) when given != [] do
     if words(given) == [] do
-      # UI-169 §4: The reply recs-db gives when it is called wrongly
+      # UI-183 §4: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       {2, "search needs a word.\n" <> @usage}
     else
@@ -244,7 +244,7 @@ defmodule RecsDb.CLI do
   defp command(["context", id], f, http), do: get(http, "/records/#{seg(id)}/context", f, read_q(f), &context(&1, place(f)))
 
   # DD-54: Category
-  # UI-169 §5: The reply recs-db gives when it is called wrongly
+  # UI-183 §5: The reply recs-db gives when it is called wrongly
   # IO-182 §2: Exit statuses and streams of recs-db
   defp command(["projection", prefix], _f, _http) when not is_map_key(@categories, prefix),
     do: {2, "#{prefix} is a prefix that is no category's.\n"}
@@ -632,18 +632,18 @@ defmodule RecsDb.CLI do
   defp failed({:ok, 404, %{"error" => message}}), do: {1, message <> "\n"}
   # IO-182 §1: Exit statuses and streams of recs-db
   defp failed({:ok, 400, %{"error" => message}}), do: {1, message <> "\n"}
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:fails, status, answer}), do: {3, "the service answered #{status}: #{String.replace(answer, ~r/[\r\n]+\z/, "")}\n"}
   defp failed({:ok, status, answer}), do: {1, "the service answered #{status}: #{JSON.encode!(answer)}\n"}
-  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, {service, reason}}), do: {3, "cannot reach the service at #{service}: #{why(reason)}\n"}
-  # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp failed({:error, why}), do: {3, "cannot reach the service: #{why}\n"}
 
-  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   defp why(:timeout), do: why(:etimedout)
   defp why(reason) when reason in [:closed, :socket_closed_remotely, {:shutdown, :server_closed}], do: why(:econnreset)

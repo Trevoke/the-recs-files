@@ -15,8 +15,8 @@ UC-300,1b1,skills/recs-writing-records/SKILL.md,16,16
 UC-297,1c1,skills/recs-writing-records/SKILL.md,16,16
 UC-302,5e1,skills/recs-writing-records/SKILL.md,16,16
 UC-298,2d1,skills/recs-writing-records/SKILL.md,16,16
-UI-169,,skills/recs-writing-records/SKILL.md,16,16
-UI-151,,skills/recs-writing-records/SKILL.md,16,16
+UI-183,,skills/recs-writing-records/SKILL.md,16,16
+UI-184,,skills/recs-writing-records/SKILL.md,16,16
 BR-291,,skills/recs-writing-records/SKILL.md,16,16
 BR-291,1,skills/recs-writing-records/SKILL.md,16,16
 BR-291,2,skills/recs-writing-records/SKILL.md,16,16
@@ -123,7 +123,7 @@ UC-304,1c1a,skills/recs-writing-records/SKILL.md,71,71
 UC-304,2c1,skills/recs-writing-records/SKILL.md,71,71
 UI-93,,skills/recs-writing-records/SKILL.md,71,71
 IO-220,,skills/recs-writing-records/SKILL.md,71,71
-UI-151,,skills/recs-writing-records/SKILL.md,71,71
+UI-184,,skills/recs-writing-records/SKILL.md,71,71
 UC-188,var 1,skills/recs-writing-records/SKILL.md,73,80
 UC-297,1,skills/recs-writing-records/SKILL.md,75,75
 UC-297,1a1,skills/recs-writing-records/SKILL.md,75,75
@@ -236,7 +236,7 @@ UC-302,8c1,skills/recs-writing-records/SKILL.md,101,101
 UC-302,8d,skills/recs-writing-records/SKILL.md,98,98
 UC-302,8d1,skills/recs-writing-records/SKILL.md,98,98
 UC-302,6b1,skills/recs-writing-records/SKILL.md,101,101
-UI-151,,skills/recs-writing-records/SKILL.md,101,101
+UI-184,,skills/recs-writing-records/SKILL.md,101,101
 BR-207,,skills/recs-writing-records/SKILL.md,105,105
 UL-130,,skills/recs-writing-records/SKILL.md,105,105
 UL-131,,skills/recs-writing-records/SKILL.md,106,106
@@ -482,7 +482,7 @@ UC-309,4a1,skills/recs-kickstart/SKILL.md,24,25
 UC-309,4a2,skills/recs-kickstart/SKILL.md,24,25
 UC-309,4a2a,skills/recs-kickstart/SKILL.md,24,25
 UC-309,4a3,skills/recs-kickstart/SKILL.md,24,25
-UI-151,,skills/recs-kickstart/SKILL.md,24,25
+UI-184,,skills/recs-kickstart/SKILL.md,24,25
 UC-309,5,skills/recs-kickstart/SKILL.md,26,26
 UC-309,5a,skills/recs-kickstart/SKILL.md,26,26
 UC-309,5a1,skills/recs-kickstart/SKILL.md,26,26
@@ -566,7 +566,7 @@ UI-150,,skills/recs-kickstart/agents-seed.md,48,48
 UI-162,,skills/recs-kickstart/agents-seed.md,48,48
 BR-269,,skills/recs-kickstart/agents-seed.md,52,58
 UC-308,1,skills/recs-kickstart/agents-seed.md,52,58
-UI-151,,skills/recs-kickstart/agents-seed.md,52,58
+UI-184,,skills/recs-kickstart/agents-seed.md,52,58
 UC-308,2g,skills/recs-kickstart/agents-seed.md,60,65
 UC-308,2g1,skills/recs-kickstart/agents-seed.md,60,65
 UI-182,,skills/recs-kickstart/agents-seed.md,63,65
@@ -1717,8 +1717,8 @@ BR-286,1,skills/recs-kickstart/references/a-newer-release.md,7,7
 BR-286,2,skills/recs-kickstart/references/a-newer-release.md,8,8
 BR-286,3,skills/recs-kickstart/references/a-newer-release.md,8,8
 UI-162,,skills/recs-kickstart/references/a-newer-release.md,7,7
-UI-169,,skills/recs-kickstart/references/a-newer-release.md,7,7
-UI-151,,skills/recs-kickstart/references/a-newer-release.md,7,7
+UI-183,,skills/recs-kickstart/references/a-newer-release.md,7,7
+UI-184,,skills/recs-kickstart/references/a-newer-release.md,7,7
 BR-291,,skills/recs-kickstart/references/a-newer-release.md,7,7
 BR-291,1,skills/recs-kickstart/references/a-newer-release.md,7,7
 BR-291,2,skills/recs-kickstart/references/a-newer-release.md,7,7

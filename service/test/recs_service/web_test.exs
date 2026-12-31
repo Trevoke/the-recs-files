@@ -469,7 +469,7 @@ defmodule RecsService.WebTest do
     for version <- ["", "2026-13-40", "garbage"] do
       for path <- ~w(/records/UC-2 /records/UC-2/context /records/UC-2/cites /records/UC-1/cited-by /records/UC-1/uses /records/UC-1/lineage
                      /search?q=book /projections/UC /checks/citations) do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         assert_raise RuntimeError, "type error: cannot parse localdatetime '#{version}'", fn ->
           call(ctx, :get, with_versions(path, as_of: version))
         end
@@ -487,7 +487,7 @@ defmodule RecsService.WebTest do
     end
 
     for {since, later, unread} <- [{"garbage", "", "garbage"}, {"2026-13-40", "2026-12-03", "2026-13-40"}, {"2026-12-03", "2026-13-40", "2026-13-40"}] do
-      # UI-151: The reply recs-db gives when the service cannot be reached or fails
+      # UI-184: The reply recs-db gives when the service cannot be reached or fails
       assert_raise RuntimeError, "type error: cannot parse localdatetime '#{unread}'", fn ->
         call(ctx, :get, with_versions("/since", since: since, as_of: later))
       end
@@ -651,7 +651,7 @@ defmodule RecsService.WebTest do
     assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a read that fails is answered with why" do
     conn = conn(:get, "/search?q=loan")
     catch_exit(Web.call(conn, Web.init(relate: :no_such_pool)))

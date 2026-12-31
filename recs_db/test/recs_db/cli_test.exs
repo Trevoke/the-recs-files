@@ -361,7 +361,7 @@ defmodule RecsDb.CLITest do
     # IO-215: recs-db's answer under --json
     assert CLI.run(["--json", "projection", "UL", "EX-2"], fake([{{:get, "/projections/UL?bounded_context=EX-2"}, {200, []}}])) == {0, "[]\n"}, "under --json the service's answer is given as it came"
 
-    # UI-169 §3: The reply recs-db gives when it is called wrongly
+    # UI-183 §3: The reply recs-db gives when it is called wrongly
     assert CLI.run(["projection", "UC", "EX-2"], fake([])) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()}, "no other category is listed by bounded context"
   end
 
@@ -391,7 +391,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "a prefix that is no category's ends 2 with the one line saying so" do
-    # UI-169 §5: The reply recs-db gives when it is called wrongly
+    # UI-183 §5: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"})) == {2, "XYZ is a prefix that is no category's.\n"},
            "projection XYZ ends 2 with the one line 'XYZ is a prefix that is no category's.'"
@@ -1145,7 +1145,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
            "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
@@ -1541,7 +1541,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "reject is not a command" do
-    # UI-169 §1: The reply recs-db gives when it is called wrongly
+    # UI-183 §2: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["reject", "UL-20261015-jvrn"], fake([])) == {2, "reject is no command recs-db reads.\n" <> CLI.usage()},
            "reject ends 2 with 'reject is no command recs-db reads.', then the list"
@@ -1560,7 +1560,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "retire under no title is refused before sending" do
-    # UI-169 §3: The reply recs-db gives when it is called wrongly
+    # UI-183 §3: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     # BR-211 §2: A proposal has a title
     assert CLI.run(["retire", "ADR-4", "--reason", "No longer holds."], fake([])) == {2, "retire was given the wrong arguments.\n" <> CLI.usage()},
@@ -1713,7 +1713,7 @@ defmodule RecsDb.CLITest do
     end
 
     fails = fake([{{:get, "/checks/compile"}, {503, ~s({"error":"Lean, which compiles data descriptions, is not at /opt/lean"})}}])
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["check", "compile"], fails) == {3, ~s(the service answered 503: {"error":"Lean, which compiles data descriptions, is not at /opt/lean"}\n)}
   end
@@ -1749,7 +1749,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that does not answer is named with its address" do
     down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
-    # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
            "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
@@ -1766,7 +1766,7 @@ defmodule RecsDb.CLITest do
           {:no_posix_error, "protocol error"}
         ],
         flags <- [[], ["--json"]] do
-      # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+      # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
                {3, "cannot reach the service at http://library.example: #{why}\n"},
@@ -1788,11 +1788,11 @@ defmodule RecsDb.CLITest do
         flags <- [[], ["--json"]] do
       said = inspect(flags ++ argv)
 
-      # UI-169 §3: The reply recs-db gives when it is called wrongly
+      # UI-183 §3: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ argv, fake([])) == {2, "#{cmd} was given the wrong arguments.\n" <> CLI.usage()},
              "#{said} ends 2 with '#{cmd} was given the wrong arguments.', then the list"
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       refute_received {:request, _, _, _}, "#{said} sends no request to the service"
     end
@@ -1820,14 +1820,14 @@ defmodule RecsDb.CLITest do
   end
 
   test "an unknown command ends 2 with the sentence naming it, then the list" do
-    # UI-169 §1: The reply recs-db gives when it is called wrongly
+    # UI-183 §2: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["frobnicate"], fake([])) == {2, "frobnicate is no command recs-db reads.\n" <> CLI.usage()},
            "frobnicate ends 2 with 'frobnicate is no command recs-db reads.', then the list"
   end
 
   test "the list of commands ends with where the service is" do
-    # UI-169: The reply recs-db gives when it is called wrongly
+    # UI-183: The reply recs-db gives when it is called wrongly
     # BR-258: Every system's service is at one usual place by default
     # BR-259 §1: A committed file names another place for a system's service
     # BR-266 §1: --service names the service's place for one call of recs-db
@@ -2008,7 +2008,7 @@ defmodule RecsDb.CLITest do
       path = RecsDb.TestTmp.path("no-such-file")
 
       for cmd <- [["check", "form"], ["propose"], ["supersede"], ["revise"]] do
-        # UI-169 §6: The reply recs-db gives when it is called wrongly
+        # UI-183 §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(cmd ++ [path], fake([])) == {2, "cannot read #{path}: no such file or directory\n"},
                "#{Enum.join(cmd, " ")} of a file that does not exist ends 2 with the one line 'cannot read #{path}: no such file or directory'"
@@ -2022,7 +2022,7 @@ defmodule RecsDb.CLITest do
                             {{:get, "/projections/XX?proposed=true"}, {404, %{"error" => "no projection of kind XX"}}}])
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-169 §5: The reply recs-db gives when it is called wrongly
+        # UI-183 §5: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "XX is a prefix that is no category's.\n"},
                "projection XX #{Enum.join(flags, " ")} ends 2 with the one line 'XX is a prefix that is no category's.'"
@@ -2036,11 +2036,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["projection", prefix], " ")
 
         # DD-54: Category
-        # UI-169 §5: The reply recs-db gives when it is called wrongly
+        # UI-183 §5: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", prefix], served) == {2, "#{prefix} is a prefix that is no category's.\n"},
                "#{said} ends 2 with the one line '#{prefix} is a prefix that is no category's.'"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -2052,7 +2052,7 @@ defmodule RecsDb.CLITest do
       no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
                "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -2065,13 +2065,13 @@ defmodule RecsDb.CLITest do
       path = copy("define-a-quote")
 
       for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
                "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # UI-151: The reply recs-db gives when the service cannot be reached or fails
+      # UI-184: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
     end
@@ -2088,7 +2088,7 @@ defmodule RecsDb.CLITest do
           [["proposal", "TRF-7"], ["proposal", "TRF-7", "--file", review], ["propose", copy("define-a-quote")], ["revise", copy("revision-replace")], ["accept", "TRF-7"], ["abandon", "TRF-7"]]
 
       for args <- calls, flags <- [[], ["--json"]], answer <- [~s({"error":"nothing at /a/path"}), "nothing here"] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {404, answer}), fn -> worktree end) == {3, "the service answered 404: #{answer}\n"},
                "#{Enum.join(flags ++ args, " ")} ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -2463,24 +2463,24 @@ defmodule RecsDb.CLITest do
       for words <- [[""], ["  "], ["", " "], ["  ", ""], ["—", "!!"], ["— !!", "--all"]], flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search" | Enum.map(words, &inspect/1)], " ")
 
-        # UI-169 §4: The reply recs-db gives when it is called wrongly
+        # UI-183 §4: The reply recs-db gives when it is called wrongly
         # BR-281: A search finds by its words each record that holds any of them
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search" | words], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search needs a word.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
     end
 
     test "a byte that is not UTF-8 alone, ends with status 2, saying search needs a word, then the list, without asking the service" do
-      # UI-169 §4: The reply recs-db gives when it is called wrongly
+      # UI-183 §4: The reply recs-db gives when it is called wrongly
       # BR-281: A search finds by its words each record that holds any of them
       # IO-182 §2: Exit statuses and streams of recs-db
       assert CLI.run(["search", <<0xE9>>], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
              "search <<0xE9>> ends 2 with 'search needs a word.', then the list"
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       refute_received {:request, _, _, _}, "search <<0xE9>> sends no request to the service"
     end
@@ -2489,11 +2489,11 @@ defmodule RecsDb.CLITest do
       for flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search", "--all"], " ")
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search", "--all"], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -2959,11 +2959,11 @@ defmodule RecsDb.CLITest do
       for {args, option} <- calls, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args, " ")
 
-        # UI-169 §2: The reply recs-db gives when it is called wrongly
+        # UI-183 §1: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {200, []})) == {2, "#{option} is no option recs-db reads.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{option} is no option recs-db reads.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3003,7 +3003,7 @@ defmodule RecsDb.CLITest do
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
                "#{said} ends 2 with #{inspect(sentence)}, then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3262,7 +3262,7 @@ defmodule RecsDb.CLITest do
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
                "#{Enum.join(args, " ")} ends 2 with #{inspect(sentence)}, then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{Enum.join(args, " ")} sends no request to the service"
       end
@@ -3321,7 +3321,7 @@ defmodule RecsDb.CLITest do
     defp each_argument_and_option(arguments_and_options), do: ~r/\[[^\]]*\]|--[a-z-]+ [A-Z-]+|[^ ]+/ |> Regex.scan(arguments_and_options) |> List.flatten()
 
     test "are each listed with the command" do
-      # UI-169 §7: The reply recs-db gives when it is called wrongly
+      # UI-183 §7: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert {2, list} = CLI.run([], fake([])), "recs-db with no arguments ends 2"
 
@@ -3349,7 +3349,7 @@ defmodule RecsDb.CLITest do
           ] do
         held = listed(list, command)
 
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert held && Enum.sort(held) == Enum.sort(arguments_and_options),
                "the list names #{command} with #{inspect(arguments_and_options)} and no other argument or option, where it holds #{inspect(held)}"
       end
@@ -3358,7 +3358,7 @@ defmodule RecsDb.CLITest do
     test "give a projection --as-of or --proposed, one to a line of the list" do
       # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
       # UI-180: The reply that lists a projection's records
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       assert for("projection " <> _ = line <- Enum.map(String.split(CLI.usage(), "\n"), &String.trim/1), do: line) ==
                ["projection KIND [--as-of STAMP]", "projection KIND [--proposed]", "projection UL BC-N [--as-of STAMP]", "projection UL BC-N [--proposed]"],
              "the list gives projection with --as-of on one line and with --proposed on another"
@@ -3370,12 +3370,12 @@ defmodule RecsDb.CLITest do
         said = Enum.join(args, " ")
 
         # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, fake([], {200, []})) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'projection was given the wrong arguments.', then the list"
         # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3387,11 +3387,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(args, " ")
 
         # UI-177: The reply that lists a record's edges
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, held_with_none()) == {2, "cites was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'cites was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3403,11 +3403,11 @@ defmodule RecsDb.CLITest do
       for {args, taken} <- calls(), [name | _] = option <- options, name not in taken, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args ++ option, " ")
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args ++ option, fake([@ex4], {200, Map.merge(@term, @dry)})) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3418,11 +3418,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["search", "loan" | limit], " ")
 
         # UI-157: The reply that lists the records a search finds
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search", "loan" | limit], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3444,11 +3444,11 @@ defmodule RecsDb.CLITest do
       for args <- calls, flags <- [[], ["--json"]] do
         said = Enum.map_join(flags ++ args, " ", &inspect/1)
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([])) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3483,11 +3483,11 @@ defmodule RecsDb.CLITest do
         said = Enum.map_join(flags ++ args, " ", &inspect/1)
 
         # IO-213 §day, §clock, §offset: A time given to recs-db
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {500, ""})) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3521,9 +3521,9 @@ defmodule RecsDb.CLITest do
         # IO-213: A time given to recs-db
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert [_ | _] = asked_for = paths_asked(), "#{said} asks the service"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert Enum.all?(asked_for, &(query in String.split(&1, ["?", "&"]))), "#{said} sends #{query}, the time given, where it asked for #{inspect(asked_for)}"
       end
     end
@@ -3550,10 +3550,10 @@ defmodule RecsDb.CLITest do
       for {args, path} <- calls do
         said = Enum.join(["--json" | args], " ")
 
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert_received {:request, :get, ^path, nil}, "#{said} asks the service for #{path}"
       end
     end

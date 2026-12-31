@@ -15,7 +15,7 @@ defmodule RecsService.CypherReads do
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, @turns, Keyword.take(opts, [:name]))
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   def run(store, opts, fun) do
     case take(opts[:turns], Keyword.get(opts, :wait, @wait)) do
       :no_turn ->
@@ -68,7 +68,7 @@ defmodule RecsService.CypherReads do
     end
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   defp asked(relate, opts, fun) do
     {:ok, conn} = Relate.start_link(relate: relate, name: nil, pool_size: 1, queue_target: @within)
     within = Keyword.get(opts, :within, @within)

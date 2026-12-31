@@ -184,7 +184,7 @@ defmodule RecsService.FetchTest do
 
   # UC-308 §1a, §1a1: Start the records service
   # UI-158 §4: The reply the service gives when a start fails
-  # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
   test "a start stopped as it fetches says that it was stopped first; its place is free while it fetches, and the next start clears what it left, and nothing another start still writes", c do
     begun = begin_pinning(pinned(c, c.at <> "/silent"), c.home)

@@ -29,7 +29,7 @@ defmodule RecsService.Web do
     :exit, why -> failed(conn, :exit, why, 500, Exception.format_exit(why), __STACKTRACE__)
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   defp failed(conn, kind, reason, status, why, stack) do
     reply(conn, status, %{"error" => why})
     :erlang.raise(kind, reason, stack)
@@ -227,9 +227,9 @@ defmodule RecsService.Web do
         read = fn alone, within -> Reads.read(alone, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true, within: within) end
 
         case CypherReads.run(o.store, o.cypher, read) do
-          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          # UI-184: The reply recs-db gives when the service cannot be reached or fails
           :no_turn -> reply(conn, 503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"})
-          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          # UI-184: The reply recs-db gives when the service cannot be reached or fails
           {:failed, why} -> reply(conn, 503, %{"error" => why})
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
           {:error, message} -> reply(conn, 400, %{"error" => message})
