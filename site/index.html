@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The recs files</title>
-<meta name="description" content="Skills for coding agents, and two programs, that keep a system's decisions in records and build the system from them.">
+<meta name="description" content="Write down what your system does and why in short records, and have your coding agent build from them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -18,8 +18,6 @@ a{color:#2340D8}a:hover{color:#16289A}
 .lede{font-size:19px;line-height:1.6;max-width:700px;margin:0 0 40px;color:#272C35}
 .mono{font-family:'JetBrains Mono',monospace}
 .box{background:#FFFFFF;border:1px solid #D5D9E0}
-.line{display:flex;gap:14px;align-items:baseline;padding:13px 18px;border-bottom:1px solid #E6E9EE;font-size:16px}
-.line:last-child{border-bottom:0}
 .id{font:700 14px/1 'JetBrains Mono',monospace;color:#2340D8;min-width:58px}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid #0E1116}
@@ -46,8 +44,11 @@ a{color:#2340D8}a:hover{color:#16289A}
 .to{display:none}
 .g-wide{display:block;width:100%;height:auto}
 .g-tall{display:none}
-.inst .id{min-width:120px}
-.inst .mono{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.cols .code,.ask{white-space:pre-wrap}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.ideas h3{font-size:20px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+.ideas p{margin:0;line-height:1.55;color:#272C35}
+.ideas .src{margin-top:8px;font-size:15px;color:#4A5160}
 .cmd{color:#FFFFFF;font-weight:700}
 .chg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .chg>div{padding:14px 18px;border-bottom:1px solid #E6E9EE;font-size:15px;line-height:1.5}
@@ -61,11 +62,10 @@ a{color:#2340D8}a:hover{color:#16289A}
 .map{height:auto;display:flex;flex-direction:column;gap:10px}
 .node{position:static;transform:none;width:auto}
 .lines{display:none}
-.cats{grid-template-columns:minmax(0,1fr)}
+.cats,.ideas{grid-template-columns:minmax(0,1fr)}
 .to{display:block;margin-top:8px;font:500 12px/1.4 'JetBrains Mono',monospace;color:#C9D1FF}
 .maphint{display:none}
 .node{width:auto!important}
-.inst{flex-direction:column;gap:8px}
 .g-wide{display:none}
 .g-tall{display:block;width:100%;max-width:420px;height:auto}
 .code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;padding:18px}
@@ -85,16 +85,17 @@ a{color:#2340D8}a:hover{color:#16289A}
 <a href="#l-example" style="color: #C9D1FF">Example</a>
 <a href="#l-how" style="color: #C9D1FF">How it works</a>
 <a href="#l-start" style="color: #C9D1FF">Get started</a>
-<a href="https://github.com/the-recs-files/the-recs-files" style="color: #C9D1FF">GitHub</a>
+<a href="#l-ideas" style="color: #C9D1FF">Ideas</a>
+<a href="https://github.com/Trevoke/the-recs-files" style="color: #C9D1FF">GitHub</a>
 </nav>
 </header>
-<div class="wrap" style="padding-top: 72px; padding-bottom: 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 56px; align-items: center">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 56px; align-items: center">
 <div>
-<div class="mono" style="font-size: 13px; letter-spacing: .08em; color: #8FA2FF; margin-bottom: 24px">SKILLS FOR CODING AGENTS · 1.0.0-BETA.2</div>
-<h1 style="font-size: clamp(48px, 5.4vw, 72px); line-height: .98; margin: 0 0 28px; letter-spacing: -.035em; font-weight: 700">Keep a system's decisions in records, and build from them.</h1>
-<p style="font-size: 20px; line-height: 1.55; margin: 0 0 36px; color: #C3C8D2; max-width: 560px">The recs files are skills for your coding agent, and two programs. With them, what your system does and why is kept as short, numbered records that point to one another. You agree to each record. Your agent reads the ones a task needs, and writes the code from them.</p>
+<div class="mono" style="font-size: 13px; letter-spacing: .08em; color: #8FA2FF; margin-bottom: 24px">SKILLS FOR CODING AGENTS · AN EARLY VERSION</div>
+<h1 style="font-size: clamp(44px, 4.8vw, 64px); line-height: .98; margin: 0 0 28px; letter-spacing: -.035em; font-weight: 700">Write down your system's decisions, and have your agent build from them.</h1>
+<p style="font-size: 20px; line-height: 1.55; margin: 0 0 36px; color: #C3C8D2; max-width: 560px">The recs files are skills for your coding agent, plus two programs that store what you write down and look it up. Each decision about your system goes in a short, numbered note called a record. Your agent drafts the records, and none of them counts until you agree to it. Before it changes your code, it reads the ones that matter.</p>
 <div style="display: flex; gap: 14px; flex-wrap: wrap">
-<a href="#l-start" style="background: #2340D8; color: #FFFFFF; text-decoration: none; padding: 15px 22px; font-weight: 600">Install the skills</a>
+<a href="#l-start" style="background: #2340D8; color: #FFFFFF; text-decoration: none; padding: 15px 22px; font-weight: 600">Try it</a>
 <a href="#l-how" style="border: 1px solid #F4F5F7; color: #F4F5F7; text-decoration: none; padding: 15px 22px; font-weight: 600">How it works</a>
 </div>
 </div>
@@ -123,7 +124,7 @@ a{color:#2340D8}a:hover{color:#16289A}
 <div class="node" style="left: 41%; top: 78%; width: 200px"><span class="k">Ubiquitous language</span><span class="n">UL-19</span>Borrower<br><span class="n">UL-36</span>Loan<br><span class="n">UL-37</span>Due date<span class="to">points to BC-2</span></div>
 <div class="node" style="left: 41%; top: 95%; width: 200px"><span class="k">Bounded context</span><span class="n">BC-2</span>Lending</div>
 </div>
-<p class="maphint" style="margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: #A9AFBB">Eight records of a lending library, and its vision. Each solid line runs down, from a record to one it points to.</p>
+<p class="maphint" style="margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: #A9AFBB">Eight records from a made-up lending library, and the vision they serve. Each solid line goes down, from a record to one it points to.</p>
 </div>
 </div>
 </section>
@@ -133,8 +134,8 @@ a{color:#2340D8}a:hover{color:#16289A}
 <section id="l-example" class="row">
 <div class="idx"><b>01</b>Example: a lending library</div>
 <div>
-<h2 class="h2">One goal, traced from the borrower to the test.</h2>
-<p class="lede">A borrower wants to keep a book longer. These are the records that say what the library then does, slightly shortened, and the code and the test that cite them. Each blue reference leads to the record it names.</p>
+<h2 class="h2">Here is how one rule gets from a record into the code.</h2>
+<p class="lede">A borrower wants to keep a book longer. Below are the records that say what the library does about it, a little shortened, then some code and a test that follow them. Click a blue link to see the record it names.</p>
 <div class="cols" style="gap: 24px">
 <div style="display: grid; gap: 24px">
 <div class="box card" id="uc-3">
@@ -145,7 +146,7 @@ a{color:#2340D8}a:hover{color:#16289A}
 <p>1. The <a href="#words">borrower</a> asks the desk to renew a <a href="#words">loan</a>.</p>
 <p>2. The desk finds the loan.</p>
 <p>3. The desk moves the loan's <a href="#words">due date</a>.</p>
-<div class="cap" style="color: #2340D8">Extensions: where a step goes otherwise</div>
+<div class="cap" style="color: #2340D8">Extensions: when a step goes differently</div>
 <p>3a. Another borrower has reserved the book:</p>
 <p class="in">3a1. The desk refuses the renewal, as <a href="#ui-7">UI-7 §1: The reply that tells a borrower a renewal is refused</a> gives; the use case fails.</p>
 <p>3b. The loan was renewed twice already:</p>
@@ -178,8 +179,8 @@ a{color:#2340D8}a:hover{color:#16289A}
 </div>
 <div class="box card" id="words" style="margin-top: 24px"><div class="cap">Ubiquitous language: what the words mean</div>
 <p><b>UL-19 Borrower.</b> A person who takes a library's books home.<br><b>UL-36 Loan.</b> A book lent to a borrower.<br><b>UL-37 Due date.</b> The last day of a loan.</p>
-<p>All three belong to a <b>bounded context</b>, the part of the work where they mean this: <b>BC-2 Lending</b>, which gives the people who lend a library's books one place to see who holds each book and when it is due back.</p></div>
-<div class="cap" style="margin-top: 32px; line-height: 1.5">The code, then its test. Each comment cites a record; § gives the part of it.</div>
+<p>All three words belong to a <b>bounded context</b>, a part of the work where everyone uses a word to mean the same thing. This one is <b>BC-2 Lending</b>. It gives the people who lend a library's books one place to see who holds each book and when it is due back.</p></div>
+<p style="margin: 32px 0 12px; line-height: 1.6; color: #272C35">This is the code, then its test. Each comment names the record that the next line follows, and the number after § says which part of it.</p>
 <pre class="code"><span class="cite"># BR-12 §2: A loan renews twice</span>
 return refuse(:renewed_twice) if loan.renewals == 2
 
@@ -196,9 +197,9 @@ assert_includes reply, "It was renewed twice already."</pre>
 <section id="l-how" class="row">
 <div class="idx"><b>02</b>The graph</div>
 <div>
-<h2 class="h2">The use case is the hub. Every other record is reached from one.</h2>
-<p class="lede">Work starts from what a person is trying to achieve: a use case, in Alistair Cockburn's form. Each thing it rests on, such as a rule or the words on a screen, is a record of its own, which it points to instead of repeating. So each decision is written once. A record that no use case leads to is refused.</p>
-<div class="cap">Which category may point to which</div>
+<h2 class="h2">Every record is there because a use case needs it.</h2>
+<p class="lede">A use case says what someone wants to get done, and the steps that get them there. The rules it follows, and the words people read on the screen, are records of their own. The use case points to them instead of repeating them, so each decision is written down once. That makes use cases the hub: you can get to every other record from one, and you can't add a record that no use case leads to.</p>
+<p style="margin: 0 0 20px; line-height: 1.6; color: #272C35">There are ten kinds of record. The arrows show which kind can point to which.</p>
 <svg class="g-wide" viewBox="0 0 828 434" role="img" aria-label="Arrows from the use case to the business rule, user interface, I/O format, data description, architectural decision and performance categories; fewer arrows among those; and all of them above the ubiquitous language, which points to the bounded context."><defs><marker id="wb" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2340D8"/></marker><marker id="wg" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4A5160"/></marker></defs>
 <path d="M324 64L48 149" fill="none" stroke="#2340D8" stroke-width="1.5" marker-end="url(#wb)"/>
 <path d="M360 64L170 149" fill="none" stroke="#2340D8" stroke-width="1.5" marker-end="url(#wb)"/>
@@ -239,7 +240,7 @@ assert_includes reply, "It was renewed twice already."</pre>
 <text x="780" y="192" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="middle">Architectural</text>
 <text x="780" y="208" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="middle">decision</text>
 <path d="M1 338V350H827V338" fill="none" stroke="#4A5160" stroke-width="1.5"/><path d="M300 350V377" fill="none" stroke="#4A5160" stroke-width="1.5" marker-end="url(#wg)"/>
-<text x="316" y="369" fill="#4A5160" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="start">every record above may use UL terms</text>
+<text x="316" y="369" fill="#4A5160" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="start">every record above can use these words</text>
 <rect x="1" y="378" width="598" height="54" fill="#FFFFFF" stroke="#0E1116"/><text x="20" y="411" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="14" text-anchor="start">UL</text><text x="54" y="411" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="15" text-anchor="start">Ubiquitous language: what a word means</text>
 <path d="M599 405H646" fill="none" stroke="#4A5160" stroke-width="1.5" marker-end="url(#wg)"/><rect x="647" y="378" width="180" height="54" fill="#FFFFFF" stroke="#0E1116"/><text x="664" y="411" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="14" text-anchor="start">BC</text><text x="696" y="411" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="15" text-anchor="start">Bounded context</text></svg>
 <svg class="g-tall" viewBox="0 0 342 698" role="img" aria-label="Arrows from the use case to the business rule, user interface, I/O format, data description, architectural decision and performance categories; fewer arrows among those; and all of them above the ubiquitous language, which points to the bounded context."><defs><marker id="tb" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#2340D8"/></marker><marker id="tg" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4A5160"/></marker></defs>
@@ -268,46 +269,45 @@ assert_includes reply, "It was renewed twice already."</pre>
 <rect x="62" y="360" width="170" height="44" fill="#FFFFFF" stroke="#0E1116"/><text x="74" y="387" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="13" text-anchor="start">IO</text><text x="114" y="387" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="14" text-anchor="start">I/O format</text>
 <rect x="62" y="426" width="170" height="44" fill="#FFFFFF" stroke="#0E1116"/><text x="74" y="453" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="13" text-anchor="start">DD</text><text x="114" y="453" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="14" text-anchor="start">Data description</text>
 <rect x="62" y="492" width="170" height="44" fill="#FFFFFF" stroke="#0E1116"/><text x="74" y="519" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="13" text-anchor="start">ADR</text><text x="114" y="519" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="14" text-anchor="start">Arch. decision</text>
-<path d="M1 548V558H341V548" fill="none" stroke="#4A5160" stroke-width="1.5"/><path d="M30 558V585" fill="none" stroke="#4A5160" stroke-width="1.5" marker-end="url(#tg)"/><text x="44" y="577" fill="#4A5160" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="start">every record above may use UL terms</text>
+<path d="M1 548V558H341V548" fill="none" stroke="#4A5160" stroke-width="1.5"/><path d="M30 558V585" fill="none" stroke="#4A5160" stroke-width="1.5" marker-end="url(#tg)"/><text x="44" y="577" fill="#4A5160" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="13" text-anchor="start">every record above can use these words</text>
 <rect x="1" y="586" width="340" height="44" fill="#FFFFFF" stroke="#0E1116"/><text x="14" y="613" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="13" text-anchor="start">UL</text><text x="44" y="613" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="14" text-anchor="start">Ubiquitous language: what a word means</text>
 <path d="M30 630V651" fill="none" stroke="#4A5160" stroke-width="1.5" marker-end="url(#tg)"/><rect x="1" y="652" width="340" height="44" fill="#FFFFFF" stroke="#0E1116"/><text x="14" y="679" fill="#2340D8" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="13" text-anchor="start">BC</text><text x="44" y="679" fill="#0E1116" font-family="'Instrument Sans',sans-serif" font-weight="400" font-size="14" text-anchor="start">Bounded context</text></svg>
 <div class="box cats" style="margin-top: 32px">
-<div><span class="id">UC</span><span><b>Use case:</b> what someone does to reach a goal, step by step</span></div>
-<div><span class="id">BR</span><span><b>Business rule:</b> what must hold, with examples</span></div>
-<div><span class="id">UI</span><span><b>User interface:</b> what a person is shown</span></div>
-<div><span class="id">SG</span><span><b>Style guide:</b> how one building block looks or is worded, wherever it stands</span></div>
+<div><span class="id">UC</span><span><b>Use case:</b> what someone does to get something done, step by step</span></div>
+<div><span class="id">BR</span><span><b>Business rule:</b> something that must always be true, with examples</span></div>
+<div><span class="id">UI</span><span><b>User interface:</b> what people see on a screen or in a reply</span></div>
+<div><span class="id">SG</span><span><b>Style guide:</b> how one small thing, such as a date, looks or is worded everywhere</span></div>
 <div><span class="id">IO</span><span><b>I/O format:</b> how a file, a text or a message is written</span></div>
-<div><span class="id">DD</span><span><b>Data description:</b> which parts a thing has, and what each may hold</span></div>
-<div><span class="id">ADR</span><span><b>Architectural decision:</b> how the inside is built, and why that way</span></div>
-<div><span class="id">PERF</span><span><b>Performance:</b> how long a use case may take, or how often it happens</span></div>
+<div><span class="id">DD</span><span><b>Data description:</b> what parts a thing has, and what each part can hold</span></div>
+<div><span class="id">ADR</span><span><b>Architectural decision:</b> how the inside is built, and why it was built that way</span></div>
+<div><span class="id">PERF</span><span><b>Performance:</b> how long a use case can take, or how often it happens</span></div>
 <div><span class="id">UL</span><span><b>Ubiquitous language:</b> what a word means</span></div>
-<div><span class="id">BC</span><span><b>Bounded context:</b> what one part of the work, with a language of its own, is for</span></div>
+<div><span class="id">BC</span><span><b>Bounded context:</b> what one part of the work is for, where that part has its own language</span></div>
 </div>
-<p style="margin: 20px 0 0; max-width: 700px; line-height: 1.6; color: #272C35">A record may also point to others of its own category. Above them all is the vision, one file in your repository, <span class="mono" style="font-size: 14px">docs/vision.org</span>. It is no record, and says what the system is for; what each use case is wanted for has to serve it.</p>
+<p style="margin: 20px 0 0; max-width: 700px; line-height: 1.6; color: #272C35">A record can also point to others of its own kind. Above them all is the vision, which says what your system is for. It isn't a record. It is one file in your repository, <span class="mono" style="font-size: 14px">docs/vision.org</span>, and what people want from each use case has to fit it.</p>
 </div>
 </section>
 
 <section class="row">
 <div class="idx"><b>03</b>Reading the records</div>
 <div>
-<h2 class="h2">The agent goes by the titles, then opens only the records the task needs.</h2>
-<p class="lede">The records are kept in a graph database outside your repository, so no branch or merge changes them. A program called the service holds it, one for each system, and everyone who works on the system uses the same one. Your agent reads and changes the records with a second program, <span class="mono" style="font-size: 17px">recs-db</span>. A copy is committed in the repository as a backup.</p>
+<h2 class="h2">Your agent looks at titles first, and opens only the records it needs.</h2>
+<p class="lede">The records are in a database outside your repository, so switching branches or merging doesn't change them. A program called the service looks after the database. Each system has one service, and everyone who works on that system uses it. Your agent reads and changes the records with a second program, <span class="mono" style="font-size: 17px; white-space: nowrap">recs-db</span>. You also keep a copy of the records in your repository, as a backup.</p>
 <div class="cols">
 <pre class="code"><span class="cmd">$ recs-db search prolong</span>
 No standing record holds prolong.
 
-Nearest in meaning, though they may
-not bear on the search:
+Nearest in meaning, though they may not bear on the search:
 UC-3: Renew a loan
 BR-12: A loan renews twice
 
 <span class="cmd">$ recs-db cited-by BR-12</span>
 UC-3: Renew a loan, at 3b</pre>
 <div style="line-height: 1.6">
-<p style="margin: 0 0 14px"><b>Search</b> finds the records that hold your words, then those nearest in meaning. A standing record is one that was agreed to and still holds.</p>
-<p style="margin: 0 0 14px"><b>List</b> a category, and you get its records by title. A title is written to tell a reader when to open the record.</p>
-<p style="margin: 0 0 14px"><b>Show</b> a record, and you get its text and the use cases that lead to it.</p>
-<p style="margin: 0"><b>Follow</b> the graph either way: what a record points to, and what points to it. You can also ask how the records stood on an earlier day.</p>
+<p style="margin: 0 0 14px"><b>Search</b> finds the records that contain your words, then the ones closest in meaning. A “standing record” is one you agreed to that still holds.</p>
+<p style="margin: 0 0 14px"><b>List</b> gives you the titles of all the records of one kind. A good title tells you when to open the record.</p>
+<p style="margin: 0 0 14px"><b>Show</b> gives you what a record says, and the use cases that lead to it.</p>
+<p style="margin: 0">You can also ask what a record points to, what points to it, and how the records stood on an earlier day.</p>
 </div>
 </div>
 </div>
@@ -316,8 +316,8 @@ UC-3: Renew a loan, at 3b</pre>
 <section class="row">
 <div class="idx"><b>04</b>Changing a record</div>
 <div>
-<h2 class="h2">You see what a change makes false before you agree to it.</h2>
-<p class="lede">Whoever directs the changes to a system's records is its record keeper. Say that is you, and you want a third renewal. Your agent drafts a proposal, looks through the graph for each sentence it would make false, and drafts what replaces it. Here it finds two, so the proposal holds three records.</p>
+<h2 class="h2">Before you agree to a change, you see what else it makes untrue.</h2>
+<p class="lede">The person or team who decides what the records say is called the record keeper. Say that's you, and you want to allow a third renewal. Your agent writes a proposal: the new rule, and a replacement for each record that the new rule makes untrue. Here it finds two of those, so the proposal has three records in it.</p>
 <div class="box">
 <div class="mono" style="padding: 14px 18px; border-bottom: 1px solid #E6E9EE; font-size: 13px; line-height: 1.5; color: #4A5160">PROPOSAL TRF-8 · A loan renews three times</div>
 <div class="chg">
@@ -330,13 +330,13 @@ UC-3: Renew a loan, at 3b</pre>
 </div>
 <div style="padding: 14px 18px; border-top: 1px solid #0E1116; font-weight: 600">Agree, revise, defer or abandon?</div>
 </div>
-<p style="margin: 24px 0 40px; max-width: 700px; line-height: 1.6; color: #272C35">Until you agree, nothing changes. When you do, all three records stand at once, or none does, and the three they replace are superseded. An accepted record is never edited, not even for a typo: BR-12 stays readable, and its number is never used again.</p>
-<h3 style="font-size: 24px; margin: 0 0 12px; letter-spacing: -.01em">Then the code is brought up to the records.</h3>
-<p style="margin: 0 0 24px; max-width: 700px; line-height: 1.6; color: #272C35">A file in the repository keeps the version of the records the code last followed. When you ask, your agent starts from what changed since.</p>
+<p style="margin: 24px 0 40px; max-width: 700px; line-height: 1.6; color: #272C35">Nothing changes until you agree. Then the three new records take over from the three old ones, all at once. You never edit a record you have agreed to, even to fix a typo. You replace it. You can still read BR-12 afterwards, and its number is never used for anything else.</p>
+<h3 style="font-size: 24px; margin: 0 0 12px; letter-spacing: -.01em">Then your agent updates the code to match.</h3>
+<p style="margin: 0 0 24px; max-width: 700px; line-height: 1.6; color: #272C35">A file in your repository says which version of the records the code last followed. When you ask, your agent starts from what has changed since then.</p>
 <div class="cols3">
-<div><div class="id" style="margin-bottom: 12px">1</div>It finds the records that changed, and each place in the code that cites one that no longer stands. After TRF-8, that is all three citations in the example.</div>
-<div><div class="id" style="margin-bottom: 12px">2</div>It plans the work in tasks, each step citing the records it carries out. Each test is written, and seen to fail, before its code.</div>
-<div><div class="id" style="margin-bottom: 12px">3</div>Another agent writes checks from the records alone, without reading the plans. They are run on the merged code, and you get a report of what they found.</div>
+<div><div class="id" style="margin-bottom: 12px">1</div>It finds the records that changed, and every place in the code that names a record you have replaced or withdrawn. In our example, that is all three comments.</div>
+<div><div class="id" style="margin-bottom: 12px">2</div>It plans the work as small tasks, and each step names the records it comes from. It writes each test first and watches it fail, then writes the code.</div>
+<div><div class="id" style="margin-bottom: 12px">3</div>A different agent writes checks from the records alone, without reading the plans. They are run once the code is merged, and you get a report of what they found.</div>
 </div>
 </div>
 </section>
@@ -344,17 +344,29 @@ UC-3: Renew a loan, at 3b</pre>
 <section id="l-start" class="row">
 <div class="idx"><b>05</b>Get started</div>
 <div>
-<h2 class="h2">Install the skills, then let kickstart draft your first records.</h2>
-<p style="font-size: 18px; line-height: 1.6; max-width: 700px; margin: 0 0 24px"><b>You need</b> x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04, 7,000 MB of memory free and 8 GB of disk. The two programs do not run on macOS, Windows or arm64, and the skills cannot be used without them.</p>
-<div class="box" style="margin-bottom: 24px">
-<div class="line inst"><span class="id">Claude Code</span><span class="mono">claude plugin marketplace add the-recs-files/the-recs-files-claude<br>claude plugin install recs-files@the-recs-files</span></div>
-<div class="line inst"><span class="id">Codex</span><span class="mono">codex plugin marketplace add the-recs-files/the-recs-files-codex<br>codex plugin add recs-files@the-recs-files</span></div>
-<div class="line inst"><span class="id">pi</span><span class="mono">pi install git:github.com/the-recs-files/the-recs-files-pi@v1.0.0-beta.2</span></div>
-<div class="line inst"><span class="id">Antigravity</span><span class="mono">agy plugin install https://github.com/the-recs-files/the-recs-files-agy</span></div>
+<h2 class="h2">Ask your agent to set it up, then tell us how it went.</h2>
+<p class="lede" style="margin-bottom: 24px">This is early. We haven't released this version yet, so your agent has to build the two programs itself. Open it in your own system's repository and give it this:</p>
+<pre class="code ask">Clone https://github.com/Trevoke/the-recs-files into a folder outside this repository, and read its README.md. Install the recs-* skills for yourself from its skills/ folder, not from the packages, which are an older version. Then build recs-db and recs-service with packaging/build-binary.sh, and put them on my PATH under those names. Check first that this machine has what the build needs, and ask me before you install anything else. Don't start the service inside the clone.</pre>
+<div style="font-size: 18px; line-height: 1.6; max-width: 700px; margin-top: 24px">
+<p style="margin: 0 0 16px"><b>What your machine needs.</b> For now this only works on x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04. You need Elixir 1.19 with Erlang/OTP 28, a C++ compiler, 7,000 MB of free memory and about 10 GB of disk. The first time the service starts, it downloads 4.1 GB.</p>
+<p style="margin: 0 0 16px"><b>Your first records.</b> Restart your agent in your repository and ask for <span class="mono" style="font-size: 16px; white-space: nowrap">recs-kickstart</span>. It reads your code, shows you how to start the service, and drafts the vision. Then it drafts your most important use case and the ones you are working on, one proposal at a time. It doesn't change your code. The service has no login, so keep it on your own machine or a network you trust.</p>
+<p style="margin: 0"><b>Then tell us how it went.</b> What worked, what didn't, and which agent were you using? We want to make a proper package for each of Claude Code, Codex, pi and Antigravity, and we need to know what goes wrong in each. Please <a href="https://github.com/Trevoke/the-recs-files/issues">open an issue on GitHub</a>.</p>
 </div>
-<div style="font-size: 18px; line-height: 1.6; max-width: 700px">
-<p style="margin: 0 0 16px">Then open a repository that has code but no records, and ask for <span class="mono" style="font-size: 16px">recs-kickstart</span>. Your agent offers to download the two programs, and shows you how to start the service, which downloads another 4.1 GB the first time. Then it drafts the vision, and the use cases at the heart of your system with the records they point to, one proposal at a time. No record stands until you agree to it. Your code is not changed.</p>
-<p style="margin: 0">The service asks nobody who they are: keep it on your own machine, or on a network you trust. What else does not work yet is in the <a href="https://github.com/the-recs-files/the-recs-files/blob/v1.0.0-beta.2/CHANGELOG.md">changelog</a>.</p>
+</div>
+</section>
+
+<section id="l-ideas" class="row">
+<div class="idx"><b>06</b>Where the ideas come from</div>
+<div>
+<h2 class="h2">We borrowed most of this.</h2>
+<p class="lede">Your agent only knows what is in the conversation you are having. Start a new one, and the reasons you gave it last week are gone. Records stay, so the next conversation can look them up. For how to write them, we took ideas from these people.</p>
+<div class="ideas">
+<div><h3>Use cases</h3><p>Cockburn describes what a system does by following one person who wants to get something done. You write the steps that work, then what happens when a step goes differently. Our use cases have the same shape, down to the numbering: 3a is something that can happen at step 3.</p><p class="src">Alistair Cockburn, <a href="https://www.informit.com/store/writing-effective-use-cases-9780201702255">Writing Effective Use Cases</a></p></div>
+<div><h3>Example mapping</h3><p>Before a team builds something, they talk it through with cards: one for each rule, and under it the examples that show what the rule means. Our business rules are written that way, a rule and then its examples. Even the names, “The one where…”, come from there.</p><p class="src">Matt Wynne, <a href="https://cucumber.io/blog/bdd/example-mapping-introduction/">Introducing Example Mapping</a></p></div>
+<div><h3>Shared words</h3><p>Evans wants everyone on a project to use the same words when they talk and in the code, and to be clear about where each word has that meaning. He calls these the ubiquitous language and bounded contexts. We use both, under his names.</p><p class="src">Eric Evans, <a href="https://www.domainlanguage.com/ddd/reference/">Domain-Driven Design Reference</a></p></div>
+<div><h3>Decision records</h3><p>Nygard keeps a short, numbered note for each big technical decision, with the reasons for it and what follows from it. If you change your mind, the old note stays and points to the new one. Our architectural decisions follow his form, and we replace every kind of record that way.</p><p class="src">Michael Nygard, <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">Documenting Architecture Decisions</a></p></div>
+<div><h3>Event sourcing</h3><p>Some systems keep every change that was ever made, and work out how things are now by going through the changes in order. Records are a bit like that: you add a new one instead of editing the old one, and you can look back at an earlier day. But we don’t replay anything. The database holds which records stand today, and when you replace a record, links to the old one are moved to the new one.</p><p class="src">Martin Fowler, <a href="https://martinfowler.com/eaaDev/EventSourcing.html">Event Sourcing</a></p></div>
+<div><h3>The inverted pyramid</h3><p>A news story puts the most important thing first, so you can stop reading at any point and still know what happened. A rule’s title is the rule itself, and the examples come after. StrongDM has a similar idea for agents, called <a href="https://factory.strongdm.ai/techniques">Pyramid Summaries</a>: “Compress context without losing the ability to expand back to full detail.”</p><p class="src">Nielsen Norman Group, <a href="https://www.nngroup.com/articles/inverted-pyramid/">Inverted Pyramid</a></p></div>
 </div>
 </div>
 </section>
@@ -364,7 +376,7 @@ UC-3: Renew a loan, at 3b</pre>
 <footer style="border-top: 1px solid #0E1116">
 <div class="wrap" style="padding-top: 40px; padding-bottom: 56px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: #4A5160; font-size: 15px">
 <span>the recs files · MIT</span>
-<a href="https://github.com/the-recs-files/the-recs-files">github.com/the-recs-files/the-recs-files</a>
+<a href="https://github.com/Trevoke/the-recs-files">github.com/Trevoke/the-recs-files</a>
 </div>
 </footer>
 
