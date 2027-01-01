@@ -1032,7 +1032,7 @@ First, where congruence has commits this branch lacks: `git merge --no-edit cong
 
 ## Task 2: recs-db's replies (branch a)
 
-carried-out: false
+carried-out: 5dc455f7
 
 12. `files="recs_db/test/recs_db/cli_test.exs recs_db/test/recs_db/main_test.exs recs_db/test/recs_db/binary_test.exs"`. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `33 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `6 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 31 checks in all.
 13. `. $P/same.sh; git add -u; git commit -m "recs_db: the replies' tests cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
@@ -1040,7 +1040,7 @@ carried-out: false
 
 ## Task 3: recs-db's reading of files (branch b)
 
-carried-out: false
+carried-out: 55e8141c
 
 15. `files="recs_db/test/recs_db/proposal_file_test.exs recs_db/test/recs_db/record_in_file_test.exs recs_db/test/recs_db/record_text_test.exs recs_db/lib/recs_db/proposal_file.ex"`. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `77 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `2 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 8 checks in all.
 16. `. $P/same.sh; git add -u; git commit -m "recs_db: the tests of reading a file cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
@@ -1048,7 +1048,7 @@ carried-out: false
 
 ## Task 4: the service's changes and reads (branch c)
 
-carried-out: false
+carried-out: 2146425c
 
 18. `others="service/test/recs_service/binary_test.exs service/test/recs_service/check_copy_test.exs service/test/recs_service/cypher_read_test.exs service/test/recs_service/fetch_test.exs service/test/recs_service/model_test.exs service/test/recs_service/relate_process_test.exs service/test/recs_service/relate_test.exs service/test/recs_service/start_copy_test.exs service/test/recs_service/start_test.exs service/test/recs_service/vectors_test.exs"; files=$(git ls-files 'service/test/*_test.exs' | grep -vxF -f <(tr ' ' '\n' <<<"$others"))`: every test file of the service but task 5's. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `51 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `11 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 56 checks in all.
 19. `. $P/same.sh; git add -u; git commit -m "service: the tests of changes and reads cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
@@ -1056,7 +1056,7 @@ carried-out: false
 
 ## Task 5: the service's starts and processes (branch d)
 
-carried-out: false
+carried-out: 89d9cb96
 
 21. `files="service/test/recs_service/binary_test.exs service/test/recs_service/check_copy_test.exs service/test/recs_service/cypher_read_test.exs service/test/recs_service/fetch_test.exs service/test/recs_service/model_test.exs service/test/recs_service/relate_process_test.exs service/test/recs_service/relate_test.exs service/test/recs_service/start_copy_test.exs service/test/recs_service/start_test.exs service/test/recs_service/vectors_test.exs"`. `sed -i '/^  # BR-273 §1, §7: /,/^  for {copy, from} <- /{/^  # /d}' service/test/recs_service/start_copy_test.exs` takes out the three citations above a loop, which each of its two tests is now given. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `5 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `0 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 38 checks in all.
 22. `. $P/same.sh; git add -u; git commit -m "service: the tests of starts and processes cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
