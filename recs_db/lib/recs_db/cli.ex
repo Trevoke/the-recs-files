@@ -863,7 +863,7 @@ defmodule RecsDb.CLI do
 
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn refusal ->
-        "  #{refusal["title"] || refusal["rule"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
+        "  #{refusal["title"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
       end)
   end
 

@@ -1205,7 +1205,7 @@ defmodule RecsDb.CLITest do
   # BR-306 §3: recs-db writes the identifiers the service drew into the file
   test "a refused proposal changes nothing in the file" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"retired" => "EX-4"}]}]}
     {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     # BR-306 §3: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
@@ -1214,7 +1214,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §2: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a retired record points at its heading's line" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record",
                                 "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    proposal: TRF-7, retired: EX-4: Use pub/sub for job notifications, status: Retired\n      #{path}:11\n"
@@ -1223,10 +1223,10 @@ defmodule RecsDb.CLITest do
   # UI-170: The reply recs-db gives when the service refuses a record change
   test "a refusal gives a retirement's reason on one line, each line end in it as one space, and one that ends it left out" do
     for {reason, given} <- [{"Gone.\n", "Gone."}, {"Gone.", "Gone."}, {"Gone. \r\n\n", "Gone."}, {"Sent by email, \n\n  and by no broker.\n", "Sent by email, and by no broker."}] do
-      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
+      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
       {1, out} = CLI.run(["accept", "TRF-7"], fake([{{:post, "/changes"}, {409, refused}}]))
 
-      assert out == "The service refused the change:\n  a_proposal_retires_only_a_standing_record\n    reason: #{given}, retired: EX-4, status: Retired\n",
+      assert out == "The service refused the change:\n  A proposal retires only a standing record\n    reason: #{given}, retired: EX-4, status: Retired\n",
              "the row goes on after the reason #{inspect(reason)}: #{inspect(out)}"
     end
   end
@@ -1234,7 +1234,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §1: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a handle names it by its handle and title, and points at the line of its heading" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
+    refused = %{"refused" => [%{"rule" => "cited_section_exists", "title" => "No citation joins a missing record or section", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    record: ?quote: Quote, referenced: EX-2\n      #{path}:4\n"
   end
@@ -1243,7 +1243,7 @@ defmodule RecsDb.CLITest do
   test "a refusal that names a section of a handle names it by the handle, the section and the title" do
     path = copy("move-proposal")
     ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
-    refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+    refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another", "title" => "A proposal's records rest only on standing ones and one another",
                                 "rows" => [%{"record" => "?renew", "section" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
     {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    cited: EX-12, record: ?renew §5: Renew a loan, rel: CITES, section: 5\n      #{path}:4\n"
@@ -1303,7 +1303,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §1: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a handle in a list points at the line of its heading" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from", "title" => "No chain of up to eleven edges leads back to its start",
                                 "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:4\n"
@@ -1601,10 +1601,9 @@ defmodule RecsDb.CLITest do
   # UI-170: The reply recs-db gives when the service refuses a record change
   # IO-182 §1: Exit statuses and streams of recs-db
   test "a refused record change names each broken rule and what broke it" do
-    refused = %{"refused" => [%{"rule" => "identifier_form", "rows" => [%{"record" => "UL-bad", "kind" => "UL"}]}]}
+    refused = %{"refused" => [%{"rule" => "identifier_form", "title" => "Number each category of record, and proposals, in its own sequence", "rows" => [%{"record" => "UL-bad", "kind" => "UL"}]}]}
     {1, out} = CLI.run(["accept", "UL-bad"], fake([]) |> always(409, refused))
-    assert out =~ "identifier_form"
-    assert out =~ "record: UL-bad"
+    assert out == "The service refused the change:\n  Number each category of record, and proposals, in its own sequence\n    kind: UL, record: UL-bad\n"
   end
 
   @screen_cites %{"from" => "EX-53", "title" => "The loan screen", "section" => nil, "rel" => "CITES", "sections" => [], "to" => "EX-3", "to_title" => "Renew a loan",
@@ -2183,7 +2182,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "an answer of no from the service, under --json" do
-    @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"retired" => "EX-4"}]}]}
     @malformed %{"malformed" => [%{"at" => "records[0].kind", "problem" => "is no kind"}]}
     @no_trf99 %{"error" => "no proposal TRF-99"}
 
@@ -3603,7 +3602,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "a dry run the service refuses" do
-    @chain_refused %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+    @chain_refused %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from", "title" => "No chain of up to eleven edges leads back to its start",
                                      "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
 
     defp refused_dry_runs do
