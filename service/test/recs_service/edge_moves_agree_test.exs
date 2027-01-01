@@ -131,6 +131,38 @@ defmodule RecsService.EdgeMovesAgreeTest do
     end
   end
 
+  for order <- [[nil, "1"], ["1", nil]] do
+    # UC-311 §5: Agree to a proposal
+    # BR-323: A proposal moves each standing record's edge to what it supersedes
+    # IO-216: The text of a use case
+    test "agreeing rewrites a use case's primary actor and a step that says the same, the moves given #{Enum.map_join(order, " then ", &(&1 || "the whole record's"))}", %{writer: w, conn: c} do
+      seed_bounded_context(c)
+      borrower = term("?borrower", %{"title" => "Borrower"})
+      text = "** Primary actor\nThe [[?borrower][borrower]]\n\n** Main success scenario\n1. The [[?borrower][borrower]] asks for a book.\n"
+      step = %{"kind" => "Step", "key" => "1", "text" => "The [[?borrower][borrower]] asks for a book."}
+      edges = [%{"to" => "?borrower", "rel" => "USES"}, %{"to" => "?borrower", "rel" => "USES", "from" => "1"}]
+      lend = draft("UC", "?lend", %{"title" => "Lend a book", "text" => text, "fields" => %{"actor" => "The [[?borrower][borrower]]"}, "sections" => [step], "cites" => edges})
+      %{"?borrower" => old, "?lend" => held} = standing!(w, [borrower, lend])
+
+      moves = for from <- unquote(order), do: %{"record" => held, "edge" => %{"to" => old, "rel" => "USES", "sections" => [], "from" => from}, "successor" => "?borrower2", "sections" => []}
+      # UC-312 §2: Send a proposal
+      {:ok, %{proposal: p, version: made, ids: %{"?borrower2" => new}}} = propose(w, term("?borrower2", %{"title" => "Borrower", "supersedes" => [old]}), moves: moves)
+      # UC-311 §5: Agree to a proposal
+      assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+      {:ok, %{record: now, sections: [%{"text" => now_step}]}} = Reads.show(c, held)
+      # IO-216: The text of a use case
+      assert {now["actor"], now_step} == {"The [[#{new}][borrower]]", "The [[#{new}][borrower]] asks for a book."}, "the primary actor and the step each name #{new}"
+      # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+      assert now["text"] == String.replace(text, "?borrower", new), "no citation of #{old} is left in the text"
+
+      {:ok, %{record: before, sections: [%{"text" => step_before}]}} = Reads.show(c, held, as_of: made)
+      # ADR-191 §Consequences: Keep a node for each move of an edge
+      assert {before["actor"], step_before, before["text"]} == {"The [[#{old}][borrower]]", "The [[#{old}][borrower]] asks for a book.", String.replace(text, "?borrower", old)},
+             "as of before the agreement, each names #{old}"
+    end
+  end
+
   # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
   # BR-323: A proposal moves each standing record's edge to what it supersedes

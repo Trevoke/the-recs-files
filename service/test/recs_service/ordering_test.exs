@@ -5,7 +5,7 @@ defmodule RecsService.OrderingTest do
 
   # DD-63: Identifier
   test "key of an identifier is the place of its prefix, its prefix and its number" do
-    assert Ordering.key("EX-12") == {13, "EX", 12}
+    assert Ordering.key("EX-12") == {10, "EX", 12}
   end
 
   @ordered ~w(BC-2 UL-1 UC-10 BR-9 BR-10 UI-3 SG-4 IO-5 DD-6 ADR-7 PERF-1)
@@ -24,15 +24,16 @@ defmodule RecsService.OrderingTest do
            "a query sorts identifiers of the ten categories by prefix, BC first and PERF last, then by number"
   end
 
-  test "identifiers of any other prefix come after PERF", %{conn: c} do
-    ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-2 TRF-1 TRF-20)
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  test "identifiers of any other prefix come after PERF, by their prefix, then by their number", %{conn: c} do
+    ordered = ~w(PERF-2 EX-2 F-1 F-2 MSG-1 TRF-1 TRF-20 UW-1)
     shuffled = ~w(TRF-20 EX-2 MSG-1 F-2 TRF-1 UW-1 PERF-2 F-1)
 
     assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
-           "the key sorts F, UW and MSG after PERF, then any other prefix, each by its number"
+           "the key sorts any other prefix after PERF, MSG before UW, each by its number"
 
     assert queried(c, shuffled) == ordered,
-           "a query sorts F, UW and MSG after PERF, then any other prefix, each by its number"
+           "a query sorts any other prefix after PERF, MSG before UW, each by its number"
   end
 
   # UI-148: The reply that lists the records with an edge to a record
