@@ -1064,7 +1064,7 @@ carried-out: 89d9cb96
 
 ## Task 6: the proof
 
-carried-out: false
+carried-out: ac2c7cae
 
 That nothing is checked less rests on three things. The tests are the same but for citations and the macro's name, by comparing the files, except in the seven of task 1. Each test that ran before runs after, by its name, and passes. And each kind of check changed is seen to fail where what it asserts is broken.
 
