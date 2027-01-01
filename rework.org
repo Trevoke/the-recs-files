@@ -1485,5 +1485,6 @@ The release waits. Before it, one at a time, then the list is looked at again: (
   - Ruled (record keeper, 2027-01-01): before the release the site is brought up to the records as they are now.
     - [X] site/index.html rewritten, merged and published at the record keeper's word (2027-01-01), before the release: it asks the reader's agent to build from the repository, and asks for feedback in the issues, so that a package is made for each harness; Matt Wynne's talking-to-humans applied; where the ideas come from in a last section.
     - [ ] With the release: the page's set-up by building gives way to the release's own; its links to the new address after the transfer; the line release-1.0.0-beta.2 adds to the page is dropped.
-    - [ ] README.md, as an agent sent there by the page reads it: the packages it installs are of the older version; the service run with mix from the clone serves the recs files' own records; what the build needs is scattered; the note "Rework in progress" is out of date; "read AGENTS.md whole" can be taken for the reader's own rules. And the page's request tried once on a clean machine.
+    - [X] README.md mended for an agent the page sends there (readme-setup): the set-up from a clone in one place, the packages marked as of the older version, the service run with mix kept for work on the recs files.
+    - [ ] The page's request and README.md's Installing tried once on a clean machine: neither has been run whole.
   - Decided (record keeper, 2027-01-01): recs-db's supersede command is removed; propose sends every proposal.
