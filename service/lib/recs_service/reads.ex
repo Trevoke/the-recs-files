@@ -150,7 +150,7 @@ defmodule RecsService.Reads do
     end
   end
 
-  # ADR-223 §Consequences: Migrate the records once, in place
+  # UI-185 §5: The reply that shows a record
   def resolve(conn, id) do
     case rows(conn, "MATCH (r:Record) WHERE r.id = $id OR r.former_id = $id RETURN r.id AS id", %{id: id}) do
       [%{"id" => ^id}] -> {id, nil}
@@ -564,7 +564,7 @@ defmodule RecsService.Reads do
     %{predecessors: predecessors, successors: successors}
   end
 
-  # UI-181 §6: The reply that shows a record
+  # UI-185 §6: The reply that shows a record
   # BR-319: A use case leads to each record a proposal adds or would cut off
   def led_to_by(conn, id, opts \\ []) do
     standing = standing_edges(conn, opts)

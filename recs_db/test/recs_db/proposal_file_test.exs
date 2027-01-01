@@ -605,6 +605,25 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:2: quote is no identifier"} == ProposalFile.read_revision(p)
   end
 
+  # IO-231: A handle or an identifier in a file
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a retirement, a move or a replaced record named by a dated identifier is refused at its line" do
+    proposal = fn item -> "#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n#{item}" end
+    move = fn id, moved -> "* Move #{id} Lend a book\n:PROPERTIES:\n:CITES: #{moved}\n:END:\n" end
+
+    for {item, line, fault} <- [
+          {"* Retire UL-20261015-jvrn Term\nGone.\n", 10, "UL-20261015-jvrn is no identifier"},
+          {move.("UC-20261205-h9yd", "EX-3 §1 to ?q"), 10, "UC-20261205-h9yd is no identifier"},
+          {move.("UC-1", "EX-20261205-h9yd §1 to ?q"), 12, "EX-20261205-h9yd is no handle and no identifier"}
+        ] do
+      p = file(proposal.(item))
+      assert {:error, "#{p}:#{line}: #{fault}"} == ProposalFile.read(p)
+    end
+
+    p = file("#+REVISES: TRF-7\n\n* UL-20261015-jvrn Term\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
+    assert {:error, "#{p}:3: UL-20261015-jvrn is no handle and no identifier"} == ProposalFile.read_revision(p)
+  end
+
   test "a removal of a name that is no identifier is refused at its line" do
     p = file("#+REVISES: TRF-7\n\n* Remove ?x\n")
     assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)

@@ -257,11 +257,33 @@ defmodule RecsService.ChangeTest do
 
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-203: A revision file
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # IO-197: The service's answer to a record change
   test "a revision's successor that is neither an identifier nor a handle is malformed" do
-    assert {:malformed, [%{at: "change.moves[0].successor"}]} =
-             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
+    for successor <- ["uc-3", "UC-20261205-h9yd"] do
+      assert {:malformed, [%{at: "change.moves[0].successor"}]} =
+               Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => successor})]})
+    end
+  end
+
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-231: A handle or an identifier in a file
+  # IO-230: A proposal as sent to the service
+  # IO-191: A revision as sent to the service
+  # IO-197: The service's answer to a record change
+  test "a name that is no identifier, and in an edge no handle either, is malformed at each place a change names a record" do
+    proposing = fn change -> Change.parse_op(Map.merge(%{"op" => "propose", "title" => "T", "source" => "?q"}, change)) end
+    revising = fn change -> Change.parse_op(Map.merge(%{"op" => "revise", "proposal" => "TRF-2"}, change)) end
+    drafted = fn overrides -> proposing.(%{"records" => [Map.merge(draft("?q"), overrides)]}) end
+
+    for name <- ["UL-20261015-jvrn", "ul-3"] do
+      assert {:malformed, [%{at: "change.records[0].cites[0].to"}]} = drafted.(%{"cites" => [%{"to" => name}]})
+      assert {:malformed, [%{at: "change.records[0].supersedes[1]"}]} = drafted.(%{"supersedes" => ["UL-1", name]})
+      assert {:malformed, [%{at: "change.retires[0].id"}]} = proposing.(%{"source" => name, "retires" => [%{"id" => name, "reason" => "Gone."}]})
+      assert {:malformed, [%{at: "change.retires[0].id"}]} = revising.(%{"retires" => [%{"id" => name, "reason" => "Gone."}]})
+      assert {:malformed, [%{at: "change.remove[0]"}]} = revising.(%{"remove" => [name]})
+      assert {:malformed, [%{at: "change.records[0].id"}]} = revising.(%{"records" => [draft(nil) |> Map.delete("handle") |> Map.put("id", name)]})
+    end
   end
 
   # BR-309: A file or object not wholly in its form is refused whole

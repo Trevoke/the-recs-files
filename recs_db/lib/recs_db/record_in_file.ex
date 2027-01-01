@@ -5,10 +5,16 @@ defmodule RecsDb.RecordInFile do
 
   @rels ~w(CITES USES CALLS IMPORTS)
   @handle ~r/^\?[a-z0-9-]+$/
-  @identifier ~r/^[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})$/
+  @identifier ~r/^[A-Z]{1,4}-\d+$/
 
   def handle?(name), do: name =~ @handle
   def identifier?(name), do: name =~ @identifier
+
+  # IO-231: A handle or an identifier in a file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-125: The reply recs-db gives when it refuses a file
+  def name_fault(name), do: if(not handle?(name) and not identifier?(name), do: "#{name} is no handle and no identifier")
+  def identifier_fault(name), do: if(not identifier?(name), do: "#{name} is no identifier")
 
   # BR-201: recs-db reads no line of a block as a heading, edge or section
   # BR-309 §2: A file or object not wholly in its form is refused whole
@@ -127,7 +133,7 @@ defmodule RecsDb.RecordInFile do
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   # BR-324: recs-db refuses a file that shows it would break an invariant
   def check_handles(records, path) do
@@ -254,11 +260,12 @@ defmodule RecsDb.RecordInFile do
 
   defp cites(edges) do
     Enum.reduce_while(edges, {:ok, [], []}, fn
-      %{name: "SUPERSEDES", value: v}, {:ok, c, _} ->
-        {:cont, {:ok, c, String.split(v, ", ")}}
+      %{name: "SUPERSEDES", value: v, line: line}, {:ok, c, _} ->
+        named = String.split(v, ", ")
+        in_form(Enum.find_value(named, &identifier_fault/1), line, {:ok, c, named})
 
-      %{name: "BELONGS_TO", value: v}, {:ok, c, s} ->
-        {:cont, {:ok, c ++ [%{"to" => v, "rel" => "BELONGS_TO"}], s}}
+      %{name: "BELONGS_TO", value: v, line: line}, {:ok, c, s} ->
+        in_form(name_fault(v), line, {:ok, c ++ [%{"to" => v, "rel" => "BELONGS_TO"}], s})
 
       %{name: rel, value: v, line: line}, {:ok, c, s} when rel in @rels ->
         v
@@ -267,13 +274,16 @@ defmodule RecsDb.RecordInFile do
         |> then(fn list ->
           if :error in list,
             do: {:halt, {:error, {line, "#{rel} holds a citation recs-db cannot read"}}},
-            else: {:cont, {:ok, c ++ Enum.map(list, fn {:ok, ci} -> Map.put(ci, "rel", rel) end), s}}
+            else: in_form(Enum.find_value(list, fn {:ok, ci} -> name_fault(ci["to"]) end), line, {:ok, c ++ Enum.map(list, fn {:ok, ci} -> Map.put(ci, "rel", rel) end), s})
         end)
 
       _, acc ->
         {:cont, acc}
     end)
   end
+
+  defp in_form(nil, _line, read), do: {:cont, read}
+  defp in_form(fault, line, _read), do: {:halt, {:error, {line, fault}}}
 
   defp text(lines) do
     lines

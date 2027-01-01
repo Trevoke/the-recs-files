@@ -11,7 +11,7 @@ defmodule RecsService.StoreCheck do
   end
 
   def earlier_shape_line,
-    do: "the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>`"
+    do: "the store holds sections in the earlier shape (label :Part), which this release does not read"
 
   @impl true
   def init(opts) do

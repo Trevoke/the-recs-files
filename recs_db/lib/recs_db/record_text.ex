@@ -1,7 +1,7 @@
 defmodule RecsDb.RecordText do
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @name "[^ \\[\\]§\\r\\n]+"
   @section "§[^ ,\\]\\r\\n]+"
   @sections "(?: #{@section}(?:, #{@section})*)?"
@@ -41,7 +41,7 @@ defmodule RecsDb.RecordText do
   @ui_condition ~r/^(\d+)\. (.+)$/u
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @io_key_edge ~r/\[\[[^\[\]\r\n]+\](?:\[[^\[\]\r\n]+\])?\]/u
-  @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-(?:\d+|\d{8}-[a-z0-9]{4}))$/
+  @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-\d+)$/
   @io_uses_edge ~r/^\[\[[^\s\[\]§]+\]\[[^\[\]\r\n]+\]\]$/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/

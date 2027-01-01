@@ -124,7 +124,7 @@ defmodule RecsDb.CLITest do
       ])
 
     {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5?led_to_by=true"}, {200, s}}]))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert out =~
              ~r/Each loan slip is one line\.\n\n+Section barcode: the book's barcode\. It has no default\.\nSection due: the day the book is due back\. It has no default\.\n\z/,
            "show writes each Section after the text, one to a line, in the order the service gave them"
@@ -587,7 +587,7 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # BR-309: A file or object not wholly in its form is refused whole
   # UC-312 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge whose section holds a tab names a handle that heads no record of the file, as it does without the tab" do
@@ -597,7 +597,7 @@ defmodule RecsDb.CLITest do
       # UC-312 §1a: Send a proposal
       assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
       # IO-225: An edge in a record's text
-      # IO-201: A handle or an identifier in a file
+      # IO-231: A handle or an identifier in a file
       # BR-309: A file or object not wholly in its form is refused whole
       # UI-125: The reply recs-db gives when it refuses a file
       assert out == "#{path}:9: ?nope heads no record of this file\n",
@@ -1077,7 +1077,7 @@ defmodule RecsDb.CLITest do
       |> Map.put("sections", for(p <- slip["sections"], do: Map.put(p, "stakeholder", nil)))
 
     {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5?led_to_by=true"}, {200, s}}]))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert out =~ "Section barcode: the book's barcode. It has no default.\nSection due: the day the book is due back. It has no default.\n",
            "show writes Section barcode and Section due, each with its text"
   end
@@ -1836,8 +1836,7 @@ defmodule RecsDb.CLITest do
            "the last line of the list names --service, the file and the usual place, in that order, and nothing else"
   end
 
-  # UI-181 §5: The reply that shows a record
-  # ADR-223 §Consequences: Migrate the records once, in place
+  # UI-185 §5: The reply that shows a record
   test "show of an old identifier says the record was renumbered" do
     shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
@@ -1864,13 +1863,13 @@ defmodule RecsDb.CLITest do
       ])
 
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     # SG-34: A proposal named in a reply
     assert out =~ "Proposed by TRF-14: Renew a loan\n", "show names the open proposal TRF-14 that proposes the record as 'Proposed by TRF-14: Renew a loan'"
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     # SG-34: A proposal named in a reply
     assert out =~ "Proposed by TRF-13: Keep a loan\n", "show names the accepted proposal TRF-13 that proposed the record as 'Proposed by TRF-13: Keep a loan'"
-    # UI-181 §3: The reply that shows a record
+    # UI-185 §3: The reply that shows a record
     # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
     refute out =~ "TRF-15", "show names no abandoned proposal TRF-15 that would have retired the record"
   end
@@ -2629,7 +2628,7 @@ defmodule RecsDb.CLITest do
                        ])
 
     test "show gives the record name, its status, what it supersedes, its text, each edge written as cited shown with the citation of the record it names as its description, then each section and each edge" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       # IO-225: An edge in a record's text
       # SG-42: A record name in a reply recs-db gives
       assert CLI.run(["show", "EX-12"], fake([{{:get, "/records/EX-12?led_to_by=true"}, {200, @renews_twice}}])) ==
@@ -2675,7 +2674,7 @@ defmodule RecsDb.CLITest do
             {[renew, return | further], "Led to by EX-3: Renew a loan, EX-5: Return a book and 4 more\n"},
             {[], "No use case leads to it.\n"}
           ] do
-        # UI-181 §6, §7: The reply that shows a record
+        # UI-185 §6, §7: The reply that shows a record
         # SG-42: A record name in a reply recs-db gives
         assert led_to_by(%{}, leading) == said, "of #{length(leading)} use cases show ends #{inspect(said)}, after an empty line"
       end
@@ -2692,18 +2691,18 @@ defmodule RecsDb.CLITest do
             {%{"kind" => "UC", "level" => "User goal"}, [], "Accepted"},
             {%{"kind" => "UC", "level" => "Summary"}, [], "Accepted"}
           ] do
-        # UI-181 §8: The reply that shows a record
+        # UI-185 §8: The reply that shows a record
         refute led_to_by(record, leading, status) =~ ~r/Led to by|No use case leads/, "show of #{inspect(record)}, #{status}, has no such line"
       end
 
-      # UI-181 §7, §8: The reply that shows a record
+      # UI-185 §7, §8: The reply that shows a record
       assert {led_to_by(%{"kind" => "UC", "level" => "Subfunction"}, []), led_to_by(%{"kind" => "UC", "level" => "User goal"}, [renew])} ==
                {"No use case leads to it.\n", "Led to by EX-3: Renew a loan\n"},
              "a subfunction no use case leads to, and a user's goal one leads to, have it"
     end
 
     test "show gives each field as '[name of the field]: [value]', the proposal that proposes the record by identifier and title, and an interest with its stakeholder" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       # IO-225: An edge in a record's text
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-13"], fake([{{:get, "/records/EX-13?led_to_by=true"}, {200, @renew_a_loan}}])) ==
@@ -2757,13 +2756,13 @@ defmodule RecsDb.CLITest do
       retired = put_in(@backups_retired, ["history", Access.at(2), "reason"], "Nightly backups are no longer promised,\nand none is made.\n")
       {0, out} = CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, retired}}]))
 
-      # UI-181 §2: The reply that shows a record
+      # UI-185 §2: The reply that shows a record
       assert out =~ "Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised,\nand none is made.\n\n** Context\n",
              "one empty line, the one before the text, follows the reason: #{inspect(out)}"
     end
 
     test "show of a retired record says the reason it was retired on its status line" do
-      # UI-181 §2: The reply that shows a record
+      # UI-185 §2: The reply that shows a record
       assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, @backups_retired}}])) ==
                {0,
                 """
@@ -2783,14 +2782,14 @@ defmodule RecsDb.CLITest do
                 """},
              "show EX-9 says 'Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.', then its text and its three sections"
 
-      # UI-181 §3: The reply that shows a record
+      # UI-185 §3: The reply that shows a record
       # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
       refute elem(CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, @backups_retired}}])), 1) =~ "Would be retired by",
              "show EX-9 gives no 'Would be retired by' line for the accepted EXP-8 that retired it"
     end
 
     test "show of a superseded F record gives a line 'Requirement [key]: [text of the section]' for each of its Requirement sections, in the record's order" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       assert CLI.run(["show", "F-1"], fake([{{:get, "/records/F-1?led_to_by=true"}, {200, @lending_superseded}}])) ==
                {0,
                 """
@@ -2809,7 +2808,7 @@ defmodule RecsDb.CLITest do
     end
 
     test "show of a record an open proposal would retire names the proposal, then (Open)" do
-      # UI-181 §3: The reply that shows a record
+      # UI-185 §3: The reply that shows a record
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-4"], fake([{{:get, "/records/EX-4?led_to_by=true"}, {200, @pub_sub_to_retire}}])) ==
                {0,
@@ -2836,7 +2835,7 @@ defmodule RecsDb.CLITest do
       for {ending, kept} <- [{"\r\n", ""}, {"\n\n\r\n", ""}, {" \n", " "}] do
         ended = update_in(@backups_retired, ["record", "text"], &(String.trim_trailing(&1, "\n") <> ending))
 
-        # UI-181: The reply that shows a record
+        # UI-185: The reply that shows a record
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, ended}}])) ==
                  {0,
@@ -2884,8 +2883,7 @@ defmodule RecsDb.CLITest do
     @renews_twice_renumbered put_in(@renews_twice, ["record", "former_id"], "EX-20261201-k3v9")
 
     test "show gives no line for the identifier a record held before it was renumbered" do
-      # UI-181: The reply that shows a record
-      # ADR-223 §Decision: Migrate the records once, in place
+      # UI-185: The reply that shows a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["show", "EX-12"], fake([{{:get, "/records/EX-12?led_to_by=true"}, {200, @renews_twice_renumbered}}])) == {0, @renews_twice_reply},
              "show EX-12, its record holding former_id EX-20261201-k3v9, gives no 'former_id:' line, its other lines as before, and ends 0"
@@ -2894,8 +2892,7 @@ defmodule RecsDb.CLITest do
     test "show of the identifier a record held before it was renumbered opens with the line that says so, then the same reply" do
       shown = Map.put(@renews_twice_renumbered, "renumbered_from", "EX-20261201-k3v9")
 
-      # UI-181 §5: The reply that shows a record
-      # ADR-223 §Decision: Migrate the records once, in place
+      # UI-185 §5: The reply that shows a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["show", "EX-20261201-k3v9"], fake([{{:get, "/records/EX-20261201-k3v9?led_to_by=true"}, {200, shown}}])) ==
                {0, "EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.\n" <> @renews_twice_reply},

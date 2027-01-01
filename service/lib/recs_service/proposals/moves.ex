@@ -173,7 +173,7 @@ defmodule RecsService.Proposals.Moves do
         do: %{at: "proposal.moves[#{order}]", problem: "the record holds the edge and the successor stands"}
   end
 
-  def make(tx, move, order, version) do
+  defp make(tx, move, order, version) do
     if shift_edge(tx, move) == [] do
       [order]
     else

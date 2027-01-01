@@ -83,12 +83,12 @@ defmodule RecsService.ProposalsTest do
     standing_adr!(c)
 
     assert {:ok, %{proposal: "TRF-1"}} =
-             propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop serving over HTTP")
+             propose(w, [], retires: [%{"id" => "ADR-11", "reason" => "No longer holds."}], title: "Stop serving over HTTP")
 
     assert [%{"reason" => "No longer holds."}] =
-             rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->(:Record {id: 'ADR-20261015-aaaa'}) RETURN e.reason AS reason")
+             rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->(:Record {id: 'ADR-11'}) RETURN e.reason AS reason")
 
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
   # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
@@ -104,8 +104,8 @@ defmodule RecsService.ProposalsTest do
     do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
 
   defp standing_adr!(c) do
-    seed_record(c, "ADR-20261015-aaaa", "ADR", 1)
-    seed_status(c, "ADR-20261015-aaaa", "Accepted", 2)
+    seed_record(c, "ADR-11", "ADR", 1)
+    seed_status(c, "ADR-11", "Accepted", 2)
   end
 
   # BR-202 §1: A proposal is accepted or abandoned once
@@ -126,9 +126,9 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing supersedes what the proposal's records supersede", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-20261015-aaaa"]}) | use_case_leading_to([draft("ADR", "?n")])])
+    {:ok, _} = propose(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-11"]}) | use_case_leading_to([draft("ADR", "?n")])])
     {:ok, %{version: v}} = agree(w, "TRF-1")
-    assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-20261015-aaaa"))
+    assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-11"))
     assert RecsService.Stamp.nine(at) == v
   end
 
@@ -136,10 +136,10 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing retires what the proposal retires, with the reason", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop it")
+    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-11", "reason" => "No longer holds."}], title: "Stop it")
     {:ok, _} = agree(w, "TRF-1")
-    assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-20261015-aaaa")
-    # UI-181 §2: The reply that shows a record
+    assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-11")
+    # UI-185 §2: The reply that shows a record
     assert %{"status" => "Retired", "reason" => "No longer holds."} = List.last(history)
   end
 
@@ -155,11 +155,11 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
+    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-11", "reason" => "Gone."}])
     assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UL-1", "title" => "Title of ?a"}, %{"id" => "UC-1", "title" => "Title of ?use-case"}]}} = abandon(w, "TRF-1")
     assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
     assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "UL-1")
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
   # BR-213: An abandoned record keeps its text and its identifier
@@ -216,20 +216,20 @@ defmodule RecsService.ProposalsTest do
   test "a revision adds or rewords a retirement, on one edge", %{writer: w, conn: c} do
     standing_adr!(c)
     {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
-    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "First."}]})
-    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "Second."}]})
+    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-11", "reason" => "First."}]})
+    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-11", "reason" => "Second."}]})
     assert [%{"reason" => "Second."}] = rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e.reason AS reason")
   end
 
   # IO-203: A revision file
   test "a retirement a revision removes leaves the record standing, with no edge", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
-    {:ok, _} = revise(w, "TRF-1", %{"remove" => ["ADR-20261015-aaaa"]})
+    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-11", "reason" => "Gone."}])
+    {:ok, _} = revise(w, "TRF-1", %{"remove" => ["ADR-11"]})
     assert [] == rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e")
     {:ok, _} = agree(w, "TRF-1")
     # BR-303 §3: A record a revision removes from its proposal is abandoned
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
   # IO-203: A revision file

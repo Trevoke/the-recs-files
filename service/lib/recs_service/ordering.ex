@@ -10,13 +10,12 @@ defmodule RecsService.Ordering do
     prefix = "split(#{expr}, '-')[0]"
     digits = "ltrim(split(#{expr}, '-')[1], '0')"
 
-    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, " <>
-      "size(#{digits}), #{digits}, coalesce(split(#{expr}, '-')[2], '')"
+    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, size(#{digits}), #{digits}"
   end
 
   # DD-63: Identifier
   def key(id) do
-    [prefix, number | rest] = String.split(id, "-", parts: 3)
-    {Map.get(@places, prefix, length(@prefixes)), prefix, String.to_integer(number), List.first(rest, "")}
+    [prefix, number] = String.split(id, "-")
+    {Map.get(@places, prefix, length(@prefixes)), prefix, String.to_integer(number)}
   end
 end

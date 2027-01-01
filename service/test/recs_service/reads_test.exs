@@ -69,10 +69,10 @@ defmodule RecsService.ReadsTest do
 
     {:ok, shown} = Reads.show(c, "F-1")
 
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert shown.status == "Superseded", "F-1 is shown superseded"
 
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == [
              %{"kind" => "Requirement", "key" => "1", "text" => "The library shall lend each book."},
              %{"kind" => "Requirement", "key" => "2", "text" => "The library shall renew a loan once."},
