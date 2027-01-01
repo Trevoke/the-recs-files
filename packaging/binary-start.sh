@@ -15,7 +15,7 @@ not_started() {
   exit 1
 }
 stopped() {
-  # UC-308 §1a, §1a1: Start the records service
+  # UC-313 §1a, §1a1: Start the records service
   # UI-158 §4: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
   [ $program = recs-db ] || not_started 'it was stopped first'

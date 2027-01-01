@@ -10,7 +10,11 @@ defmodule RecsService.Application do
     opts = [strategy: :rest_for_one, name: RecsService.Supervisor, max_restarts: 3, max_seconds: 60]
 
     if Application.get_env(:recs_service, :start, true) do
-      with {:ok, service} <- Start.start_link(&Service.children/0, opts), do: {:ok, service, Start.note_failures(service)}
+      with {:ok, service} <- Start.start_link(&Service.children/0, opts) do
+        failures = Start.note_failures(service)
+        :ok = Service.say_where_it_answers(service)
+        {:ok, service, failures}
+      end
     else
       Supervisor.start_link([], opts)
     end

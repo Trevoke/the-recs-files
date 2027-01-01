@@ -217,14 +217,11 @@ defmodule RecsService.Reads do
           history: history,
           sections: sections,
           cites: edges,
-          supersedes: supersedes(conn, id, opts)
+          supersedes: supersedes(conn, id, opts),
+          proposals: proposals(conn, id)
         }
 
-        if opts[:as_of] do
-          {:ok, shown}
-        else
-          {:ok, Map.put(shown, :proposals, proposals(conn, id))}
-        end
+        {:ok, shown}
     end
   end
 

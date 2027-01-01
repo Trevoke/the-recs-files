@@ -417,8 +417,7 @@ defmodule RecsDb.ProposalFile do
   # DD-63: Identifier
   defp identifier_order(id) do
     [prefix, number] = String.split(id, "-", parts: 2)
-    {n, rest} = Integer.parse(number)
-    {Map.get(@places, prefix, map_size(@places)), prefix, n, rest}
+    {Map.get(@places, prefix, map_size(@places)), prefix, String.to_integer(number)}
   end
 
   defp ends(""), do: ""

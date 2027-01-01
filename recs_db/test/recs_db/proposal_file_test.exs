@@ -534,13 +534,6 @@ defmodule RecsDb.ProposalFileTest do
            "the review file lists the moves of F, UW and MSG records after PERF's, in that order, then EX's, then TRF's"
   end
 
-  test "the records whose edges move and whose identifiers have one prefix and one number come by what follows the number" do
-    ordered = for a <- ?a..?z, b <- ?a..?b, do: "ADR-20261205-#{<<a, b>>}"
-
-    assert review_moving(Enum.reverse(ordered)) == moves_in_order(ordered),
-           "the review file lists the moves of 52 records numbered ADR-20261205 by the letters that follow the number"
-  end
-
   test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do
     assert {:ok, %{payload: payload}} = ProposalFile.read_revision("test/fixtures/revision-replace")
 

@@ -213,6 +213,17 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
              "the answer names the data description by its handle, and gives what Lean wrote"
     end
 
+    test "compiles nothing, not an empty file, a proposal is not refused but not applied, with why", %{writer_with: writer_with, dir: dir, conn: c} do
+      bin = Path.join(dir, "lean")
+      File.write!(bin, "#!/bin/sh\necho '{\"severity\":\"error\",\"pos\":{\"line\":1,\"column\":0},\"data\":\"no Init\"}'\nexit 1\n")
+      File.chmod!(bin, 0o755)
+
+      # IO-197 §error: The service's answer to a record change
+      assert propose(writer_with.(bin: bin), led([described("?a", @loan_id)])) == {:error, "Lean could not compile an empty file: 1:0: no Init"},
+             "the answer says that Lean fails, and names no data description"
+      assert Reads.proposals(c) == [], "nothing was written"
+    end
+
     test "cannot be run, that is given as why", %{writer_with: writer_with, dir: dir} do
       bin = Path.join(dir, "lean")
       File.write!(bin, "")

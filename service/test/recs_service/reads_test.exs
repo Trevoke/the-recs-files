@@ -520,13 +520,20 @@ defmodule RecsService.ReadsTest do
              Reads.show(c, "UL-1")
   end
 
-  test "show names an open proposal that would retire a record, and gives none as of a version", %{writer: w, conn: c} do
+  # UI-185 §3: The reply that shows a record
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  test "show names the proposals that propose a record or would retire it, as they are now, whatever version it is shown as of", %{writer: w, conn: c} do
     a = draft("ADR", "?a")
-    _ = standing!(w, [a | use_case_leading_to([a])])
-    {:ok, %{version: v}} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
+    {:ok, %{proposal: "TRF-1", version: proposed}} = propose(w, [a | use_case_leading_to([a])], title: "Serve over HTTP")
+    by = fn opts -> {:ok, %{status: status, proposals: proposals}} = Reads.show(c, "ADR-1", opts); {status, Enum.map(proposals, &{&1["id"], &1["rel"], &1["status"]})} end
 
-    assert {:ok, %{proposals: [_, %{"id" => "TRF-2", "rel" => "RETIRES", "status" => nil}]}} = Reads.show(c, "ADR-1")
-    assert {:ok, shown} = Reads.show(c, "ADR-1", as_of: v)
-    refute Map.has_key?(shown, :proposals)
+    assert by.(as_of: proposed) == {"Proposed", [{"TRF-1", "PROPOSES", nil}]}, "one still open is named as of the version it was made at"
+
+    {:ok, %{version: agreed}} = agree(w, "TRF-1")
+    assert by.(as_of: proposed) == {"Proposed", [{"TRF-1", "PROPOSES", "Accepted"}]}, "and once it is accepted, with the status it has now"
+
+    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
+    both = [{"TRF-1", "PROPOSES", "Accepted"}, {"TRF-2", "RETIRES", nil}]
+    assert {by.([]), by.(as_of: agreed)} == {{"Accepted", both}, {"Accepted", both}}, "one open now that would retire it is named as of a version before it was made"
   end
 end

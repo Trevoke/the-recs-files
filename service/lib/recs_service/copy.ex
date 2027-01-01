@@ -11,7 +11,7 @@ defmodule RecsService.Copy do
 
   def child_spec(opts), do: %{id: __MODULE__, start: {__MODULE__, :start_link, [opts]}}
 
-  # UC-308 §3, §3a, §3b, §3c, §3d, §3d1: Start the records service
+  # UC-313 §3, §3a, §3b, §3c, §3d, §3d1: Start the records service
   # BR-270: A start reads the copy only where the records store is missing
   # BR-272 §1: A first start with no copy makes an empty records store
   # BR-273: A start takes only a folder not there or empty
@@ -165,7 +165,7 @@ defmodule RecsService.Copy do
     if output =~ ~s("foreign":true), do: refuse_other_files!(store)
   end
 
-  # UC-308 §3a, §3b, §3c: Start the records service
+  # UC-313 §3a, §3b, §3c: Start the records service
   # docs/knowledge-base/a-relate-killed-as-it-first-writes-a-store-can-leave-a-data-file-no-manifest-names-whose-log-holds-all-or-a-folder-no-writer-opens.org: A relate killed as it first writes a store can leave a data file no manifest names, whose log holds all, or a folder no writer opens
   def there?(store) do
     folder = folder_of(store)
@@ -183,7 +183,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-308 §3a1: Start the records service
+  # UC-313 §3a1: Start the records service
   # UI-158: The reply the service gives when a start fails
   # docs/knowledge-base/a-vm-whose-native-name-encoding-is-latin1-lists-a-folder-by-the-bytes-on-disk-as-characters-and-file-ls-turns-each-into-utf-8-so-the-bytes-of-a-listed-name-are-not-the-bytes-on-disk.org: A VM whose native name encoding is latin1 lists a folder by the bytes on disk as characters, and File.ls turns each into UTF-8, so the bytes of a listed name are not the bytes on disk
   defp refuse_unreadable_link!(store) do
@@ -192,7 +192,7 @@ defmodule RecsService.Copy do
     if unread? or not String.valid?(place), do: RelateProcess.refuse!(folder_of(store), :einval)
   end
 
-  # UC-308 §4a, §4a1: Start the records service
+  # UC-313 §4a, §4a1: Start the records service
   # UI-158: The reply the service gives when a start fails
   defp refuse_unnamed_files!(named) do
     folder = folder_of(named)
@@ -298,7 +298,7 @@ defmodule RecsService.Copy do
     end
   end
 
-  # UC-308 §3a1: Start the records service
+  # UC-313 §3a1: Start the records service
   # ADR-205 §Decision: Take each record change's version from Relate's clock
   defp check_clone!(cloned, copy, version) do
     if version != nil and not holds?(cloned, version),
@@ -311,7 +311,7 @@ defmodule RecsService.Copy do
   end
 
   # BR-273: A start takes only a folder not there or empty
-  # UC-308 §3a1, §3d, §3d1: Start the records service
+  # UC-313 §3a1, §3d, §3d1: Start the records service
   # docs/knowledge-base/a-rename-puts-a-directory-in-the-place-of-an-empty-one-with-its-own-mode-and-is-refused-on-a-link-to-one.org: A rename puts a directory in the place of an empty one, with its own mode, and is refused on a link to one
   # docs/knowledge-base/a-relate-serve-that-finds-no-store-makes-its-folder-then-its-lock-file-and-opens-whole-a-store-renamed-onto-that-folder-between.org: A relate serve that finds no store makes its folder, then its lock file, and opens whole a store renamed onto that folder between
   # ADR-226 §Decision: Copy the records store with relate clone while the service runs

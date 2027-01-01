@@ -90,13 +90,15 @@ defmodule RecsService.FetchTest do
 
   defp said(%{files: {_, err}}), do: File.read!(err)
 
+  defp answers_at(%{http_port: port}), do: "the service answers at http://127.0.0.1:#{port}\n"
+
   defp ends_unstarted!(begun) do
     assert {:exited, %{status: 1, stdout: "", stderr: said}} = await_started(begun), "the start ends with 1 and writes nothing to standard output"
     said
   end
 
-  # UC-308 §2g, §2g1: Start the records service
-  # UI-182 §1: The reply the service gives when a start goes on past what it met
+  # UC-313 §2g, §2g1: Start the records service
+  # UI-186 §1: The reply the service gives as it starts
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   test "a first start says that it fetches Lean, puts it whole in a folder named for its version and answers, and the next, of another system, asks for nothing", c do
     before = Path.join(c.ours, "lean-9.9.8/bin/lean")
@@ -106,7 +108,7 @@ defmodule RecsService.FetchTest do
 
     begun = begin_pinning(pinned, c.home)
     assert {:answering, _} = first = await_started(begun)
-    assert said(begun) == @fetching <> "\n", "one line is written to standard error"
+    assert said(begun) == "#{@fetching}\n#{answers_at(begun)}", "it says first that it fetches, and last where it answers"
     stop_service(first)
 
     lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
@@ -119,12 +121,12 @@ defmodule RecsService.FetchTest do
     assert_received {:asked, "/kept.tar.zst"}
     begun = begin_pinning(pinned, c.home)
     assert {:answering, _} = second = await_started(begun)
-    assert said(begun) == "", "the second start says nothing"
+    assert said(begun) == answers_at(begun), "the second start says where it answers alone"
     refute_received {:asked, _}, "the second start asks for nothing"
     stop_service(second)
   end
 
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §14: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
   test "a start that cannot fetch Lean is refused, with the address and why, and leaves nothing of it", c do
@@ -146,7 +148,7 @@ defmodule RecsService.FetchTest do
     end
   end
 
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §14: The reply the service gives when a start fails
   test "a start with no folder to put Lean in is refused with the path and why", c do
     File.mkdir_p!(Path.dirname(c.ours))
@@ -157,7 +159,7 @@ defmodule RecsService.FetchTest do
              ~r/\A#{@fetching}\n#{@did_not_start}Lean 9.9.9 could not be fetched from #{address}: #{c.ours}\/\S+: not a directory\n\z/
   end
 
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §15: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
   test "a start that fetches what does not have the checksum its release carries is refused, and leaves nothing of it", c do
@@ -169,7 +171,7 @@ defmodule RecsService.FetchTest do
     assert File.ls!(c.ours) == [], "nothing of it is left"
   end
 
-  # UC-308 §2f, §2f1: Start the records service
+  # UC-313 §2f, §2f1: Start the records service
   test "a start whose place is taken is refused before it fetches anything", c do
     port = free_port()
     {:ok, taken} = :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true)
@@ -182,7 +184,7 @@ defmodule RecsService.FetchTest do
     refute_received {:asked, _}, "nothing is asked for"
   end
 
-  # UC-308 §1a, §1a1: Start the records service
+  # UC-313 §1a, §1a1: Start the records service
   # UI-158 §4: The reply the service gives when a start fails
   # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
@@ -210,6 +212,7 @@ defmodule RecsService.FetchTest do
   end
 
   @fetching_model "the service is fetching F2LLM-v9-1M before it starts: 3450 MB"
+  @loading_model "the service is loading F2LLM-v9-1M before it starts"
 
   defp meminfo(free, available) do
     file = Path.join(make_folder!("recs-test-meminfo"), "meminfo")
@@ -219,15 +222,16 @@ defmodule RecsService.FetchTest do
 
   defp searched(%{http_port: port}), do: http_get(port, "/search?q=loan&nearest=true")
 
-  # UC-308 §2g, §2g1: Start the records service
-  # UI-182 §1: The reply the service gives when a start goes on past what it met
+  # UC-313 §2g, §2g1: Start the records service
+  # UI-186 §1: The reply the service gives as it starts
   # ADR-213 §Decision, §Consequences: Fetch what the service's binary does not carry at its first start
   # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
   test "a first start says of Lean and of the model that it fetches each, puts the model's files whole in a folder named for its version, and searches with it, and the next asks for nothing", c do
     model = SmallModel.pinned(c.at <> "/model/")
     begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
     assert {:answering, first} = started = await_started(begun)
-    assert said(begun) == "#{@fetching}\n#{@fetching_model}\n", "a line for each is written to standard error"
+    # UI-186 §1, §3: The reply the service gives as it starts
+    assert said(begun) == "#{@fetching}\n#{@fetching_model}\n#{@loading_model}\n#{answers_at(begun)}", "a line for each it fetches, one for the model it loads, and where it answers, in that order"
     assert searched(first) =~ ~s("nearest":[]), "a search is compared"
     stop_service(started)
 
@@ -239,12 +243,12 @@ defmodule RecsService.FetchTest do
 
     begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
     assert {:answering, _} = second = await_started(begun)
-    assert said(begun) == "", "the second start says nothing"
+    assert said(begun) == "#{@loading_model}\n#{answers_at(begun)}", "the second start says that it loads the model, and where it answers"
     refute_received {:asked, _}, "the second start asks for nothing"
     stop_service(second)
   end
 
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §14, §15: The reply the service gives when a start fails
   test "a start that cannot fetch a file of the model, or gets one without its checksum, is refused with that file's address, and leaves nothing of the model", c do
     lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
@@ -262,7 +266,7 @@ defmodule RecsService.FetchTest do
     end
   end
 
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §14: The reply the service gives when a start fails
   test "a start that finds the model's folder holding something else is refused, and leaves the folder as it was", c do
     model = SmallModel.pinned(c.at <> "/model/")
@@ -276,7 +280,20 @@ defmodule RecsService.FetchTest do
     assert File.ls!(folder) == ["notes"], "the folder is as it was"
   end
 
-  # UC-308 §2h, §2h1: Start the records service
+  # UC-313 §3: Start the records service
+  # UI-186 §3: The reply the service gives as it starts
+  # UI-158: The reply the service gives when a start fails
+  test "a start whose model cannot be read says that it loads it, and then why it did not start", c do
+    model = SmallModel.pinned("http://127.0.0.1:1/")
+    folder = Path.join(c.ours, model.folder)
+    File.mkdir_p!(folder)
+    for {name, _} <- model.files, do: File.write!(Path.join(folder, name), "{")
+
+    assert ends_unstarted!(begin_pinning(pinned(c, "http://127.0.0.1:1/"), c.home, %{"RECS_LEAN_BIN" => "/bin/true"}, model: model)) =~
+             ~r/\A#{@loading_model}\n#{@did_not_start}F2LLM-v9-1M could not be read from #{folder}: .+\n\z/
+  end
+
+  # UC-313 §2h, §2h1: Start the records service
   # UI-158 §16: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
   test "a start on a machine with less memory free than the service takes at most is refused before it fetches anything, and makes no records store", c do
@@ -291,7 +308,7 @@ defmodule RecsService.FetchTest do
     refute File.exists?(c.ours) or File.exists?(store), "nothing is made"
   end
 
-  # UC-308 §2h: Start the records service
+  # UC-313 §2h: Start the records service
   test "a start goes on where what is free, with what the system can give up, is as much as the service takes at most", c do
     model = SmallModel.pinned("http://127.0.0.1:1/")
     File.mkdir_p!(c.ours)
@@ -316,7 +333,7 @@ defmodule RecsService.FetchTest do
   end
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start
-  # UC-308 §2g1a: Start the records service
+  # UC-313 §2g1a: Start the records service
   # UI-158 §14: The reply the service gives when a start fails
   test "a start that finds Lean's folder holding something else is refused before it fetches anything, and leaves the folder as it was", c do
     folder = Path.join(c.ours, "lean-9.9.9")

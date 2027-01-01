@@ -75,6 +75,34 @@ defmodule RecsService.CheckCompileTest do
     assert {503, %{"error" => "Lean had not compiled DD-2 0.3 seconds after the first data description was begun"}} = get(ctx, "/checks/compile", bin: stand_in("sleep 30\n"), within: 300)
   end
 
+  # UC-301 §4b: Take the recs-db and the service of a newer release
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
+  # docs/knowledge-base/lean-4-37-1-with-a-file-of-its-init-library-missing-says-so-as-an-error-of-whatever-it-compiles-an-empty-file-too.org: lean 4.37.1 with a file of its Init library missing says so as an error of whatever it compiles, an empty file too
+  test "a Lean that compiles nothing, not an empty file, is said to fail, and no data description is named", ctx do
+    loans!(ctx.writer)
+    {asked, says} = {Path.join(make_folder!("recs-lean-asked"), "asked"), ~s({"severity":"error","pos":{"line":1,"column":0},"data":"object file Init.olean of module Init does not exist"})}
+    damaged = stand_in("for file; do :; done\necho \"$file\" >>#{asked}\necho '#{says}'\nexit 1\n")
+
+    assert get(ctx, "/checks/compile", bin: damaged) == {503, %{"error" => "Lean could not compile an empty file: 1:0: object file Init.olean of module Init does not exist"}}
+    assert File.read!(asked) == "DD-2.lean\nan empty file.lean\n", "it is asked no more once it compiles neither"
+  end
+
+  # BR-275: A proposal's data descriptions compile, with those that rest on them
+  # UI-162: The reply that says which data descriptions Lean does not compile
+  test "an empty file is compiled once, and only where a data description does not compile", ctx do
+    ids = loans!(ctx.writer)
+    asked = Path.join(make_folder!("recs-lean-asked"), "asked")
+    noting = stand_in("for file; do :; done\necho \"$file\" >>#{asked}\nexec '#{Config.lean_bin()}' \"$@\"\n")
+
+    assert {200, %{"not_compiled" => []}} = get(ctx, "/checks/compile", bin: noting)
+    assert File.read!(asked) == "DD-2.lean\nDD-1.lean\nDD-3.lean\n--version\n", "where each compiles, Lean is asked nothing more"
+
+    for id <- ["?loan-id", "?fine"], do: no_longer_compiles!(ctx.conn, ids[id], "structure No where\n  a : Missing\n")
+    File.rm!(asked)
+    assert {200, %{"not_compiled" => [_, _, _]}} = get(ctx, "/checks/compile", bin: noting)
+    assert File.read!(asked) == "DD-2.lean\nan empty file.lean\nDD-1.lean\nDD-3.lean\n--version\n", "where three do not, it is compiled once"
+  end
+
   test "while it runs a read and a record change are answered", ctx do
     loans!(ctx.writer)
     folder = make_folder!("recs-lean-held")

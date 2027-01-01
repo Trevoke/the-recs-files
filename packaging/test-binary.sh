@@ -18,8 +18,8 @@ tar -cf - -C "$1" recs-db-linux-amd64 recs-service-linux-amd64 -C "$here/../serv
     ours=/root/.local/share/the-recs-files
     cd /root
 
-    # UC-308 §2g, §2g1, §2g1a: Start the records service
-    # UI-182 §1: The reply the service gives when a start goes on past what it met
+    # UC-313 §2g, §2g1, §2g1a: Start the records service
+    # UI-186 §1: The reply the service gives as it starts
     # UI-158 §14: The reply the service gives when a start fails
     recs-service >first.said 2>&1; ended=$?
     cat first.said
@@ -48,6 +48,10 @@ the service did not start: MODEL could not be fetched from ADDRESS: no address f
     wait $service
     is "a SIGTERM stops the service, with 0" [ $sent$? = 00 ]
     cat said service.said
+    # UI-186 §3: The reply the service gives as it starts
+    is "the service says that it loads the model and then where it answers, and no more" \
+      [ "$(grep -E "^the service |Running" service.said)" = "the service is loading ${model%-*} before it starts
+the service answers at http://127.0.0.1:4790" ]
 
     find $ours/binaries -type f >files
     while read -r file; do
