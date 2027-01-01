@@ -1,0 +1,41 @@
+#+TITLE: Mix deals the test files to its partitions in turn by name, and so can leave nearly all of a suite's time in a few of them
+
+*What it establishes.* =mix test --partitions N= sorts the test files by path
+and gives the first to partition 1, the second to partition 2, and so on round:
+it does not know how long a file takes. Where a suite's time stands in a few
+files, their places in that order decide how even the partitions are. The
+service's suite, run with four, would have had about 311, 37, 41 and 340
+seconds of tests in them on 2027-01-01, of 729 in all, its longest file then
+252; so =service/test.sh= names the files of three parts itself, and gives every
+other file to the fourth.
+
+*On the sources.* =filter_by_partition= of =lib/mix/tasks/test.ex= of Elixir
+1.19.5, which its documentation tells of under "Operating system process
+partitioning"; and one whole run of the suite on 2027-01-01 that wrote down how
+long each test took, its times summed by file in that order.
+
+#+begin_src sh
+grep -A18 'defp filter_by_partition(files, shell, total) when total > 1' "$(asdf where elixir)/lib/mix/lib/mix/tasks/test.ex"
+#+end_src
+
+#+begin_example
+  defp filter_by_partition(files, shell, total) when total > 1 do
+    partition = System.get_env("MIX_TEST_PARTITION")
+
+    case partition && Integer.parse(partition) do
+      {partition, ""} when partition in 1..total//1 ->
+        partition = partition - 1
+
+        # We sort the files because Path.wildcard does not guarantee
+        # ordering, so different OSes could return a different order,
+        # meaning run across OSes on different partitions could run
+        # duplicate files.
+        for {file, index} <- Enum.with_index(Enum.sort(files)),
+            rem(index, total) == partition,
+            do: file
+
+      _ ->
+        raise_with_shell(
+          shell,
+          "The MIX_TEST_PARTITION environment variable must be set to an integer between " <>
+#+end_example
