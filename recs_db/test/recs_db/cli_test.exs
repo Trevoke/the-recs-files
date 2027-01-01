@@ -237,6 +237,7 @@ defmodule RecsDb.CLITest do
     assert out == "UC-20261128-aaaa: Rename a term, at 2, cites §1\n"
   end
 
+  # UI-117: The reply that lists the records a record supersedes and its successors
   # SG-42: A record name in a reply recs-db gives
   test "lineage lists predecessors and successors by record name" do
     answer = %{
