@@ -41,7 +41,7 @@ defmodule RecsDb.RecordInFileTest do
   test "each edge becomes the record's cites and supersedes, sections without their §, the section after from" do
     {:ok, r} =
       read(
-        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: SG\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
+        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: SG\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\nIn a reminder, name the loan.\n\nRecommended:\n\n    Dune\n\nNot recommended:\n\n    A book, with no title\n"
       )
 
     assert r["supersedes"] == ["EX-3", "EX-4"]

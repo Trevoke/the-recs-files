@@ -870,4 +870,99 @@ defmodule RecsDb.ProposalFileTest do
     p = file("#+REVISES: TRF-7\n\n* Remove ?x\nBecause.\n")
     assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)
   end
+  describe "what a record, a move or a revision file must hold and does not" do
+    @drawer ":PROPERTIES:\n:KIND: UL\n:END:\n"
+
+    defp refused(text) do
+      p = file(text)
+      {:error, message} = ProposalFile.read_revision(p)
+      String.replace_prefix(message, p <> ":", "")
+    end
+
+    # IO-232 §title: A record in a file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a record with no title is refused at its heading, in a proposal file and in a revision file" do
+      for heading <- ["* ?q", "* ?q ", "* ?q  "], do: assert refused("#+REVISES: TRF-7\n\n#{heading}\n#{@drawer}x\n") == "3: this record has no title"
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q\n#{@drawer}x\n")
+      assert ProposalFile.read(p) == {:error, "#{p}:4: this record has no title"}
+    end
+
+    # IO-232 §text: A record in a file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a record with no text is refused at the line its text would open on, or at its heading where no line follows its edges" do
+      for {after_edges, line} <- [{"", 7}, {"\n\n", 7}, {"\n* ?b B\n#{@drawer}x\n", 7}, {"* ?b B\n#{@drawer}x\n", 3}],
+          do: assert refused("#+REVISES: TRF-7\n\n* ?q Q\n#{@drawer}#{after_edges}") == "#{line}: this record has no text"
+
+      assert refused("#+REVISES: TRF-7\n\n* ?q Q\n" <> String.trim(@drawer)) == "3: this record has no text"
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n#{@drawer}")
+      assert ProposalFile.read(p) == {:error, "#{p}:8: this record has no text"}
+    end
+
+    # IO-232: A record in a file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a record whose edges have no :END: is refused at the last line under its :PROPERTIES:, unless a line above it is wrong" do
+      edges = "#+REVISES: TRF-7\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2"
+      assert refused(edges) == "6: this record has no :END:"
+      assert refused(edges <> "\n* ?b B\n#{@drawer}x\n") == "6: this record has no :END:"
+      assert refused(edges <> "\nA price.\n") == "7: this line is no edge"
+      assert refused(String.replace(edges, ":KIND:", ":KIN:")) == "3: this record has no KIND"
+      assert refused("#+REVISES: TRF-7\n\n* ?q Q\n:PROPERTIES:\n:KIND: UC") == "5: this record has no :END:", "what the text of a use case lacks is not said where its edges have no end"
+    end
+
+    # IO-224: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a move whose edges have no :END: is refused at the last line under its :PROPERTIES:, unless a line above it is wrong" do
+      move = "#+REVISES: TRF-7\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to EX-9\n:USES: EX-4 to EX-9"
+      assert refused(move) == "6: this move has no :END:"
+      assert refused(move <> "\n* Remove EX-8\n") == "6: this move has no :END:"
+      assert refused(move <> "\nx\n") == "7: this line is no move of an edge"
+      assert refused(String.replace(move, "EX-4 to EX-9", "EX-4 to ?x")) == "6: ?x heads no record of this file"
+    end
+
+    # IO-203: A revision file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a revision file that gives no title, and no record, retirement, move or removal, is refused at its last keyword" do
+      assert refused("#+REVISES: TRF-7\n") == "1: this revision changes no record"
+      assert refused("\n#+REVISES: TRF-7\n#+TITLE:\n\n") == "3: this revision changes no record"
+      assert refused("#+TITLE:\n") == "1: this file has no #+REVISES"
+    end
+
+    # IO-203: A revision file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a revision file that gives a new title and no record, retirement, move or removal is refused at its last keyword" do
+      assert refused("#+REVISES: TRF-7\n#+TITLE: Define a loan\n") == "2: this revision changes no record"
+      assert refused("#+REVISES: TRF-7\n\n#+TITLE: Define a loan\n\n") == "3: this revision changes no record"
+    end
+
+    # IO-224 §retirement: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a retirement whose heading gives no title is refused at its heading, in a proposal file and in a revision file" do
+      for heading <- ["* Retire EX-4", "* Retire EX-4 ", "* Retire EX-4  "],
+          do: assert refused("#+REVISES: TRF-7\n\n#{heading}\nGone.\n") == "3: this retirement has no title"
+
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4\nGone.\n")
+      assert ProposalFile.read(p) == {:error, "#{p}:4: this retirement has no title"}
+    end
+
+    # IO-224 §move: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a move whose heading gives no title is refused at its heading, ahead of a wrong line under it, in a proposal file and in a revision file" do
+      drawer = ":PROPERTIES:\n:CITES: EX-3 to EX-9\n:END:\n"
+
+      for heading <- ["* Move EX-5", "* Move EX-5 ", "* Move EX-5  "],
+          do: assert refused("#+REVISES: TRF-7\n\n#{heading}\n#{drawer}") == "3: this move has no title"
+
+      assert refused("#+REVISES: TRF-7\n\n* Move EX-5\n:PROPERTIES:\nx\n:END:\n") == "3: this move has no title"
+      p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Old\nGone.\n\n* Move EX-5\n#{drawer}")
+      assert ProposalFile.read(p) == {:error, "#{p}:7: this move has no title"}
+    end
+  end
 end

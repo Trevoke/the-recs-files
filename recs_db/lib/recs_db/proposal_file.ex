@@ -38,7 +38,8 @@ defmodule RecsDb.ProposalFile do
       faults =
         RecordInFile.unended(lines) ++
           keyword_faults ++
-          errors([revises(kept)]) ++ faults(chunks, outlines, item_faults, sent, :revise) ++ named_twice(chunks)
+          errors([revises(kept)]) ++
+          faults(chunks, outlines, item_faults, sent, :revise) ++ named_twice(chunks) ++ revises_nothing(preamble, chunks)
 
       with :ok <- first_refused(faults, path) do
         {:ok, %{value: revises}} = revises(kept)
@@ -70,7 +71,7 @@ defmodule RecsDb.ProposalFile do
       unread(sent) ++
       added_with_identifier(outlines) ++
       List.wrap(RecordInFile.handle_fault(outlines)) ++
-      List.wrap(RecordInFile.edge_given_twice(outlines)) ++ outside_edges(chunks) ++ moves_to_fault(chunks, outlines, op)
+      List.wrap(RecordInFile.edge_given_twice(outlines)) ++ outside_edges(chunks) ++ moves_to_fault(chunks, outlines, op) ++ unended_moves(chunks)
   end
 
   # IO-224: A proposal file
@@ -115,6 +116,14 @@ defmodule RecsDb.ProposalFile do
   end
 
   defp revises(_), do: {:error, {1, "this file has no #+REVISES"}}
+
+  # IO-203: A revision file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp revises_nothing(preamble, []),
+    do: for({_, i} <- Enum.take(Enum.reject(preamble, fn {l, _} -> String.trim(l) == "" end), -1), do: {i + 1, "this revision changes no record"})
+
+  defp revises_nothing(_preamble, _chunks), do: []
 
   defp named_twice(chunks) do
     chunks
@@ -232,9 +241,17 @@ defmodule RecsDb.ProposalFile do
       |> Enum.drop_while(&(String.trim(&1) == ""))
       |> Enum.reverse()
 
-    if reason == [],
-      do: {:error, {at + 1, "the retirement of #{id} gives no reason"}},
-      else:
+    cond do
+      reason == [] ->
+        {:error, {at + 1, "the retirement of #{id} gives no reason"}}
+
+      # IO-224 §retirement: A proposal file
+      # BR-309: A file or object not wholly in its form is refused whole
+      # UI-188: The reply recs-db gives when it refuses a file
+      untitled?(title) ->
+        {:error, {at + 1, "this retirement has no title"}}
+
+      true ->
         {:ok,
          {:retire,
           %{
@@ -244,7 +261,10 @@ defmodule RecsDb.ProposalFile do
             reason: Enum.join(reason, "\n") <> "\n",
             line: at + 1
           }}}
+    end
   end
+
+  defp untitled?(title), do: String.trim(List.first(title, "")) == ""
 
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
@@ -255,10 +275,14 @@ defmodule RecsDb.ProposalFile do
     read = move_lines(c, id)
     moves = for {:ok, moves} <- read, mv <- moves, do: mv
 
-    case errors(read) do
-      [first | _] -> {:error, first}
-      [] when moves == [] -> {:error, {at + 1, "the move of #{id} gives no edge"}}
-      [] -> {:ok, {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
+    case {errors(read), untitled?(title)} do
+      {[], _} when moves == [] -> {:error, {at + 1, "the move of #{id} gives no edge"}}
+      # IO-224 §move: A proposal file
+      # BR-309: A file or object not wholly in its form is refused whole
+      # UI-188: The reply recs-db gives when it refuses a file
+      {_, true} -> {:error, {at + 1, "this move has no title"}}
+      {[first | _], _} -> {:error, first}
+      {[], _} -> {:ok, {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
     end
   end
 
@@ -292,6 +316,12 @@ defmodule RecsDb.ProposalFile do
         for({line, i} <- below, String.trim(line) != "", do: {i + 1, "a move has no text under its edges"})
     end)
   end
+
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp unended_moves(chunks),
+    do: for(c <- chunks, move?(c), line = RecordInFile.unended_edges(c.lines), do: {line, "this move has no :END:"})
 
   # IO-224: A proposal file
   defp move_parts(%{lines: lines}) do

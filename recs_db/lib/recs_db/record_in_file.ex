@@ -69,8 +69,9 @@ defmodule RecsDb.RecordInFile do
       end
 
     {edges, fault, text_lines} = drawer(lines)
+    lacks = lacks(title, lines, at)
 
-    with {:ok, kind, cites, supersedes} <- earliest(fault, kind(edges, at), cites(edges)),
+    with {:ok, kind, cites, supersedes} <- earliest(fault, kind(edges, at), cites(edges), lacks),
          {:ok, fields, sections} <- form(kind, text_lines, cites, at) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
@@ -90,6 +91,23 @@ defmodule RecsDb.RecordInFile do
          :text_lines => text_lines
        })}
     end
+  end
+
+  # IO-232 §title: A record in a file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp lacks(title, lines, at) do
+    open = unended_edges(lines)
+
+    if(String.trim(title) == "", do: [{at + 1, "this record has no title"}], else: []) ++
+      if(open, do: [{open, "this record has no :END:"}], else: [])
+  end
+
+  # IO-232: A record in a file
+  # IO-224: A proposal file
+  def unended_edges(lines) do
+    from = Enum.drop_while(lines, fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
+    if from != [] and not Enum.any?(from, fn {l, _} -> String.upcase(l) == ":END:" end), do: elem(List.last(from), 1) + 1
   end
 
   def outline(%{at: at, heading: "* " <> heading, lines: lines}) do
@@ -207,8 +225,8 @@ defmodule RecsDb.RecordInFile do
   end
 
   # UI-188: The reply recs-db gives when it refuses a file
-  defp earliest(fault, kind, cites) do
-    faults = for({:error, line, message} <- [kind], do: {line, message}) ++ List.wrap(fault) ++ for({:error, held} <- [cites], do: held)
+  defp earliest(fault, kind, cites, lacks) do
+    faults = for({:error, line, message} <- [kind], do: {line, message}) ++ List.wrap(fault) ++ for({:error, held} <- [cites], do: held) ++ lacks
 
     case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
       nil ->
@@ -305,6 +323,11 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
+  # IO-232 §text: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp text_given({:ok, _, _} = read, text_lines), do: if(text(text_lines) == "", do: {:error, 0, "this record has no text"}, else: read)
+  defp text_given(fault, _text_lines), do: fault
+
   defp form(kind, text_lines, cites, at) do
     # IO-232 §text: A record in a file
     text_lines = with [] <- Enum.drop_while(text_lines, &(elem(&1, 0) == "")), do: text_lines
@@ -312,7 +335,7 @@ defmodule RecsDb.RecordInFile do
 
     edge_fault = earliest_in_text(RecordText.edge_fault(lines), words_fault(lines, cites))
 
-    case earliest_in_text(RecordText.form(kind, lines, cites), edge_fault) do
+    case text_given(earliest_in_text(RecordText.form(kind, lines, cites), edge_fault), text_lines) do
       {:ok, fields, sections} ->
         {:ok, fields, sections}
 
