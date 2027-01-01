@@ -1,5 +1,5 @@
 ---
-carried-out: false
+carried-out: 5f9c1650
 ---
 Every command is run in bash, never zsh, from the root of a worktree with the branch trf-2027-01-01-file-forms in it, in one shell. P is a new folder of ~/.cache/the-recs-files-build/, made with `mktemp -d ~/.cache/the-recs-files-build/XXXXXX`, exported, and removed at the end, `chmod -R u+w $P` first. `block N` prints the script or patch step N holds, so that nothing is copied by hand; run it as the step says. The service at 127.0.0.1:4790 is left alone; signal no process you did not start; no test uses port 4790 or 4791. Nothing is published, pushed, installed or copied to .claude/skills/, and nothing is written under the ~/.local/share/ of this machine. Where a check does not say what its step has it say, or a patch does not apply, stop and say so. A commit's message ends with the attribution lines your own instructions give, for your own model. These lines come first:
 
@@ -15,11 +15,11 @@ Every command is run in bash, never zsh, from the root of a worktree with the br
    - MOVE_END: a move's edges have no `:END:`.
    - NO_ENTRY: a revision file gives no title, and no record, retirement, move or removal.
 
-       RECORD_TITLE=
-       RECORD_TEXT=
-       RECORD_END=
-       MOVE_END=
-       NO_ENTRY=
+       RECORD_TITLE=this record has no title
+       RECORD_TEXT=this record has no text
+       RECORD_END=this record has no :END:
+       MOVE_END=this move has no :END:
+       NO_ENTRY=this revision changes no record
 
 3. The tests, first: `said 3 >$P/tests.patch; git apply $P/tests.patch`. Each is for `BR-309: A file or object not wholly in its form is refused whole` and UI-188.
    - `IO-232 §title: A record in a file`, "It has no default": a record with no title is refused at its heading.
