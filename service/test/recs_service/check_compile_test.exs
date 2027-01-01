@@ -59,9 +59,10 @@ defmodule RecsService.CheckCompileTest do
     assert %{"id" => "DD-3", "title" => "Fine", "says" => [_ | _]} = fine
 
     # BR-286: A newer Lean never stops the service from starting
-    assert {:ok, %{status: "Accepted"}} = Reads.show(ctx.conn, "DD-2"), "it stands as it did"
+    assert_match {:ok, %{status: "Accepted"}} = Reads.show(ctx.conn, "DD-2"), "it stands as it did"
   end
 
+  # UI-162: The reply that says which data descriptions Lean does not compile
   test "one whose text holds no Lean block is named", ctx do
     ids = loans!(ctx.writer)
     rows!(ctx.conn, "MATCH (r:Record {id: $id}) SET r.text = 'A fine.'", %{"id" => ids["?fine"]})
@@ -103,6 +104,7 @@ defmodule RecsService.CheckCompileTest do
     assert File.read!(asked) == "DD-2.lean\nan empty file.lean\nDD-1.lean\nDD-3.lean\n--version\n", "where three do not, it is compiled once"
   end
 
+  # ADR-175 §Consequences: Manage concurrent access to the records through a service we ship
   test "while it runs a read and a record change are answered", ctx do
     loans!(ctx.writer)
     folder = make_folder!("recs-lean-held")

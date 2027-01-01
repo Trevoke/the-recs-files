@@ -114,7 +114,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cites gives the whole record's edges first, then each section's in the record's order, those of one by identifier"
 
     # UI-185: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2"), "show gives a record's edges in the order cites gives them"
+    assert_match {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2"), "show gives a record's edges in the order cites gives them"
 
     {:ok, %{version: made, proposal: p}} = propose(w, renew_successor(), moves: [return_move()])
     {:ok, %{version: agreed}} = agree(w, p)
@@ -124,7 +124,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cites as of a version before a move gives the edges as they stood, in the order it gave them then"
 
     # UI-185: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
+    assert_match {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives the edges in the order it gave them then"
 
     # UI-177: The reply that lists a record's edges
@@ -134,7 +134,7 @@ defmodule RecsService.EdgeOrderReadsTest do
     assert Reads.cites(c, "UC-2", as_of: agreed) == moved, "cites as of the version of the move gives the same order"
 
     # UI-185: The reply that shows a record
-    assert {:ok, %{cites: ^moved}} = Reads.show(c, "UC-2"), "show gives the moved edge at the place of the record it now names"
+    assert_match {:ok, %{cites: ^moved}} = Reads.show(c, "UC-2"), "show gives the moved edge at the place of the record it now names"
   end
 
   defp citing(from, section, rel, title \\ "t", sections \\ [], status \\ "Accepted"),
@@ -171,7 +171,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cites as of a version before a move gives a section's edges to one record by the edge's name"
 
     # UI-185: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
+    assert_match {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives a section's edges to one record by the edge's name"
 
     for id <- ["BR-9", "BR-10"] do
@@ -214,7 +214,7 @@ defmodule RecsService.EdgeOrderReadsTest do
            "cites as of a version before a move gives edges alike but for the sections they mean by those sections"
 
     # UI-185: The reply that shows a record
-    assert {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
+    assert_match {:ok, %{cites: ^stood}} = Reads.show(c, "UC-2", as_of: made),
            "show as of a version before a move gives edges alike but for the sections they mean by those sections"
 
     # UI-148: The reply that lists the records with an edge to a record
