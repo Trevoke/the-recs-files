@@ -1,0 +1,211 @@
+#+TITLE: The migration of the records is over, and no file names a record by a dated identifier
+#+SOURCE_RECORD: ADR-223
+#+PROPOSAL: TRF-289
+
+* ?show The reply that shows a record
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-181
+:CITES: UI-177; SG-34; SG-42; IO-182; IO-215; IO-218 §shown; IO-225; DD-63
+:USES: UL-71; UL-73; UL-114; UL-126; UL-128; UL-133; UL-136; UL-141; UL-142; UL-143; UL-155
+:IDENTIFIER: UI-185
+:END:
+The reply recs-db gives when asked to show a [[UL-141][record]] gives its [[UL-128][record name]]; its status and the [[UL-71][version]] it has held it since; each of its fields; the record name of each record it [[UL-136][supersedes]]; each [[UL-73][proposal]] that proposes it; its text, without the line breaks that end it, each [[UL-142][edge]] in it written as [[IO-225]] gives and each [[UL-114][attachment]] as [[IO-218 §shown]] gives; then each of its [[UL-143][sections]], one to a line, in the record's order, by what the section is, its key and its text; then each of its edges, one to a line, as [[UI-177]] gives; and last, after an empty line, the use cases nearest to it of those that lead to it, as the records [[UL-133][stood]] at the version asked for: those from which the shortest chain of edges leads to it, in the order of their identifiers, as [[DD-63]] gives it. Say '[record name]', '[status] since [version]', '[name of the field]: [value]', 'Supersedes [record name]', 'Proposed by [identifier and title of the proposal]', the text, then, for each section, '[Step, Extension, Variation, Interest, Example, Violation, Requirement or Section] [key]: [text of the section]', and, last, 'Led to by [record name of each use case, joined by ", "]'.
+
+1. Where the section is an interest, say '[Interest] [key] ([stakeholder]): [text of the section]'.
+2. Where the record was retired, say '[status] since [version]: [reason it was retired]'.
+3. Where an open proposal would retire the record, say 'Would be retired by [identifier and title of the proposal] (Open)'.
+4. Where no record holds the identifier, say 'no record [identifier]'.
+5. Where the [[UL-126][identifier]] asked for is the one a record held before it was renumbered, the reply opens with a line that says so. Say '[identifier asked for] was renumbered [record name].'
+6. Where other use cases lead to the record, further from it, say how many after the nearest: 'Led to by [record name of each use case, joined by ", "] and [how many others] more'.
+7. Where no use case leads to the record, say, in place of that line, 'No use case leads to it.'
+8. Where the record did not stand at that version, is a [[UL-155][UL term]] or a bounded context, or is a use case of level User goal or Summary to which no other leads, leave that line out, with the empty line before it.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[IO-215]] gives.
+
+Each record name in it is written as [[SG-42]] gives, and each proposal's identifier and title as [[SG-34]] gives.
+
+Example:
+
+#+begin_example
+    EX-12: A loan renews twice
+    Accepted since 2026-12-03T09:58:01.204117350Z
+    Supersedes EX-1: A loan lasts 14 days and renews twice
+
+    Rule: A [[EX-36][loan]] renews twice.
+
+    1. The one where a [[EX-19][borrower]] renews a loan a second time
+    Given Ola renewed the loan of Dune once
+    When Ola renews it again
+    Then the library moves its due date
+
+    Example 1: The one where a [[EX-19][borrower]] renews a loan a second time
+    Given Ola renewed the loan of Dune once
+    When Ola renews it again
+    Then the library moves its due date
+
+    uses EX-36: Loan
+    1 uses EX-19: Borrower
+
+    Led to by EX-3: Renew a loan
+#+end_example
+
+Example, where the section is an interest:
+
+    Interest i1 (Borrower): wants to keep a book they are still reading.
+
+Example, where the record was retired:
+
+    Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.
+
+Example, where an open proposal would retire the record:
+
+    Would be retired by EXP-11: Stop sending overdue notices over pub/sub (Open)
+
+Example, where no record holds the identifier:
+
+    no record EX-99
+
+Example, where other use cases lead to the record, further from it:
+
+    Led to by EX-3: Renew a loan, EX-5: Return a book and 4 more
+
+Example, where no use case leads to the record:
+
+    No use case leads to it.
+
+Example, where the identifier asked for is the one the record held before it was renumbered:
+
+    EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.
+    EX-12: A loan renews twice
+    Accepted since 2026-12-03T09:58:01.204117350Z
+
+* ?name A handle or an identifier in a file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-201
+:CITES: ADR-186 §Decision
+:USES: UL-73; UL-76; UL-107; UL-121; UL-126; UL-127; UL-130; UL-141; UL-142
+:IDENTIFIER: IO-231
+:END:
+A [[UL-141][record]] is named in a file by its [[UL-76][handle]] or its [[UL-126][identifier]], and a [[UL-73][proposal]] by its [[UL-127][identifier]].
+
+Format: ABNF (RFC 5234), for the name of a [[UL-141][record]], and the identifier of a proposal, in a file written in org mode.
+
+    name         = handle / identifier
+    handle       = "?" 1*(%x61-7A / DIGIT / "-")
+    identifier   = prefix "-" 1*DIGIT
+    proposal-identifier = prefix "-" 1*DIGIT
+    prefix       = 1*4(%x41-5A)
+
+Each rule:
+- [[UL-76][handle]]: names a record the file [[UL-130][proposes]], until the service draws its [[UL-126][identifier]].
+- identifier: names a record the [[UL-121][records store]] holds.
+- proposal-identifier: names a proposal the records store holds.
+- prefix: the prefix of the record's [[UL-107][category]], or the proposals' prefix, as [[ADR-186 §Decision]] gives.
+
+The writer names another record of the same file by its handle, in its text and its [[UL-142][edges]], and any other record by its identifier.
+
+Example:
+
+    ?due-date
+    EX-36
+    EXP-7
+
+=?due-date= is a handle, of a record the file proposes; =EX-36= is an identifier, its prefix EX; =EXP-7= is a proposal-identifier, its prefix EXP.
+
+Example, refused:
+
+    ?Due-date
+
+A handle is of lowercase letters, digits and hyphens, so the name is out of the form at its capital D.
+
+* Retire ADR-223 Migrate the records once, in place
+The migration was run once, by 2026-12-06, on the records store the records have been kept in since, and every record has the identifier it gave. No record is to be migrated again, and its code is removed.
+
+* Move BR-309 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move BR-316 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-181 The text of an I/O record
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-191 A revision as sent to the service
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-192 An agreement or an abandonment as sent to the service
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-197 The service's answer to a record change
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-203 A revision file
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-220 A review file
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-224 A proposal file
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-225 An edge in a record's text
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-226 The text of a data description
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-227 A reification map
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-229 A record in a file
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move IO-230 A proposal as sent to the service
+:PROPERTIES:
+:CITES: IO-201 to ?name
+:END:
+
+* Move UC-297 Validate that a record still stands
+:PROPERTIES:
+:CITES: UI-181 from 1 to ?show
+:END:
+
+* Move UC-300 Find what a proposal changes
+:PROPERTIES:
+:CITES: UI-181 from 4 to ?show
+:END:
+
+* Move UI-179 The reply that shows a use case and the records it has edges to
+:PROPERTIES:
+:CITES: UI-181 to ?show
+:END:
