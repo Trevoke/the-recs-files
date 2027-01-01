@@ -4,7 +4,8 @@ defmodule RecsService.Web do
   alias RecsService.{Attachments, CheckCopy, CypherReads, DataDescriptions, Reads, Vectors, Writer}
 
   @largest 100_000_000
-  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest)
+  # docs/knowledge-base/plug-1-21-0-refuses-as-too-large-a-json-body-that-takes-over-32-mb-to-read-whatever-length-it-is-given-unless-max-parse-heap-size-is-infinity.org: Plug 1.21.0 refuses as too large a JSON body that takes over 32 MB to read, whatever length it is given, unless max_parse_heap_size is infinity
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest, max_parse_heap_size: :infinity)
 
   def init(opts) do
     %{
