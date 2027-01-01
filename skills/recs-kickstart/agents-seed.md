@@ -11,8 +11,8 @@
   a folder of their own for the records store, `RECS_STORE=`, that folder's absolute
   path in single quotes and a space before it>.
 - Its git worktrees: <the folder they are made in, the setup and the baseline checks
-  to run in each, and how a worktree's checks run that worktree's files; this line is
-  left out where the record keeper wants none>.
+  to run in each, and how a worktree's checks run that worktree's files; this line is left out,
+  and nothing asked, where the history shows one person committing straight to the main branch; and left out where the record keeper wants none>.
 - <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing and the way a change is merged needs no push; do not ask>.
 - Its records are started from commit <the one the analysis ran against>.
 
@@ -61,8 +61,8 @@ Say with the command that each start needs 7,000 MB of memory free, and that a
 start on a machine that lacks the Lean or the model its release pins downloads it:
 Lean and the model that searches compare records with, some 4.1 GB, 6.7 GB on disk,
 which needs the network and takes as long as the download does. A later start, another
-system's service there included, finds both and needs no network. Until the service
-has them, it says which it is fetching, and `recs-db` cannot reach the service: wait.
+system's service there included, finds both and needs no network. The service says what it waits on,
+and last "the service answers at" and its place; until then `recs-db` cannot reach it: wait.
 
 A start that fails says why: ask them for all it said. Where it says that the folder
 holds other files and no records store: where `RECS_STORE` names that folder, have
