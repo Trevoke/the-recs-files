@@ -1,6 +1,8 @@
 defmodule RecsDb.RecordInFileTest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   alias RecsDb.RecordInFile
 
   defp read(text) do
@@ -51,6 +53,7 @@ defmodule RecsDb.RecordInFileTest do
            ]
   end
 
+  # IO-229 §belongs_to: A record in a file
   test "a UL term's bounded context is a BELONGS_TO edge" do
     {:ok, r} =
       read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
@@ -58,6 +61,8 @@ defmodule RecsDb.RecordInFileTest do
     assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
   end
 
+  # BR-316 §1: A file or object is read in any case or order only where this rule says
+  # IO-229 §identifier: A record in a file
   test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
     {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")
     assert r["kind"] == "UL"
@@ -76,6 +81,8 @@ defmodule RecsDb.RecordInFileTest do
     assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
   end
 
+  # IO-229 §text: A record in a file
+  # IO-230 §fields, §sections: A proposal as sent to the service
   test "a record of a category with no form for fields and sections has none" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
     assert {r["fields"], r["sections"]} == {%{}, []}
@@ -106,22 +113,31 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # IO-229: A record in a file
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §3: A file or object not wholly in its form is refused whole
   test "an edge name recs-db does not read is refused at its line" do
     assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
              "f.org:4: USE is no edge name recs-db reads"
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "an edge name written twice is refused at its second line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1\n:uses: EX-2\n:END:\n") ==
              "f.org:5: USES is written twice in this record"
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a line in the edges that is no edge is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\nUSES EX-1\n:END:\n") ==
              "f.org:4: this line is no edge"
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a record with no KIND is refused at its heading" do
     assert refused("* ?q Q\n:PROPERTIES:\n:USES: EX-1\n:END:\n") ==
              "f.org:1: this record has no KIND"
@@ -129,6 +145,10 @@ defmodule RecsDb.RecordInFileTest do
     assert refused("* ?q Q\nNo edges.\n") == "f.org:1: this record has no KIND"
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # DD-54: Category
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a KIND that is no category's prefix is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: XX\n:END:\n") ==
              "f.org:3: XX is no category's prefix"
@@ -142,6 +162,10 @@ defmodule RecsDb.RecordInFileTest do
            "a record of KIND MSG is refused at its KIND line, MSG being no category's prefix"
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # DD-54: Category
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a feature or a user workflow is refused at its KIND line" do
     assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") ==
              "f.org:3: a record of KIND F is no longer drafted"
@@ -159,6 +183,7 @@ defmodule RecsDb.RecordInFileTest do
     end)
   end
 
+  # BR-324 §1: recs-db refuses a file that shows it would break an invariant
   test "a handle in an edge or in the text that heads a record of the file is read" do
     rs =
       records(
@@ -168,6 +193,7 @@ defmodule RecsDb.RecordInFileTest do
     assert :ok = RecordInFile.check_handles(rs, "f.org")
   end
 
+  # BR-324 §2: recs-db refuses a file that shows it would break an invariant
   test "a handle in an edge that heads no record of the file is refused at the edge's line" do
     rs = records("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nx\n")
 
@@ -175,6 +201,8 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(rs, "f.org")
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "a handle in the text that heads no record of the file is refused at its line, but not inside a block" do
     rs =
       records(
@@ -185,6 +213,9 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(rs, "f.org")
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # BR-318 §2: An identifier takes the place of a handle only inside an edge
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "a bare handle in the text, in prose or in a block, is plain text; a handle in an edge that heads no record is refused" do
     plain =
       records(
@@ -215,7 +246,7 @@ defmodule RecsDb.RecordInFileTest do
 
     # IO-231: A handle or an identifier in a file
     # BR-309: A file or object not wholly in its form is refused whole
-    assert {:error, "f.org:4: ?quote heads no record of this file"} =
+    assert_match {:error, "f.org:4: ?quote heads no record of this file"} =
              RecordInFile.check_handles(rs, "f.org"),
            "a handle the record uses that heads no record of the file is refused at the first line naming it"
 
@@ -232,6 +263,7 @@ defmodule RecsDb.RecordInFileTest do
            "a described edge with sections is refused at its line as no edge, not as a handle that heads no record"
   end
 
+  # BR-324 §3: recs-db refuses a file that shows it would break an invariant
   test "two records headed by one handle are refused at the second" do
     rs =
       records(
@@ -242,11 +274,16 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(rs, "f.org")
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a KIND fault on an earlier line is given before an edge-name fault on a later line" do
     assert refused("* ?e E\n:PROPERTIES:\n:KIND: F\n:USE: ?q\n:END:\n") ==
              "f.org:3: a record of KIND F is no longer drafted"
   end
 
+  # BR-324 §2: recs-db refuses a file that shows it would break an invariant
+  # UI-125: The reply recs-db gives when it refuses a file
   test "the earliest fault by line is given, a duplicate heading or an unheaded handle" do
     rs =
       records(
@@ -316,11 +353,14 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(records(text <> "* ?base B\n:PROPERTIES:\n:KIND: DD\n:END:\n#+begin_src lean\nstructure B where\n  x : Nat\n#+end_src\n"), "f.org")
   end
 
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "a handle elsewhere in a lean block is plain text" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:END:\n#+begin_src lean\n/-- About ?base. -/\nstructure A where\n  x : Nat\n#+end_src\n"
     assert :ok = RecordInFile.check_handles(records(text), "f.org")
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # UI-125: The reply recs-db gives when it refuses a file
   test "the fault given is the one at the lowest line of the text" do
     text = "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nSee [[?b]].\nAnd [[?a]].\n"
     assert {:error, "f.org:5: ?b heads no record of this file"} = RecordInFile.check_handles(records(text), "f.org")
