@@ -162,7 +162,9 @@ defmodule RecsDb.ProposalFile do
             name not in allowed -> {acc, faults ++ [{i + 1, "#{name} is no keyword this file reads"}]}
             # BR-310 §1: recs-db does not send a file twice
             name == "PROPOSAL" -> {acc, faults ++ [{i + 1, "this file was sent already, as #{value}; a change to #{value} goes in a revision file"}]}
-            is_map_key(acc, name) -> {acc, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
+            is_map_key(acc, name) ->
+              kept = if acc[name].value == "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
+              {kept, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
             true -> {Map.put(acc, name, %{value: value, line: i + 1}), faults}
           end
 

@@ -371,7 +371,12 @@ defmodule RecsDb.ProposalFileTest do
           {:read, "#+TITLE: T\n#+SOURCE_RECORD: ?b\n#+SOURCE_RECORD: ?a\n", "2: ?b is the handle of no record of this file, and the identifier of none it retires"},
           {:read_revision, "#+REVISES: TRF-1\n#+REVISES: TRF-2\n", "2: REVISES is written twice in this file"},
           {:read_revision, "#+REVISES: first\n#+REVISES: TRF-2\n", "1: first is no identifier"},
-          {:read_revision, "#+REVISES: TRF-1\n#+TITLE: U\n#+TITLE: T\n", "3: TITLE is written twice in this file"}
+          {:read_revision, "#+REVISES: TRF-1\n#+TITLE: U\n#+TITLE: T\n", "3: TITLE is written twice in this file"},
+          {:read, "#+TITLE:\n#+TITLE: T\n#+SOURCE_RECORD: ?a\n", "2: TITLE is written twice in this file"},
+          {:read, "#+SOURCE_RECORD: ?a\n#+TITLE:\n#+TITLE: T\n", "3: TITLE is written twice in this file"},
+          {:read, "#+TITLE: T\n#+SOURCE_RECORD:\n#+SOURCE_RECORD: ?a\n", "3: SOURCE_RECORD is written twice in this file"},
+          {:read, "#+TITLE:\n#+TITLE:\n#+SOURCE_RECORD: ?a\n", "1: this file has no #+TITLE"},
+          {:read_revision, "#+REVISES:\n#+REVISES: TRF-1\n", "2: REVISES is written twice in this file"}
         ] do
       p = file(keywords <> record)
       assert apply(ProposalFile, read, [p]) == {:error, "#{p}:#{given}"}, "#{read} of #{inspect(keywords)} gives #{given}"
