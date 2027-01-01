@@ -1,0 +1,38 @@
+#+TITLE: A test no record gives is removed where the record keeper agrees
+#+SOURCE_RECORD: ?test
+
+* ?test A test is removed or loosened only where no standing record gives what it checks
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-238
+:USES: UL-129; UL-134; UL-141; UL-110 from 1; UL-135 from 1; UL-137 from 1; UL-133; UL-144; UL-110 from 3; UL-110 from 4
+:END:
+Rule: A test is removed, or changed to assert less, only where a [[UL-141][record]] it [[UL-129][cites]] was [[UL-134][withdrawn]], or where no [[UL-133][standing record]] gives what it checks and the [[UL-144][record keeper]] agrees to it.
+
+1. The one where the record the test cites was retired
+Given a test cites `EX-4: Use pub/sub for overdue notices`, which EXP-11 [[UL-135][retired]]
+When the [[UL-110][agent]] [[UL-137][reifies]] the change
+Then the agent may remove the test
+
+2. The one where a test fails after a task's change
+Given a test cites `EX-12: A loan renews twice`, which [[UL-133][stands]]
+  And the test fails after the agent's change for a task
+When the agent carries out the task
+Then the agent neither removes the test nor makes it assert less, and finds the cause
+
+3. The one where no record gives what a test checks
+Given a test checks that a loan with no borrower is refused, and no [[UL-133][standing record]] gives that
+  And Ola agreed that the test goes
+When the [[UL-110][agent]] tidies the tests
+Then the agent removes the test
+
+4. The one where the record keeper finds a record missing
+Given a test checks that a book lent twice in one day is counted once, and no [[UL-133][standing record]] gives that
+  And Ola, asked whether the test goes, said that a [[UL-141][record]] is missing
+When the [[UL-110][agent]] tidies the tests
+Then the agent keeps the test, and makes it assert no less
+
+* Move UC-305 Reify a change in the system's reification modalities
+:PROPERTIES:
+:CITES: BR-238 from 8 to ?test
+:END:
