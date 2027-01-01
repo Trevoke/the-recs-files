@@ -6,10 +6,9 @@ source of truth.
 `docs/vision.org` says what the system is for and whom it serves: the record
 keeper, the person or team whose job is to manage a system's records.
 
-> **Rework in progress:** the records are moving to a use-case-first shape,
-> stored in Relate. `rework.org` holds the record keeper's rulings for it.
-> Some skill text, such as the AGENTS.md seed, still describes the older
-> org-file records.
+> **Rework in progress:** `rework.org` holds the record keeper's rulings for it.
+
+To set this up for your own system, see [Installing](#installing).
 
 ## The idea
 
@@ -22,7 +21,9 @@ source of truth for the records: a record changes only at their direction.
 
 `AGENTS.md` says how an agent works with the records: how it cites them, how
 it frames a question for the record keeper, and which comments code may hold.
-Read it whole before working here.
+Read it whole before you work on this repository. It is for work here. It is not
+a set of rules for your own system: `recs-kickstart` writes your system's own
+AGENTS.md.
 
 ## The record kinds
 
@@ -96,13 +97,8 @@ the copy as it was, whatever each holds.
 
 `sh packaging/build-binary.sh FOLDER` puts in FOLDER the two binaries for x86-64
 Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
-Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
-a C++ compiler, the libraries `mix deps.get`, run in `service/`, puts in
-`service/deps`, the network the first time, for XLA (162 MB) and the tokenizers
-library from GitHub, and Relate 1.2.0,
-`relate-linux-amd64` of the v1.2.0 release at
-https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
-`RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
+Erlang installed. [Installing](#installing) says what the build needs. The first
+run of each unpacks it into a folder under
 `~/.local/share/the-recs-files/binaries/`.
 
 Built so, they carry the Erlang of your machine, and need its libraries. For
@@ -154,6 +150,11 @@ the model F2LLM-v2-1.7B, on the machine's processor:
   store, and so in its copy.
 - The model takes as many threads as the machine gives it: `nice -n 19 taskset -c
   0-7 recs-service` holds the service to eight, and behind other programs.
+
+Running the service with `mix` from this repository is for working on the recs
+files themselves. It reads this clone's `docs/records-store.name`, so it serves
+the recs files' own records. For your own system, run `recs-service` in your own
+repository.
 
 To run the service from this repository, run `mix deps.get` in `service/` first, and
 again where `service/mix.lock` has changed. The first start after that compiles
@@ -210,6 +211,57 @@ this system's own skill text; its README says how to set it up.
 
 ## Installing
 
+These steps set the recs files up for your own system. Until the next release,
+work from a clone of this repository. The published packages are of an older
+version, 1.0.0-beta.
+
+Clone it into a folder outside your system's repository. Run steps 1 to 4 from
+the root of the clone.
+
+1. Copy (or link) each folder `skills/recs-*` into a directory your agent reads
+   skills from.
+2. Get what the build needs, in this order:
+   - x86-64 Linux.
+   - Elixir 1.19 with Erlang/OTP 28.
+   - A C++ compiler and `make`.
+   - The service's libraries: run `mix deps.get` in `service/`. Where Mix has no
+     Hex or rebar yet, run `mix local.hex --force` and `mix local.rebar --force`
+     first.
+   - Relate 1.2.0, at `.relate/bin/relate`. This fetches it and checks it against
+     `packaging/relate/SHA256SUMS`:
+
+     ```sh
+     version=$(sed -n 's/^# relate-release-version: //p' packaging/relate/SHA256SUMS) &&
+     mkdir -p .relate/bin &&
+     curl -fsSL -o .relate/bin/relate-linux-amd64 "https://github.com/relatedb/relate/releases/download/$version/relate-linux-amd64" &&
+     (cd .relate/bin && sha256sum --check --ignore-missing ../../packaging/relate/SHA256SUMS) &&
+     mv .relate/bin/relate-linux-amd64 .relate/bin/relate &&
+     chmod 755 .relate/bin/relate
+     ```
+
+     If you have Relate 1.2.0 already, set `RECS_RELATE_BIN` to its path instead.
+3. Build the two programs, into a folder you choose:
+   `sh packaging/build-binary.sh FOLDER`. The first build needs the network: it
+   downloads XLA (162 MB) and the tokenizers library from GitHub.
+4. Put them on your PATH as `recs-db` and `recs-service`, for example:
+
+   ```sh
+   mkdir -p ~/.local/bin &&
+   install -m 755 FOLDER/recs-db-linux-amd64 ~/.local/bin/recs-db &&
+   install -m 755 FOLDER/recs-service-linux-amd64 ~/.local/bin/recs-service
+   ```
+
+5. Open your system's repository and ask your agent for `recs-kickstart`.
+
+Do step 4 before step 5. Where either program is missing, `recs-kickstart`
+tries to download both from the release v1.0.0-beta.2, which is not made yet.
+
+Starting the service needs 7,000 MB of free memory. Its first start downloads
+Lean and a model: see [The records store](#the-records-store).
+
+### Published packages
+
+Use these from the next release on. Today they hold 1.0.0-beta.
 `packaging/build.mjs` builds a package for each harness, and pushing a `v*`
 tag publishes them, once the release of that tag is made:
 
@@ -219,9 +271,6 @@ tag publishes them, once the release of that tag is made:
 | Codex | `codex plugin marketplace add Trevoke/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
 | pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v<version>` |
 | Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
-
-Elsewhere, copy (or link) `skills/recs-*` into a directory the harness reads
-skills from. Then open your system's repository and ask for `recs-kickstart`.
 
 ## Other directories
 
