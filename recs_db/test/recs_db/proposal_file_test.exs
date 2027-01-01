@@ -287,6 +287,32 @@ defmodule RecsDb.ProposalFileTest do
     end
   end
 
+  # UI-188: The reply recs-db gives when it refuses a file
+  test "a wrong line is the one given whatever line after it is wrong, in its record or in its move" do
+    head = "#+TITLE: T\n#+SOURCE_RECORD: ?loan\n\n* ?loan Loan\n:PROPERTIES:\n:KIND: UL\n:END:\nA borrowing.\n\n"
+    revision = "#+REVISES: TRF-1\n\n* UL-3 Loan\n:PROPERTIES:\n:KIND: UL\n:END:\nA borrowing.\n\n"
+    term = ":PROPERTIES:\n:KIND: UL\n"
+    use_case = "** Primary actor\nBorrower\n** Scope\nThe library\n** Level\n"
+    decision = ":PROPERTIES:\n:KIND: ADR\n:END:\n** Context\n"
+
+    for {said, read, text, given} <- [
+          {"a heading that is an identifier, then an edge name", :read, head <> "* UL-3 Fine\n" <> term <> ":USE: ?loan\n:END:\nx\n", "10: a record of a proposal file is headed by a handle"},
+          {"a heading that is an identifier, then a level", :read, head <> "* UC-3 Renew\n:PROPERTIES:\n:KIND: UC\n:END:\n" <> use_case <> "Task\n** Main success scenario\n1. x\n", "10: a record of a proposal file is headed by a handle"},
+          {"a heading that is no name, then an edge name, in a revision file", :read_revision, revision <> "* fine Fine\n" <> term <> ":USE: UL-3\n:END:\nx\n", "9: fine is no handle and no identifier"},
+          {"an attachment that is not there, then a section's name", :read, head <> "* ?screen Screen\n" <> decision <> "[[file:gone.png][it]]\n** Decision\nx\n** Consequences\nx\n** Notes\nx\n", "15: gone.png is no file recs-db can read: no such file or directory"},
+          {"an identifier the file names already, then an edge name", :read_revision, revision <> "* UL-3 Loan\n" <> term <> ":USE: UL-4\n:END:\nx\n", "9: UL-3 is named twice in this file"},
+          {"an identifier the file names already, then a removal with text under it", :read_revision, String.replace(revision, "A borrowing.\n\n", "A borrowing.\n\n* Remove UL-3\n") <> "x\n", "9: UL-3 is named twice in this file"},
+          {"an identifier the file names already, then a line that is no move", :read_revision, revision <> "* Move UL-3 Loan\n:PROPERTIES:\n:CITES: UL-4\n:END:\n", "9: UL-3 is named twice in this file"},
+          {"an identifier the record carries already, then an edge name", :read, head <> "* ?fine Fine\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-3\n:USE: ?loan\n:END:\nx\n", "13: ?fine carries an identifier already"},
+          {"a move to a record the file does not hold, then a line that is no move", :read, head <> "* Move UL-3 Fine\n:PROPERTIES:\n:CITES: ADR-7 to ?card\n:USE: x\n:END:\n", "12: ?card heads no record of this file"},
+          {"a line that says the file was sent, then another", :read, String.replace(head, "?loan\n\n", "?loan\n#+PROPOSAL: TRF-1\n#+PROPOSAL: TRF-2\n\n"), "3: this file was sent already, as TRF-1; a change to TRF-1 goes in a revision file"},
+          {"an interest's section with nothing under it, then a step", :read, String.replace(head, "UL", "UC") |> String.replace("A borrowing.\n\n", use_case) |> Kernel.<>("User goal\n** Stakeholders and interests\n** Main success scenario\nx\n"), "14: this use case has no interest, and its level is User goal"}
+        ] do
+      path = file(text)
+      assert apply(ProposalFile, read, [path]) == {:error, "#{path}:#{given}"}, "of #{said}, the line given is #{given}"
+    end
+  end
+
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-232 §kind: A record in a file
   # UI-188: The reply recs-db gives when it refuses a file

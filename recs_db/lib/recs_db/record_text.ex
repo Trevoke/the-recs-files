@@ -212,9 +212,9 @@ defmodule RecsDb.RecordText do
          named = with(:ok <- uc_names(headings), do: uc_required(headings)),
          read = uc_sections(headings),
          level = uc_level(headings),
-         nil <- first_fault([named, read, level]),
+         nil <- first_fault([named, read, level | uc_no_interest(headings)]),
          {:ok, sections} = read,
-         :ok <- uc_interests(headings, sections) do
+         :ok <- uc_interests(headings) do
       fields =
         @uc_fields
         |> Enum.flat_map(fn {heading, field} ->
@@ -1064,14 +1064,19 @@ defmodule RecsDb.RecordText do
 
   # IO-216: The text of a use case
   # BR-309: A file or object not wholly in its form is refused whole
-  defp uc_interests(headings, sections) do
-    level = headings |> uc_body("Level") |> field_text()
-    interests = Enum.find(headings, %{at: 0}, &(&1.name == "Stakeholders and interests"))
+  defp uc_no_interest(headings) do
+    for %{name: "Stakeholders and interests"} = s <- headings, above_subfunction?(headings), not Enum.any?(s.body, fn {line, _, block} -> not block and String.trim(line) != "" end),
+        do: {:error, s.at, no_interest(headings)}
+  end
 
-    if level in @above_subfunction and not Enum.any?(sections, &(&1["kind"] == "Interest")),
-      do: {:error, interests.at, "this use case has no interest, and its level is #{level}"},
+  defp uc_interests(headings) do
+    if above_subfunction?(headings) and not Enum.any?(headings, &(&1.name == "Stakeholders and interests")),
+      do: {:error, 0, no_interest(headings)},
       else: :ok
   end
+
+  defp above_subfunction?(headings), do: field_text(uc_body(headings, "Level")) in @above_subfunction
+  defp no_interest(headings), do: "this use case has no interest, and its level is #{field_text(uc_body(headings, "Level"))}"
 
   defp uc_sections(headings) do
     headings
