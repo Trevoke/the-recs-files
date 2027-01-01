@@ -42,7 +42,7 @@ defmodule RecsService.Web do
     %{conn | query_params: Map.merge(conn.query_params, given)}
   end
 
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # UI-177: The reply that lists a record's edges
   # UI-148: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
@@ -78,7 +78,7 @@ defmodule RecsService.Web do
 
     case Reads.show(o.relate, id, read_opts(conn)) do
       {:ok, shown} ->
-        # UI-181 §6: The reply that shows a record
+        # UI-185 §6: The reply that shows a record
         shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
         reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
 

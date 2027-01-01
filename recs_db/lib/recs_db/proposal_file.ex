@@ -205,16 +205,27 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  defp item(%{heading: "* Retire " <> rest} = c, _op), do: retirement(c, rest)
+  defp item(%{heading: "* Retire " <> rest} = c, _op), do: unnamed(c, rest) || retirement(c, rest)
 
-  defp item(%{heading: "* Move " <> rest} = c, _op), do: move(c, rest)
+  defp item(%{heading: "* Move " <> rest} = c, _op), do: unnamed(c, rest) || move(c, rest)
 
   defp item(c, op) do
     with {:ok, r} <- RecordInFile.read_fault(c) do
-      if op == :propose and not RecordInFile.handle?(r.name),
-        do: {:error, {r.line, "a record of a proposal file is headed by a handle"}},
-        else: {:ok, {:record, r}}
+      named = RecordInFile.name_fault(r.name)
+
+      cond do
+        op == :propose and not RecordInFile.handle?(r.name) -> {:error, {r.line, "a record of a proposal file is headed by a handle"}}
+        named -> {:error, {r.line, named}}
+        true -> {:ok, {:record, r}}
+      end
     end
+  end
+
+  # IO-224: A proposal file
+  # IO-231: A handle or an identifier in a file
+  defp unnamed(%{at: at}, rest) do
+    fault = rest |> String.split(" ", parts: 2) |> hd() |> RecordInFile.identifier_fault()
+    if fault, do: {:error, {at + 1, fault}}
   end
 
   defp retirement(%{at: at, lines: lines}, rest) do
@@ -256,10 +267,12 @@ defmodule RecsDb.ProposalFile do
       with [_, name, value] <- Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line),
            rel = String.upcase(name),
            true <- rel in @moved || {:not_moved, rel},
-           {:ok, moves} <- moved(value, id, rel) do
+           {:ok, moves} <- moved(value, id, rel),
+           nil <- Enum.find_value(moves, &(RecordInFile.name_fault(&1["edge"]["to"]) || RecordInFile.name_fault(&1["successor"]))) do
         {:cont, {:ok, acc ++ Enum.map(moves, &Map.put(&1, :line, i + 1))}}
       else
         {:not_moved, rel} -> {:halt, {:error, {i + 1, "#{rel} is no edge a move moves"}}}
+        fault when is_binary(fault) -> {:halt, {:error, {i + 1, fault}}}
         _ -> {:halt, {:error, {i + 1, "this line is no move of an edge"}}}
       end
     end)

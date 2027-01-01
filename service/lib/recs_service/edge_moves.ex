@@ -6,7 +6,7 @@ defmodule RecsService.EdgeMoves do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @edge_name "[^ \\[\\]§\\r\\n]+"
   @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
   @description "[^\\[\\]\\r\\n]+"
@@ -15,11 +15,11 @@ defmodule RecsService.EdgeMoves do
   # ADR-169 §Consequences: Hold the write rules in the records service
   @bracket Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})(#{@sections})\\]\\[(#{@description}))\\]\\]", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
+  @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-\d+)$/
   @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
 
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
@@ -315,7 +315,7 @@ defmodule RecsService.EdgeMoves do
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
 
-  def blocks(s) do
+  defp blocks(s) do
     {ranges, open, _} =
       s
       |> String.split("\n")

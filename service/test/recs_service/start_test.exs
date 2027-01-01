@@ -147,7 +147,7 @@ defmodule RecsService.StartTest do
 
     assert assert_refused(run_service(%{"RECS_STORE" => store})) ==
              @did_not_start <>
-               "the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>`"
+               "the store holds sections in the earlier shape (label :Part), which this release does not read"
 
     relate =
       start_supervised!(

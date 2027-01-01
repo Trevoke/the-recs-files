@@ -1,7 +1,7 @@
 defmodule RecsService.Handles do
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
   # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge

@@ -118,7 +118,7 @@ defmodule RecsService.RelateProcessTest do
       stop.(relate_serve!(script, store))
 
       assert gone?.(store), "no relate serve holds the records store #{said}"
-      assert {:ok, :ok} = RecsService.RelateProcess.with_store(store, fn _ -> :ok end), "the records store opens #{said}"
+      assert {:ok, :ok} = with_store(store, fn _ -> :ok end), "the records store opens #{said}"
     end
   end
 

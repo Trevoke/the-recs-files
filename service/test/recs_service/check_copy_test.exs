@@ -3,7 +3,7 @@ defmodule RecsService.CheckCopyTest do
 
   import Plug.Test
 
-  alias RecsService.{CheckCopy, Config, RelateProcess, Web, Writer}
+  alias RecsService.{CheckCopy, Config, Web, Writer}
 
   @lock_files [".cypherlite.lock", "wal/.cypherlite.lock"]
   @held_files @lock_files ++ [".cypherlite.writer", "wal/.cypherlite.writer"]
@@ -23,7 +23,7 @@ defmodule RecsService.CheckCopyTest do
 
   defp write_into!(copy, title) do
     {:ok, _} =
-      RelateProcess.with_store(copy, fn conn ->
+      with_store(copy, fn conn ->
         {:ok, writer} = Writer.start_link(conn: conn, name: nil)
 
         try do

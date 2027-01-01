@@ -39,7 +39,7 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
   end
 
   # BR-308: A record has edges only to its category and those it points to
-  test "the rule's table is the migration's table" do
+  test "the rule's table gives each category the categories it points to" do
     source = File.read!(Path.join(RecsService.Rules.dir(), @rule <> ".cypher"))
     [_, body] = Regex.run(~r/\{(UC: .*?BC: \[\])\} AS points_to/s, source)
 
@@ -48,7 +48,18 @@ defmodule RecsService.Rules.ARecordHasEdgesOnlyToItsOwnCategoryAndTheCategoriesI
         {kind, list |> String.split(~r/[^A-Z]+/, trim: true)}
       end)
 
-    assert table == RecsService.Migration.points_to()
+    assert table == %{
+             "UC" => ~w(UI BR PERF IO DD ADR UL),
+             "UI" => ~w(SG IO DD ADR UL),
+             "BR" => ~w(UI IO DD ADR UL),
+             "IO" => ~w(DD ADR UL),
+             "DD" => ~w(ADR UL),
+             "SG" => ~w(UL),
+             "PERF" => ~w(UL),
+             "ADR" => ~w(UL),
+             "UL" => ~w(BC),
+             "BC" => []
+           }
   end
 
   test "the rows come in the order of their records' identifiers, then of the cited records'", %{conn: c} do

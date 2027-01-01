@@ -31,7 +31,7 @@ defmodule RecsService.StartCopyTest do
   # BR-315 §1: A proposed record's text cites a record with no words of its own
   defp write_rules!(store, titles) do
     {:ok, ids} =
-      RelateProcess.with_store(store, fn conn ->
+      with_store(store, fn conn ->
         {:ok, writer} = Writer.start_link(conn: conn, name: nil)
 
         try do
@@ -106,7 +106,7 @@ defmodule RecsService.StartCopyTest do
     [
       @did_not_start <>
         copy <>
-        ": the store holds sections in the earlier shape (label :Part); stop the service and run `mix recs.migrate_sections --store <path>`"
+        ": the store holds sections in the earlier shape (label :Part), which this release does not read"
     ]
   end
 
@@ -138,7 +138,7 @@ defmodule RecsService.StartCopyTest do
 
   defp store_with_part_node!(title) do
     store = store_with!([title])
-    {:ok, _} = RelateProcess.with_store(store, fn conn -> rows!(conn, "CREATE (:Part {key: '1', text: 'a step'})") end)
+    {:ok, _} = with_store(store, fn conn -> rows!(conn, "CREATE (:Part {key: '1', text: 'a step'})") end)
     store
   end
 
@@ -341,7 +341,7 @@ defmodule RecsService.StartCopyTest do
 
   defp rule_id(store) do
     {:ok, id} =
-      RelateProcess.with_store(store, fn conn ->
+      with_store(store, fn conn ->
         [%{"id" => id}] = rows!(conn, "MATCH (r:Record:BR) RETURN r.id AS id")
         id
       end)
@@ -435,7 +435,7 @@ defmodule RecsService.StartCopyTest do
     store = store_as_copied!(base)
     {folder, copy} = worktree!(base)
 
-    {:ok, [line]} = RelateProcess.with_store(store, fn _conn -> refused_lines(run_service(%{"RECS_STORE" => store}, folder)) end)
+    {:ok, [line]} = with_store(store, fn _conn -> refused_lines(run_service(%{"RECS_STORE" => store}, folder)) end)
 
     assert String.starts_with?(line, @did_not_start <> "storage locked: ")
     refute File.exists?(Path.join(copy, ".cypherlite.lock")), "the copy holds no lock file"
@@ -780,7 +780,7 @@ defmodule RecsService.StartCopyTest do
   test "a records store of data files whose manifest.json, written after, names none, is refused" do
     refused_unnamed!(store_with!([Enum.at(@titles, 0)]), store_with!([]), fn store ->
       take_names!(store)
-      {:ok, :ok} = RelateProcess.with_store(store, fn _ -> :ok end)
+      {:ok, :ok} = with_store(store, fn _ -> :ok end)
       {store, store}
     end)
   end
@@ -953,7 +953,7 @@ defmodule RecsService.StartCopyTest do
     empty_store = store_with!([])
 
     named_none = take_names!(store_as_copied!(base))
-    {:ok, :ok} = RelateProcess.with_store(named_none, fn _ -> :ok end)
+    {:ok, :ok} = with_store(named_none, fn _ -> :ok end)
 
     cases = [
       {"data files its manifest.json does not name", named_none, nil, &unnamed_line/1},

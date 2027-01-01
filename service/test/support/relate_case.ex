@@ -27,6 +27,13 @@ defmodule RecsService.RelateCase do
     %{conn: conn, writer: writer, relate: relate, store: store}
   end
 
+  def with_store(store, fun) do
+    RecsService.RelateProcess.while_held(store, fn conn ->
+      :ok = RecsService.Schema.ensure(conn)
+      fun.(conn)
+    end)
+  end
+
   def make_folder!(name) do
     dir = Path.join(System.tmp_dir!(), "#{name}-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}")
     on_exit(fn -> File.rm_rf(dir) end)
