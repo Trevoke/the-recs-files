@@ -27,6 +27,20 @@ defmodule RecsService.RelateTest do
     assert asking |> Task.await_many(30_000) |> List.flatten() |> Enum.all?(&(&1 == :ok))
   end
 
+  # IO-197 §error: The service's answer to a record change
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  test "who waits too long for a connection is told so, in the words alone", %{relate: relate} do
+    {:ok, c} = Relate.start_link(relate: relate, name: nil, pool_size: 1, queue_target: 50, queue_interval: 50)
+    assert {:ok, [%{"n" => 1}]} = Relate.query(c, "RETURN 1 AS n")
+    test = self()
+    holding = Task.async(fn -> DBConnection.run(c, fn _ -> send(test, :held) && Process.sleep(2_000) end) end)
+    assert_receive :held, 5_000
+
+    assert {:error, "connection not available and request was dropped from queue after " <> _} = Relate.query(c, "RETURN 1 AS n")
+    assert {:error, {:relate, "connection not available and request was dropped from queue after " <> _}} = Relate.transaction(c, fn _ -> :ok end)
+    Task.await(holding)
+  end
+
   # docs/knowledge-base/bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org: Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
   test "a string longer than one chunk holds comes back whole, alone and among others", %{conn: c} do
     for size <- [65_520, 65_535, 65_536, 131_100, 1_048_576] do

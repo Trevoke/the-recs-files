@@ -29,6 +29,7 @@ defmodule RecsService.MixProject do
   defp deps do
     [
       {:boltx, "~> 0.0.6"},
+      {:db_connection, "~> 2.10", override: true},
       {:bandit, "~> 1.6"},
       {:plug, "~> 1.16"},
       {:bumblebee, "0.8.0"},
