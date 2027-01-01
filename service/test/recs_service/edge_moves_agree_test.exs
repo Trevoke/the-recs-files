@@ -44,7 +44,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
     move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
 
-    # UC-312 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     assert_match {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
     # UC-311 §5: Agree to a proposal
     assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
@@ -92,7 +92,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
       %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => edge_sections, "from" => "2"}, "successor" => "?lend2", "sections" => sections}
     end
 
-    # UC-312 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: [move.("CALLS", [], []), move.("CITES", ["4"], ["5"]), leading_move(use_case, lend_id, "?lend2")])
     # UC-311 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
@@ -120,7 +120,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
           %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => [], "from" => from}, "successor" => "?lend2", "sections" => sections}
         end
 
-      # UC-312 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: given ++ [leading_move(use_case, lend_id, "?lend2")])
       # UC-311 §5: Agree to a proposal
       {:ok, _} = agree(w, p)
@@ -145,7 +145,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
       %{"?borrower" => old, "?lend" => held} = standing!(w, [borrower, lend])
 
       moves = for from <- unquote(order), do: %{"record" => held, "edge" => %{"to" => old, "rel" => "USES", "sections" => [], "from" => from}, "successor" => "?borrower2", "sections" => []}
-      # UC-312 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       {:ok, %{proposal: p, version: made, ids: %{"?borrower2" => new}}} = propose(w, term("?borrower2", %{"title" => "Borrower", "supersedes" => [old]}), moves: moves)
       # UC-311 §5: Agree to a proposal
       assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
@@ -177,7 +177,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term_id]})
     move = %{"record" => hold, "edge" => %{"to" => term_id, "rel" => "USES", "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
 
-    # UC-312 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term_id, "?loan2")])
     # UC-311 §5: Agree to a proposal
     assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
@@ -203,7 +203,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term]})
     move = %{"record" => hold, "edge" => %{"to" => term, "rel" => rel, "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
 
-    # UC-312 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term, "?loan2")])
     # UC-311 §5: Agree to a proposal
     {:ok, _} = agree(w, p)

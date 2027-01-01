@@ -689,7 +689,7 @@ defmodule RecsService.Reads do
         |> Enum.map(fn {to, edges} ->
           {:ok, target} = show(conn, to, opts)
           meant = Enum.map(edges, &(&1["sections"] || []))
-          # UI-179: The reply that shows a use case and the records it has edges to
+          # UI-189: The reply that shows a use case and the records it has edges to
           wanted = if [] in meant, do: MapSet.new(), else: meant |> List.flatten() |> MapSet.new()
 
           %{

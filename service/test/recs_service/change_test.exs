@@ -44,7 +44,7 @@ defmodule RecsService.ChangeTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-211: A proposal has a title
+  # DD-64 §v1: Proposal
   # IO-197: The service's answer to a record change
   test "a proposal under no title is malformed" do
     assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "source" => "?q", "records" => [draft("?q")]})

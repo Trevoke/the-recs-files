@@ -37,7 +37,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-211: A proposal has a title
+    # DD-64 §v1: Proposal
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []

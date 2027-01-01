@@ -222,7 +222,7 @@ defmodule RecsService.ReadsTest do
     assert Enum.map(1..10, &"ADR-#{&1}") == Enum.map(Reads.projection(c, "ADR"), & &1["id"])
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   # DD-63: Identifier
   test "context orders the records a workflow cites by the number of the identifier", %{
     writer: w,
@@ -479,7 +479,7 @@ defmodule RecsService.ReadsTest do
     end
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives a use case, its sections, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
@@ -505,11 +505,11 @@ defmodule RecsService.ReadsTest do
     standing!(w, [rule, renew])
 
     assert {:ok, %{cited: [cited]}} = Reads.context(c, "UC-1")
-    # UI-179: The reply that shows a use case and the records it has edges to
+    # UI-189: The reply that shows a use case and the records it has edges to
     assert {cited["sections"], cited["text"]} == {[], "Rule: A loan renews twice.\n\n1. The one where Ola renews"}, "the rule is given by its text, and by no section apart from it"
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives each cited record the edges of its own, with their titles", %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)

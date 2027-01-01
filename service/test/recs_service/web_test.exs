@@ -87,7 +87,7 @@ defmodule RecsService.WebTest do
   # UI-148: The reply that lists the records with an edge to a record
   # UI-177: The reply that lists a record's edges
   # UI-117: The reply that lists the records a record supersedes and its successors
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   # UI-157: The reply that lists the records a search finds
   # UI-178: The reply that says what a check of the citations finds
   test "named reads answer by path", ctx do
@@ -532,7 +532,7 @@ defmodule RecsService.WebTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-211 §2: A proposal has a title
+  # DD-64 §v1: Proposal
   # IO-197 §malformed: The service's answer to a record change
   test "a malformed proposal operation says where", ctx do
     assert {400, %{"malformed" => [%{"at" => "change.title"}]}} =
@@ -632,48 +632,48 @@ defmodule RecsService.WebTest do
     end
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # ADR-169 §Consequences: Hold the write rules in the records service
   test "a proposal the write rules keep, sent as a dry run, is answered that it would be made, and nothing is written", ctx do
     body = define_a_loan([term("?loan", %{"title" => "Loan"})])
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # IO-197: The service's answer to a record change
     assert_match {200, %{"version" => version, "dry_run" => true} = answer} = call(ctx, :post, "/changes", dry_run(body)),
            "the service answers that it would make the proposal, at a version"
 
     # IO-197: The service's answer to a record change
     assert answer == %{"version" => version, "dry_run" => true}, "the answer holds the version and dry_run alone, no identifier drawn"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/projections/UL?proposed=true"), "the service writes no UL term"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
 
-    # UC-312 §2, §var 2: Send a proposal
+    # UC-314 §2, §var 2: Send a proposal
     assert_match {200, %{"proposal" => "TRF-1", "ids" => %{"?loan" => "UL-1", "?use-case" => "UC-1"}}} = call(ctx, :post, "/changes", body),
            "the proposal sent after the dry run is made as TRF-1, drawing UL-1 and UC-1, as the dry run drew no identifier"
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-319 §2: A use case leads to each record a proposal adds or would cut off
   test "a proposal of a rule no use case leads to, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     body = %{"op" => "propose", "title" => "Fine late books", "source" => "?late", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "title" => "A use case leads to each record a proposal adds or would cut off", "rows" => [%{"record" => "?late"}]}]}
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # BR-319 §2: A use case leads to each record a proposal adds or would cut off
     # IO-197: The service's answer to a record change
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
            "the dry run is answered 409, refused for ?late alone, to which no use case would lead"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/proposals"), "the service makes no proposal"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/projections/BR?proposed=true"), "the service writes no business rule"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # ADR-169 §Consequences: Hold the write rules in the records service
     assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
   end
@@ -686,7 +686,7 @@ defmodule RecsService.WebTest do
     assert JSON.decode!(answer)["error"] =~ "no_such_pool", "it says why"
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-315 §2: A proposed record's text cites a record with no words of its own
   test "a proposal whose record's text cites a rule with words of its own, sent as a dry run, is answered with the refusal sending gives, and nothing is written", ctx do
     %{"?late" => "BR-1", "?fine" => "UC-1"} = late_book_fined!(ctx.writer)
@@ -695,23 +695,23 @@ defmodule RecsService.WebTest do
                                 "rows" => [%{"record" => "?fine", "section" => "2", "cited" => "BR-1"}]}]}
     {200, proposals} = call(ctx, :get, "/proposals")
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # BR-315 §2: A proposed record's text cites a record with no words of its own
     # IO-197: The service's answer to a record change
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
            "the dry run is answered 409, refused for ?fine alone, whose step 2 cites BR-1 with words of its own"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, proposals} == call(ctx, :get, "/proposals"), "the service makes no proposal"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # ADR-169 §Consequences: Hold the write rules in the records service
     assert {409, refusal} == call(ctx, :post, "/changes", body), "sending the proposal gives the same refusal as the dry run"
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-319: A use case leads to each record a proposal adds or would cut off
   test "a revision adding a rule no use case leads to, sent as a dry run, is answered with the refusal revising gives, the proposal as it was", ctx do
     lasts = draft("BR", "?14", %{"title" => "A loan lasts 14 days"})
@@ -720,18 +720,18 @@ defmodule RecsService.WebTest do
     body = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("BR", "?late", %{"title" => "A late book is fined"})]}
     refusal = %{"refused" => [%{"rule" => "a_use_case_leads_to_each_record_a_proposal_adds_or_would_cut_off", "title" => "A use case leads to each record a proposal adds or would cut off", "rows" => [%{"record" => "?late"}]}]}
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # BR-319: A use case leads to each record a proposal adds or would cut off
     # IO-197: The service's answer to a record change
     assert {409, refusal} == call(ctx, :post, "/changes", dry_run(body)),
            "the dry run of the revision is answered 409, refused for ?late alone, to which no use case would lead"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {200, proposal} == call(ctx, :get, "/proposals/TRF-1"), "TRF-1 is as it was"
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     assert {404, %{"error" => "no record BR-2"}} == call(ctx, :get, "/records/BR-2"), "the service writes no business rule for ?late"
 
-    # UC-312 §var 2: Send a proposal
+    # UC-314 §var 2: Send a proposal
     # ADR-169 §Consequences: Hold the write rules in the records service
     assert {409, refusal} == call(ctx, :post, "/changes", body), "revising gives the same refusal as the dry run"
   end

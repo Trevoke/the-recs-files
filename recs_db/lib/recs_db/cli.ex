@@ -299,7 +299,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-306 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
@@ -345,7 +345,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-230: A proposal as sent to the service
-  # BR-211 §1, §2: A proposal has a title
+  # DD-64 §v1: Proposal
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
@@ -466,7 +466,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-224: A proposal file
-  # UC-312 §1: Send a proposal
+  # UC-314 §1: Send a proposal
   # BR-302: recs-db sends a file's records as the file holds them
   # BR-309: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
@@ -837,7 +837,7 @@ defmodule RecsDb.CLI do
     if out == [], do: "Nothing supersedes it, and it supersedes nothing.\n", else: Enum.join(out, "\n") <> "\n"
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   defp context(c, place) do
     r = c["record"]
     own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
@@ -861,7 +861,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   defp indented(text), do: "  " <> String.replace(text, ~r/\n(?=[^\n])/, "\n  ")
 
   @words ~w(reason says title)
