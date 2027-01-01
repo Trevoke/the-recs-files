@@ -351,6 +351,7 @@ defmodule RecsDb.RecordTextTest do
     assert context == "x\n#+begin_example\n** Decision\n#+end_example"
   end
 
+  # IO-232 §text: A record in a file
   test "an architectural decision's section text has no blank line before or after" do
     text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
 
@@ -375,6 +376,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd, @imports)
   end
 
+  # IO-232 §text: A record in a file
   test "blank lines outside the lean block are read as blank" do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "\n" <> @dd <> "\n\n", @imports)
   end
@@ -1039,7 +1041,6 @@ defmodule RecsDb.RecordTextTest do
     for {text, refusal} <- [
           {"D.\n\nFormat: F.\n\nEach rule: things\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule:")}},
           {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}},
-          {"\nD.\n\nFormat: F.\n" <> @io_example_tail, {:error, 0, "this line is blank where the decision opens the text"}},
           {"D.\n\nFormat: F.\n\nThe writers say.\n" <> @io_example_tail, {:error, 4, ~s(this line opens "The writer" with neither " " nor ":" after it)}},
           {"D.\n\nFormat: F.\n\nThe writer: writes it.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "The writer:")}},
           {"D.\n\nFormat: F.\n\nThe writer \n" <> @io_example_tail, {:error, 4, ~s(this line holds no words after "The writer ")}},
@@ -1145,7 +1146,6 @@ defmodule RecsDb.RecordTextTest do
 
     for {text, at, sentence} <- [
           {"", 0, "this UI record's text is empty"},
-          {"\nR.\n\n" <> example, 0, "this line is blank where the text opens with who gives the reply and when"},
           {"1. a.\n\n" <> example, 0, "this line opens no text that says who gives the reply and when"},
           {example, 0, "this line opens no text that says who gives the reply and when"},
           {"R.\n1. a.\n\n" <> example, 1, "this condition follows a line that is none, with no blank line between"},

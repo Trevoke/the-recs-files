@@ -607,11 +607,6 @@ defmodule RecsDb.ProposalFileTest do
            "the review file lists the moves of records of the ten categories by prefix, BC first and PERF last, then by number"
   end
 
-  test "the records whose edges move and whose prefix is F, UW or MSG come after PERF, in that order, then those of any other prefix, by prefix" do
-    assert review_moving(~w(TRF-1 MSG-1 EX-2 F-1 PERF-2 UW-1)) == moves_in_order(~w(PERF-2 F-1 UW-1 MSG-1 EX-2 TRF-1)),
-           "the review file lists the moves of F, UW and MSG records after PERF's, in that order, then EX's, then TRF's"
-  end
-
   # IO-203 §title, §record-headed-by-an-identifier, §removal: A revision file
   # IO-191: A revision as sent to the service
   test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do

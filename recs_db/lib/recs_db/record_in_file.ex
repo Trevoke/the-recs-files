@@ -298,6 +298,8 @@ defmodule RecsDb.RecordInFile do
   end
 
   defp form(kind, text_lines, cites, at) do
+    # IO-232 §text: A record in a file
+    text_lines = with [] <- Enum.drop_while(text_lines, &(elem(&1, 0) == "")), do: text_lines
     lines = Enum.map(text_lines, &elem(&1, 0))
 
     edge_fault = earliest_in_text(RecordText.edge_fault(lines), words_fault(lines, cites))

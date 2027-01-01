@@ -436,9 +436,6 @@ defmodule RecsDb.RecordText do
 
       [] ->
         {:error, 0, "this I/O record's text has no decision"}
-
-      _ ->
-        {:error, 0, "this line is blank where the decision opens the text"}
     end
   end
 
@@ -707,9 +704,6 @@ defmodule RecsDb.RecordText do
     cond do
       lines == [] ->
         {:error, 0, "this UI record's text is empty"}
-
-      first == "" ->
-        {:error, 0, "this line is blank where the text opens with who gives the reply and when"}
 
       Regex.match?(@ui_key, first) or String.starts_with?(first, "Example") ->
         {:error, 0, "this line opens no text that says who gives the reply and when"}

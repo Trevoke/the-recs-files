@@ -156,11 +156,13 @@ defmodule RecsDb.BinaryTest do
   test "with no HOME it ends 1, saying so, and unpacks nothing" do
     dir = RecsDb.TestTmp.dir()
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert ended(open([], nil, dir)) == {1, "recs-db: HOME names no folder to unpack into\n"}
     # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert File.ls!(dir) == [], "nothing is unpacked into the folder it is run in"
   end
 
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   test "where HOME cannot be written into it ends 1, saying so in one line" do
     {said, status} = System.cmd(RecsDb.TestBinary.path(), [], env: [{"HOME", "/dev/null"}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
@@ -174,6 +176,7 @@ defmodule RecsDb.BinaryTest do
     File.write!(cut, binary_part(File.read!(RecsDb.TestBinary.path()), 0, 4_000_000))
     {said, status} = System.cmd("sh", [cut], env: [{"HOME", home}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert {status, said} == {1, "recs-db: #{cut} could not be unpacked into #{home}/.local/share/the-recs-files/binaries: gzip: stdin: unexpected end of file\n"}
     # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert unpacked(home) == [], "no part of a folder is left"
@@ -184,7 +187,9 @@ defmodule RecsDb.BinaryTest do
     full = [~s(trap '' XFSZ; ulimit -f 0; exec "$0"), RecsDb.TestBinary.path()]
     {said, status} = System.cmd("sh", ["-c" | full], env: [{"HOME", home}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert {status, length(String.split(said, "\n"))} == {1, 2}, "one line is said, not #{inspect(String.slice(said, 0, 400))}"
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert said =~ ~r/\Arecs-db: .* could not be unpacked into .*: tar: .*File too large\n\z/, "it names recs-db, and why"
     # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert unpacked(home) == [], "no part of a folder is left"

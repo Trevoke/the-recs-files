@@ -82,6 +82,29 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # IO-232 §text: A record in a file
+  # BR-302: recs-db sends a file's records as the file holds them
+  test "empty lines before a record's text are read as no part of its form, and the text is sent with them, as the file holds it" do
+    for {kind, text} <- [
+          {"UI", "R.\n\nExample:\n\n    z\n"},
+          {"IO", "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n"},
+          {"BR", "Rule: R.\n\n1. The one where a\nx\n"},
+          {"UL", "A price.\n"}
+        ] do
+      {:ok, as_given} = read("* ?r R\n:PROPERTIES:\n:KIND: #{kind}\n:END:\n" <> text)
+      assert_match {:ok, opened} = read("* ?r R\n:PROPERTIES:\n:KIND: #{kind}\n:END:\n\n\n" <> text), "a #{kind} record with two empty lines before its text is read"
+      assert RecordInFile.payload(opened) == %{RecordInFile.payload(as_given) | "text" => "\n\n" <> text}, "a #{kind} record is sent with the fields and sections it has with no empty line before its text, and its text as the file holds it"
+    end
+  end
+
+  # UI-188: The reply recs-db gives when it refuses a file
+  # IO-232 §text: A record in a file
+  test "a text after empty lines is refused at the line out of its form, counted in the file" do
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: BR\n:END:\n\n\nNo rule.\n") == "f.org:7: a business rule's text opens with \"Rule: \""
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: UI\n:END:\n\n1. a.\n\nExample:\n\n    z\n") == "f.org:6: this line opens no text that says who gives the reply and when"
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: IO\n:END:\n\nD.\nFormat: F.\n") == "f.org:7: this line follows the decision with no blank line between"
+  end
+
+  # IO-232 §text: A record in a file
   # IO-230 §fields, §sections: A proposal as sent to the service
   test "a record of a category with no form for fields and sections has none" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
