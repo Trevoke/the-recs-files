@@ -16,7 +16,7 @@ Counted again at ee949b60, the tests read as Elixir reads them: 1,385 tests, 476
 |---|---|---|---|
 | Check messages that name a record (epic check 34) | 19 | 0 | Nothing. The 30 messages that hold an identifier say which record a list gives: it is what is asserted. |
 | Checks with no citation above them, in a test that has one elsewhere (epic check 34) | about 29 | 50 | 4 cited. The others stay: 41 set the case up, as that a vector is held before the search asked about, and rest on nothing; 5 are listed below. |
-| Tests that cite nothing, in them or right above (tasks 4 and 5 of the comment pass) | 168 | 173 | 163 cited; ten are left, listed below. Of the 1,212 others, 1,207 cite a record and 5 a heading of the knowledge base. |
+| Tests that cite nothing, in them or right above (tasks 4 and 5 of the comment pass) | 168 | 173 | 158 cited; fifteen are left, listed below. Of the 1,212 others, 1,207 cite a record and 5 a heading of the knowledge base. |
 | `assert PATTERN = expression` with a message that is not shown | 79 | 133 | All: 124 in tests, 9 in helpers. |
 | `BR-309: A file or object not wholly in its form is refused whole` cited whole | | 207 places | 19 take the section that holds the case: 18 in tests, 1 in proposal_file.ex. The others are of a form that no example holds, and stay whole. |
 | start_test.exs citing BR-254 §5 with no name file | 1 | 0 | Nothing: the test has had its checkout with a name file since the third user story of the comment pass. |
@@ -38,9 +38,9 @@ A line in the test or right above it, a tag between them or not, of a record or 
 
 Two tests made in a loop, in start_copy_test.exs, have their three citations moved from above the loop to above each. Four whose checks are in a helper that cites are given the same above them.
 
-## Ten tests no record gives
+## Fifteen tests no record gives
 
-Each was searched for by what it asserts, and the nearest records opened. They wait for the record keeper, and task 7 for them. By what one rule could say:
+Each was searched for by what it asserts, and the nearest records opened. The five of (8) to (10) were found after the citations were written: each had been given one, and the cited section does not carry what the test asserts. They wait for the record keeper, and task 7 for them. By what one rule could say:
 
 - (1) A record asked for by the identifier it had before it was renumbered. former_id_test.exs, "lineage of an old identifier answers for the renumbered record" and "search matches an old identifier". Searched: renumbered identifier earlier; lineage successor earlier identifier renumbered. Nearest: `UI-185 §5: The reply that shows a record`, which gives it for show alone; `BR-281: A search finds by its words each record that holds any of them` even has a search find by title, text and section alone.
 - (2) What the service answers to a request that lacks what it needs. web_test.exs, "since with no version is refused", and check_copy_test.exs, "a check that names no copy is refused". Searched: unknown path HTTP 404 answers; check copy; since. Nearest: `UI-183 §3: The reply recs-db gives when it is called wrongly`, which recs-db gives without asking the service, so recs-db never sends either; `UI-130: The reply that names each record standing at one version and not the other`; `UI-150: The reply that says whether the copy holds a record change the records store lacks`.
@@ -49,10 +49,13 @@ Each was searched for by what it asserts, and the nearest records opened. They w
 - (5) An agreement sent as a dry run. cli_test.exs, "a dry-run accept prints that the change would be applied". Searched: dry run agreement. Nearest: `UI-124: The reply recs-db gives to a dry run nothing refuses`, which names a proposal and a revision alone, and `IO-192 §dry_run: An agreement or an abandonment as sent to the service`, by which recs-db sends no such thing.
 - (6) Words that stand twice in a record's text, where the move of an edge rewrites one of the two. edge_moves_test.exs, "a field that occurs twice in the text, decided differently, raises". Searched: twice text moved edge; field section text span; field of a record. Nearest: `ADR-225 §Decision: Move an edge to a superseded record's successor, in place` and `IO-230 §fields: A proposal as sent to the service`; neither says which of the two a field is read from.
 - (7) A version that is none. stamp_test.exs, "nil stays nil". Searched: version string nanosecond; no version. Nearest: `ADR-151 §Consequences: Pass each version as a string, to the nanosecond`. With the line of stamp.ex taken out that the test is of, the suite of the service fails in this test alone (its search by vectors, its reads with Cypher and its fetching not run): nothing else tried gives the service a version that is none.
+- (8) The move of an edge handed a field or a section that is no span of the record's text. edge_moves_test.exs, "a field that is no span of the text raises" and "a section that is no span of the text raises". Each lost `IO-230 §fields` or `IO-230 §sections: A proposal as sent to the service`, which say that the text holds them and nothing of what raises where it does not. Searched: span of the text raises field section move. Nearest: those two and `ADR-225 §Decision: Move an edge to a superseded record's successor, in place`.
+- (9) Blank lines recs-db reads past. record_text_test.exs, "an architectural decision's section text has no blank line before or after" and "blank lines outside the lean block are read as blank". The first lost `IO-204 §section: The text of an architectural decision`, which gives a section's text as its body, every line up to the next heading, and nothing of leaving a blank one out; the second lost `IO-226: The text of a data description`, whose grammar gives no line outside the block but the one of citations. Searched: blank line section text; blank lines data description lean block. Nearest: those two and `BR-201: recs-db reads no line of a block as a heading, edge or section`.
+- (10) A use of a UL term only proposed, listed by the check of the citations. reads_test.exs, "a use of a proposed UL term is stale as before". It lost `UI-178 §3: The reply that says what a check of the citations finds`, which is what is said where no such edge is found; the record lists the edges to a record that no longer stands, which says nothing of one that never stood. Searched: proposed UL term check citations. Nearest: `UI-178: The reply that says what a check of the citations finds`.
 
 One check more has no record, in a test that cites one: what the service logs of a vector it could not make, in vectors_test.exs.
 
-Cited for a part, as inference 164 of docs/trf/2026-12-24T16:10:05.251601304Z/inferences.md has it, the other part on no record: that a text is shown to its end where a block in it is not closed (cli_test.exs); that the move of an edge raises where a field or a section is not in the text (edge_moves_test.exs, 2); and that of a file's several faults recs-db gives the one on the lowest line (proposal_file_test.exs 7, record_in_file_test.exs 3).
+Cited for a part, as inference 164 of docs/trf/2026-12-24T16:10:05.251601304Z/inferences.md has it, the other part on no record: that a text is shown to its end where a block in it is not closed (cli_test.exs); and that of a file's several faults recs-db gives the one on the lowest line (proposal_file_test.exs 7, record_in_file_test.exs 3).
 
 ## Inferences
 
@@ -63,11 +66,11 @@ Cited for a part, as inference 164 of docs/trf/2026-12-24T16:10:05.251601304Z/in
 - Inference 5: A helper of one line that two files hold stays in both: to share it would cost a name more than it saves. So with refused_lines and assert_refused, which differ in what they ask of standard error.
 - Inference 6: The test of a Lean left running is not loosened: it ran on any Lean at the one path, and so it failed on another program's; its own Lean is still looked for by its arguments, and the folders by their names, and it is seen to fail on each.
 - Inference 7: A numbered condition in the text of a UI record the store keeps no sections of, as `UI-157 §1: The reply that lists the records a search finds`, is cited by its number, as the tests already do.
-- Inference 8: `UI-178 §3: The reply that says what a check of the citations finds` carries that a use of a UL term only proposed is listed: with such a use left out, the reply would say that every standing record cites only standing records, which would not be so.
+- Inference 8: `UI-178 §3: The reply that says what a check of the citations finds` does not carry that a use of a UL term only proposed is listed: it is the line said where no standing record has an edge to a record that no longer stands, and the test asserts that an edge is listed. The test is one of the fifteen.
 - Inference 9: `UI-184: The reply recs-db gives when the service cannot be reached or fails` carries the service's answer to a path it does not know, as it has the service answer that it does not know what it is asked.
 - Inference 10: Three tests perform a technical operation no heading explained, and each has an entry of its own in the knowledge base, with its run: the codepoints of an offset, a child's shutdown, and the stop of a server that has ended. None restates a record.
 - Inference 11: The test of the citations is one file in each suite, the same but for its module's name: the two share no code, and neither suite reads the other's folder. It excepts no test by name, as a list of exceptions would be where the next test without a record goes.
-- Inference 12: The test of the citations comes after the record keeper's answers to the ten: with it in place before, the suites would fail.
+- Inference 12: The test of the citations comes after the record keeper's answers to the fifteen: with it in place before, the suites would fail.
 - Inference 13: A runner is given scripts that find a test by its name, not patches, for tasks 2 to 5: congruence may change a file first, as the libraries' branch did to three.
 
 ## Every task
@@ -358,9 +361,7 @@ What each file of $P holds; the lines above write them.
        a handle elsewhere in a lean block is plain text | BR-201
        the fault given is the one at the lowest line of the text | BR-324; UI-125
        @ recs_db/test/recs_db/record_text_test.exs
-       an architectural decision's section text has no blank line | IO-204 §section
        a data description's invariants are its sections | BR-201 §3; IO-226 §violation
-       blank lines outside the lean block are read as blank | IO-226
        a data description with anything outside its lean block | BR-309; IO-226
        a data description with a second block is refused | BR-309; IO-226
        invariants not numbered 1, 2, 3 in order | BR-309 §5; IO-226
@@ -423,7 +424,6 @@ What each file of $P holds; the lines above write them.
        a use of a UL term superseded twice is stale | UI-178
        a use of a UL term whose successor is retired is stale | UI-178
        a citation of a superseded UL term is still stale | UI-178
-       a use of a proposed UL term is stale as before | UI-178 §3
        context gives a use case, its sections, and the records they cite | UI-179
        context gives each cited record the edges of its own | UI-179
        a Cypher read is never written | BR-322 §4
@@ -459,9 +459,7 @@ What each file of $P holds; the lines above write them.
        one whose text holds no Lean block is named | UI-162
        while it runs a read and a record change are answered | ADR-175 §Consequences
        @ service/test/recs_service/edge_moves_test.exs
-       a field that is no span of the text raises | IO-230 §fields
        an offset counts codepoints | docs/knowledge-base/string-length-counts-a-carriage-return-and-line-feed-as-one-character-and-string-to-charlist-gives-two.org
-       a section that is no span of the text raises | IO-230 §sections
        @ service/test/recs_service/relate_process_test.exs
        the child spec allows the shutdown | BR-256; docs/knowledge-base/a-supervisor-kills-a-child-that-has-not-ended-within-its-shutdown-before-it-has-ended-what-it-started.org
        a relate serve killed while it is held | docs/knowledge-base/genserver-stop-of-a-server-that-has-ended-exits-and-a-caller-that-traps-exits-outlives-a-server-it-is-linked-to.org
@@ -1042,7 +1040,7 @@ carried-out: 5dc455f7
 
 carried-out: 55e8141c
 
-15. `files="recs_db/test/recs_db/proposal_file_test.exs recs_db/test/recs_db/record_in_file_test.exs recs_db/test/recs_db/record_text_test.exs recs_db/lib/recs_db/proposal_file.ex"`. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `77 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `2 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 8 checks in all.
+15. `files="recs_db/test/recs_db/proposal_file_test.exs recs_db/test/recs_db/record_in_file_test.exs recs_db/test/recs_db/record_text_test.exs recs_db/lib/recs_db/proposal_file.ex"`. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `75 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `2 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 8 checks in all.
 16. `. $P/same.sh; git add -u; git commit -m "recs_db: the tests of reading a file cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
 17. `(. $P/env.sh; cores=3-5 tests b recs_db)` ends `465 tests, 0 failures (11 excluded)`, with no warning.
 
@@ -1050,7 +1048,7 @@ carried-out: 55e8141c
 
 carried-out: 2146425c
 
-18. `others="service/test/recs_service/binary_test.exs service/test/recs_service/check_copy_test.exs service/test/recs_service/cypher_read_test.exs service/test/recs_service/fetch_test.exs service/test/recs_service/model_test.exs service/test/recs_service/relate_process_test.exs service/test/recs_service/relate_test.exs service/test/recs_service/start_copy_test.exs service/test/recs_service/start_test.exs service/test/recs_service/vectors_test.exs"; files=$(git ls-files 'service/test/*_test.exs' | grep -vxF -f <(tr ' ' '\n' <<<"$others"))`: every test file of the service but task 5's. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `51 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `11 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 56 checks in all.
+18. `others="service/test/recs_service/binary_test.exs service/test/recs_service/check_copy_test.exs service/test/recs_service/cypher_read_test.exs service/test/recs_service/fetch_test.exs service/test/recs_service/model_test.exs service/test/recs_service/relate_process_test.exs service/test/recs_service/relate_test.exs service/test/recs_service/start_copy_test.exs service/test/recs_service/start_test.exs service/test/recs_service/vectors_test.exs"; files=$(git ls-files 'service/test/*_test.exs' | grep -vxF -f <(tr ' ' '\n' <<<"$others"))`: every test file of the service but task 5's. Then `python3 $P/cite.py $P/titles.txt $P/rows.txt . $files` says `48 places cited`, `python3 $P/sect.py $P/secs.txt . $files` says `11 citations given their section`, and `(. $P/env.sh; elixir $P/match.exs $files)` lists 56 checks in all.
 19. `. $P/same.sh; git add -u; git commit -m "service: the tests of changes and reads cite what they rest on, and a match that fails says its message"; same HEAD~1 HEAD` prints nothing: no more than citations and the macro's name differ.
 20. `(. $P/env.sh; cores=6-10 tests c service ${files//service\/test/test})` ends with 0 failures and no warning; some 4 minutes.
 
@@ -1080,7 +1078,7 @@ before is the commit task 1 was made on: `before=$(git log --format=%P -1 <task 
        service/test/recs_service/start_test.exs
        service/test/rules/a_proposals_data_descriptions_compile_with_those_that_rest_on_them_test.exs
        service/test/support/relate_case.ex
-26. What is left without a citation, by the test task 7 adds, here only run: `for s in RecsDb:recs_db RecsService:recs_service; do f=${s#*:}; d=${f/recs_service/service}; block 26 | sed "s/MODULE/${s%%:*}/" >$d/test/$f/citations_test.exs; done`, then `(. $P/env.sh; tests left-db recs_db test/recs_db/citations_test.exs; tests left service test/recs_service/citations_test.exs); cat $P/out/left-db $P/out/left`. Each ends `2 tests, 1 failure`, and the failure names the ten tests of "Ten tests no record gives" above and no other, three in recs_db and seven in service: the test is seen to fail where a test cites nothing. `rm recs_db/test/recs_db/citations_test.exs service/test/recs_service/citations_test.exs`. And `(. $P/env.sh; elixir $P/match.exs $(git ls-files "*_test.exs"))` lists no file.
+26. What is left without a citation, by the test task 7 adds, here only run: `for s in RecsDb:recs_db RecsService:recs_service; do f=${s#*:}; d=${f/recs_service/service}; block 26 | sed "s/MODULE/${s%%:*}/" >$d/test/$f/citations_test.exs; done`, then `(. $P/env.sh; tests left-db recs_db test/recs_db/citations_test.exs; tests left service test/recs_service/citations_test.exs); cat $P/out/left-db $P/out/left`. Each ends `2 tests, 1 failure`, and the failure names the fifteen tests of "Fifteen tests no record gives" above and no other, five in recs_db and ten in service: the test is seen to fail where a test cites nothing. `rm recs_db/test/recs_db/citations_test.exs service/test/recs_service/citations_test.exs`. And `(. $P/env.sh; elixir $P/match.exs $(git ls-files "*_test.exs"))` lists no file.
 
        defmodule MODULE.CitationsTest do
          use ExUnit.Case, async: true
@@ -1234,9 +1232,9 @@ before is the commit task 1 was made on: `before=$(git log --format=%P -1 <task 
 
 carried-out: false
 
-Not before each of the ten tests above has one: a record the record keeper agrees to gives it, or has the test go with what it tries, and that is work of its own, done on this branch first. The test rests on `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`. It reads the files of its suite alone. It shows that a citation is there, and not that it is the right one: the work and its review hold that.
+Not before each of the fifteen tests above has one: a record the record keeper agrees to gives it, or has the test go with what it tries, and that is work of its own, done on this branch first. The test rests on `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`. It reads the files of its suite alone. It shows that a citation is there, and not that it is the right one: the work and its review hold that.
 
 31. `for s in RecsDb:recs_db RecsService:recs_service; do f=${s#*:}; d=${f/recs_service/service}; block 26 | sed "s/MODULE/${s%%:*}/" >$d/test/$f/citations_test.exs; done`, the text of step 26.
-32. `(. $P/env.sh; tests cited-db recs_db test/recs_db/citations_test.exs; tests cited service test/recs_service/citations_test.exs)` ends twice `2 tests, 0 failures`. Where a test is named, it is one of the ten, and its citation is still owed: stop.
+32. `(. $P/env.sh; tests cited-db recs_db test/recs_db/citations_test.exs; tests cited service test/recs_service/citations_test.exs)` ends twice `2 tests, 0 failures`. Where a test is named, it is one of the fifteen, and its citation is still owed: stop.
 33. Seen to fail on the real files: `f=recs_db/test/recs_db/place_test.exs; cp $f $P/kept; sed -i "/^ *# /d" $f`, and `(. $P/env.sh; tests uncited recs_db test/recs_db/citations_test.exs); grep -c place_test.exs: $P/out/uncited` gives one failure and as many lines as place_test.exs has tests; `cp $P/kept $f; git status --short` then lists the two new files alone.
 34. Both suites whole, `(. $P/env.sh; tests all-db recs_db; tests all service)`: 2 tests more than in step 28 each, 0 failures. Commit: `git add recs_db/test/recs_db/citations_test.exs service/test/recs_service/citations_test.exs && git commit -m "Each test cites the record it rests on, or a heading of the knowledge base: a test of each suite holds it"`; then `carried-out:` above, in a commit of its own.
