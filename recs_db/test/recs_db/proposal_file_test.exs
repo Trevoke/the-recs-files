@@ -1,6 +1,8 @@
 defmodule RecsDb.ProposalFileTest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   alias RecsDb.ProposalFile
 
   defp file(text) do
@@ -9,6 +11,8 @@ defmodule RecsDb.ProposalFileTest do
     path
   end
 
+  # IO-224: A proposal file
+  # IO-230: A proposal as sent to the service
   test "a proposal file is read as the propose payload: its title, each record and each retirement, in order" do
     assert {:ok, %{payload: payload}} = ProposalFile.read("test/fixtures/define-a-quote")
 
@@ -52,7 +56,7 @@ defmodule RecsDb.ProposalFileTest do
 
     result = ProposalFile.read(p)
     # IO-230: A proposal as sent to the service
-    assert {:ok, %{payload: %{"records" => [record]}}} = result, "the file is read as a proposal of one record"
+    assert_match {:ok, %{payload: %{"records" => [record]}}} = result, "the file is read as a proposal of one record"
 
     # IO-230: A proposal as sent to the service
     # IO-181 §section: The text of an I/O record
@@ -91,15 +95,19 @@ defmodule RecsDb.ProposalFileTest do
            "the revision file is refused with two lines at line 12, one for each thing the entry's keys hold out of their form, and none for line 13"
   end
 
+  # UI-170 §4: The reply recs-db gives when the service refuses a record change
   test "each handle's title is given" do
     assert {:ok, %{handle_titles: %{"?quote" => "Quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")
   end
 
+  # UI-170 §4: The reply recs-db gives when the service refuses a record change
   test "each handle a revision file adds is given with its title" do
     p = file("#+REVISES: TRF-7\n\n* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nThe last day.\n")
     assert {:ok, %{handle_titles: %{"?expiry" => "Expiry date"}}} = ProposalFile.read_revision(p)
   end
 
+  # BR-309 §6: A file or object not wholly in its form is refused whole
+  # BR-278: recs-db points the service's refusal at the named record's heading
   test "each retired record's title is given for checking, and each heading's line" do
     assert {:ok, %{titles: titles, headings: headings}} =
              ProposalFile.read("test/fixtures/define-a-quote")
@@ -108,6 +116,9 @@ defmodule RecsDb.ProposalFileTest do
     assert headings == %{"?quote" => 4, "EX-4" => 11}
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §title: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a file with no title is refused at its first line" do
     p = file("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
     assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
@@ -166,17 +177,24 @@ defmodule RecsDb.ProposalFileTest do
     assert {:ok, %{payload: %{"source" => "EX-4"}}} = ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a keyword the file does not read is refused at its line" do
     p = file("#+AUTHOR: Ola\n#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
     assert {:error, "#{p}:1: AUTHOR is no keyword this file reads"} == ProposalFile.read(p)
   end
 
+  # BR-310 §1: recs-db does not send a file twice
   test "a file that carries a proposal keyword was sent already, and is refused at that line" do
     assert {:error,
             "test/fixtures/sent-twice:3: this file was sent already, as TRF-9; a change to TRF-9 goes in a revision file"} ==
              ProposalFile.read("test/fixtures/sent-twice")
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §record: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a record headed by an identifier is refused at its heading" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
 
@@ -184,6 +202,9 @@ defmodule RecsDb.ProposalFileTest do
              ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §retirement: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a retirement with no reason is refused at its heading" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n* Retire EX-4 Use pub/sub for job notifications\n\n")
     assert {:error, "#{p}:10: the retirement of EX-4 gives no reason"} == ProposalFile.read(p)
@@ -201,6 +222,7 @@ defmodule RecsDb.ProposalFileTest do
     end
   end
 
+  # BR-324 §2: recs-db refuses a file that shows it would break an invariant
   test "a handle that heads no record of the file is refused" do
     p =
       file(
@@ -210,6 +232,8 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:7: ?quote heads no record of this file"} == ProposalFile.read(p)
   end
 
+  # BR-324 §2: recs-db refuses a file that shows it would break an invariant
+  # UI-125: The reply recs-db gives when it refuses a file
   test "the fault on the lowest line of the file is the one given, whichever check finds it" do
     p =
       file(
@@ -219,6 +243,9 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:7: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a handle headed by a record that cannot be read is not reported as heading nothing" do
     p =
       file(
@@ -228,6 +255,7 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:13: ZZ is no category's prefix"} == ProposalFile.read(p)
   end
 
+  # BR-310 §1: recs-db does not send a file twice
   test "a proposal keyword on line 3 is refused ahead of a bad keyword on line 4" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-1\n#+AUTHOR: Ola\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n")
 
@@ -236,11 +264,16 @@ defmodule RecsDb.ProposalFileTest do
              ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §title: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a missing title is refused at line 1 ahead of a bad keyword on line 3" do
     p = file("\n\n#+AUTHOR: Ola\n")
     assert {:error, "#{p}:1: this file has no #+TITLE"} == ProposalFile.read(p)
   end
 
+  # BR-324 §2: recs-db refuses a file that shows it would break an invariant
+  # UI-125: The reply recs-db gives when it refuses a file
   test "an unheaded handle in the edges of a record that cannot be read is refused ahead of its bad KIND" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:USES: ?nowhere\n:KIND: ZZ\n:END:\nx\n")
     assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
@@ -256,6 +289,8 @@ defmodule RecsDb.ProposalFileTest do
         )
       )
 
+  # IO-224 §move: A proposal file
+  # IO-230 §moves: A proposal as sent to the service
   test "a Move heading is sent as the moves of its record's edges" do
     assert {:ok, %{payload: %{"moves" => moves}}} =
              ProposalFile.read("test/fixtures/move-proposal")
@@ -270,6 +305,8 @@ defmodule RecsDb.ProposalFileTest do
            ]
   end
 
+  # IO-224 §move: A proposal file
+  # IO-230 §moves: A proposal as sent to the service
   test "several edges of one kind under one Move are each a move" do
     assert {:ok, %{payload: %{"moves" => [a, b]}}} =
              ProposalFile.read(moving(":USES: EX-2 to ?renew; EX-4 to ?renew"))
@@ -280,21 +317,31 @@ defmodule RecsDb.ProposalFileTest do
     assert {a["sections"], b["sections"]} == {[], []}
   end
 
+  # BR-309 §3: A file or object not wholly in its form is refused whole
+  # IO-224 §move: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move under an edge name it does not read is refused at the line" do
     p = moving(":SUPERSEDES: EX-3 to ?renew")
     assert {:error, "#{p}:22: SUPERSEDES is no edge a move moves"} == ProposalFile.read(p)
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # DD-64 §v6: Proposal
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move to a name that heads no record of the file is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 to ?absent §5")
     assert {:error, "#{p}:22: ?absent heads no record of this file"} == ProposalFile.read(p)
   end
 
+  # IO-224 §move: A proposal file
   test "a moved record's title is given for checking" do
     assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 20}]}} =
              ProposalFile.read("test/fixtures/move-proposal")
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-229 §kind: A record in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move fault on a later line yields to an earlier record fault" do
     p =
       file(
@@ -306,6 +353,9 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:6: ZZ is no category's prefix"} == ProposalFile.read(p)
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # DD-64 §v6: Proposal
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move fault on an earlier line is given ahead of a later record fault" do
     p =
       file(
@@ -315,16 +365,25 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:6: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §move: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move with no drawer is refused at its heading line" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub\nGone.\n\n* Move EX-5 Return a book\nx\n")
     assert {:error, "#{p}:7: the move of EX-5 gives no edge"} == ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §move: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move with a drawer of no edge line is refused at its heading line" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub\nGone.\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:END:\n")
     assert {:error, "#{p}:7: the move of EX-5 gives no edge"} == ProposalFile.read(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §move: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move line that is no move of an edge is refused at the line" do
     p = moving(":CITES: EX-3 §4 from 2 ?renew §5")
     assert {:error, "#{p}:22: this line is no move of an edge"} == ProposalFile.read(p)
@@ -332,6 +391,7 @@ defmodule RecsDb.ProposalFileTest do
 
   @titles [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 10}]
 
+  # BR-309 §1, §6: A file or object not wholly in its form is refused whole
   test "a title the records database holds passes" do
     assert :ok =
              ProposalFile.check_titles(@titles, "f.org", fn "EX-4" ->
@@ -339,11 +399,15 @@ defmodule RecsDb.ProposalFileTest do
              end)
   end
 
+  # BR-309 §6: A file or object not wholly in its form is refused whole
   test "a title the records database does not hold for its identifier is refused at its heading" do
     assert {:error, "f.org:10: the records database holds EX-4 as Serve over HTTP"} =
              ProposalFile.check_titles(@titles, "f.org", fn "EX-4" -> {:ok, "Serve over HTTP"} end)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224 §retirement: A proposal file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "an identifier the records database does not hold is refused at its heading" do
     assert {:error, "f.org:10: the records database holds no EX-4"} =
              ProposalFile.check_titles(@titles, "f.org", fn _ -> :none end)
@@ -356,6 +420,8 @@ defmodule RecsDb.ProposalFileTest do
     assert File.read!(p) |> String.starts_with?("#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-2\n\n")
   end
 
+  # BR-306 §1: recs-db writes the identifiers the service drew into the file
+  # BR-201: recs-db reads no line of a block as a heading, edge or section
   test "write_pairs writes nothing into a block or into a Move's edges" do
     p =
       file(
@@ -368,6 +434,8 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+PROPOSAL: TRF-2\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:IDENTIFIER: UI-4\n:END:\n#+begin_src org\n* ?a inside\n:END:\n#+end_src\n\n* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to ?a\n:END:\n"
   end
 
+  # BR-306 §5: recs-db writes the identifiers the service drew into the file
+  # UI-123 §1: The reply recs-db gives when a proposal is made
   test "write_pairs leaves the file as it was when it cannot write a temporary file beside it" do
     dir = RecsDb.TestTmp.dir()
     p = Path.join(dir, "f.org")
@@ -389,7 +457,7 @@ defmodule RecsDb.ProposalFileTest do
 
     # UI-123 §1: The reply recs-db gives when a proposal is made
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert {:error, "cannot write " <> ^p <> ": " <> _} = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"}),
+    assert_match {:error, "cannot write " <> ^p <> ": " <> _} = ProposalFile.write_pairs(p, "TRF-2", %{"?a" => "UI-4"}),
            "write_pairs of a read-only file gives the error that it cannot write it, naming its path"
 
     # UI-123 §1: The reply recs-db gives when a proposal is made
@@ -410,6 +478,7 @@ defmodule RecsDb.ProposalFileTest do
     end
   end
 
+  # BR-306: recs-db writes the identifiers the service drew into the file
   test "write_pairs gives no IDENTIFIER to a record whose handle the ids do not hold" do
     p =
       file(
@@ -427,6 +496,7 @@ defmodule RecsDb.ProposalFileTest do
     File.read!(path)
   end
 
+  # IO-220 §proposal-identifier, §proposal-title, §status, §entry, §retired: A review file
   test "an open proposal shows each record's text and each retirement's reason" do
     assert review(%{
              "id" => "TRF-7",
@@ -438,12 +508,14 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
   end
 
+  # IO-220 §status, §retired: A review file
   test "an accepted proposal that only retires has no entry" do
     assert review(%{"id" => "TRF-8", "title" => "Stop promising nightly backups", "status" => "Accepted",
                     "retires" => [%{"id" => "EX-9", "title" => "Back up the records every night", "reason" => "The records database is copied on every write.\n"}]}) ==
              "#+TITLE: TRF-8: Stop promising nightly backups\n#+STATUS: Accepted\n\n* Retire EX-9 Back up the records every night\nThe records database is copied on every write.\n"
   end
 
+  # IO-220 §status, §entry: A review file
   test "an abandoned proposal still shows what it proposed" do
     assert review(%{"id" => "TRF-10", "title" => "Renew loans for a fixed period", "status" => "Abandoned",
                     "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}]}) ==
@@ -487,6 +559,8 @@ defmodule RecsDb.ProposalFileTest do
     end
   end
 
+  # IO-220 §entry: A review file
+  # IO-225: An edge in a record's text
   test "each entry's text shows each edge with the citation of the record it names" do
     out = review(%{"id" => "TRF-9", "title" => "T", "status" => nil,
                    "records" => [%{"id" => "EX-5", "title" => "Return a book", "text" => "A reserved book is refused, as [[EX-12 §2]] says.\n",
@@ -498,6 +572,7 @@ defmodule RecsDb.ProposalFileTest do
   @move5 %{"record" => "EX-5", "title" => "Return a book", "rel" => "CITES", "from" => "2", "to" => "EX-3", "to_title" => "Renew a loan",
            "edge_sections" => ["4"], "successor" => "EX-13", "successor_title" => "Renew a loan", "sections" => ["5"]}
 
+  # IO-220 §moved: A review file
   test "the review file gives each edge the proposal moves, under the record that holds it" do
     assert review(%{"id" => "TRF-9", "title" => "Renew loans for a fixed period", "status" => nil,
                     "records" => [%{"id" => "EX-13", "title" => "Renew a loan", "text" => "** Primary actor\nBorrower\n", "cites" => []}],
@@ -505,6 +580,8 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: TRF-9: Renew loans for a fixed period\n#+STATUS: open\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
   end
 
+  # IO-220 §moved, §retired: A review file
+  # DD-63: Identifier
   test "the records whose edges move come after the retirements, in identifier order" do
     move12 = %{@move5 | "record" => "EX-12", "title" => "Lend a book", "rel" => "USES", "from" => nil, "edge_sections" => [], "sections" => []}
 
@@ -534,6 +611,8 @@ defmodule RecsDb.ProposalFileTest do
            "the review file lists the moves of F, UW and MSG records after PERF's, in that order, then EX's, then TRF's"
   end
 
+  # IO-203 §title, §record-headed-by-an-identifier, §removal: A revision file
+  # IO-191: A revision as sent to the service
   test "a revision replaces a record by its identifier and removes a retirement, and keeps the title" do
     assert {:ok, %{payload: payload}} = ProposalFile.read_revision("test/fixtures/revision-replace")
 
@@ -551,6 +630,8 @@ defmodule RecsDb.ProposalFileTest do
            }
   end
 
+  # IO-203 §title, §retirement: A revision file
+  # IO-191 §title, §retires: A revision as sent to the service
   test "a revision gives a new title and rewords a retirement's reason" do
     assert {:ok, %{payload: payload, titles: titles}} = ProposalFile.read_revision("test/fixtures/revision-retitle")
     assert payload["title"] == "Define a quote and stop the broker"
@@ -558,41 +639,60 @@ defmodule RecsDb.ProposalFileTest do
     assert titles == [%{id: "EX-4", title: "Use pub/sub for job notifications", line: 4}]
   end
 
+  # IO-203 §move: A revision file
+  # IO-191 §moves: A revision as sent to the service
   test "a revision's Move names its successor by identifier" do
     assert {:ok, %{payload: %{"proposal" => "TRF-9", "moves" => [move]}}} = ProposalFile.read_revision("test/fixtures/move-revision")
     assert move == %{"record" => "EX-5", "edge" => %{"to" => "EX-3", "rel" => "CITES", "sections" => ["4"], "from" => "2"}, "successor" => "EX-13", "sections" => ["6"]}
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203 §revises: A revision file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a revision file with no revises is refused at its first line" do
     p = file("#+TITLE: T\n\n* Remove EX-4\n")
     assert {:error, "#{p}:1: this file has no #+REVISES"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309 §4: A file or object not wholly in its form is refused whole
   test "a removal with text under it is refused at that line" do
     p = file("#+REVISES: TRF-7\n\n* Remove EX-4 Use pub/sub for job notifications\nBecause.\n")
     assert {:error, "#{p}:4: a removal has no text under it"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203: A revision file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "one identifier named twice is refused at the second" do
     p = file("#+REVISES: TRF-7\n\n* Remove EX-4\n* Retire EX-4 Use pub/sub for job notifications\nGone.\n")
     assert {:error, "#{p}:4: EX-4 is named twice in this file"} == ProposalFile.read_revision(p)
   end
 
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  # IO-203 §move: A revision file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a Move to a handle the file does not add is refused at the line" do
     p = file(String.replace(File.read!("test/fixtures/move-revision"), "EX-13 §6", "?absent §6"))
     assert {:error, "#{p}:5: ?absent heads no record of this file"} == ProposalFile.read_revision(p)
   end
 
+  # BR-310 §2: recs-db does not send a file twice
   test "a record the file adds that already carries an identifier is refused at its line" do
     p = file("#+REVISES: TRF-7\n\n* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:IDENTIFIER: UL-36\n:END:\nx\n")
     assert {:error, "#{p}:6: ?quote carries an identifier already"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203: A revision file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a keyword the revision file does not read is refused at its line" do
     p = file("#+REVISES: TRF-7\n#+PROPOSAL: TRF-7\n\n* Remove EX-4\n")
     assert {:error, "#{p}:2: PROPOSAL is no keyword this file reads"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203 §revises: A revision file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a revises that is no identifier is refused at its line" do
     p = file("#+TITLE: T\n#+REVISES: quote\n\n* Remove EX-4\n")
     assert {:error, "#{p}:2: quote is no identifier"} == ProposalFile.read_revision(p)
@@ -617,11 +717,19 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:3: UL-20261015-jvrn is no handle and no identifier"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203 §removal: A revision file
+  # IO-231 §identifier: A handle or an identifier in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a removal of a name that is no identifier is refused at its line" do
     p = file("#+REVISES: TRF-7\n\n* Remove ?x\n")
     assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-203 §removal: A revision file
+  # IO-231 §identifier: A handle or an identifier in a file
+  # UI-125: The reply recs-db gives when it refuses a file
   test "a removal of a non-identifier with text under it is refused at its heading" do
     p = file("#+REVISES: TRF-7\n\n* Remove ?x\nBecause.\n")
     assert {:error, "#{p}:3: ?x is no identifier"} == ProposalFile.read_revision(p)

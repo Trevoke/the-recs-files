@@ -322,7 +322,7 @@ defmodule RecsDb.ProposalFile do
   end
 
   # IO-224: A proposal file
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §6: A file or object not wholly in its form is refused whole
   def check_titles(titles, path, lookup) do
     Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
       case lookup.(id) do
