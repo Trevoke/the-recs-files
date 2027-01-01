@@ -1,0 +1,38 @@
+#+TITLE: GenServer.stop of a server that has ended exits, and a caller that traps exits outlives a server it is linked to
+
+*What it establishes.* =GenServer.stop/1= of a server that is no longer there
+exits with =:noproc=, and a server that ends with an error ends each process
+linked to it that does not trap exits. So a caller that starts a
+=relate serve= of its own, asks it something and stops it gives its answer even
+where that =relate serve= was killed meanwhile only if it traps exits while it
+holds it, and catches the exit of the stop.
+
+*On the sources.* The documentation of =GenServer.stop/3= and of
+=Process.flag/2= in Elixir 1.19.5. Run of 2027-01-01 on Elixir 1.19.5 and
+Erlang/OTP 28.3:
+
+#+begin_src elixir
+defmodule Desk do
+  use GenServer
+  def init(_), do: {:ok, nil}
+  def handle_cast(:end, _), do: {:stop, :gone, nil}
+end
+
+Logger.configure(level: :none)
+Process.flag(:trap_exit, true)
+{:ok, desk} = GenServer.start_link(Desk, nil)
+GenServer.cast(desk, :end)
+Process.sleep(100)
+IO.puts("the caller goes on")
+
+try do
+  GenServer.stop(desk)
+catch
+  :exit, why -> IO.puts("stop exits: #{inspect(why)}")
+end
+#+end_src
+
+#+begin_example
+the caller goes on
+stop exits: {:noproc, {GenServer, :stop, [#PID<0.102.0>, :normal, :infinity]}}
+#+end_example

@@ -1,7 +1,7 @@
 defmodule RecsService.ConfigTest do
   use ExUnit.Case, async: false
 
-  import RecsService.RelateCase, only: [make_folder!: 1]
+  import RecsService.RelateCase, only: [make_checkout!: 3, make_folder!: 1]
 
   alias RecsService.Config
 
@@ -67,14 +67,7 @@ defmodule RecsService.ConfigTest do
   @place_file "docs/records-service.place"
   @kept "~/.local/share/the-recs-files/stores/"
 
-  defp checkout!(name, content, place \\ nil) do
-    folder = make_folder!(name)
-    File.mkdir_p!(Path.join(folder, "docs"))
-    File.mkdir_p!(Path.join(folder, ".git"))
-    if content, do: File.write!(Path.join(folder, @file_name), content)
-    if place, do: File.write!(Path.join(folder, @place_file), place)
-    folder
-  end
+  defp checkout!(name, content, place \\ nil), do: name |> make_folder!() |> make_checkout!(content, place)
 
   defp store_in(folder) do
     with_env("RECS_STORE", nil)

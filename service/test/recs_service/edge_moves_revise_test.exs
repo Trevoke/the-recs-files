@@ -3,13 +3,6 @@ defmodule RecsService.EdgeMovesReviseTest do
 
   @rule "a_move_of_an_edge_acts_on_a_standing_record"
 
-  defp held(c, p),
-    do: rows!(c, """
-        MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
-        RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
-               m.successor AS successor, m.sections AS sections ORDER BY h.order
-        """, %{p: p})
-
   setup %{writer: w} do
     _ = library!(w)
     {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
@@ -21,13 +14,13 @@ defmodule RecsService.EdgeMovesReviseTest do
     {:ok, _} = revise(w, "TRF-2", %{"records" => [renew_successor(%{"handle" => nil, "id" => "UC-3", "sections" => [
                  %{"kind" => "Step", "key" => "5", "text" => "a"}, %{"kind" => "Step", "key" => "6", "text" => "b"}]}) |> Map.delete("handle")],
                "moves" => [return_move(%{"successor" => "UC-3", "sections" => ["6"]})]})
-    assert [%{"record" => "UC-2", "successor" => "UC-3", "sections" => ["6"]}] = held(c, "TRF-2")
-    [returned] = held(c, "TRF-2")
+    assert [%{"record" => "UC-2", "successor" => "UC-3", "sections" => ["6"]}] = held_moves(c, "TRF-2")
+    [returned] = held_moves(c, "TRF-2")
 
     _ = standing!(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}, %{"kind" => "Step", "key" => "2", "text" => "y"}],
                                             "cites" => [%{"to" => "UC-1", "from" => "1"}, %{"to" => "UC-1", "from" => "2"}]}))
     lend_move = fn from, sections -> %{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => from}, "successor" => "UC-3", "sections" => sections} end
-    moves = fn -> for m <- held(c, "TRF-2"), do: {m["record"], m["from"], m["sections"]} end
+    moves = fn -> for m <- held_moves(c, "TRF-2"), do: {m["record"], m["from"], m["sections"]} end
 
     {:ok, _} = revise(w, "TRF-2", %{"moves" => [lend_move.("1", []), lend_move.("2", [])]})
     both = moves.()
@@ -39,7 +32,7 @@ defmodule RecsService.EdgeMovesReviseTest do
     assert left == [{"UC-2", "2", ["6"]}, {"UC-4", "2", ["5"]}],
            "the one move of the revision replaces both the proposal held of UC-4's edges, beside the move of UC-2, and does not leave #{inspect(left)}"
 
-    kept = hd(held(c, "TRF-2"))
+    kept = hd(held_moves(c, "TRF-2"))
     assert kept == returned, "the move of UC-2 stays as the proposal held it, and is not #{inspect(kept)}"
   end
 
@@ -48,13 +41,13 @@ defmodule RecsService.EdgeMovesReviseTest do
     _ = standing!(w, draft("UC", "?lend", %{"sections" => [%{"kind" => "Step", "key" => "1", "text" => "x"}],
                                             "cites" => [%{"to" => "UC-1", "from" => "1"}]}))
     {:ok, _} = revise(w, "TRF-2", %{"moves" => [%{"record" => "UC-4", "edge" => %{"to" => "UC-1", "from" => "1"}, "successor" => "UC-3"}]})
-    assert ["UC-2", "UC-4"] = held(c, "TRF-2") |> Enum.map(& &1["record"])
+    assert ["UC-2", "UC-4"] = held_moves(c, "TRF-2") |> Enum.map(& &1["record"])
   end
 
   # IO-203: A revision file
   test "removing a record whose edges the proposal moves removes those moves, and abandons no record", %{writer: w, conn: c} do
     {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-2"]})
-    assert [] = held(c, "TRF-2")
+    assert [] = held_moves(c, "TRF-2")
     # BR-152: Only a proposed or an accepted record changes status
     assert {:ok, %{status: "Accepted"}} = RecsService.Reads.show(c, "UC-2")
     assert {:ok, %{status: "Proposed"}} = RecsService.Reads.show(c, "UC-3")
@@ -196,6 +189,6 @@ defmodule RecsService.EdgeMovesReviseTest do
   # IO-203: A revision file
   test "a revision of the title alone keeps the moves", %{writer: w, conn: c} do
     {:ok, _} = revise(w, "TRF-2", %{"title" => "Renew loans for a fixed period"})
-    assert [%{"record" => "UC-2"}] = held(c, "TRF-2")
+    assert [%{"record" => "UC-2"}] = held_moves(c, "TRF-2")
   end
 end

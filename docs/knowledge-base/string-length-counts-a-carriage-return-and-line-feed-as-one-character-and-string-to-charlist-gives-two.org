@@ -1,0 +1,18 @@
+#+TITLE: String.length counts a carriage return and line feed as one character, and String.to_charlist gives two
+
+*What it establishes.* =String.length/1= counts graphemes, and a carriage return
+with the line feed after it is one; =String.to_charlist/1= gives a codepoint for
+each. So the place of a moved edge in a record's text, kept as a number and found
+again by splitting a charlist, is counted in codepoints: counted by
+=String.length/1=, it is one too few for each line before it that ends in both.
+
+*On the sources.* The documentation of =String= in Elixir 1.19.5, "Codepoints
+and graphemes". Run of 2027-01-01 on Elixir 1.19.5 and Erlang/OTP 28.3:
+
+#+begin_src elixir
+IO.inspect({String.length("a\r\nb"), length(String.to_charlist("a\r\nb"))}, label: "graphemes, codepoints")
+#+end_src
+
+#+begin_example
+graphemes, codepoints: {3, 4}
+#+end_example

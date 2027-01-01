@@ -456,12 +456,9 @@ defmodule RecsService.StartTest do
   @no_folder " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
   defp checkout!(folder, content, git \\ :folder, place \\ nil) do
-    File.mkdir_p!(Path.join(folder, "docs"))
-    File.mkdir_p!(Path.join(folder, "service"))
-    if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
-    if content, do: File.write!(Path.join(folder, @file_name), content)
-    if place, do: File.write!(Path.join(folder, @place_file), place)
-    Path.join(folder, "service")
+    service = folder |> make_checkout!(content, place, git) |> Path.join("service")
+    File.mkdir_p!(service)
+    service
   end
 
   # BR-251 §1, §4, §5: A committed file names the records store's folder, once
@@ -1156,14 +1153,5 @@ defmodule RecsService.StartTest do
   test "a relate serve that ended is said with its exit status, and nothing of what it wrote" do
     assert Start.reason({:relate_serve_exited, 137, "serve: Bolt listening on bolt://127.0.0.1:4000 (auth: none)\n"}) ==
              "relate serve ended with exit status 137"
-  end
-
-  defp try_get(port, path) do
-    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 500) do
-      :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-      reply = read_all(socket, "")
-      :gen_tcp.close(socket)
-      {:ok, reply}
-    end
   end
 end

@@ -5,13 +5,6 @@ defmodule RecsService.EdgeMovesProposeTest do
 
   alias RecsService.Reads
 
-  defp held(c, p),
-    do: rows!(c, """
-        MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
-        RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
-               m.successor AS successor, m.sections AS sections ORDER BY h.order
-        """, %{p: p})
-
   # DD-64: Proposal
   # DD-58: Edge move
   test "the proposal holds each move, its successor by the identifier drawn", %{writer: w, conn: c} do
@@ -20,7 +13,7 @@ defmodule RecsService.EdgeMovesProposeTest do
     assert {:ok, %{proposal: "TRF-2", ids: %{"?renew2" => "UC-3"}}} = propose(w, renew_successor(), moves: [return_move()])
     # DD-55: Handle
     assert [%{"record" => "UC-2", "rel" => "CITES", "from" => "2", "to" => "UC-1", "edge_sections" => ["4"],
-              "successor" => "UC-3", "sections" => ["5"]}] = held(c, "TRF-2")
+              "successor" => "UC-3", "sections" => ["5"]}] = held_moves(c, "TRF-2")
   end
 
   # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
@@ -135,7 +128,7 @@ defmodule RecsService.EdgeMovesProposeTest do
 
     move = return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"]}})
     assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move])
-    assert [%{"record" => "UC-2", "from" => nil, "to" => "UC-1"}] = held(c, "TRF-2")
+    assert [%{"record" => "UC-2", "from" => nil, "to" => "UC-1"}] = held_moves(c, "TRF-2")
   end
 
   defp return_citing_two_steps!(w) do
@@ -154,7 +147,7 @@ defmodule RecsService.EdgeMovesProposeTest do
   test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
     _ = return_citing_two_steps!(w)
     assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move_of_steps(["4", "3"])])
-    assert [%{"edge_sections" => ["4", "3"]}] = held(c, "TRF-2")
+    assert [%{"edge_sections" => ["4", "3"]}] = held_moves(c, "TRF-2")
   end
 
   # BR-309 §8: A file or object not wholly in its form is refused whole
@@ -201,6 +194,6 @@ defmodule RecsService.EdgeMovesProposeTest do
 
     second = return_move(%{"record" => "UC-3", "edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => ["4"], "from" => "1"}})
     assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [return_move(), second])
-    assert [%{"record" => "UC-2"}, %{"record" => "UC-3"}] = held(c, "TRF-2")
+    assert [%{"record" => "UC-2"}, %{"record" => "UC-3"}] = held_moves(c, "TRF-2")
   end
 end

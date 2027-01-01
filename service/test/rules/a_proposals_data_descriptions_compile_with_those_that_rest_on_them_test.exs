@@ -233,16 +233,21 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
              "the answer says that the file cannot be run"
     end
 
-    test "does not end in time, it is ended, the change is not applied, with why, and the next one is", %{writer_with: writer_with} do
-      w = writer_with.(within: 2_000)
+    test "does not end in time, it is ended, the change is not applied, with why, and the next one is", %{writer_with: writer_with, dir: dir} do
+      {bin, lean, folders} = {Path.join(dir, "lean"), Path.join(dir, "lean-of-this-test"), Path.join(dir, "folders")}
+      File.ln_s!(Config.lean_bin(), lean)
+      File.write!(bin, "#!/bin/sh\npwd >>'#{folders}'\nexec '#{lean}' \"$@\"\n")
+      File.chmod!(bin, 0o755)
+      w = writer_with.(bin: bin, within: 2_000)
       endless = "structure A where\n  a : Nat\n\npartial def on (n : Nat) : Nat := on (n + 1)\n#eval on 0\n"
 
       # IO-197 §error: The service's answer to a record change
       assert propose(w, led([described("?a", endless)])) == {:error, "Lean had not compiled ?a 2.0 seconds after the first data description was begun"},
              "the answer names the data description by its handle, and says how long Lean was given"
       {running, 0} = System.cmd("ps", ["-eo", "args"])
-      refute running =~ "#{Config.lean_bin()} --json", "no Lean is left running"
-      assert Path.wildcard(Path.join(System.tmp_dir!(), "recs-lean-????????????????")) == [], "no folder of Lean's is left"
+      refute running =~ "#{lean} --json", "no Lean is left running"
+      ran_in = folders |> File.read!() |> String.split("\n", trim: true)
+      assert ran_in != [] and not Enum.any?(ran_in, &File.exists?/1), "Lean ran, and no folder of its is left"
       assert match?({:ok, _}, propose(w, draft("UC", "?lend"))), "the next record change is applied"
     end
   end
