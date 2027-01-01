@@ -13,7 +13,7 @@ Find the cause of the failing check before changing the reification: a fix made 
 
 ## The iron law
 
-No fix before the cause is found. A failing test is neither removed nor made to assert less: only a withdrawn record it cites allows that.
+No fix before the cause is found. A failing test is neither removed nor made to assert less: only a withdrawn record it cites allows that, or the record keeper's agreement where no standing record gives what it checks.
 
 ## The four phases
 
