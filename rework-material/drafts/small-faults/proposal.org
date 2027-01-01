@@ -1,5 +1,6 @@
 #+TITLE: The service says what a start waits on and where it then answers, and names recs-kickstart where no records store is named
 #+SOURCE_RECORD: ?starts
+#+PROPOSAL: TRF-290
 
 * ?starts The reply the service gives as it starts
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: UI-182
 :CITES: IO-212; IO-187
 :USES: UL-114 from 2; UL-121 from 2
+:IDENTIFIER: UI-186
 :END:
 The reply the service gives as it starts says, in one line for each, what it met that does not stop the start and what the start waits on, and last, once it answers, at which place, as [[IO-187]] gives it. Say, last, 'the service answers at [the place]'.
 
@@ -38,6 +40,7 @@ Example, where it loads its model:
 :SUPERSEDES: UI-135
 :CITES: IO-186; IO-212
 :USES: UL-121
+:IDENTIFIER: UI-187
 :END:
 The reply the service gives when it is started, and neither the file [[IO-186]] gives nor anything else names the folder of its [[UL-121][records store]], says in one line that it did not start, which file it did not find, and what starts the records of a system that keeps none yet. Say 'the service did not start: [path of the file] is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart'.
 
@@ -54,6 +57,7 @@ Example:
 :CITES: BR-269 from 1; BR-250 from 2; BR-251 from 2; BR-254 from 2; BR-259 from 2; BR-261 from 2; ADR-216 §Decision from 2; BR-270 from 3; BR-256 from 4; BR-263 from 4; BR-267 from 4; BR-284 from 4; BR-286 from 4; BR-256 from 1a1; UI-158 from 1a1; BR-254 from 2a; BR-252 from 2a1; ?unnamed from 2a1; UI-158 from 2b1; BR-254 from 2c1; UI-158 from 2c1; UI-158 from 2d1; BR-261 from 2e1; UI-158 from 2e1; UI-158 from 2f1; ?starts §1 from 2g1; ADR-213 §Decision from 2g1; UI-158 from 2g1a; BR-283 from 2h1; UI-158 from 2h1; BR-270 from 3a1; BR-273 from 3a1; BR-293 from 3a1a; ?starts §2 from 3a1a; BR-272 from 3b1; UI-158 from 3c1; BR-273 from 3d1; UI-158 from 3d1; UI-158 from 4a1; ?starts §3 from 3; ?starts from 4
 :USES: UL-118 from i1; UL-141 from i1; UL-103 from i2; UL-121 from i3; UL-141 from i3; UL-118 from 1; UL-144 from 1; UL-121 from 2; UL-121 from 3; UL-121 from 4; UL-144 from 1a; UL-144 from 1b; UL-144 from 1b1; UL-121 from 3a; UL-121 from 3a1; UL-114 from 3a1a; UL-121 from 3b; UL-121 from 3b1; UL-121 from 3c; UL-121 from 3d; UL-121 from 4a
 :CALLS: UC-252 from 1b1
+:IDENTIFIER: UC-313
 :END:
 ** Primary actor
 Record keeper
