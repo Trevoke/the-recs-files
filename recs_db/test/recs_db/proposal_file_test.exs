@@ -313,6 +313,71 @@ defmodule RecsDb.ProposalFileTest do
     end
   end
 
+  # UI-188: The reply recs-db gives when it refuses a file
+  # IO-216: The text of a use case
+  # BR-316 §6: A file or object is read in any case or order only where this rule says
+  test "a use case's interests written under a second heading are refused at that heading, not as none" do
+    head = "#+TITLE: T\n#+SOURCE_RECORD: ?lend\n\n* ?lend Lend\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Stakeholders and interests\n** Stakeholders and interests\n"
+    scenario = "** Main success scenario\n1. x\n"
+    p = file(head <> "- i1. Borrower – wants to keep the book.\n" <> scenario)
+    assert ProposalFile.read(p) == {:error, "#{p}:15: Stakeholders and interests is written twice"}, "the second heading is the wrong line, as an interest stands under it"
+    p = file(head <> scenario)
+    assert ProposalFile.read(p) == {:error, "#{p}:14: this use case has no interest, and its level is User goal"}, "where neither holds an interest, the first heading is the wrong line"
+  end
+
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  test "a line of a move outside its edges is refused at that line, in a proposal file and in a revision file" do
+    above = "this line stands between the move's heading and its :PROPERTIES:"
+    below = "a move has no text under its edges"
+
+    for {read, head, to} <- [{:read, "#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Use pub/sub\nGone.\n\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n\n", "?a"}, {:read_revision, "#+REVISES: TRF-1\n\n", "EX-9"}],
+        edges = ":PROPERTIES:\n:CITES: EX-3 to #{to}\n:END:\n",
+        {said, under, at, given} <- [
+          {"words above the edges", "Stray words.\n" <> edges, 1, above},
+          {"an empty line above the edges", "\n" <> edges, 1, above},
+          {"words under the edges", edges <> "Stray words.\n", 4, below},
+          {"words under the edges, after an empty line", edges <> "\nStray words.\n", 5, below},
+          {"edges a second time", edges <> edges, 4, below},
+          {"words above the edges and a wrong edge", "Stray words.\n" <> String.replace(edges, "CITES", "KIND"), 1, above},
+          {"words under a wrong edge", String.replace(edges, "CITES", "KIND") <> "Stray words.\n", 2, "KIND is no edge a move moves"}
+        ] do
+      p = file(head <> "* Move EX-5 Return a book\n" <> under)
+      line = length(String.split(head, "\n")) + at
+      assert apply(ProposalFile, read, [p]) == {:error, "#{p}:#{line}: #{given}"}, "#{read} of a move with #{said} points at line #{line}"
+    end
+  end
+
+  # IO-224: A proposal file
+  # IO-203: A revision file
+  test "empty lines after a move's edges are read" do
+    move = "* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to EX-9\n:END:\n"
+    assert_match {:ok, %{payload: %{"moves" => [_, _]}}} = ProposalFile.read_revision(file("#+REVISES: TRF-1\n\n" <> move <> "\n\n" <> String.replace(move, "EX-5", "EX-6") <> "\n")), "both moves are read"
+  end
+
+  # IO-224: A proposal file
+  # IO-203: A revision file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-316 §2: A file or object is read in any case or order only where this rule says
+  # UI-188: The reply recs-db gives when it refuses a file
+  test "a keyword written twice is refused at the second, in a proposal file and in a revision file, whatever its case" do
+    record = "\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
+
+    for {read, keywords, given} <- [
+          {:read, "#+TITLE: U\n#+TITLE: T\n#+SOURCE_RECORD: ?a\n", "2: TITLE is written twice in this file"},
+          {:read, "#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+title: T\n", "3: TITLE is written twice in this file"},
+          {:read, "#+TITLE: T\n#+SOURCE_RECORD: ?a\n#+SOURCE_RECORD: ?a\n", "3: SOURCE_RECORD is written twice in this file"},
+          {:read, "#+TITLE: T\n#+SOURCE_RECORD: ?b\n#+SOURCE_RECORD: ?a\n", "2: ?b is the handle of no record of this file, and the identifier of none it retires"},
+          {:read_revision, "#+REVISES: TRF-1\n#+REVISES: TRF-2\n", "2: REVISES is written twice in this file"},
+          {:read_revision, "#+REVISES: first\n#+REVISES: TRF-2\n", "1: first is no identifier"},
+          {:read_revision, "#+REVISES: TRF-1\n#+TITLE: U\n#+TITLE: T\n", "3: TITLE is written twice in this file"}
+        ] do
+      p = file(keywords <> record)
+      assert apply(ProposalFile, read, [p]) == {:error, "#{p}:#{given}"}, "#{read} of #{inspect(keywords)} gives #{given}"
+    end
+  end
+
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-232 §kind: A record in a file
   # UI-188: The reply recs-db gives when it refuses a file

@@ -70,7 +70,7 @@ defmodule RecsDb.ProposalFile do
       unread(sent) ++
       added_with_identifier(outlines) ++
       List.wrap(RecordInFile.handle_fault(outlines)) ++
-      List.wrap(RecordInFile.edge_given_twice(outlines)) ++ moves_to_fault(chunks, outlines, op)
+      List.wrap(RecordInFile.edge_given_twice(outlines)) ++ outside_edges(chunks) ++ moves_to_fault(chunks, outlines, op)
   end
 
   # IO-224: A proposal file
@@ -162,6 +162,7 @@ defmodule RecsDb.ProposalFile do
             name not in allowed -> {acc, faults ++ [{i + 1, "#{name} is no keyword this file reads"}]}
             # BR-310 §1: recs-db does not send a file twice
             name == "PROPOSAL" -> {acc, faults ++ [{i + 1, "this file was sent already, as #{value}; a change to #{value} goes in a revision file"}]}
+            is_map_key(acc, name) -> {acc, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
             true -> {Map.put(acc, name, %{value: value, line: i + 1}), faults}
           end
 
@@ -261,12 +262,10 @@ defmodule RecsDb.ProposalFile do
 
   # IO-224: A proposal file
   # BR-309: A file or object not wholly in its form is refused whole
-  defp move_lines(%{lines: lines}, id) do
-    lines
-    |> Enum.drop_while(fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
-    |> Enum.drop(1)
-    |> Enum.take_while(fn {l, _} -> String.upcase(l) != ":END:" end)
-    |> Enum.map(fn {line, i} ->
+  defp move_lines(c, id) do
+    {_above, edges, _below} = move_parts(c)
+
+    Enum.map(edges, fn {line, i} ->
       with [_, name, value] <- Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line),
            rel = String.upcase(name),
            true <- rel in @moved || {:not_moved, rel},
@@ -279,6 +278,24 @@ defmodule RecsDb.ProposalFile do
         _ -> {:error, {i + 1, "this line is no move of an edge"}}
       end
     end)
+  end
+
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp outside_edges(chunks) do
+    Enum.flat_map(Enum.filter(chunks, &move?/1), fn c ->
+      {above, _edges, below} = move_parts(c)
+
+      for({_, i} <- above, do: {i + 1, "this line stands between the move's heading and its :PROPERTIES:"}) ++
+        for({line, i} <- below, String.trim(line) != "", do: {i + 1, "a move has no text under its edges"})
+    end)
+  end
+
+  # IO-224: A proposal file
+  defp move_parts(%{lines: lines}) do
+    {above, from} = Enum.split_while(lines, fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
+    {edges, below} = from |> Enum.drop(1) |> Enum.split_while(fn {l, _} -> String.upcase(l) != ":END:" end)
+    {above, edges, Enum.drop(below, 1)}
   end
 
   defp moved(value, record, rel) do

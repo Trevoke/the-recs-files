@@ -1065,8 +1065,9 @@ defmodule RecsDb.RecordText do
   # IO-216: The text of a use case
   # BR-309: A file or object not wholly in its form is refused whole
   defp uc_no_interest(headings) do
-    for %{name: "Stakeholders and interests"} = s <- headings, above_subfunction?(headings), not Enum.any?(s.body, fn {line, _, block} -> not block and String.trim(line) != "" end),
-        do: {:error, s.at, no_interest(headings)}
+    held = Enum.filter(headings, &(&1.name == "Stakeholders and interests"))
+    written? = Enum.any?(held, fn s -> Enum.any?(s.body, fn {line, _, block} -> not block and String.trim(line) != "" end) end)
+    for s <- Enum.take(held, 1), above_subfunction?(headings), not written?, do: {:error, s.at, no_interest(headings)}
   end
 
   defp uc_interests(headings) do
