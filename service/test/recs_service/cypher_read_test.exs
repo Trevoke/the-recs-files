@@ -126,7 +126,7 @@ defmodule RecsService.CypherReadTest do
 
   test "an index or a constraint a query would make is not there after the read", ctx do
     for {made, dropped} <- [{"CREATE INDEX probe FOR (r:Record) ON (r.title)", "DROP INDEX probe"}, {"CREATE CONSTRAINT probe FOR (r:Record) REQUIRE r.nothing IS UNIQUE", "DROP CONSTRAINT probe"}] do
-      assert {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
+      assert_match {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert match?({:error, _}, Relate.query(ctx.conn, dropped)), "#{dropped} finds nothing to drop"
     end
@@ -180,7 +180,7 @@ defmodule RecsService.CypherReadTest do
              {503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"}}
 
     # BR-284 §2: No record change waits for a standing record's vector
-    assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
+    assert_match {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
   end
 
   # UI-184: The reply recs-db gives when the service cannot be reached or fails
@@ -203,7 +203,7 @@ defmodule RecsService.CypherReadTest do
     # BR-284 §2: No record change waits for a standing record's vector
     assert ticks < 30 and reading == 0, "nothing is left working: #{ticks} ticks of a second, #{reading} still reading"
     # BR-284 §2: No record change waits for a standing record's vector
-    assert {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
+    assert_match {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
   end
 
   defp children(os_pid) do
@@ -294,7 +294,7 @@ defmodule RecsService.CypherReadTest do
     end
 
     # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-    assert {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
+    assert_match {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
   end
 
   test "record changes made while reads go on are each made, and each read finds one version of the records", ctx do
@@ -309,9 +309,9 @@ defmodule RecsService.CypherReadTest do
     for n <- 1..5 do
       rule = draft("BR", "?rule#{n}", %{"title" => "Rule #{n}"})
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-      assert {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
+      assert_match {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-      assert {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
+      assert_match {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
     end
 
     for [%{"n" => n, "standing" => standing}] <- readers |> Task.await_many(60_000) |> Enum.concat() do

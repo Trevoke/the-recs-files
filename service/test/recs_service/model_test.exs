@@ -2,7 +2,7 @@
 defmodule RecsService.ModelTest do
   use ExUnit.Case, async: true
 
-  import RecsService.RelateCase, only: [make_folder!: 1]
+  import RecsService.RelateCase, only: [assert_match: 2, make_folder!: 1]
   alias RecsService.{Model, SmallModel}
 
   setup_all do
@@ -17,7 +17,7 @@ defmodule RecsService.ModelTest do
     # ADR-218 §Decision: Read each text in pieces of up to 256 tokens to make its vector
     assert [{"A loan\nIt is so.", tokens}] = Model.pieces(c.tokenizer, "A loan\n", "It is so.")
     assert tokens in 17..21, "it counts by its length"
-    assert [{"A loan\n", _}] = Model.pieces(c.tokenizer, "A loan\n", ""), "a record with no text is read by its title"
+    assert_match [{"A loan\n", _}] = Model.pieces(c.tokenizer, "A loan\n", ""), "a record with no text is read by its title"
   end
 
   test "a longer text is read in pieces of up to 256 tokens, each with the title before it and cut at the end of a line", c do

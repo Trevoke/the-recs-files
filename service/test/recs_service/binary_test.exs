@@ -40,7 +40,7 @@ defmodule RecsService.BinaryTest do
     assert File.read!("/proc/#{os_pid}/comm") == "beam.smp\n", "the process started has become the VM's"
     # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
     refute File.read!("/proc/#{os_pid}/cmdline") =~ ~r/\0-s?name\0/, "the VM is given no node name"
-    assert [unpacked] = TestBinary.unpacked(home), "one folder is left, and no part of one"
+    assert_match [unpacked] = TestBinary.unpacked(home), "one folder is left, and no part of one"
     assert Path.basename(unpacked) =~ ~r/\Arecs-service-[0-9a-f]{64}\z/, "it is named for the program and what it holds"
 
     # ADR-214 §Decision, §Consequences: Carry Relate inside the service's binary
@@ -90,7 +90,7 @@ defmodule RecsService.BinaryTest do
       stop_service(service)
     end
 
-    assert [_] = TestBinary.unpacked(home), "one folder is left, and no part of one"
+    assert_match [_] = TestBinary.unpacked(home), "one folder is left, and no part of one"
     assert File.ls!(Path.dirname(TestBinary.relate(home))) == ["relate"], "bin/ holds relate alone"
   end
 
@@ -103,7 +103,7 @@ defmodule RecsService.BinaryTest do
     bin = Path.dirname(TestBinary.relate(home))
 
     assert {1, "", why} = ended!(begin_service(%{"HOME" => home, "LC_ALL" => "C"}))
-    assert [line, ""] = String.split(why, "\n"), "one line is said, not #{inspect(why)}"
+    assert_match [line, ""] = String.split(why, "\n"), "one line is said, not #{inspect(why)}"
     assert String.starts_with?(line, @did_not_start <> "Relate could not be put at #{bin}/relate: mv: "), "it says why: #{line}"
     assert File.ls!(bin) == ["relate"], "nothing else is left in bin/"
 
@@ -142,8 +142,8 @@ defmodule RecsService.BinaryTest do
 
     for {name, status} <- [{"TERM", 0}, {"INT", 130}] do
       begun = begin_service(env)
-      assert {:answering, %{place: place}} = await_started(begun), "the service answers before the SIG#{name}"
-      assert [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
+      assert_match {:answering, %{place: place}} = await_started(begun), "the service answers before the SIG#{name}"
+      assert_match [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
       signal(name, begun.os_pid)
 
       assert {^status, _, said} = ended!(begun)
