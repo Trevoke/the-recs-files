@@ -96,7 +96,7 @@ defmodule RecsDb.RecordInFile do
     [name | _] = String.split(heading, " ", parts: 2)
     {edges, _fault, text_lines} = drawer(lines)
     handle = if handle?(name), do: %{"handle" => name}, else: %{}
-    Map.merge(handle, %{line: at + 1, edges: edges, text_lines: text_lines})
+    Map.merge(handle, %{name: name, line: at + 1, edges: edges, text_lines: text_lines})
   end
 
   # IO-218 §sent: An attachment in a record's text
