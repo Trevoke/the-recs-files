@@ -198,7 +198,7 @@ defmodule RecsDb.CLI do
   defp options([cmd | _]), do: Map.get(@options, cmd, [])
   defp options([]), do: []
 
-  # UI-181 §6: The reply that shows a record
+  # UI-185 §6: The reply that shows a record
   defp command(["show", id], f, http), do: get(http, "/records/#{seg(id)}", f, read_q(f) ++ [{"led_to_by", true}], &show(&1, place(f)))
 
   defp command(["search" | given], f, http) when given != [] do
@@ -755,8 +755,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-181 §5: The reply that shows a record
-  # ADR-223 §Consequences: Migrate the records once, in place
+  # UI-185 §5: The reply that shows a record
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp show(s, place) do
     r = s["record"]
@@ -770,12 +769,12 @@ defmodule RecsDb.CLI do
       renumbered,
       name(r["id"], r["title"]),
       "#{s["status"]} since #{last["at"]}#{reason}",
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       for(f <- Enum.sort(Map.keys(r)) -- ~w(id kind title text recorded_at former_id), do: "#{f}: #{RecordText.fill(field(r[f]), [], place)}"),
       for(o <- s["supersedes"], do: "Supersedes " <> name(o["id"], o["title"])),
       Enum.flat_map(s["proposals"] || [], &proposed_by/1),
       "",
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       text.(unended(r["text"])),
       if(s["sections"] != [], do: ["", for(p <- s["sections"], do: section(p, text))], else: []),
       if(s["cites"] != [], do: ["", for(c <- s["cites"], do: cited(c))], else: []),
@@ -786,14 +785,14 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-181 §8: The reply that shows a record
+  # UI-185 §8: The reply that shows a record
   defp led_to_by(%{"status" => status}) when status != "Accepted", do: []
   defp led_to_by(%{"record" => %{"kind" => kind}}) when kind in ~w(UL BC), do: []
   defp led_to_by(%{"led_to_by" => [], "record" => %{"kind" => "UC", "level" => level}}) when level in ["User goal", "Summary"], do: []
-  # UI-181 §7: The reply that shows a record
+  # UI-185 §7: The reply that shows a record
   defp led_to_by(%{"led_to_by" => []}), do: ["", "No use case leads to it."]
 
-  # UI-181 §6: The reply that shows a record
+  # UI-185 §6: The reply that shows a record
   # SG-42: A record name in a reply recs-db gives
   defp led_to_by(%{"led_to_by" => [%{"edges" => fewest} | _] = leading}) do
     {nearest, others} = Enum.split_while(leading, &(&1["edges"] == fewest))
@@ -803,15 +802,15 @@ defmodule RecsDb.CLI do
 
   defp led_to_by(_shown), do: []
 
-  # UI-181 §3: The reply that shows a record
+  # UI-185 §3: The reply that shows a record
   defp proposed_by(%{"rel" => "RETIRES", "status" => nil} = q), do: ["Would be retired by " <> name(q["id"], q["title"]) <> " (Open)"]
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   defp proposed_by(%{"rel" => "RETIRES"}), do: []
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # SG-34: A proposal named in a reply
   defp proposed_by(q), do: ["Proposed by " <> name(q["id"], q["title"])]
 
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # IO-224: A proposal file
   defp unended(text), do: String.replace(text, ~r/[\r\n]+\z/, "")
 
@@ -867,7 +866,7 @@ defmodule RecsDb.CLI do
 
   @words ~w(reason says title)
 
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @named ~r/\A[A-Z]{1,4}-\d+\z/
 
   # BR-278: recs-db points the service's refusal at the named record's heading

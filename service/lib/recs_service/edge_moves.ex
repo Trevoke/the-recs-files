@@ -6,7 +6,7 @@ defmodule RecsService.EdgeMoves do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @edge_name "[^ \\[\\]§\\r\\n]+"
   @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
   @description "[^\\[\\]\\r\\n]+"
@@ -19,7 +19,7 @@ defmodule RecsService.EdgeMoves do
   @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
 
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 

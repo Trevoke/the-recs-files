@@ -513,7 +513,7 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # BR-316: A file or object is read in any case or order only where this rule says
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   test "brackets gives the record a bracket names by a handle in the form a file gives it or by an identifier, and no other" do
     text = "[[?expiry]] [[EX-20261203-tjhx]] [[ex-5]] [[?Expiry]] [[EXAMPL-5]] [[EX-20261203-TJHX]] [[EX-12]]\n"
     record = %{"id" => "X-1", "text" => text, "sections" => []}

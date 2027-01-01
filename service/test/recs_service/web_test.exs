@@ -99,7 +99,7 @@ defmodule RecsService.WebTest do
 
   test "an identifier no record or proposal holds, asked for percent-encoded, is said as the identifier asked for", ctx do
     for {segment, id} <- [{"%3Floan", "?loan"}, {"%C3%A9-1", "é-1"}, {"BR%201", "BR 1"}, {"BR%2F1", "BR/1"}, {"%2525", "%25"}, {"BR+1", "BR+1"}] do
-      # UI-181 §4: The reply that shows a record
+      # UI-185 §4: The reply that shows a record
       assert {404, %{"error" => "no record #{id}"}} == call(ctx, :get, "/records/#{segment}"),
              "/records/#{segment} is answered 404, saying no record #{id}"
 
@@ -124,7 +124,7 @@ defmodule RecsService.WebTest do
     rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
     standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
 
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert_answered_alike(ctx, "/records/BR%2D1", "/records/BR-1")
 
     # UI-177: The reply that lists a record's edges

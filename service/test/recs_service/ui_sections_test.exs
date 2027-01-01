@@ -39,7 +39,7 @@ defmodule RecsService.UiSectionsTest do
     {:ok, shown} = Reads.show(c, id)
 
     # IO-200: The text of a UI record
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert [%{"kind" => "Section", "key" => "1"}, %{"kind" => "Section", "key" => "2", "text" => @three_times}] = shown.sections,
            "the record is shown with its two conditions, in its order"
 

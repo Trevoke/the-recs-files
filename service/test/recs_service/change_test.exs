@@ -257,7 +257,7 @@ defmodule RecsService.ChangeTest do
 
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-203: A revision file
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # IO-197: The service's answer to a record change
   test "a revision's successor that is neither an identifier nor a handle is malformed" do
     for successor <- ["uc-3", "UC-20261205-h9yd"] do

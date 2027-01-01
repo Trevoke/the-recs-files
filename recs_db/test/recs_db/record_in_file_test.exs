@@ -28,7 +28,7 @@ defmodule RecsDb.RecordInFileTest do
     assert r.line == 1
   end
 
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   test "a heading names a record the records database holds by its identifier" do
     {:ok, r} = read("* EX-36 Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
     assert %{"id" => "EX-36", "title" => "Quote"} = r
@@ -213,7 +213,7 @@ defmodule RecsDb.RecordInFileTest do
   test "a handle in a described edge that heads no record of the file is refused at its line, and a described edge with sections is no edge" do
     rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:USES: ?quote\n:END:\nA price.\nThe last day on which a [[?quote][quote]] can be accepted.\n")
 
-    # IO-201: A handle or an identifier in a file
+    # IO-231: A handle or an identifier in a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert {:error, "f.org:4: ?quote heads no record of this file"} =
              RecordInFile.check_handles(rs, "f.org"),

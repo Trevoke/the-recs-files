@@ -139,7 +139,7 @@ defmodule RecsService.ProposalsTest do
     {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-11", "reason" => "No longer holds."}], title: "Stop it")
     {:ok, _} = agree(w, "TRF-1")
     assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-11")
-    # UI-181 §2: The reply that shows a record
+    # UI-185 §2: The reply that shows a record
     assert %{"status" => "Retired", "reason" => "No longer holds."} = List.last(history)
   end
 

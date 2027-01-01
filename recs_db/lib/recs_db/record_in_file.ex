@@ -133,7 +133,7 @@ defmodule RecsDb.RecordInFile do
   @in_text ~r/(?<![\w?-])\?[a-z0-9-]+(?![\w-])/
 
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   # BR-324: recs-db refuses a file that shows it would break an invariant
   def check_handles(records, path) do

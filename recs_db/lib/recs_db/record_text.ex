@@ -1,7 +1,7 @@
 defmodule RecsDb.RecordText do
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @name "[^ \\[\\]§\\r\\n]+"
   @section "§[^ ,\\]\\r\\n]+"
   @sections "(?: #{@section}(?:, #{@section})*)?"
