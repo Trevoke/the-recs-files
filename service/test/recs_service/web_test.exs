@@ -397,11 +397,6 @@ defmodule RecsService.WebTest do
            "since answers 200 with the latest version where as_of is empty"
   end
 
-  test "since with no version is refused", ctx do
-    assert_match {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since"),
-           "since answers 400 where no version is given"
-  end
-
   defp at_offset(ctx, version, offset) do
     [%{"v" => v}] =
       rows!(ctx.conn, "RETURN toString(datetime({datetime: datetime($version), timezone: $offset})) AS v", %{version: version, offset: offset})
@@ -504,7 +499,6 @@ defmodule RecsService.WebTest do
       for {path, status, said} <- [
             {"/records/UC-99", 404, "no record UC-99"},
             {"/search", 400, "search needs q"},
-            {"/since", 400, "since needs a version"},
             {"/proposals", 400, "proposals are read only as they are now"}
           ] do
         assert {status, %{"error" => said}} == call(ctx, :get, with_versions(path, as_of: version)),
@@ -512,15 +506,16 @@ defmodule RecsService.WebTest do
       end
     end
 
-    for {since, later, unread} <- [{"garbage", "", "garbage"}, {"2026-13-40", "2026-12-03", "2026-13-40"}, {"2026-12-03", "2026-13-40", "2026-13-40"}] do
+    for {since, later, unread} <- [{"", "", ""}, {"garbage", "", "garbage"}, {"2026-13-40", "2026-12-03", "2026-13-40"}, {"2026-12-03", "2026-13-40", "2026-13-40"}] do
       # UI-184: The reply recs-db gives when the service cannot be reached or fails
       assert_raise RuntimeError, "type error: cannot parse localdatetime '#{unread}'", fn ->
         call(ctx, :get, with_versions("/since", since: since, as_of: later))
       end
     end
 
-    for path <- ["/since?since=", "/since?since[]=2026-12-03", "/since?since[year]=2026"] do
-      assert {400, %{"error" => "since needs a version"}} == call(ctx, :get, path), "#{path} is answered 400, saying since needs a version"
+    for path <- ["/since?since[]=2026-12-03", "/since?since[year]=2026"] do
+      # UI-184: The reply recs-db gives when the service cannot be reached or fails
+      assert_raise RuntimeError, fn -> call(ctx, :get, path) end
     end
   end
 

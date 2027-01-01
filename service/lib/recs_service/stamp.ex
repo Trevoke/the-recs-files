@@ -1,6 +1,4 @@
 defmodule RecsService.Stamp do
-  def nine(nil), do: nil
-
   def nine(stamp) do
     case Regex.run(~r/^(.*T\d\d:\d\d:\d\d)(?:\.(\d{1,9}))?Z$/, stamp) do
       [_, seconds] -> seconds <> ".000000000Z"

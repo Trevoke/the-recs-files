@@ -71,11 +71,12 @@ defmodule RecsService.VectorsTest do
         logged =
           capture_log(fn ->
             vectors = make_vectors(c, ask: fn text -> if text =~ "late", do: fail.() end)
-            # BR-325: No record change waits for a standing record's vector
+            # BR-325 §7: No record change waits for a standing record's vector
             assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
             assert Process.alive?(vectors), "the part that makes the vectors did not end"
           end)
 
+        # BR-325 §7: No record change waits for a standing record's vector
         assert logged =~ "the vector of #{ids["?late"]} was not made" and logged =~ "no_room", "the log says why"
       end
     end
@@ -86,10 +87,11 @@ defmodule RecsService.VectorsTest do
       logged =
         capture_log(fn ->
           make_vectors(c, within: 300, ask: fn text -> if text =~ "late", do: Process.sleep(:infinity) end)
-          # BR-325: No record change waits for a standing record's vector
+          # BR-325 §7: No record change waits for a standing record's vector
           assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
         end)
 
+      # BR-325 §7: No record change waits for a standing record's vector
       assert logged =~ "the vector of #{ids["?late"]} was not made: no piece was read within 300 ms"
     end
   end
@@ -107,10 +109,11 @@ defmodule RecsService.VectorsTest do
         logged =
           capture_log(fn ->
             make_vectors(c, given: fn text, numbers -> if text =~ "late", do: given.(numbers), else: numbers end)
-            # BR-325: No record change waits for a standing record's vector
+            # BR-325 §7: No record change waits for a standing record's vector
             assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
           end)
 
+        # BR-325 §7: No record change waits for a standing record's vector
         assert logged =~ ~r/the vector of #{ids["?late"]} was not made: .*#{unquote(why)}/, "the log says why"
       end
     end
@@ -164,10 +167,11 @@ defmodule RecsService.VectorsTest do
       logged =
         capture_log(fn ->
           make_vectors(c, within: 300, ask: stops)
-          # BR-325: No record change waits for a standing record's vector
+          # BR-325 §7: No record change waits for a standing record's vector
           assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
         end)
 
+      # BR-325 §7: No record change waits for a standing record's vector
       assert logged =~ "the vector of #{ids["?late"]} was not made: no piece was read within 300 ms"
     end
   end
@@ -323,6 +327,7 @@ defmodule RecsService.VectorsTest do
           assert held?(c, Map.values(ids) -- [ids["?late"]]), "each other standing record has a vector"
         end)
 
+      # BR-325 §7: No record change waits for a standing record's vector
       assert logged =~ "the vector of #{ids["?late"]} was not made: no room"
       :counters.add(fails, 1, 1)
       %{"?paid" => paid, "?all" => all} = standing_rules!(w, [rule("?paid", "A fine is paid")])

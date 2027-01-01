@@ -71,6 +71,7 @@ defmodule RecsService.Vectors do
 
   defp made?(model, held, record), do: get_in(held, [record["id"], "made_from"]) == made_from(model, record)
 
+  # BR-325 §7: No record change waits for a standing record's vector
   defp make(conn, model, record) do
     with {:ok, numbers} <- numbers(model.of_record, text(record), {:each_piece, Map.get(model, :within, @given_up_after)}),
          {:ok, _} <- write(conn, model, record, one_byte_each(numbers)) do

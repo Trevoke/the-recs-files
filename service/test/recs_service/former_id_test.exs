@@ -28,10 +28,12 @@ defmodule RecsService.FormerIdTest do
     assert {200, %{"record" => %{"id" => "UL-1"}, "renumbered_from" => "UL-20261015-jvrn"}} = get(ctx, "/records/UL-20261015-jvrn")
   end
 
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "lineage of an old identifier answers for the renumbered record", ctx do
     assert {200, %{"successors" => [%{"id" => "UL-2"}]}} = get(ctx, "/records/UL-20261015-jvrn/lineage")
   end
 
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "search matches an old identifier", %{conn: c} do
     assert [%{"id" => "UL-1"} | _] = Reads.search(c, "UL-20261015-jvrn", all: true)
   end
