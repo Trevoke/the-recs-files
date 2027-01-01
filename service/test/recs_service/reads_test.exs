@@ -535,6 +535,7 @@ defmodule RecsService.ReadsTest do
     assert {:ok, [%{"n" => 4}]} = Reads.read(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:ok, _} = Reads.read(c, "CREATE (:Record {id:'X'}) RETURN 1 AS one")
     assert [%{"n" => 4}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
     assert {:error, _} = Reads.read(c, "THIS IS NOT CYPHER")
   end
 

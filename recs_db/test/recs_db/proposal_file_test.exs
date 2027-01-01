@@ -333,7 +333,8 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:22: ?absent heads no record of this file"} == ProposalFile.read(p)
   end
 
-  # IO-224 §move: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-224: A proposal file
   test "a moved record's title is given for checking" do
     assert {:ok, %{titles: [%{id: "EX-5", title: "Return a book", line: 20}]}} =
              ProposalFile.read("test/fixtures/move-proposal")
@@ -508,7 +509,7 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: TRF-7: Define a quote\n#+STATUS: open\n\n* EX-36 Quote\nThe price offered for a set of line items, valid until its expiry date.\n\n* Retire EX-4 Use pub/sub for job notifications\nJob notifications are sent by email,\nand no broker carries them.\n"
   end
 
-  # IO-220 §status, §retired: A review file
+  # IO-220: A review file
   test "an accepted proposal that only retires has no entry" do
     assert review(%{"id" => "TRF-8", "title" => "Stop promising nightly backups", "status" => "Accepted",
                     "retires" => [%{"id" => "EX-9", "title" => "Back up the records every night", "reason" => "The records database is copied on every write.\n"}]}) ==
@@ -580,7 +581,7 @@ defmodule RecsDb.ProposalFileTest do
              "#+TITLE: TRF-9: Renew loans for a fixed period\n#+STATUS: open\n\n* EX-13 Renew a loan\n** Primary actor\nBorrower\n\n* Move EX-5 Return a book\n- CITES EX-3 §4 from 2 to EX-13 §5\n"
   end
 
-  # IO-220 §moved, §retired: A review file
+  # IO-220: A review file
   # DD-63: Identifier
   test "the records whose edges move come after the retirements, in identifier order" do
     move12 = %{@move5 | "record" => "EX-12", "title" => "Lend a book", "rel" => "USES", "from" => nil, "edge_sections" => [], "sections" => []}

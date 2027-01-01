@@ -170,6 +170,7 @@ defmodule RecsService.WebTest do
             {"/records/#{segment}", "no record #{segment}"},
             {"/records/#{segment}/context", "no record #{segment}"},
             {"/proposals/#{segment}", "no proposal #{segment}"},
+            # UI-184: The reply recs-db gives when the service cannot be reached or fails
             {"/projections/#{segment}", "no projection of kind #{segment}"}
           ] do
         assert {404, %{"error" => said}} == call(ctx, :get, path), "#{path} is answered 404, saying #{said}"
@@ -191,6 +192,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
 
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
     assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "THIS IS NOT CYPHER"})
   end
 
@@ -340,6 +342,7 @@ defmodule RecsService.WebTest do
            "the projection of UC lists UC-1 to UC-9 before UC-10, in the order of the numbers of their identifiers"
   end
 
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # DD-54: Category
   test "a projection of an unknown kind is not found, naming the kind", ctx do
     assert {404, %{"error" => error}} = call(ctx, :get, "/projections/XYZ")
@@ -534,7 +537,7 @@ defmodule RecsService.WebTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-211: A proposal has a title
+  # BR-211 §2: A proposal has a title
   # IO-197 §malformed: The service's answer to a record change
   test "a malformed proposal operation says where", ctx do
     assert {400, %{"malformed" => [%{"at" => "change.title"}]}} =

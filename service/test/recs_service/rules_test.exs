@@ -11,7 +11,7 @@ defmodule RecsService.RulesTest do
     # IO-197 §refused: The service's answer to a record change
     # BR-213: An abandoned record keeps its text and its identifier
     assert Rules.title("identifier_unique", %{}) == "An abandoned record keeps its text and its identifier"
-    # BR-309 §8: A file or object not wholly in its form is refused whole
+    # BR-309: A file or object not wholly in its form is refused whole
     assert Rules.title("retirement_gives_reason", %{}) == "A file or object not wholly in its form is refused whole"
     # BR-299: A UL term belongs to one bounded context
     assert Rules.title("a_term_belongs_to_one_bounded_context", %{}) == "A UL term belongs to one bounded context"

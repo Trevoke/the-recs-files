@@ -45,6 +45,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "A word, or a few words."
   end
 
+  # UI-185: The reply that shows a record
   # IO-213: A time given to recs-db
   test "show passes a stamp to read as of" do
     {0, _} = CLI.run(["show", "UL-20261015-jvrn", "--as-of", "2026-11-28T05:31:12.896550442Z"], fake([]) |> always(200, @term))
@@ -94,7 +95,7 @@ defmodule RecsDb.CLITest do
   end
 
   # UI-185: The reply that shows a record
-  # IO-107: A block in a record's text
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   test "text inside a block is shown as it is" do
     text = "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3]]\n"
     s = shown(text, [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2", "3"], "rel" => "CITES"}])
@@ -113,7 +114,6 @@ defmodule RecsDb.CLITest do
   defp edge(to, title), do: %{"to" => to, "title" => title, "sections" => [], "rel" => "CITES"}
 
   # UI-185: The reply that shows a record
-  # ADR-221 §Decision: Write each edge in a record's text with no record name
   test "a citation of a record that is not among the edges is shown as it is" do
     s = shown("See [[EX-9 §1]] and [[EX-7]].\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
@@ -121,6 +121,7 @@ defmodule RecsDb.CLITest do
   end
 
   # UI-185: The reply that shows a record
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   test "an unclosed block runs to the end of the text, and the text before it is filled" do
     s = shown("Before [[EX-7]].\n#+begin_src lean\n[[EX-7]]\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))

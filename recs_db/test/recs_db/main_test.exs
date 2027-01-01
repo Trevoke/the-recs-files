@@ -100,6 +100,7 @@ defmodule RecsDb.MainTest do
   end
 
   # IO-182 §0: Exit statuses and streams of recs-db
+  # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
   test "an output closed early ends recs-db quietly, the read having succeeded" do
     assert run("(ELIXIR) | head -c1 >/dev/null") == {"", "0\n"}
   end
