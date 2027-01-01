@@ -1057,5 +1057,24 @@ defmodule RecsDb.ProposalFileTest do
 
       assert past == [], "each refusal names a line the file has"
     end
+
+    # IO-224 §title, §source-record: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "an empty title or source record keyword is refused at the line it stands on, the first wrong line first" do
+      record = "\n* ?a A\n#{@drawer}x\n"
+
+      for {keywords, given} <- [
+            {"#+SOURCE_RECORD: ?a\n#+TITLE:\n", "2: this file has no #+TITLE"},
+            {"#+TITLE: T\n#+SOURCE_RECORD:\n", "2: this file has no #+SOURCE_RECORD"},
+            {"\n#+TITLE:  \n#+SOURCE_RECORD: ?a\n", "2: this file has no #+TITLE"},
+            {"#+TITLE:\n#+SOURCE_RECORD:\n", "1: this file has no #+TITLE"},
+            {"#+SOURCE_RECORD:\n#+TITLE:\n", "1: this file has no #+SOURCE_RECORD"},
+            {"#+AUTHOR: Ola\n#+TITLE:\n#+SOURCE_RECORD: ?a\n", "1: AUTHOR is no keyword this file reads"}
+          ] do
+        p = file(keywords <> record)
+        assert ProposalFile.read(p) == {:error, "#{p}:#{given}"}, "#{inspect(keywords)} gives #{given}"
+      end
+    end
   end
 end

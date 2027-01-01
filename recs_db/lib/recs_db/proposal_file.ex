@@ -182,7 +182,7 @@ defmodule RecsDb.ProposalFile do
             # BR-310 §1: recs-db does not send a file twice
             name == "PROPOSAL" -> {acc, faults ++ [{i + 1, "this file was sent already, as #{value}; a change to #{value} goes in a revision file"}]}
             is_map_key(acc, name) ->
-              kept = if acc[name].value == "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
+              kept = if acc[name].value == "" and value != "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
               {kept, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
             true -> {Map.put(acc, name, %{value: value, line: i + 1}), faults}
           end
@@ -204,10 +204,14 @@ defmodule RecsDb.ProposalFile do
       else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
   end
 
-  defp source_record(_, _chunks, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
+  defp source_record(kept, _chunks, _outlines), do: {:error, {empty_at(kept, "SOURCE_RECORD"), "this file has no #+SOURCE_RECORD"}}
 
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
-  defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
+  defp title(kept), do: {:error, {empty_at(kept, "TITLE"), "this file has no #+TITLE"}}
+
+  # IO-224 §title, §source-record: A proposal file
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp empty_at(kept, name), do: if(is_map_key(kept, name), do: kept[name].line, else: 1)
 
   defp items(chunks, op) do
     results = Enum.map(chunks, &item(&1, op))

@@ -285,3 +285,64 @@ Every command is run in bash, never zsh, from the root of a worktree with the wo
 4. The replay: step 5 of task 5, its second test alone, with the code before this task as the old. `REAL` ends `changed 0`. `UNSENT` ends `changed 1`: the copy of recs_db/test/fixtures/sent-twice with its `#+PROPOSAL:` line taken out has 8 lines, and was refused at line 9, which it does not have; it is refused at line 8.
 5. Mend inference 1 of inferences.md, and reification checks 6 and 7 of epic-1-story-1-checks.md, to say what step 2 gives.
 6. Commit: `git add recs_db docs/trf && git commit -q -m "recs-db names no line past a file's last, and refuses a revision file's empty title"`. Then replace false at the top of this file with the SHA of that commit, commit this file alone, for `IO-188 §done: The files of a change's plans and inferences`, and remove P.
+7. Found by a second review of the branch: a proposal file's `#+TITLE:` or `#+SOURCE_RECORD:` that is there and empty was refused at line 1, whatever line it stands on. For `IO-224 §title, §source-record: A proposal file`, `BR-309: A file or object not wholly in its form is refused whole` and `UI-188: The reply recs-db gives when it refuses a file`, the first wrong line is given. The test and the code, on the work of step 6: `block 7 >$P/empty.patch; git apply --include='recs_db/test/*' $P/empty.patch`, see it fail, `(. $P/env.sh; tests t7 recs_db)` saying `489 tests, 1 failure (11 excluded)`; then `git apply --include='recs_db/lib/*' $P/empty.patch`, and it ends with `489 tests, 0 failures (11 excluded)`. The replay of step 4, with the code before this step as the old, ends `changed 0` in both its lines. Commit the two with this step.
+
+       diff --git a/recs_db/lib/recs_db/proposal_file.ex b/recs_db/lib/recs_db/proposal_file.ex
+       index d36c6461..e00d32b4 100644
+       --- a/recs_db/lib/recs_db/proposal_file.ex
+       +++ b/recs_db/lib/recs_db/proposal_file.ex
+       @@ -182,7 +182,7 @@ defmodule RecsDb.ProposalFile do
+                    # BR-310 §1: recs-db does not send a file twice
+                    name == "PROPOSAL" -> {acc, faults ++ [{i + 1, "this file was sent already, as #{value}; a change to #{value} goes in a revision file"}]}
+                    is_map_key(acc, name) ->
+       -              kept = if acc[name].value == "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
+       +              kept = if acc[name].value == "" and value != "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
+                      {kept, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
+                    true -> {Map.put(acc, name, %{value: value, line: i + 1}), faults}
+                  end
+       @@ -204,10 +204,14 @@ defmodule RecsDb.ProposalFile do
+              else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
+          end
+        
+       -  defp source_record(_, _chunks, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
+       +  defp source_record(kept, _chunks, _outlines), do: {:error, {empty_at(kept, "SOURCE_RECORD"), "this file has no #+SOURCE_RECORD"}}
+        
+          defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
+       -  defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
+       +  defp title(kept), do: {:error, {empty_at(kept, "TITLE"), "this file has no #+TITLE"}}
+       +
+       +  # IO-224 §title, §source-record: A proposal file
+       +  # UI-188: The reply recs-db gives when it refuses a file
+       +  defp empty_at(kept, name), do: if(is_map_key(kept, name), do: kept[name].line, else: 1)
+        
+          defp items(chunks, op) do
+            results = Enum.map(chunks, &item(&1, op))
+       diff --git a/recs_db/test/recs_db/proposal_file_test.exs b/recs_db/test/recs_db/proposal_file_test.exs
+       index 0c7931f0..e3ef9d70 100644
+       --- a/recs_db/test/recs_db/proposal_file_test.exs
+       +++ b/recs_db/test/recs_db/proposal_file_test.exs
+       @@ -1057,5 +1057,24 @@ defmodule RecsDb.ProposalFileTest do
+        
+              assert past == [], "each refusal names a line the file has"
+            end
+       +
+       +    # IO-224 §title, §source-record: A proposal file
+       +    # BR-309: A file or object not wholly in its form is refused whole
+       +    # UI-188: The reply recs-db gives when it refuses a file
+       +    test "an empty title or source record keyword is refused at the line it stands on, the first wrong line first" do
+       +      record = "\n* ?a A\n#{@drawer}x\n"
+       +
+       +      for {keywords, given} <- [
+       +            {"#+SOURCE_RECORD: ?a\n#+TITLE:\n", "2: this file has no #+TITLE"},
+       +            {"#+TITLE: T\n#+SOURCE_RECORD:\n", "2: this file has no #+SOURCE_RECORD"},
+       +            {"\n#+TITLE:  \n#+SOURCE_RECORD: ?a\n", "2: this file has no #+TITLE"},
+       +            {"#+TITLE:\n#+SOURCE_RECORD:\n", "1: this file has no #+TITLE"},
+       +            {"#+SOURCE_RECORD:\n#+TITLE:\n", "1: this file has no #+SOURCE_RECORD"},
+       +            {"#+AUTHOR: Ola\n#+TITLE:\n#+SOURCE_RECORD: ?a\n", "1: AUTHOR is no keyword this file reads"}
+       +          ] do
+       +        p = file(keywords <> record)
+       +        assert ProposalFile.read(p) == {:error, "#{p}:#{given}"}, "#{inspect(keywords)} gives #{given}"
+       +      end
+       +    end
+          end
+        end
