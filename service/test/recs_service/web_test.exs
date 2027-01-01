@@ -27,6 +27,8 @@ defmodule RecsService.WebTest do
     %{"op" => "propose", "title" => "A proposal", "source" => handle, "records" => records ++ use_case_leading_to(records)}
   end
 
+  # IO-197 §version: The service's answer to a record change
+  # ADR-151 §Decision: Pass each version as a string, to the nanosecond
   test "a record change is applied and answered with its stamp", ctx do
     assert {200, %{"version" => version}} = call(ctx, :post, "/changes", propose_body("UL", "?term"))
 
@@ -39,6 +41,8 @@ defmodule RecsService.WebTest do
              call(ctx, :post, "/changes", propose_body("UL", "?term", %{"cites" => [%{"to" => "BR-404"}]}))
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-197 §malformed: The service's answer to a record change
   test "a malformed record change says where", ctx do
     assert {400, %{"malformed" => [%{"at" => "change.op"} | _]}} =
              call(ctx, :post, "/changes", %{"op" => "x"})
@@ -46,11 +50,15 @@ defmodule RecsService.WebTest do
     assert {400, %{"malformed" => _}} = call(ctx, :post, "/changes", %{"nope" => 1})
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-197 §malformed: The service's answer to a record change
   test "a list of record-level operations is no record change", ctx do
     assert {400, %{"malformed" => [%{"at" => "body"}]}} =
              call(ctx, :post, "/changes", %{"ops" => [%{"op" => "accept", "id" => "UL-1"}]})
   end
 
+  # IO-230 §dry_run: A proposal as sent to the service
+  # IO-197 §dry_run: The service's answer to a record change
   test "a dry run is answered and writes nothing", ctx do
     assert {200, %{"dry_run" => true}} =
              call(ctx, :post, "/changes", Map.put(propose_body("UL", "?term"), "dry_run", true))
@@ -58,6 +66,8 @@ defmodule RecsService.WebTest do
     assert {404, _} = call(ctx, :get, "/records/UL-1")
   end
 
+  # UI-185: The reply that shows a record
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "a record is shown, as of now or as of a stamp", ctx do
     term = term("?term", %{"title" => "Term"})
     standing!(ctx.writer, [term | use_case_leading_to([term])])
@@ -74,6 +84,12 @@ defmodule RecsService.WebTest do
              )
   end
 
+  # UI-148: The reply that lists the records with an edge to a record
+  # UI-177: The reply that lists a record's edges
+  # UI-117: The reply that lists the records a record supersedes and its successors
+  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-157: The reply that lists the records a search finds
+  # UI-178: The reply that says what a check of the citations finds
   test "named reads answer by path", ctx do
     rule = draft("BR", "?rule", %{"text" => "A [[?term][word]].", "cites" => [%{"to" => "?term", "rel" => "USES"}]})
     standing!(ctx.writer, [term("?term", %{"title" => "Term"}), rule | use_case_leading_to([rule])])
@@ -116,7 +132,7 @@ defmodule RecsService.WebTest do
   end
 
   defp assert_answered_alike(ctx, encoded, written) do
-    assert {200, answer} = call(ctx, :get, written), "#{written} is answered 200"
+    assert_match {200, answer} = call(ctx, :get, written), "#{written} is answered 200"
     assert {200, answer} == call(ctx, :get, encoded), "#{encoded} is answered as #{written} is"
   end
 
@@ -146,12 +162,15 @@ defmodule RecsService.WebTest do
     assert_answered_alike(ctx, "/proposals/TRF%2D1", "/proposals/TRF-1")
   end
 
+  # UI-185 §4: The reply that shows a record
+  # UI-173 §6: The reply recs-db gives when asked for a proposal
   test "a segment that holds bytes that are not UTF-8 once its percent-encoding is undone is answered as it was given", ctx do
     for segment <- ["%E9", "BR%201%E9"] do
       for {path, said} <- [
             {"/records/#{segment}", "no record #{segment}"},
             {"/records/#{segment}/context", "no record #{segment}"},
             {"/proposals/#{segment}", "no proposal #{segment}"},
+            # UI-184: The reply recs-db gives when the service cannot be reached or fails
             {"/projections/#{segment}", "no projection of kind #{segment}"}
           ] do
         assert {404, %{"error" => said}} == call(ctx, :get, path), "#{path} is answered 404, saying #{said}"
@@ -163,6 +182,7 @@ defmodule RecsService.WebTest do
     end
   end
 
+  # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
   test "a Cypher read answers rows and writes nothing", ctx do
     assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
@@ -172,6 +192,7 @@ defmodule RecsService.WebTest do
     assert {200, %{"rows" => [%{"n" => 1}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"})
 
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
     assert {400, %{"error" => _}} = call(ctx, :post, "/read", %{"cypher" => "THIS IS NOT CYPHER"})
   end
 
@@ -185,6 +206,7 @@ defmodule RecsService.WebTest do
     end
   end
 
+  # ADR-151 §Decision: Pass each version as a string, to the nanosecond
   test "a temporal value read through Cypher comes back as a string", ctx do
     assert {200, %{"rows" => [%{"t" => t}]}} =
              call(ctx, :post, "/read", %{"cypher" => "MATCH (k:Clock) RETURN k.last AS t"})
@@ -245,6 +267,8 @@ defmodule RecsService.WebTest do
     end
   end
 
+  # UI-180: The reply that lists a projection's records
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "a projection answers by kind, standing or proposed", ctx do
     term = term("?term", %{"title" => "Term"})
     standing!(ctx.writer, [term | use_case_leading_to([term])])
@@ -269,7 +293,7 @@ defmodule RecsService.WebTest do
     {:ok, _} = propose(ctx.writer, [fine | use_case_leading_to([fine])])
 
     # UI-180: The reply that lists a projection's records
-    assert {200, [%{"id" => "BC-1", "title" => "Lending", "terms" => 2}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"),
+    assert_match {200, [%{"id" => "BC-1", "title" => "Lending", "terms" => 2}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"),
            "each standing bounded context is given with the number of its standing UL terms"
 
     # UI-180: The reply that lists a projection's records
@@ -295,15 +319,15 @@ defmodule RecsService.WebTest do
     standing!(ctx.writer, draft("BC", "?new", %{"title" => "Loans", "supersedes" => ["BC-1"]}), moves: [leading_move("UL-1", "BC-1", "?new")])
 
     # UI-180: The reply that lists a projection's records
-    assert {200, [%{"id" => "BC-2", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"), "the successor has the UL term"
+    assert_match {200, [%{"id" => "BC-2", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true"), "the successor has the UL term"
 
     # UI-180: The reply that lists a projection's records
     # IO-213: A time given to recs-db
-    assert {200, [%{"id" => "BC-1", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true&as_of=#{before}"), "as of the version before, the one it superseded has it"
+    assert_match {200, [%{"id" => "BC-1", "terms" => 1}, %{"id" => "BC-99", "terms" => 0}]} = call(ctx, :get, "/projections/BC?terms=true&as_of=#{before}"), "as of the version before, the one it superseded has it"
     # UI-180: The reply that lists a projection's records
-    assert {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/projections/UL?bounded_context=BC-1&as_of=#{before}"), "and its UL terms then are given"
+    assert_match {200, [%{"id" => "UL-1"}]} = call(ctx, :get, "/projections/UL?bounded_context=BC-1&as_of=#{before}"), "and its UL terms then are given"
     # UI-180 §5: The reply that lists a projection's records
-    assert {404, _} = call(ctx, :get, "/projections/UL?bounded_context=BC-2&as_of=#{before}"), "a bounded context made since is none then"
+    assert_match {404, _} = call(ctx, :get, "/projections/UL?bounded_context=BC-2&as_of=#{before}"), "a bounded context made since is none then"
   end
 
   test "a projection lists a category's standing records lowest number first, one of fewer digits before one of more", ctx do
@@ -318,6 +342,8 @@ defmodule RecsService.WebTest do
            "the projection of UC lists UC-1 to UC-9 before UC-10, in the order of the numbers of their identifiers"
   end
 
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
+  # DD-54: Category
   test "a projection of an unknown kind is not found, naming the kind", ctx do
     assert {404, %{"error" => error}} = call(ctx, :get, "/projections/XYZ")
     assert error =~ "XYZ"
@@ -326,7 +352,7 @@ defmodule RecsService.WebTest do
   test "a projection of F, UW or MSG is not found, naming the prefix, as of any prefix that is no category's", ctx do
     for prefix <- ~w(F UW MSG), path <- ["/projections/#{prefix}", "/projections/#{prefix}?proposed=true"] do
       # DD-54: Category
-      assert {404, %{"error" => error}} = call(ctx, :get, path),
+      assert_match {404, %{"error" => error}} = call(ctx, :get, path),
              "#{path} is answered 404, as the projection of a prefix that is no category's"
 
       assert error =~ prefix, "the answer to #{path} names #{prefix}"
@@ -343,19 +369,19 @@ defmodule RecsService.WebTest do
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
     # UI-130: The reply that names each record standing at one version and not the other
-    assert {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}, %{"id" => "UC-2", "stands" => true}]}} =
+    assert_match {200, %{"version" => ^v, "since" => ^before, "records" => [%{"id" => "UL-2", "title" => "Term", "stands" => true}, %{"id" => "UC-2", "stands" => true}]}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}"),
            "since answers 200 with the latest version, and the UL term and the use case that stand since"
 
     # UI-130 §1: The reply that names each record standing at one version and not the other
-    assert {200, %{"version" => ^before, "records" => []}} =
+    assert_match {200, %{"version" => ^before, "records" => []}} =
              call(ctx, :get, "/since?since=#{URI.encode_www_form(before)}&as_of=#{URI.encode_www_form(before)}"),
            "since answers 200 with no record where the later version given is the other"
   end
 
   # UI-130 §2: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other with 422, naming both", ctx do
-    assert {422, %{"version" => "2026-12-03T00:00:00.100000000Z", "since" => "2026-12-03T00:00:00.200000000Z"}} =
+    assert_match {422, %{"version" => "2026-12-03T00:00:00.100000000Z", "since" => "2026-12-03T00:00:00.200000000Z"}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.2Z&as_of=2026-12-03T00%3A00%3A00.1Z"),
            "since answers 422 naming both versions where the later is earlier than the other"
   end
@@ -366,13 +392,13 @@ defmodule RecsService.WebTest do
     {:ok, %{proposal: p}} = propose(ctx.writer, [term | use_case_leading_to([term])])
     {:ok, %{version: v}} = agree(ctx.writer, p)
 
-    assert {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}, %{"id" => "UC-1"}]}} =
+    assert_match {200, %{"version" => ^v, "records" => [%{"id" => "UL-1"}, %{"id" => "UC-1"}]}} =
              call(ctx, :get, "/since?since=2026-12-03T00%3A00%3A00.000000002Z&as_of="),
            "since answers 200 with the latest version where as_of is empty"
   end
 
   test "since with no version is refused", ctx do
-    assert {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since"),
+    assert_match {400, %{"error" => "since needs a version"}} = call(ctx, :get, "/since"),
            "since answers 400 where no version is given"
   end
 
@@ -510,11 +536,15 @@ defmodule RecsService.WebTest do
     assert v =~ ~r/\.\d{9}Z$/
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-211 §2: A proposal has a title
+  # IO-197 §malformed: The service's answer to a record change
   test "a malformed proposal operation says where", ctx do
     assert {400, %{"malformed" => [%{"at" => "change.title"}]}} =
              call(ctx, :post, "/changes", %{"op" => "propose", "source" => "?q", "records" => [%{"handle" => "?q", "kind" => "UL", "title" => "Q", "text" => "Q"}]})
   end
 
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "an unknown path is not found", ctx do
     assert {404, %{"error" => _}} = call(ctx, :get, "/nowhere")
   end
@@ -525,11 +555,13 @@ defmodule RecsService.WebTest do
     assert {200, %{"version" => _, "proposal" => ^p, "attention" => []}} = call(ctx, :post, "/changes", %{"op" => "agree", "proposal" => p})
   end
 
+  # IO-197 §abandoned: The service's answer to a record change
   test "an abandonment's answer names the records it abandoned", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"abandoned" => [%{"id" => "UL-1", "title" => "Title of ?a"}, %{"id" => "UC-1", "title" => "Title of ?use-case"}]}} = call(ctx, :post, "/changes", %{"op" => "abandon", "proposal" => p})
   end
 
+  # UI-185: The reply that shows a record
   test "a shown record names its proposals", ctx do
     {200, %{"proposal" => p}} = call(ctx, :post, "/changes", %{"op" => "propose", "title" => "T", "source" => "?a", "records" => [term("?a") | use_case_leading_to([term("?a")])]})
     assert {200, %{"proposals" => [%{"id" => ^p, "rel" => "PROPOSES"}]}} = call(ctx, :get, "/records/UL-1")
@@ -612,7 +644,7 @@ defmodule RecsService.WebTest do
 
     # UC-312 §var 2: Send a proposal
     # IO-197: The service's answer to a record change
-    assert {200, %{"version" => version, "dry_run" => true} = answer} = call(ctx, :post, "/changes", dry_run(body)),
+    assert_match {200, %{"version" => version, "dry_run" => true} = answer} = call(ctx, :post, "/changes", dry_run(body)),
            "the service answers that it would make the proposal, at a version"
 
     # IO-197: The service's answer to a record change
@@ -625,7 +657,7 @@ defmodule RecsService.WebTest do
     assert {200, []} == call(ctx, :get, "/projections/UC?proposed=true"), "the service writes no use case"
 
     # UC-312 §2, §var 2: Send a proposal
-    assert {200, %{"proposal" => "TRF-1", "ids" => %{"?loan" => "UL-1", "?use-case" => "UC-1"}}} = call(ctx, :post, "/changes", body),
+    assert_match {200, %{"proposal" => "TRF-1", "ids" => %{"?loan" => "UL-1", "?use-case" => "UC-1"}}} = call(ctx, :post, "/changes", body),
            "the proposal sent after the dry run is made as TRF-1, drawing UL-1 and UC-1, as the dry run drew no identifier"
   end
 

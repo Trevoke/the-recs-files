@@ -35,6 +35,8 @@ defmodule RecsService.OrderingTest do
            "a query sorts F, UW and MSG after PERF, then any other prefix, each by its number"
   end
 
+  # UI-148: The reply that lists the records with an edge to a record
+  # DD-63: Identifier
   test "uses lists the citing records in the order of their identifiers", %{conn: c} do
     for id <- ["UL-9", "UL-11", "UL-10"],
         do: seed_chain(c, id, ["Proposed", "Accepted"])
@@ -51,6 +53,8 @@ defmodule RecsService.OrderingTest do
              ["UL-10", "UL-11"]
   end
 
+  # UI-180: The reply that lists a projection's records
+  # DD-63: Identifier
   test "a projection lists its records in the order of their identifiers", %{conn: c} do
     for id <- ["UL-10", "UL-9"], do: seed_chain(c, id, ["Proposed", "Accepted"])
 

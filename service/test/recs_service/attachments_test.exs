@@ -111,7 +111,7 @@ defmodule RecsService.AttachmentsTest do
     assert kept(store) == {:error, :enoent}, "the image a refused proposal brings is not kept"
 
     in_a_block = "#+begin_example\n[[attachment:#{@name}][Two]]\n#+end_example"
-    assert {:ok, _} = propose(w, leading([screen("?loan", in_a_block, %{})])), "a line of a block points to none"
+    assert_match {:ok, _} = propose(w, leading([screen("?loan", in_a_block, %{})])), "a line of a block points to none"
   end
 
   # BR-293 §1, §6: Every attachment a record points to is kept

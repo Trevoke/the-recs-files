@@ -75,7 +75,7 @@ defmodule RecsService.IoSectionsTest do
 
     # BR-223 §1: No citation joins a missing record or section
     # IO-181 §section: The text of an I/O record
-    assert [%{"to" => ^slip_id, "from" => "1", "sections" => ["due"]}] = shown.cites,
+    assert_match [%{"to" => ^slip_id, "from" => "1", "sections" => ["due"]}] = shown.cites,
            "the use case's step 1 is shown citing the section due of the I/O record drawn for ?slip"
   end
 end

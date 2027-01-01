@@ -45,9 +45,9 @@ defmodule RecsService.EdgeMovesAgreeTest do
     move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
 
     # UC-312 §2: Send a proposal
-    assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
+    assert_match {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
     # UC-311 §5: Agree to a proposal
-    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+    assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
     # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
@@ -57,7 +57,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     # IO-225: An edge in a record's text
     assert section == "A reserved book is refused, as [[#{lend2} §5]] says.", "the step cites #{lend2} §5 in place of #{lend} §4 and its tab"
     # BR-323 §1: A proposal moves each standing record's edge to what it supersedes
-    assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
+    assert_match [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
   end
 
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
@@ -148,7 +148,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     # UC-312 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term_id, "?loan2")])
     # UC-311 §5: Agree to a proposal
-    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+    assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
     assert text_of(c, hold) == "Each member:\n- first, last: The day the [[#{new}][loan]] is due, as [[#{new}]] says.\n", "no citation of #{term_id} is left"

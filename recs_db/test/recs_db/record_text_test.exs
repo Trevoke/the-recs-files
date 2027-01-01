@@ -1,6 +1,8 @@
 defmodule RecsDb.RecordTextTest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   alias RecsDb.RecordText
 
   defp form(kind, text, cites \\ []), do: RecordText.form(kind, String.split(text, "\n"), cites)
@@ -208,7 +210,7 @@ defmodule RecsDb.RecordTextTest do
       assert form("UC", head <> scenario) == {:error, 0, why}, "a use case of level #{level} with no Stakeholders and interests is refused at its first line"
       assert form("UC", head <> "** Stakeholders and interests\n\n" <> scenario) == {:error, 6, why}, "one whose Stakeholders and interests is empty is refused at that heading"
 
-      assert {:ok, _, [%{"kind" => "Interest"}, _]} = form("UC", head <> "** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n" <> scenario),
+      assert_match {:ok, _, [%{"kind" => "Interest"}, _]} = form("UC", head <> "** Stakeholders and interests\n- i1. Borrower – wants to keep the book.\n" <> scenario),
              "one with an interest is read"
     end
   end
@@ -227,7 +229,7 @@ defmodule RecsDb.RecordTextTest do
   test "a use case whose level is Subfunction is refused at the first section only the other levels hold" do
     head = String.replace(@head, "\nL\n", "\nSubfunction\n")
     scenario = "** Main success scenario\n1. x\n"
-    assert {:ok, %{"level" => "Subfunction"}, [_]} = form("UC", head <> scenario), "a Subfunction with no interest is read"
+    assert_match {:ok, %{"level" => "Subfunction"}, [_]} = form("UC", head <> scenario), "a Subfunction with no interest is read"
 
     for {name, body} <- [
           {"Stakeholders and interests", "- i1. Borrower – wants to keep the book."},
@@ -365,6 +367,8 @@ defmodule RecsDb.RecordTextTest do
   @dd "#+begin_src lean\n/-- A retirement is a record a proposal would retire, with the reason the proposal gives. -/\nstructure Retirement where\n  /-- The identifier of the record to retire. -/\n  record : Identifier\n  /-- Why the proposal retires the record. -/\n  reason : String\n  /-- The reason is not empty. -/\n  v1 : reason ≠ \"\"\n#+end_src\n"
   @imports [%{"to" => "?identifier", "rel" => "IMPORTS"}]
 
+  # BR-201 §3: recs-db reads no line of a block as a heading, edge or section
+  # IO-226 §violation: The text of a data description
   test "a data description's invariants are its sections, each keyed by its field" do
     assert {:ok, %{},
             [%{"kind" => "Violation", "key" => "v1", "text" => "The reason is not empty."}]} =
@@ -375,11 +379,15 @@ defmodule RecsDb.RecordTextTest do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "\n" <> @dd <> "\n\n", @imports)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description with anything outside its lean block is refused at that line" do
     assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "Retirement.\n" <> @dd, @imports)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description with a second block is refused at its begin line" do
     assert {:error, 10, "a data description's text is one lean block"} =
              form("DD", @dd <> "#+begin_src lean\n#+end_src\n", @imports)
@@ -397,6 +405,8 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[DD-5]]\n" <> with_import, @imports)
   end
 
+  # BR-309 §5: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "invariants not numbered 1, 2, 3 in order are refused at the first out of order" do
     assert {:error, 8, "v2 is not numbered v1"} =
              form("DD", String.replace(@dd, "v1 : reason", "v2 : reason"), @imports)
@@ -427,6 +437,8 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[EX-31 §1][proposal]]\n" <> @dd, @imports)
   end
 
+  # BR-309 §5: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description's invariant after a line of citations is refused at its own line" do
     assert {:error, 9, "v2 is not numbered v1"} =
              form(
@@ -436,16 +448,22 @@ defmodule RecsDb.RecordTextTest do
              )
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description's line of citations after its block is refused at that line" do
     assert {:error, 10, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", @dd <> "[[ADR-76 §Decision]]\n", @imports)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description's second line of citations is refused at that line" do
     assert {:error, 1, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "[[ADR-76 §Decision]]\n[[IO-58]]\n" <> @dd, @imports)
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-226: The text of a data description
   test "a data description's line before its block that is not citations is refused at that line" do
     assert {:error, 0, "a data description's text holds nothing outside its lean block but one line of citations before it"} =
              form("DD", "[[ADR-76 §Decision]] and more\n" <> @dd, @imports)
@@ -454,6 +472,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", "[[ADR-76 §Decision]],[[IO-58]]\n" <> @dd, @imports)
   end
 
+  # IO-226: The text of a data description
   test "a data description's line of citations holds its IMPORTS edges, handles among them" do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "[[ADR-76 §Decision]], [[DD-25]], [[?identifier]]\n" <> @dd, @imports)
   end
@@ -483,7 +502,7 @@ defmodule RecsDb.RecordTextTest do
   defp io_sections(text) do
     result = form("IO", text)
     # IO-181: The text of an I/O record
-    assert {:ok, %{}, sections} = result, "the text is read as an I/O record's text, not refused"
+    assert_match {:ok, %{}, sections} = result, "the text is read as an I/O record's text, not refused"
     sections
   end
 
@@ -714,7 +733,7 @@ defmodule RecsDb.RecordTextTest do
           "D.\n\nFormat: F.\n\nSome prose.\nEach rule:\n- x: y.\n\nExample:\n\n    z\n\nz.\n"
         ] do
       # IO-181: The text of an I/O record
-      assert {:ok, %{}, []} = form("IO", text), "the text is read with no section, from #{inspect(text)}"
+      assert_match {:ok, %{}, []} = form("IO", text), "the text is read with no section, from #{inspect(text)}"
     end
   end
 
@@ -1103,7 +1122,7 @@ defmodule RecsDb.RecordTextTest do
 
   test "a UI record's conditions in two paragraphs are numbered on" do
     # IO-200: The text of a UI record
-    assert {:ok, %{}, [%{"key" => "1"}, %{"key" => "2"}, %{"key" => "3"}]} = ui("R.\n\n1. a.\n2. b.\n\nProse.\n\n3. c."),
+    assert_match {:ok, %{}, [%{"key" => "1"}, %{"key" => "2"}, %{"key" => "3"}]} = ui("R.\n\n1. a.\n2. b.\n\nProse.\n\n3. c."),
            "the condition after the prose is §3"
   end
 

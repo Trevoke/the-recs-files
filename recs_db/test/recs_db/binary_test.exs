@@ -1,6 +1,8 @@
 defmodule RecsDb.BinaryTest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   @moduletag :binary
 
   defp open(args, home, dir, given \\ [], [program | first] \\ [RecsDb.TestBinary.path()]) do
@@ -56,7 +58,7 @@ defmodule RecsDb.BinaryTest do
     # UI-183 §7: The reply recs-db gives when it is called wrongly
     for run <- runs, do: assert(ended(run) == {2, RecsDb.CLI.usage()}, "a first run says what recs-db run with no arguments says")
     # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
-    assert [folder] = unpacked(home), "one folder is left under ~/.local/share/the-recs-files/, and no part of one"
+    assert_match [folder] = unpacked(home), "one folder is left under ~/.local/share/the-recs-files/, and no part of one"
     assert Path.basename(folder) =~ ~r/\Arecs-db-[0-9a-f]{64}\z/, "it is named for the program and what it holds"
   end
 
@@ -115,7 +117,7 @@ defmodule RecsDb.BinaryTest do
       run = open([], home, dir, [{"PATH", dir <> ":" <> RecsDb.TestBinary.tools()}], shell ++ [RecsDb.TestBinary.path()])
       {:os_pid, pid} = Port.info(run, :os_pid)
       appears(Path.join(dir, "waits"))
-      assert [_] = unpacked(home), "the folder it unpacks into is there"
+      assert_match [_] = unpacked(home), "the folder it unpacks into is there"
       signal(name, pid)
       File.write!(Path.join(dir, "goes-on"), "")
 
@@ -132,6 +134,7 @@ defmodule RecsDb.BinaryTest do
     refusing = [~s(exec "$0" --service http://127.0.0.1:1 propose "$1" >/dev/full), RecsDb.TestBinary.path(), refused]
     {said, status} = System.cmd("sh", ["-c" | refusing], cd: dir, env: [{"HOME", RecsDb.TestBinary.home()}], stderr_to_stdout: true)
 
+    # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
     assert {said =~ "no space left on device", status} == {true, 1}, "recs-db ends 1, having said why"
 
     unheard = [~s(exec "$0" --service http://127.0.0.1:1 proposals 2>/dev/full), RecsDb.TestBinary.path()]

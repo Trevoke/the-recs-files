@@ -7,6 +7,22 @@ defmodule RecsService.RelateCase do
     end
   end
 
+  # docs/knowledge-base/exunits-assert-of-a-match-with-a-message-fails-with-the-value-and-no-message.org: ExUnit's assert of a match with a message fails with the value and no message
+  defmacro assert_match({:=, _, [pattern, expression]}, message) do
+    wanted = Macro.to_string(pattern)
+    binding_nothing = Macro.prewalk(pattern, &Macro.update_meta(&1, fn meta -> Keyword.put(meta, :generated, true) end))
+
+    quote do
+      value = unquote(expression)
+
+      if not match?(unquote(binding_nothing), value) do
+        ExUnit.Assertions.flunk(unquote(message) <> "\n\nwanted: " <> unquote(wanted) <> "\n\ngiven: " <> inspect(value, pretty: true))
+      end
+
+      unquote(pattern) = value
+    end
+  end
+
   setup do: start_records_store!()
 
   def start_records_store!(id \\ & &1) do
@@ -39,6 +55,14 @@ defmodule RecsService.RelateCase do
     on_exit(fn -> File.rm_rf(dir) end)
     File.mkdir_p!(dir)
     dir
+  end
+
+  def make_checkout!(folder, store_named, place_named, git \\ :folder) do
+    File.mkdir_p!(Path.join(folder, "docs"))
+    if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
+    if store_named, do: File.write!(Path.join(folder, "docs/records-store.name"), store_named)
+    if place_named, do: File.write!(Path.join(folder, "docs/records-service.place"), place_named)
+    folder
   end
 
   @service_wait 30_000
@@ -99,17 +123,13 @@ defmodule RecsService.RelateCase do
     started_by = if binary, do: [quoted(binary)], else: from_source
     command = Enum.join(exported ++ ["exec"] ++ started_by ++ [">#{quoted(out)} 2>#{quoted(err)}"], " ")
 
-    unset =
-      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS XDG_DATA_HOME), not Map.has_key?(env, name),
-          do: {String.to_charlist(name), false}
-
     set =
       for {name, value} <- env, value not in [nil, ""], do: {String.to_charlist(name), String.to_charlist(value)}
 
     absent = for {name, value} <- env, value in [nil, ""], do: {String.to_charlist(name), false}
 
     port =
-      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set ++ absent, cd: folder || dir])
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: set ++ absent, cd: folder || dir])
 
     {:os_pid, os_pid} = Port.info(port, :os_pid)
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
@@ -203,11 +223,17 @@ defmodule RecsService.RelateCase do
   end
 
   def http_get(port, path) do
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
-    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-    reply = read_all(socket, "")
-    :gen_tcp.close(socket)
+    {:ok, reply} = try_get(port, path, :infinity)
     reply
+  end
+
+  def try_get(port, path, within \\ 500) do
+    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], within) do
+      :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
+      reply = read_all(socket, "")
+      :gen_tcp.close(socket)
+      {:ok, reply}
+    end
   end
 
   def read_all(socket, acc) do
@@ -538,6 +564,14 @@ defmodule RecsService.RelateCase do
     {:ok, rows} = RecsService.Relate.query(conn, cypher, params)
 
     rows
+  end
+
+  def held_moves(conn, proposal) do
+    rows!(conn, """
+    MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
+    RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
+           m.successor AS successor, m.sections AS sections ORDER BY h.order
+    """, %{p: proposal})
   end
 
   def rows!(conn, cypher, params \\ %{}) do

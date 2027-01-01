@@ -11,6 +11,7 @@ defmodule RecsService.ProposalReadsTest do
     {conn.status, JSON.decode!(conn.resp_body)}
   end
 
+  # UI-93: The reply that lists the open proposals
   test "the open proposals, each with how many records it proposes and retires", %{writer: w, conn: c} do
     http = draft("ADR", "?http")
     _ = standing!(w, [http | use_case_leading_to([http])])
@@ -31,6 +32,7 @@ defmodule RecsService.ProposalReadsTest do
             %{"id" => "TRF-3", "source" => "ADR-1", "source_title" => "Serve over HTTP"}] = Reads.proposals(c)
   end
 
+  # UI-173: The reply recs-db gives when asked for a proposal
   test "one proposal: its status, its records by record name, its retirements with reasons", %{writer: w, conn: c} do
     http = draft("ADR", "?http")
     _ = standing!(w, [http | use_case_leading_to([http])])
@@ -58,6 +60,7 @@ defmodule RecsService.ProposalReadsTest do
            "a proposal gives the records it retires by their category's prefix, then by number"
   end
 
+  # IO-220 §entry: A review file
   test "one proposal with each record's text, for review", %{writer: w, conn: c} do
     a = term("?a", %{"text" => "A price offered."})
     {:ok, _} = propose(w, [a | use_case_leading_to([a])])
@@ -105,12 +108,14 @@ defmodule RecsService.ProposalReadsTest do
     end
   end
 
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a read of proposals as of a version is refused, and so is the proposed projection's", ctx do
     assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals?as_of=2026-12-01T00:00:00.000000000Z")
     assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/proposals/TRF-1?as_of=2026-12-01T00:00:00.000000000Z")
     assert {400, %{"error" => "proposals are read only as they are now"}} = get(ctx, "/projections/UL?proposed=true&as_of=2026-12-01T00:00:00.000000000Z")
   end
 
+  # UI-173 §6: The reply recs-db gives when asked for a proposal
   test "a proposal that does not exist is not found", ctx do
     assert {404, %{"error" => "no proposal TRF-99"}} = get(ctx, "/proposals/TRF-99")
   end

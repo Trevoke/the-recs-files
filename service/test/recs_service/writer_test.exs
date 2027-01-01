@@ -173,6 +173,8 @@ defmodule RecsService.WriterTest do
 
   test "a dry run reports what the change would do and writes nothing", %{writer: w, conn: c} do
     before = last_version(c)
+    # IO-230 §dry_run: A proposal as sent to the service
+    # IO-197 §dry_run: The service's answer to a record change
     assert {:ok, %{version: _, dry_run: true}} = propose(w, [term("?term") | use_case_leading_to([term("?term")])], dry_run: true)
     assert [%{"n" => 1}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
     # ADR-205 §Decision: Take each record change's version from Relate's clock

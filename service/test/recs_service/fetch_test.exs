@@ -93,7 +93,7 @@ defmodule RecsService.FetchTest do
   defp answers_at(%{http_port: port}), do: "the service answers at http://127.0.0.1:#{port}\n"
 
   defp ends_unstarted!(begun) do
-    assert {:exited, %{status: 1, stdout: "", stderr: said}} = await_started(begun), "the start ends with 1 and writes nothing to standard output"
+    assert_match {:exited, %{status: 1, stdout: "", stderr: said}} = await_started(begun), "the start ends with 1 and writes nothing to standard output"
     said
   end
 
@@ -112,7 +112,7 @@ defmodule RecsService.FetchTest do
     stop_service(first)
 
     lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
-    assert {"Lean (version 9.9.9)\n", 0} = System.cmd(lean, []), "the Lean fetched runs"
+    assert_match {"Lean (version 9.9.9)\n", 0} = System.cmd(lean, []), "the Lean fetched runs"
     assert File.stat!(Path.join(c.ours, "lean-9.9.9/lib/libleanshared.so")).size == 3_400_000, "each file beside it is whole"
     assert File.read!(before) == "the one before", "the version before is left where it is"
     assert Enum.sort(File.ls!(c.ours)) == ["lean-9.9.8", "lean-9.9.9"], "nothing else is left"
@@ -191,7 +191,7 @@ defmodule RecsService.FetchTest do
   test "a start stopped as it fetches says that it was stopped first; its place is free while it fetches, and the next start clears what it left, and nothing another start still writes", c do
     begun = begin_pinning(pinned(c, c.at <> "/silent"), c.home)
     assert_receive {:asked, "/silent"}, 20_000
-    assert {:error, :econnrefused} = :gen_tcp.connect({127, 0, 0, 1}, begun.http_port, []), "nothing listens at its place"
+    assert_match {:error, :econnrefused} = :gen_tcp.connect({127, 0, 0, 1}, begun.http_port, []), "nothing listens at its place"
 
     other = begin_pinning(pinned(c, c.at <> "/silent"), c.home)
     assert_receive {:asked, "/silent"}, 20_000
@@ -201,7 +201,7 @@ defmodule RecsService.FetchTest do
 
     assert {:answering, _} = last = await_started(begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home))
     stop_service(last)
-    assert ["lean-9.9.9", "partial." <> _] = Enum.sort(File.ls!(c.ours)), "the part of the start that was ended is gone, and the other's is there"
+    assert_match ["lean-9.9.9", "partial." <> _] = Enum.sort(File.ls!(c.ours)), "the part of the start that was ended is gone, and the other's is there"
 
     {_, 0} = System.cmd("kill", ["-TERM", to_string(other.os_pid)])
     assert ends_unstarted!(other) == "#{@fetching}\n#{@did_not_start}it was stopped first\n"

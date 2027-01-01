@@ -1,0 +1,47 @@
+#+TITLE: ExUnit's assert of a match with a message fails with the value and no message
+
+*What it establishes.* =assert PATTERN = expression, "message"= is
+=assert/2=, a function: its first argument is the match itself, evaluated before
+=assert/2= is called. Where the value does not match, the test ends with a
+MatchError, which gives the value and not the message: the message is seen only
+in the line of code ExUnit quotes, as it is written there. =assert PATTERN =
+expression=, with no message, is =assert/1=, a macro that reads the match, and
+fails with the pattern and the value. So the tests that say what such a check
+asserts call =assert_match=, which fails with the message, the pattern and the
+value, and binds the pattern's variables where it matches. It copies the pattern
+with =generated: true= on each variable into =match?=, as the compiler warns of a
+variable that =match?= alone binds.
+
+*On the sources.* =assert/1= and =assert/2= of =lib/ex_unit/assertions.ex= in
+Elixir 1.19.5. Run of 2027-01-01 on Elixir 1.19.5 and Erlang/OTP 28.3, on Linux:
+
+#+begin_src elixir
+ExUnit.start(colors: [enabled: false])
+
+defmodule LoanTest do
+  use ExUnit.Case
+
+  test "a match with a message" do
+    assert {:ok, _} = Process.get(:loan, {:error, "overdue"}), "the loan is renewed"
+  end
+
+  test "a match with none" do
+    assert {:ok, _} = Process.get(:loan, {:error, "overdue"})
+  end
+end
+#+end_src
+
+#+begin_example
+  1) test a match with none (LoanTest)
+     match (=) failed
+     code:  assert {:ok, _} = Process.get(:loan, {:error, "overdue"})
+     left:  {:ok, _}
+     right: {:error, "overdue"}
+
+  2) test a match with a message (LoanTest)
+     ** (MatchError) no match of right hand side value:
+
+         {:error, "overdue"}
+
+     code: assert {:ok, _} = Process.get(:loan, {:error, "overdue"}), "the loan is renewed"
+#+end_example

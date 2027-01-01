@@ -8,7 +8,7 @@ defmodule RecsService.StartTest do
   defp assert_refused({:exited, %{status: status, stdout: stdout, stderr: stderr}}) do
     assert status == 1, "the start ends with exit status 1"
     assert stdout == "", "nothing is written to standard output"
-    assert [line, ""] = String.split(stderr, "\n"), "standard error holds one line, ended by a line end"
+    assert_match [line, ""] = String.split(stderr, "\n"), "standard error holds one line, ended by a line end"
     refute line == ""
     line
   end
@@ -132,7 +132,7 @@ defmodule RecsService.StartTest do
              @did_not_start <> "relate serve did not answer"
 
     os_pid = pid_file |> File.read!() |> String.trim()
-    assert {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true), "the script's process is gone"
+    assert_match {_, 1} = System.cmd("kill", ["-0", os_pid], stderr_to_stdout: true), "the script's process is gone"
   end
 
   # UI-158: The reply the service gives when a start fails
@@ -456,12 +456,9 @@ defmodule RecsService.StartTest do
   @no_folder " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
   defp checkout!(folder, content, git \\ :folder, place \\ nil) do
-    File.mkdir_p!(Path.join(folder, "docs"))
-    File.mkdir_p!(Path.join(folder, "service"))
-    if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
-    if content, do: File.write!(Path.join(folder, @file_name), content)
-    if place, do: File.write!(Path.join(folder, @place_file), place)
-    Path.join(folder, "service")
+    service = folder |> make_checkout!(content, place, git) |> Path.join("service")
+    File.mkdir_p!(service)
+    service
   end
 
   # BR-251 §1, §4, §5: A committed file names the records store's folder, once
@@ -729,8 +726,8 @@ defmodule RecsService.StartTest do
       starts = [begin_service(env), begin_service(env)]
       {answering, refused} = starts |> Enum.map(&await_started/1) |> Enum.split_with(&match?({:answering, _}, &1))
 
-      assert [one] = answering, "one start goes on"
-      assert [other] = refused, "one start is refused"
+      assert_match [one] = answering, "one start goes on"
+      assert_match [other] = refused, "one start is refused"
       assert assert_refused(other) == @did_not_start <> place <> " is taken; to name another place, set RECS_PLACE to it"
       answered!(one, port, "the one answers at the place")
       stop_service(one)
@@ -954,7 +951,7 @@ defmodule RecsService.StartTest do
 
     ended = ended!(begin_service(%{}, nil, starting: starting))
     assert ended.status == 0, "the service ends with exit status 0"
-    assert [_, _] = String.split(ended.stdout, "the last part runs"), "what the part logged is written once"
+    assert_match [_, _] = String.split(ended.stdout, "the last part runs"), "what the part logged is written once"
     assert ended.stderr == "", "nothing is written to standard error"
   end
 
@@ -997,7 +994,7 @@ defmodule RecsService.StartTest do
 
     for signal <- ["KILL", "TERM"] do
       %{os_pid: os_pid} = begin_service(%{"RECS_STORE" => store})
-      assert [_] = relate_serve_held(store), "a relate serve holds the records store"
+      assert_match [_] = relate_serve_held(store), "a relate serve holds the records store"
       {_, 0} = System.cmd("kill", ["-" <> signal, Integer.to_string(os_pid)])
 
       assert relate_serves_gone?(store), "after kill -#{signal} no relate serve holds the records store within 5 seconds"
@@ -1016,7 +1013,7 @@ defmodule RecsService.StartTest do
     %{http_port: port} = begun = begin_service(%{"RECS_STORE" => store})
     assert {:answering, _} = await_started(begun)
     assert http_get(port, "/projections/BR") =~ rule, "the service gives the record before the kill"
-    assert [first] = relate_serves(store), "one relate serve runs on the records store"
+    assert_match [first] = relate_serves(store), "one relate serve runs on the records store"
     {_, 0} = System.cmd("kill", ["-KILL", first])
 
     answer =
@@ -1035,7 +1032,7 @@ defmodule RecsService.StartTest do
     {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
     ended = ended!(begun)
 
-    assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
+    assert_match {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
     refute other == first
     assert ended.status == 0, "the service ends with exit status 0"
     # UI-186: The reply the service gives as it starts
@@ -1061,7 +1058,7 @@ defmodule RecsService.StartTest do
 
   defp loses_its_relate_serve!(%{http_port: port}, store, away) do
     File.write!(away, "")
-    assert [serve] = relate_serves(store), "one relate serve runs on the service's records store"
+    assert_match [serve] = relate_serves(store), "one relate serve runs on the service's records store"
     {_, 0} = System.cmd("kill", ["-KILL", serve])
     assert wait_until(fn -> listeners(port) == [] end), "the service leaves its place while its relate serve is away"
   end
@@ -1070,7 +1067,7 @@ defmodule RecsService.StartTest do
     %{status: status, stdout: stdout, stderr: stderr} = ended!(begun)
     assert status == 1, "the service ends with exit status 1"
     refute stdout =~ "the service ended", "why is not written to standard output"
-    assert ["the service answers at " <> _, line, ""] = String.split(stderr, "\n"), "standard error holds where it answered and one line more, ended by a line end"
+    assert_match ["the service answers at " <> _, line, ""] = String.split(stderr, "\n"), "standard error holds where it answered and one line more, ended by a line end"
     line
   end
 
@@ -1156,14 +1153,5 @@ defmodule RecsService.StartTest do
   test "a relate serve that ended is said with its exit status, and nothing of what it wrote" do
     assert Start.reason({:relate_serve_exited, 137, "serve: Bolt listening on bolt://127.0.0.1:4000 (auth: none)\n"}) ==
              "relate serve ended with exit status 137"
-  end
-
-  defp try_get(port, path) do
-    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], 500) do
-      :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-      reply = read_all(socket, "")
-      :gen_tcp.close(socket)
-      {:ok, reply}
-    end
   end
 end

@@ -77,7 +77,7 @@ defmodule RecsService.StartCopyTest do
   defp refused_lines({:exited, %{status: status, stdout: stdout, stderr: stderr}}) do
     assert status == 1, "the start ends with exit status 1"
     assert stdout == "", "nothing is written to standard output"
-    assert [_ | _] = lines = String.split(stderr, "\n"), "standard error holds lines"
+    assert_match [_ | _] = lines = String.split(stderr, "\n"), "standard error holds lines"
     assert List.last(lines) == "", "standard error ends with a line end"
     Enum.drop(lines, -1)
   end
@@ -91,7 +91,7 @@ defmodule RecsService.StartCopyTest do
   end
 
   defp refused_line!(started) do
-    assert [line] = refused_lines(started), "one line is said"
+    assert_match [line] = refused_lines(started), "one line is said"
     line
   end
 
@@ -1159,15 +1159,18 @@ defmodule RecsService.StartCopyTest do
     ]
   end
 
-  # BR-273 §1, §7: A start takes only a folder not there or empty
-  # UC-313 §3d, §3d1: Start the records service
-  # UI-158 §13: The reply the service gives when a start fails
   for {copy, from} <- [{"a copy", quote(do: store_with!([Enum.at(@titles, 0)]))}, {"no copy", nil}] do
+    # BR-273 §1, §7: A start takes only a folder not there or empty
+    # UC-313 §3d, §3d1: Start the records service
+    # UI-158 §13: The reply the service gives when a start fails
     @tag timeout: 240_000
     test "a folder that holds no records store but a person's files is refused, with #{copy}, and is as it was" do
       refused_as_it_was!(files_of_a_person(), unquote(from))
     end
 
+    # BR-273 §1, §7: A start takes only a folder not there or empty
+    # UC-313 §3d, §3d1: Start the records service
+    # UI-158 §13: The reply the service gives when a start fails
     @tag timeout: 240_000
     test "a folder whose files are named like Relate's and are not a start's is refused, with #{copy}, and is as it was" do
       refused_as_it_was!(files_like_relates(), unquote(from))
@@ -1366,7 +1369,7 @@ defmodule RecsService.StartCopyTest do
       started = Enum.map(begun, &await_started/1)
       on_exit(fn -> for {:answering, _} = one <- started, do: stop_service(one) end)
 
-      assert [{:answering, %{http_port: port}}] = Enum.filter(started, &match?({:answering, _}, &1)), "one of the two answers"
+      assert_match [{:answering, %{http_port: port}}] = Enum.filter(started, &match?({:answering, _}, &1)), "one of the two answers"
       assert [other] = Enum.reject(started, &match?({:answering, _}, &1))
       assert refused_line!(other) =~ ~r/#{@did_not_start}storage (locked: |error: ambiguous legacy storage role)/, "the other is refused as Relate refuses a second writer"
       if from, do: assert(http_get(port, "/projections/BR") =~ rule_id(base), "the one that answers gives the copy's rule")

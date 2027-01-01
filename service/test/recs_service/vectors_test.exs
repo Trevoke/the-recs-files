@@ -245,7 +245,7 @@ defmodule RecsService.VectorsTest do
       {:ok, _} = propose(w, renew_successor(), moves: [return_move()])
 
       # BR-284 §1: No record change waits for a standing record's vector
-      assert {:ok, %{version: _}} = agree(w, "TRF-2"), "the service answers that the proposal is accepted while no vector is made"
+      assert_match {:ok, %{version: _}} = agree(w, "TRF-2"), "the service answers that the proposal is accepted while no vector is made"
       for _ <- 1..2, do: asked!(1) && go()
       # BR-284 §1: No record change waits for a standing record's vector
       assert held?(c, ["UC-2", "UC-3"]), "the successor has a vector, and what it superseded has none"
@@ -304,7 +304,7 @@ defmodule RecsService.VectorsTest do
       other = [name: "another model", more: 5]
 
       # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
-      assert %{"nearest" => [], "without_vector" => 4, "standing" => 4} = search(ctx, "zzz", "", TestModel.model(other)),
+      assert_match %{"nearest" => [], "without_vector" => 4, "standing" => 4} = search(ctx, "zzz", "", TestModel.model(other)),
              "no vector of the model before is compared"
 
       make_vectors(ctx.conn, other)
@@ -429,7 +429,7 @@ defmodule RecsService.VectorsTest do
 
     test "that does not ask for those nearest, or is asked of a service with no model, is answered with those found alone", ctx do
       # BR-281: A search finds by its words each record that holds any of them
-      assert {200, "[{" <> _} = get(ctx, "/search?q=loan"), "a recs-db that does not ask for them is answered as it was"
+      assert_match {200, "[{" <> _} = get(ctx, "/search?q=loan"), "a recs-db that does not ask for them is answered as it was"
       assert [%{"title" => "A loan renews twice"} | _] = search(ctx, "loan", "", nil)
     end
   end

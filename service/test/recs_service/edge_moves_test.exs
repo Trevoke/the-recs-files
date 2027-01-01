@@ -114,6 +114,7 @@ defmodule RecsService.EdgeMovesTest do
     assert r.fields["twice"] == "[[UC-3 §5]]"
   end
 
+  # docs/knowledge-base/string-length-counts-a-carriage-return-and-line-feed-as-one-character-and-string-to-charlist-gives-two.org: String.length counts a carriage return and line feed as one character, and String.to_charlist gives two
   test "an offset counts codepoints, a carriage return and line feed being two" do
     {_, [%{offset: 5}]} = EdgeMoves.rewrite(%{text: "a\r\nb [[UC-1 §4]]", sections: [], fields: %{}}, %{@move | "from" => nil}, [])
   end

@@ -118,7 +118,7 @@ defmodule RecsService.RelateProcessTest do
       stop.(relate_serve!(script, store))
 
       assert gone?.(store), "no relate serve holds the records store #{said}"
-      assert {:ok, :ok} = with_store(store, fn _ -> :ok end), "the records store opens #{said}"
+      assert_match {:ok, :ok} = with_store(store, fn _ -> :ok end), "the records store opens #{said}"
     end
   end
 
@@ -143,7 +143,7 @@ defmodule RecsService.RelateProcessTest do
   end
 
   defp address_port!(address) do
-    assert [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
+    assert_match [_, port] = Regex.run(~r{\Abolt://127\.0\.0\.1:(\d+)\z}, address), "the address is of the form bolt://127.0.0.1:PORT"
     String.to_integer(port)
   end
 
@@ -159,7 +159,7 @@ defmodule RecsService.RelateProcessTest do
 
     port = address_port!(RecsService.RelateProcess.address(relate))
     assert port != 0, "the port is not 0"
-    assert {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false]), "a connection to the address is accepted"
+    assert_match {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false]), "a connection to the address is accepted"
     :gen_tcp.close(socket)
   end
 
@@ -197,10 +197,13 @@ defmodule RecsService.RelateProcessTest do
     assert RecsService.RelateProcess.address(relate) == "bolt://127.0.0.1:38883"
   end
 
+  # BR-256: However the service ends, nothing it started still holds its records store
+  # docs/knowledge-base/a-supervisor-kills-a-child-that-has-not-ended-within-its-shutdown-before-it-has-ended-what-it-started.org: A supervisor kills a child that has not ended within its shutdown, before it has ended what it started
   test "the child spec allows the shutdown its terminate can take" do
     assert %{shutdown: 12_000} = RecsService.RelateProcess.child_spec([])
   end
 
+  # docs/knowledge-base/genserver-stop-of-a-server-that-has-ended-exits-and-a-caller-that-traps-exits-outlives-a-server-it-is-linked-to.org: GenServer.stop of a server that has ended exits, and a caller that traps exits outlives a server it is linked to
   test "a relate serve killed while it is held leaves the holding to end as it was asked to" do
     done = fn store ->
       fn _ ->
