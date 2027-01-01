@@ -511,7 +511,7 @@ What each file of $P holds; the lines above write them.
 
 ## Task 1: what the tests share
 
-carried-out: false
+carried-out: f71ee571
 
 First, where congruence has commits this branch lacks: `git merge --no-edit congruence`.
 
