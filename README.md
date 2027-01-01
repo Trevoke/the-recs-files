@@ -169,7 +169,7 @@ so there, and where: "the service answers at http://127.0.0.1:4790".
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals`, `proposal`, and `read`, which
 takes a query in Cypher and finds the standing records alone. It writes
-with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+with `propose`, `revise`, `accept`, `abandon` and `retire`. It
 checks with `check form FILE`, `check citations`, `check compile` and
 `check copy`.
 
@@ -187,7 +187,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-283: Create a proposal`,
-`UC-312: Send a proposal` and `UC-311: Agree to a proposal`. Read them with
+`UC-314: Send a proposal` and `UC-311: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills

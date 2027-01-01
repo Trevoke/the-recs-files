@@ -30,8 +30,6 @@ defmodule RecsDb.CLI do
   write (one record change each):
     propose FILE [--dry-run]
                         a proposal file
-    supersede FILE [--dry-run]
-                        as propose; each record names what it supersedes
     revise FILE [--dry-run]
                         a revision file
     accept TRF-N | abandon TRF-N
@@ -78,7 +76,6 @@ defmodule RecsDb.CLI do
     "proposal" => [:file],
     "read" => [:all, :as_of],
     "propose" => [:dry_run],
-    "supersede" => [:dry_run],
     "revise" => [:dry_run],
     "accept" => [],
     "abandon" => [],
@@ -299,10 +296,9 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-306 §2: recs-db writes the identifiers the service drew into the file
-  defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
-    do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
+  defp command(["propose", file], f, http), do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false))
 
   # IO-203: A revision file
   # IO-191: A revision as sent to the service
@@ -328,7 +324,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true, false)
+  defp command(["check", "form", file], f, http), do: send_proposal_file(file, f, http, true)
 
   # UC-311 §5, §6: Agree to a proposal
   # UC-298 §2: Abandon a proposal
@@ -345,7 +341,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-230: A proposal as sent to the service
-  # BR-211 §1, §2: A proposal has a title
+  # DD-64 §v1: Proposal
   # ADR-185 §Consequences: Send each record change as its smallest unique representation
   defp command(["retire", id], %{reason: reason, title: title} = f, http) do
     send_op(http, %{"op" => "propose", "title" => title, "source" => id, "records" => [], "retires" => [%{"id" => id, "reason" => reason}]}, f, false, &proposed/1)
@@ -466,12 +462,11 @@ defmodule RecsDb.CLI do
   end
 
   # IO-224: A proposal file
-  # UC-312 §1: Send a proposal
+  # UC-314 §1: Send a proposal
   # BR-302: recs-db sends a file's records as the file holds them
   # BR-309: A file or object not wholly in its form is refused whole
-  defp send_proposal_file(file, f, http, dry_run, superseding) do
+  defp send_proposal_file(file, f, http, dry_run) do
     with {:ok, read} <- ProposalFile.read(file),
-         :ok <- names_what_it_supersedes(read, file, superseding),
          :ok <- ProposalFile.check_titles(read.titles, file, lookup(http)) do
       send_op(http, read.payload, f, dry_run, &proposed/1, done: &write_back(file, &1), file: file, headings: read.headings, handle_titles: read.handle_titles)
     else
@@ -495,15 +490,6 @@ defmodule RecsDb.CLI do
     case ProposalFile.write_pairs(file, nil, answer["ids"] || %{}) do
       :ok -> :ok
       {:error, _} -> {:error, name(answer["proposal"], answer["title"]) <> " was revised, and #{file} was left as it was"}
-    end
-  end
-
-  defp names_what_it_supersedes(_read, _file, false), do: :ok
-
-  defp names_what_it_supersedes(read, file, true) do
-    case Enum.find(read.payload["records"], &(&1["supersedes"] == [])) do
-      nil -> :ok
-      r -> {:error, "#{file}:#{read.headings[r["handle"]]}: #{r["handle"]} names nothing it supersedes"}
     end
   end
 
@@ -837,7 +823,7 @@ defmodule RecsDb.CLI do
     if out == [], do: "Nothing supersedes it, and it supersedes nothing.\n", else: Enum.join(out, "\n") <> "\n"
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   defp context(c, place) do
     r = c["record"]
     own = for t <- c["cited"], do: %{"to" => t["id"], "title" => t["title"]}
@@ -861,7 +847,7 @@ defmodule RecsDb.CLI do
     |> Kernel.<>("\n")
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   defp indented(text), do: "  " <> String.replace(text, ~r/\n(?=[^\n])/, "\n  ")
 
   @words ~w(reason says title)
@@ -877,7 +863,7 @@ defmodule RecsDb.CLI do
 
     "The service refused the change:\n" <>
       Enum.map_join(refusals, "", fn refusal ->
-        "  #{refusal["title"] || refusal["rule"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
+        "  #{refusal["title"]}\n" <> Enum.map_join(refusal["rows"], "", &found(&1, file, headings, titles))
       end)
   end
 

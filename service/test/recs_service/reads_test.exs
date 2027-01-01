@@ -222,7 +222,7 @@ defmodule RecsService.ReadsTest do
     assert Enum.map(1..10, &"ADR-#{&1}") == Enum.map(Reads.projection(c, "ADR"), & &1["id"])
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   # DD-63: Identifier
   test "context orders the records a workflow cites by the number of the identifier", %{
     writer: w,
@@ -244,6 +244,27 @@ defmodule RecsService.ReadsTest do
 
     assert {:ok, %{cited: cited}} = Reads.context(c, "UC-11")
     assert ["UI-2", "UI-10"] == Enum.map(cited, & &1["id"])
+  end
+
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # DD-63: Identifier
+  test "context gives each UL term a cited record uses once, in the order of the identifiers", %{writer: w, conn: c} do
+    for n <- 1..10 do
+      term = term("?term#{n}", %{"title" => "Term #{n}"})
+      standing!(w, [term | use_case_leading_to([term])])
+    end
+
+    rule =
+      draft("BR", "?rule", %{
+        "text" => "A [[UL-10][late]] [[UL-2][loan]].\n\n1. The [[UL-10][late]] one\n",
+        "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The [[UL-10][late]] one"}],
+        "cites" => [%{"to" => "UL-10", "rel" => "USES"}, %{"to" => "UL-2", "rel" => "USES"}, %{"to" => "UL-10", "rel" => "USES", "from" => "1"}]
+      })
+
+    standing!(w, [rule | use_case_leading_to([rule])])
+
+    assert {:ok, %{cited: [%{"id" => "BR-1", "uses" => uses}]}} = Reads.context(c, "UC-11")
+    assert uses == [%{"id" => "UL-2", "title" => "Term 2"}, %{"id" => "UL-10", "title" => "Term 10"}]
   end
 
   # UI-180: The reply that lists a projection's records
@@ -479,7 +500,7 @@ defmodule RecsService.ReadsTest do
     end
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives a use case, its sections, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
@@ -505,11 +526,11 @@ defmodule RecsService.ReadsTest do
     standing!(w, [rule, renew])
 
     assert {:ok, %{cited: [cited]}} = Reads.context(c, "UC-1")
-    # UI-179: The reply that shows a use case and the records it has edges to
+    # UI-189: The reply that shows a use case and the records it has edges to
     assert {cited["sections"], cited["text"]} == {[], "Rule: A loan renews twice.\n\n1. The one where Ola renews"}, "the rule is given by its text, and by no section apart from it"
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives each cited record the edges of its own, with their titles", %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)

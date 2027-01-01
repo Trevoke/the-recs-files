@@ -41,7 +41,7 @@ defmodule RecsDb.RecordInFileTest do
   test "each edge becomes the record's cites and supersedes, sections without their §, the section after from" do
     {:ok, r} =
       read(
-        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: SG\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\n"
+        "* ?renew Renew a loan\n:PROPERTIES:\n:KIND: SG\n:SUPERSEDES: EX-3, EX-4\n:CITES: EX-12 §1, §3 from 3a1\n:USES: EX-7; ?loan\n:END:\nIn a reminder, name the loan.\n\nRecommended:\n\n    Dune\n\nNot recommended:\n\n    A book, with no title\n"
       )
 
     assert r["supersedes"] == ["EX-3", "EX-4"]
@@ -61,7 +61,7 @@ defmodule RecsDb.RecordInFileTest do
     assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
   end
 
-  # BR-316 §1: A file or object is read in any case or order only where this rule says
+  # BR-327 §1: A file or object is read in any case or order only where this rule says
   # IO-232 §identifier: A record in a file
   test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
     {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")

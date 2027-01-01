@@ -44,7 +44,7 @@ defmodule RecsService.ChangeTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-211: A proposal has a title
+  # DD-64 §v1: Proposal
   # IO-197: The service's answer to a record change
   test "a proposal under no title is malformed" do
     assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "source" => "?q", "records" => [draft("?q")]})
@@ -394,7 +394,7 @@ defmodule RecsService.ChangeTest do
           {%{"cites" => [%{"to" => "UL-1", "rel" => "USES"}, %{"to" => "UL-1", "rel" => "USES", "sections" => []}]}, "cites[1]"},
           {%{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}, %{"to" => "BC-1", "rel" => "BELONGS_TO"}]}, "cites[1]"},
           {%{"supersedes" => ["UC-3", "UC-3"]}, "supersedes[1]"},
-          # BR-316 §8: A file or object is read in any case or order only where this rule says
+          # BR-327 §8: A file or object is read in any case or order only where this rule says
           {%{"cites" => [%{step | "sections" => ["3", "4"]}, %{step | "sections" => ["4", "3"]}]}, "cites[1]"}
         ] do
       proposal = %{"op" => "propose", "title" => "t", "source" => "?n", "records" => [draft("?m"), Map.merge(draft("?n"), edges)]}

@@ -119,7 +119,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     for {begins, ends} <- [{"#+BEGIN_SRC lean", "#+end_src"}, {"#+Begin_Src Lean", "#+End_Src"}, {"#+begin_src lean", "#+END_SRC"}] do
       text = "#{begins}\nstructure A where\n  a : Missing\n#{ends}\n"
 
-      # BR-316: A file or object is read in any case or order only where this rule says
+      # BR-327: A file or object is read in any case or order only where this rule says
       # BR-275: A proposal's data descriptions compile, with those that rest on them
       assert_match {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`" <> _}]}]} =
                propose(w, led([draft("DD", "?a", %{"text" => text})]), dry_run: true),
@@ -130,7 +130,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
   test "a sound data description in capitals, and one importing it, are let through", %{writer: w} do
     a = draft("DD", "?a", %{"text" => "#+BEGIN_SRC LEAN\n#{@loan_id}#+END_SRC\n"})
 
-    # BR-316: A file or object is read in any case or order only where this rule says
+    # BR-327: A file or object is read in any case or order only where this rule says
     # BR-275: A proposal's data descriptions compile, with those that rest on them
     assert match?({:ok, _}, propose(w, led([a, described("?b", @lasting, ["?a"])]))), "both are proposed"
   end

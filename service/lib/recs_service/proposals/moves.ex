@@ -187,7 +187,7 @@ defmodule RecsService.Proposals.Moves do
 
   # BR-323 §12: A proposal moves each standing record's edge to what it supersedes
   # DD-67: Edge
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   defp shift_edge(tx, move) do
     moved = %{"to" => move["successor"], "rel" => move["rel"], "sections" => move["sections"], "from" => move["from"]}
     held? = holds_edge?(tx, %{"record" => move["record"], "edge" => moved})

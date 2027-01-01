@@ -77,7 +77,7 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-209 §2: A successor replaces only a standing record
-  # UC-312 §2a, §2a1: Send a proposal
+  # UC-314 §2a, §2a1: Send a proposal
   # IO-197 §refused: The service's answer to a record change
   test "a proposal is refused where another superseded its record and moved the edge it moves, naming that successor", %{writer: w} do
     _ = library!(w)
@@ -91,7 +91,7 @@ defmodule RecsService.EdgeMovesProposeTest do
   end
 
   # BR-209 §2: A successor replaces only a standing record
-  # UC-312 §2a, §2a1: Send a proposal
+  # UC-314 §2a, §2a1: Send a proposal
   test "a proposal is refused where another superseded its record and the one whose edge it moves", %{writer: w} do
     _ = library!(w)
     return = draft("UC", "?return2", %{"supersedes" => ["UC-2"]})
@@ -111,7 +111,7 @@ defmodule RecsService.EdgeMovesProposeTest do
              propose(w, renew_successor(), moves: [return_move(%{"sections" => ["9"]})])
   end
 
-  # UC-312 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   test "a dry run holds no move", %{writer: w, conn: c} do
     _ = library!(w)
     {:ok, %{dry_run: true}} = propose(w, renew_successor(), moves: [return_move()], dry_run: true)
@@ -143,7 +143,7 @@ defmodule RecsService.EdgeMovesProposeTest do
   defp move_of_steps(sections),
     do: return_move(%{"edge" => %{"to" => "UC-1", "rel" => "CITES", "sections" => sections, "from" => "2"}})
 
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   test "a move names the held edge's sections in any order", %{writer: w, conn: c} do
     _ = return_citing_two_steps!(w)
     assert {:ok, %{proposal: "TRF-2"}} = propose(w, renew_successor(), moves: [move_of_steps(["4", "3"])])
@@ -169,7 +169,7 @@ defmodule RecsService.EdgeMovesProposeTest do
     assert_match {:ok, %{record: %{"title" => "Hold a book"}, cites: [_]}} = Reads.show(c, "UC-3"), "the proposed record is as it was"
   end
 
-  # BR-316 §9: A file or object is read in any case or order only where this rule says
+  # BR-327 §9: A file or object is read in any case or order only where this rule says
   # DD-64 §v7: Proposal
   # IO-197: The service's answer to a record change
   test "two moves of one edge that name its sections in two orders are malformed, and nothing is written", %{writer: w, conn: c} do

@@ -6,7 +6,7 @@ defmodule RecsService.ProposalsTest do
   alias RecsService.Reads
 
   # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
-  # BR-211: A proposal has a title
+  # DD-64 §v1: Proposal
   test "a proposal is a node with its title, made at the change's version, linked to what it proposes", %{writer: w, conn: c} do
     # IO-197: The service's answer to a record change
     assert {:ok, %{version: v, proposal: "TRF-1", title: "Define a quote", ids: %{"?q" => "UL-1"}}} =
@@ -65,7 +65,7 @@ defmodule RecsService.ProposalsTest do
                              "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
     ]
 
-    # UC-312 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     assert_match {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
     # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
