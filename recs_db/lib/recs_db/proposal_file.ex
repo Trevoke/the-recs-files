@@ -19,7 +19,8 @@ defmodule RecsDb.ProposalFile do
           errors([source_record(elem(kept, 0), chunks, outlines)]) ++
           item_faults ++
           added_with_identifier(items) ++
-          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
+          List.wrap(RecordInFile.handle_fault(outlines)) ++
+          List.wrap(RecordInFile.edge_given_twice(outlines)) ++ moves_to_fault(items, outlines, :propose)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->
@@ -53,7 +54,8 @@ defmodule RecsDb.ProposalFile do
           item_faults ++
           named_twice(items) ++
           added_with_identifier(items) ++
-          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :revise)
+          List.wrap(RecordInFile.handle_fault(outlines)) ++
+          List.wrap(RecordInFile.edge_given_twice(outlines)) ++ moves_to_fault(items, outlines, :revise)
 
       case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
         nil ->

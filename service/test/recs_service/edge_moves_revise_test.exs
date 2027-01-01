@@ -88,7 +88,7 @@ defmodule RecsService.EdgeMovesReviseTest do
     assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "a held move whose record the revision now withdraws is reported at its place in the proposal", %{writer: w} do
     assert {:malformed, [%{at: "proposal.moves[0].record"}]} =

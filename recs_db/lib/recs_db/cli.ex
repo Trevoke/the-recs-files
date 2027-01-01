@@ -299,7 +299,7 @@ defmodule RecsDb.CLI do
     end
   end
 
-  # UC-310 §var 2: Send a proposal
+  # UC-312 §var 2: Send a proposal
   # BR-306 §2: recs-db writes the identifiers the service drew into the file
   defp command([cmd, file], f, http) when cmd in ~w(propose supersede),
     do: send_proposal_file(file, f, http, Map.get(f, :dry_run, false), cmd == "supersede")
@@ -466,7 +466,7 @@ defmodule RecsDb.CLI do
   end
 
   # IO-224: A proposal file
-  # UC-310 §1: Send a proposal
+  # UC-312 §1: Send a proposal
   # BR-302: recs-db sends a file's records as the file holds them
   # BR-309: A file or object not wholly in its form is refused whole
   defp send_proposal_file(file, f, http, dry_run, superseding) do
