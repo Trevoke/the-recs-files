@@ -2,7 +2,7 @@ defmodule RecsService.RelateProcess do
   use GenServer, shutdown: 12_000
   require Logger
 
-  alias RecsService.{Relate, Schema}
+  alias RecsService.Relate
 
   # docs/knowledge-base/a-shell-that-waits-for-its-standard-input-to-close-ends-the-relate-serve-beside-it-by-sigkill-however-the-vm-that-holds-the-input-ends.org: A shell that waits for its standard input to close ends the relate serve beside it by SIGKILL, however the VM that holds the input ends
   # docs/knowledge-base/relate-serve-read-only-lets-a-transaction-delete-and-never-commit-it-beside-the-stores-writer.org: relate serve --read-only lets a transaction delete and never commit it, beside the store's writer
@@ -32,20 +32,6 @@ defmodule RecsService.RelateProcess do
   def os_pid(server), do: GenServer.call(server, :os_pid)
 
   def address(server), do: GenServer.call(server, :address)
-
-  def with_store(store, fun) do
-    result =
-      while_held(store, fn conn ->
-        :ok = Schema.ensure(conn)
-        fun.(conn)
-      end)
-
-    case result do
-      {:error, {:relate_serve_did_not_start, output}} -> {:error, not_started(store, output)}
-      {:error, other} -> {:error, "relate serve did not start: #{inspect(other)}"}
-      ok -> ok
-    end
-  end
 
   def while_held(store, fun) do
     trapping = Process.flag(:trap_exit, true)
@@ -96,12 +82,6 @@ defmodule RecsService.RelateProcess do
   def refuse!(path, cause), do: raise(ArgumentError, refusal(path, cause))
 
   def refusal(path, cause), do: path <> ": " <> to_string(:file.format_error(cause))
-
-  defp not_started(store, output) do
-    if output =~ ~r/storage locked/i,
-      do: "#{store}: storage locked; a running service holds it, stop it first",
-      else: "relate serve did not start: #{output}"
-  end
 
   # docs/knowledge-base/system-cmd-raises-for-a-program-that-is-missing-or-not-executable-and-gives-only-an-exit-status-for-one-the-system-cannot-run.org: System.cmd raises for a program that is missing or not executable, and gives only an exit status for one the system cannot run
   def runs?(bin), do: not match?({"", status} when status != 0, run(bin, ["--version"]))

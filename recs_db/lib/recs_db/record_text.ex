@@ -41,7 +41,7 @@ defmodule RecsDb.RecordText do
   @ui_condition ~r/^(\d+)\. (.+)$/u
   @uses_edge ~r/\[\[[^\s\[\]§]+\]\[([^\[\]\r\n]+)\]\]/u
   @io_key_edge ~r/\[\[[^\[\]\r\n]+\](?:\[[^\[\]\r\n]+\])?\]/u
-  @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-(?:\d+|\d{8}-[a-z0-9]{4}))$/
+  @io_name ~r/^(?:\?[a-z0-9-]+|[A-Z]{1,4}-\d+)$/
   @io_uses_edge ~r/^\[\[[^\s\[\]§]+\]\[[^\[\]\r\n]+\]\]$/u
   @step ~r/^ *(\d+(?:[a-z]+\d+)*)\. (.*)$/
   @extension ~r/^ *(\d+(?:[a-z]+\d+)*[a-z]+)\. (.*)$/

@@ -868,7 +868,7 @@ defmodule RecsDb.CLI do
   @words ~w(reason says title)
 
   # IO-201: A handle or an identifier in a file
-  @named ~r/\A[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4})\z/
+  @named ~r/\A[A-Z]{1,4}-\d+\z/
 
   # BR-278: recs-db points the service's refusal at the named record's heading
   # IO-197 §refused: The service's answer to a record change

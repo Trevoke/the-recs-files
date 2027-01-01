@@ -23,6 +23,7 @@ defmodule RecsService.FormerIdTest do
     :ok
   end
 
+  # UI-185 §5: The reply that shows a record
   test "show of an old identifier answers for the renumbered record, saying so", ctx do
     assert {200, %{"record" => %{"id" => "UL-1"}, "renumbered_from" => "UL-20261015-jvrn"}} = get(ctx, "/records/UL-20261015-jvrn")
   end
@@ -35,6 +36,7 @@ defmodule RecsService.FormerIdTest do
     assert [%{"id" => "UL-1"} | _] = Reads.search(c, "UL-20261015-jvrn", all: true)
   end
 
+  # UI-185 §5: The reply that shows a record
   test "show of a current identifier carries no renumbered_from", ctx do
     {200, body} = get(ctx, "/records/UL-1")
     refute Map.has_key?(body, "renumbered_from")

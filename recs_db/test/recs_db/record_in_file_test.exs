@@ -257,9 +257,21 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(rs, "f.org")
   end
 
-  test "a handle in an edge is read as the text reads it" do
-    rs = records("* ?e E\n:PROPERTIES:\n:KIND: UL\n:USES: x?quote\n:END:\ny\n")
-    assert :ok = RecordInFile.check_handles(rs, "f.org")
+  # IO-231: A handle or an identifier in a file
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "a name in an edge that is no handle and no identifier is refused at its line, and is not read as the handle it holds" do
+    for {edge, name} <- [{":USES: x?quote", "x?quote"}, {":CITES: EX-2; UL-20261015-jvrn §1 from 2", "UL-20261015-jvrn"}, {":CALLS: ?Loan", "?Loan"}, {":BELONGS_TO: bc-1", "bc-1"}] do
+      assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n#{edge}\n:END:\ny\n") == "f.org:4: #{name} is no handle and no identifier"
+    end
+
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n:SUPERSEDES: EX-3, EX-20261015-jvrn\n:END:\ny\n") == "f.org:4: EX-20261015-jvrn is no identifier"
+  end
+
+  # IO-225: An edge in a record's text
+  # IO-231: A handle or an identifier in a file
+  # BR-309: A file or object not wholly in its form is refused whole
+  test "an edge in the text that names a record by a dated identifier is refused at its line" do
+    assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\ny\nAs [[UL-20261015-jvrn §1]] says.\n") == "f.org:6: [[UL-20261015-jvrn §1]] is no edge recs-db reads"
   end
 
   # IO-229: A record in a file
