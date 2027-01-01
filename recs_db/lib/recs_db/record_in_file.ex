@@ -37,6 +37,12 @@ defmodule RecsDb.RecordInFile do
         end
       end)
 
+    chunks =
+      case chunks do
+        [last | rest] -> [Map.put(last, :ends_file, true) | rest]
+        [] -> []
+      end
+
     {Enum.reverse(preamble), chunks |> Enum.reverse() |> Enum.map(&%{&1 | lines: Enum.reverse(&1.lines)})}
   end
 
@@ -61,7 +67,7 @@ defmodule RecsDb.RecordInFile do
   def refusal(path, line, message),
     do: message |> List.wrap() |> Enum.map_join("\n", &"#{path}:#{line}: #{&1}")
 
-  def read_fault(%{at: at, heading: "* " <> heading, lines: lines}) do
+  def read_fault(%{at: at, heading: "* " <> heading, lines: lines} = chunk) do
     {name, title} =
       case String.split(heading, " ", parts: 2) do
         [n, t] -> {n, t}
@@ -72,7 +78,7 @@ defmodule RecsDb.RecordInFile do
     lacks = lacks(title, lines, at)
 
     with {:ok, kind, cites, supersedes} <- earliest(fault, kind(edges, at), cites(edges), lacks),
-         {:ok, fields, sections} <- form(kind, text_lines, cites, at) do
+         {:ok, fields, sections} <- form(kind, text_lines, cites, unopened(chunk)) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
       {:ok,
@@ -93,6 +99,11 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
+  # IO-232 §text: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp unopened(%{ends_file: true, lines: [_ | _] = lines}), do: elem(List.last(lines), 1) + 1
+  defp unopened(%{at: at}), do: at + 1
+
   # IO-232 §title: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
   # UI-188: The reply recs-db gives when it refuses a file
@@ -107,8 +118,14 @@ defmodule RecsDb.RecordInFile do
   # IO-224: A proposal file
   def unended_edges(lines) do
     from = Enum.drop_while(lines, fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
-    if from != [] and not Enum.any?(from, fn {l, _} -> String.upcase(l) == ":END:" end), do: elem(List.last(from), 1) + 1
+    if from != [] and not Enum.any?(from, fn {l, _} -> String.upcase(l) == ":END:" end), do: elem(List.last(unended_trimmed(from, [])), 1) + 1
   end
+
+  # IO-232: A record in a file
+  # IO-224: A proposal file
+  # UI-188: The reply recs-db gives when it refuses a file
+  def unended_trimmed(edges, [] = _from_end), do: edges |> Enum.reverse() |> Enum.drop_while(&(String.trim(elem(&1, 0)) == "")) |> Enum.reverse()
+  def unended_trimmed(edges, _from_end), do: edges
 
   def outline(%{at: at, heading: "* " <> heading, lines: lines}) do
     [name | _] = String.split(heading, " ", parts: 2)
@@ -243,7 +260,7 @@ defmodule RecsDb.RecordInFile do
     if String.upcase(first) == ":PROPERTIES:" do
       {inside, after_end} = Enum.split_while(rest, fn {l, _} -> String.upcase(l) != ":END:" end)
 
-      {edges, fault} = edge_lines(inside)
+      {edges, fault} = inside |> unended_trimmed(after_end) |> edge_lines()
       {edges, fault, Enum.drop(after_end, 1)}
     else
       {[], nil, lines}
@@ -328,7 +345,7 @@ defmodule RecsDb.RecordInFile do
   defp text_given({:ok, _, _} = read, text_lines), do: if(text(text_lines) == "", do: {:error, 0, "this record has no text"}, else: read)
   defp text_given(fault, _text_lines), do: fault
 
-  defp form(kind, text_lines, cites, at) do
+  defp form(kind, text_lines, cites, unopened) do
     # IO-232 §text: A record in a file
     text_lines = with [] <- Enum.drop_while(text_lines, &(elem(&1, 0) == "")), do: text_lines
     lines = Enum.map(text_lines, &elem(&1, 0))
@@ -343,7 +360,7 @@ defmodule RecsDb.RecordInFile do
         line =
           case Enum.at(text_lines, i) do
             {_, n} -> n + 1
-            nil -> at + 1
+            nil -> unopened
           end
 
         {:error, {line, message}}

@@ -38,7 +38,7 @@ defmodule RecsDb.ProposalFile do
       faults =
         RecordInFile.unended(lines) ++
           keyword_faults ++
-          errors([revises(kept)]) ++
+          errors([revises(kept), new_title(kept)]) ++
           faults(chunks, outlines, item_faults, sent, :revise) ++ named_twice(chunks) ++ revises_nothing(preamble, chunks)
 
       with :ok <- first_refused(faults, path) do
@@ -46,8 +46,8 @@ defmodule RecsDb.ProposalFile do
 
         base =
           case kept["TITLE"] do
-            %{value: t} when t != "" -> %{"op" => "revise", "proposal" => revises, "title" => t}
-            _ -> %{"op" => "revise", "proposal" => revises}
+            %{value: t} -> %{"op" => "revise", "proposal" => revises, "title" => t}
+            nil -> %{"op" => "revise", "proposal" => revises}
           end
 
         read = read_of(base, with_attachments(items, sent))
@@ -118,6 +118,13 @@ defmodule RecsDb.ProposalFile do
   defp revises(_), do: {:error, {1, "this file has no #+REVISES"}}
 
   # IO-203: A revision file
+  # IO-224 §title: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp new_title(%{"TITLE" => %{value: "", line: line}}), do: {:error, {line, "this file has no #+TITLE"}}
+  defp new_title(_), do: :ok
+
+  # IO-203: A revision file
   # BR-309: A file or object not wholly in its form is refused whole
   # UI-188: The reply recs-db gives when it refuses a file
   defp revises_nothing(preamble, []),
@@ -152,12 +159,15 @@ defmodule RecsDb.ProposalFile do
   defp removal?(%{heading: "* Remove " <> _}), do: true
   defp removal?(_), do: false
 
+  # UI-188: The reply recs-db gives when it refuses a file
   defp lines(path) do
     case File.read(path) do
-      {:ok, contents} -> {:ok, String.split(contents, "\n")}
+      {:ok, contents} -> {:ok, contents |> String.split("\n") |> without_last_end()}
       {:error, reason} -> {:cannot_read, "cannot read #{path}: #{:file.format_error(reason)}"}
     end
   end
+
+  defp without_last_end(parts), do: if(List.last(parts) == "", do: Enum.drop(parts, -1), else: parts)
 
   defp keywords(preamble, allowed) do
     Enum.reduce(preamble, {%{}, []}, fn {line, i}, {acc, faults} ->
@@ -327,7 +337,7 @@ defmodule RecsDb.ProposalFile do
   defp move_parts(%{lines: lines}) do
     {above, from} = Enum.split_while(lines, fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
     {edges, below} = from |> Enum.drop(1) |> Enum.split_while(fn {l, _} -> String.upcase(l) != ":END:" end)
-    {above, edges, Enum.drop(below, 1)}
+    {above, RecordInFile.unended_trimmed(edges, below), Enum.drop(below, 1)}
   end
 
   defp moved(value, record, rel) do

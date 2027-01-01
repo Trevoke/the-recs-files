@@ -916,13 +916,13 @@ defmodule RecsDb.ProposalFileTest do
     # IO-232 §text: A record in a file
     # BR-309: A file or object not wholly in its form is refused whole
     # UI-188: The reply recs-db gives when it refuses a file
-    test "a record with no text is refused at the line its text would open on, or at its heading where no line follows its edges" do
-      for {after_edges, line} <- [{"", 7}, {"\n\n", 7}, {"\n* ?b B\n#{@drawer}x\n", 7}, {"* ?b B\n#{@drawer}x\n", 3}],
+    test "a record with no text is refused where its text would open, at the last line where the file ends with its edges, else at its heading" do
+      for {after_edges, line} <- [{"", 6}, {"\n", 7}, {"\n\n\n", 7}, {"\n* ?b B\n#{@drawer}x\n", 7}, {"* ?b B\n#{@drawer}x\n", 3}],
           do: assert refused("#+REVISES: TRF-7\n\n* ?q Q\n#{@drawer}#{after_edges}") == "#{line}: this record has no text"
 
-      assert refused("#+REVISES: TRF-7\n\n* ?q Q\n" <> String.trim(@drawer)) == "3: this record has no text"
+      assert refused("#+REVISES: TRF-7\n\n* ?q Q\n" <> String.trim(@drawer)) == "6: this record has no text"
       p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n* ?q Q\n#{@drawer}")
-      assert ProposalFile.read(p) == {:error, "#{p}:8: this record has no text"}
+      assert ProposalFile.read(p) == {:error, "#{p}:7: this record has no text"}
     end
 
     # IO-232: A record in a file
@@ -953,7 +953,7 @@ defmodule RecsDb.ProposalFileTest do
     # UI-188: The reply recs-db gives when it refuses a file
     test "a revision file that gives no title, and no record, retirement, move or removal, is refused at its last keyword" do
       assert refused("#+REVISES: TRF-7\n") == "1: this revision changes no record"
-      assert refused("\n#+REVISES: TRF-7\n#+TITLE:\n\n") == "3: this revision changes no record"
+      assert refused("\n#+REVISES: TRF-7\n\n") == "2: this revision changes no record"
       assert refused("#+TITLE:\n") == "1: this file has no #+REVISES"
     end
 
@@ -988,6 +988,74 @@ defmodule RecsDb.ProposalFileTest do
       assert refused("#+REVISES: TRF-7\n\n* Move EX-5\n:PROPERTIES:\nx\n:END:\n") == "3: this move has no title"
       p = file("#+TITLE: T\n#+SOURCE_RECORD: EX-4\n\n* Retire EX-4 Old\nGone.\n\n* Move EX-5\n#{drawer}")
       assert ProposalFile.read(p) == {:error, "#{p}:7: this move has no title"}
+    end
+
+    @endings ["", "\n", "\n\n\n"]
+
+    # IO-232: A record in a file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a record whose edges have no :END: is refused at its last edge, however the file ends and whatever empty lines follow it" do
+      edges = "* ?q Q\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2"
+
+      for ending <- @endings do
+        assert refused("#+REVISES: TRF-7\n\n" <> edges <> ending) == "6: this record has no :END:", "the file ends #{inspect(ending)}"
+        assert refused("#+REVISES: TRF-7\n\n" <> edges <> ending <> "\n\n* ?b B\n#{@drawer}x\n") == "6: this record has no :END:", "empty lines #{inspect(ending)} stand before the next record"
+        p = file("#+TITLE: T\n#+SOURCE_RECORD: ?q\n\n" <> edges <> ending)
+        assert ProposalFile.read(p) == {:error, "#{p}:7: this record has no :END:"}, "the proposal file ends #{inspect(ending)}"
+      end
+    end
+
+    # IO-224: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a move whose edges have no :END: is refused at its last edge, however the file ends and whatever empty lines follow it" do
+      move = "* Move EX-5 Return a book\n:PROPERTIES:\n:CITES: EX-3 to EX-9\n:USES: EX-4 to EX-9"
+
+      for ending <- @endings do
+        assert refused("#+REVISES: TRF-7\n\n" <> move <> ending) == "6: this move has no :END:", "the file ends #{inspect(ending)}"
+        assert refused("#+REVISES: TRF-7\n\n" <> move <> ending <> "\n\n* Remove EX-8\n") == "6: this move has no :END:", "empty lines #{inspect(ending)} stand before the next heading"
+        p = file("#+TITLE: T\n#+SOURCE_RECORD: ?n\n\n* ?n N\n#{@drawer}x\n\n" <> String.replace(move, "EX-9", "?n") <> ending)
+        assert ProposalFile.read(p) == {:error, "#{p}:13: this move has no :END:"}, "the proposal file ends #{inspect(ending)}"
+      end
+    end
+
+    # IO-203: A revision file
+    # IO-224 §title: A proposal file
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "a revision file whose title keyword gives no title is refused at that line, whatever else the file holds" do
+      for ending <- @endings do
+        assert refused("#+REVISES: TRF-7\n#+TITLE:\n\n* Remove EX-4" <> ending) == "2: this file has no #+TITLE"
+        assert refused("#+TITLE:  \n#+REVISES: TRF-7\n\n* Remove EX-4" <> ending) == "1: this file has no #+TITLE"
+        assert refused("#+REVISES: TRF-7\n#+TITLE:" <> ending) == "2: this file has no #+TITLE"
+      end
+    end
+
+    # BR-309: A file or object not wholly in its form is refused whole
+    # UI-188: The reply recs-db gives when it refuses a file
+    test "no refusal names a line past the file's last" do
+      files = [
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA",
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: ADR\n:END:\n** Context\nc",
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:",
+        "#+TITLE: T\n#+SOURCE_RECORD: ?a\n\n* ?a A\n:PROPERTIES:\n:KIND: DD\n:END:\n#+begin_src lean\nx\n#+end_src",
+        "#+REVISES: TRF-7\n\n* ?a A\n:PROPERTIES:\n:KIND: BR\n:END:\nRule: R.\n\n* Retire EX-4 Old\nGone.\n\n* Move EX-5 T\n:PROPERTIES:\n:CITES: EX-3 to EX-9\n:END:\nx",
+        "#+REVISES: TRF-7\n\n* ?a A\n:PROPERTIES:\n:KIND: UI\n:END:\n* Move EX-5 T\n* Retire EX-4 Old\n* Remove EX-8"
+      ]
+
+      past =
+        for text <- files, kept <- 1..length(String.split(text, "\n")), ending <- ["", "\n"], read <- [:read, :read_revision],
+            cut = text |> String.split("\n") |> Enum.take(kept) |> Enum.join("\n"),
+            p = file(cut <> ending),
+            {:error, message} <- [apply(ProposalFile, read, [p])],
+            [line] = Regex.run(~r/\A#{Regex.escape(p)}:(\d+):/, message, capture: :all_but_first),
+            parts = String.split(cut <> ending, "\n"),
+            lines = max(1, length(parts) - if(List.last(parts) == "", do: 1, else: 0)),
+            String.to_integer(line) > lines,
+            do: {read, cut <> ending, message}
+
+      assert past == [], "each refusal names a line the file has"
     end
   end
 end

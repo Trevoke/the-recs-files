@@ -21,3 +21,4 @@ Each on the branch trf-2027-01-01-file-forms, in this order, as each patch is ma
 4. recs-db gives a rule that refused by its title alone.
 5. recs-db refuses a record with no title or no text, a record's or a move's edges with no `:END:`, and a revision file that gives nothing. It waits for the sentences its step 2 names; 1 to 4 do not, and may be merged before it.
 6. Each citation of BR-316 in the code names BR-327, a test sends a proposal file and a revision file with their keywords in another order, and the plans move to the version of TRF-294.
+7. What follows a file's last line end is no line of it, so that an `:END:` or a text missing at the file's end is said at a line the file has, and a revision file with an empty `#+TITLE:` is refused. It mends what the review of the branch found.
