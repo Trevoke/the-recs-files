@@ -240,10 +240,12 @@ skills from. Then open your system's repository and ask for `recs-kickstart`.
 
 `service/test.sh` runs the whole suite of `service/` in four parts side by side,
 each with a network, processes and a folder for temporary files of its own, by
-`unshare`, so it runs on Linux alone, where a user may make namespaces. It ends
-with each part's count of tests, and where a part fails, ends 1 and prints all
-that part wrote. What it is given, it gives to each part's `mix test`. To run some
-of the tests, run `mix test` in `service/` with their files.
+`unshare`, so it runs on Linux alone, where a user may make namespaces; where
+namespaces are not allowed, plain `mix test` in `service/` still runs the whole
+suite, only slower. It ends with each part's count of tests, and where a part
+fails, ends 1 and prints all that part wrote; `mix test --failed` then runs what
+failed in any part. Each argument given to it goes to every part's `mix test`, so
+to run some of the tests, run `mix test` in `service/` with their files.
 
 `RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1. Without it, the tests look
 for the one the service downloads; they download none, and those that compile a
