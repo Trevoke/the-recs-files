@@ -169,7 +169,7 @@ so there, and where: "the service answers at http://127.0.0.1:4790".
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals`, `proposal`, and `read`, which
 takes a query in Cypher and finds the standing records alone. It writes
-with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+with `propose`, `revise`, `accept`, `abandon` and `retire`. It
 checks with `check form FILE`, `check citations`, `check compile` and
 `check copy`.
 
