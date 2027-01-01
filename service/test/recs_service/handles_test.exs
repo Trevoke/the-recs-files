@@ -54,6 +54,22 @@ defmodule RecsService.HandlesTest do
     assert bound["supersedes"] == ["UL-3", "BR-1"]
   end
 
+  # IO-216: The text of a use case
+  # IO-230 §fields: A proposal as sent to the service
+  # BR-318: An identifier takes the place of a handle only inside an edge
+  test "a use case's field has the identifiers its body in the text has, and the handles" do
+    block = "#+begin_example\n[[?t §2]]\n#+end_example\n"
+
+    for {said, body, sent, bound} <- [
+          {"a block after its first line", "Write:\n#{block}As [[?t §2]] gives.", "Write: #+begin_example [[?t §2]] #+end_example As [[?t §2]] gives.", "Write: #+begin_example [[?t §2]] #+end_example As [[ADR-3 §2]] gives."},
+          {"a block that opens it", "#{block}As [[?t §2]] gives.", "#+begin_example [[?t §2]] #+end_example As [[?t §2]] gives.", "#+begin_example [[?t §2]] #+end_example As [[ADR-3 §2]] gives."},
+          {"two lines, an empty one between, and backquotes", "\n  The `lib`,\n\nas [[?t §2]] gives.\n", "The lib, as [[?t §2]] gives.", "The lib, as [[ADR-3 §2]] gives."}
+        ] do
+      record = %{"handle" => "?r", "id" => nil, "text" => "** Precondition\n#{body}\n** Main success scenario\n1. x\n", "fields" => %{"precondition" => sent}, "sections" => [], "cites" => [], "supersedes" => []}
+      assert Handles.bind(record, %{"?r" => "UC-7", "?t" => "ADR-3"})["fields"] == %{"precondition" => bound}, "a field with #{said} is its body in the text, its edges named alike"
+    end
+  end
+
   # IO-203: A revision file
   # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record named by its identifier keeps it" do

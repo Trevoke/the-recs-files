@@ -154,6 +154,28 @@ defmodule RecsService.EdgeMovesTest do
     assert {^record, []} = EdgeMoves.rewrite(record, @whole, [])
   end
 
+  # IO-216: The text of a use case
+  test "a field that cites the edge and is not found raises" do
+    record = %{text: "** Scope\n[[UC-1 §4]]\n", sections: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
+    assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
+  end
+
+  # IO-216: The text of a use case
+  test "a field whose citations of the edge are not those of its body in the text raises" do
+    for {said, text, scope} <- [
+          {"cites it once where its body does twice", "** Scope\n[[UC-1 §4]] and [[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"cites it twice where its body does once", "** Scope\n[[UC-1 §4]]\n", "[[UC-1 §4]] and [[UC-1 §4]]"},
+          {"cites it where its body does not", "** Scope\nThe library.\n** Trigger\n[[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"does not cite it where its body does", "** Scope\n[[UC-1 §4]]\n", "The library."},
+          {"cites it, its heading not in the text", "[[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"cites it, its heading only in a block of the text", "#+begin_example\n** Scope\n[[UC-1 §4]]\n#+end_example\n", "[[UC-1 §4]]"}
+        ] do
+      assert_raise ArgumentError, "a field is the body of its section in the record's text, as its form gives it", fn ->
+        flunk("a field that #{said} is rewritten: #{inspect(EdgeMoves.rewrite(%{text: text, sections: [], fields: %{"scope" => scope}}, @whole, []))}")
+      end
+    end
+  end
+
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "the fields found through their form are turned back with the text" do
     before = %{

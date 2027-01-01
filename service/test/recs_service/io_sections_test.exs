@@ -45,7 +45,7 @@ defmodule RecsService.IoSectionsTest do
   defp lend(step, cite) do
     draft("UC", "?lend", %{
       "title" => "Lend a book",
-      "text" => "** Level\nUser goal\n\n1. #{step}\n",
+      "text" => "** Level\nUser goal\n\n** Main success scenario\n1. #{step}\n",
       "fields" => %{"level" => "User goal"},
       "sections" => [%{"kind" => "Step", "key" => "1", "text" => step}],
       "cites" => [Map.merge(%{"to" => "?slip", "from" => "1"}, cite)]

@@ -4,8 +4,8 @@ defmodule RecsDb.ProposalFile do
   # IO-224: A proposal file
   # BR-309: A file or object not wholly in its form is refused whole
   def read(path) do
-    with {:ok, lines} <- lines(path),
-         {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
+    with {:ok, lines} <- lines(path) do
+      {preamble, chunks} = RecordInFile.split(lines)
       kept = keywords(preamble, ~w(TITLE SOURCE_RECORD PROPOSAL))
       {items, item_faults} = items(chunks, :propose)
 
@@ -14,7 +14,8 @@ defmodule RecsDb.ProposalFile do
       {items, unread} = with_attachments(items, path)
 
       faults =
-        unread ++
+        RecordInFile.unended(lines) ++
+          unread ++
           file_faults(kept) ++
           errors([source_record(elem(kept, 0), chunks, outlines)]) ++
           item_faults ++
@@ -39,8 +40,8 @@ defmodule RecsDb.ProposalFile do
   # IO-191: A revision as sent to the service
   # BR-309: A file or object not wholly in its form is refused whole
   def read_revision(path) do
-    with {:ok, lines} <- lines(path),
-         {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
+    with {:ok, lines} <- lines(path) do
+      {preamble, chunks} = RecordInFile.split(lines)
       {kept, keyword_faults} = keywords(preamble, ~w(REVISES TITLE))
       {items, item_faults} = items(chunks, :revise)
       outlines = outlines(chunks)
@@ -48,7 +49,8 @@ defmodule RecsDb.ProposalFile do
       {items, unread} = with_attachments(items, path)
 
       faults =
-        unread ++
+        RecordInFile.unended(lines) ++
+          unread ++
           keyword_faults ++
           errors([revises(kept)]) ++
           item_faults ++

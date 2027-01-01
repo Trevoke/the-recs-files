@@ -243,6 +243,50 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:7: ?nowhere heads no record of this file"} == ProposalFile.read(p)
   end
 
+  # BR-309 §2: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  test "where a block has no end line, the first wrong line is the one given, before the block or its own" do
+    head = "#+TITLE: T\n#+SOURCE_RECORD: ?loan\n\n* ?loan Loan\n:PROPERTIES:\n:KIND: UL\n"
+    term = ":END:\nA borrowing.\n"
+    open = "#+begin_src html\nx\n"
+    use_case = String.replace(head, "UL", "UC") <> ":END:\n** Primary actor\nBorrower\n"
+
+    for {said, read, text, given} <- [
+          {"an edge name before it", :read, head <> ":USE: ?book\n" <> term <> "* ?book Book\n:PROPERTIES:\n:KIND: UI\n:END:\nThe book.\n\n" <> open, "7: USE is no edge name recs-db reads"},
+          {"a source record of no record before it", :read, String.replace(head, "RECORD: ?loan", "RECORD: ?card") <> term <> open, "2: ?card is the handle of no record of this file, and the identifier of none it retires"},
+          {"an edge name before it, in a revision file", :read_revision, "#+REVISES: TRF-1\n\n* ?loan Loan\n:PROPERTIES:\n:KIND: UL\n:USE: ?book\n" <> term <> open, "6: USE is no edge name recs-db reads"},
+          {"a heading before it, after a block that has one", :read, use_case <> "#+begin_src html\n** x\n#+end_src\n** Notes\nx\n" <> open, "13: Notes is no section of a use case"},
+          {"an edge name after it", :read, head <> term <> open <> "* ?book Book\n:PROPERTIES:\n:KIND: UL\n:USE: ?loan\n" <> term, "9: this block has no end line"},
+          {"the source record after it", :read, String.replace(head, "RECORD: ?loan", "RECORD: ?book") <> term <> open <> "* ?book Book\n:PROPERTIES:\n:KIND: UL\n" <> term, "9: this block has no end line"},
+          {"the sections a use case must have after it", :read, use_case <> open <> "** Scope\nThe library\n** Level\nSubfunction\n** Main success scenario\n1. x\n", "10: this block has no end line"},
+          {"a line citing its imports before it, in a data description", :read, String.replace(head, "UL", "DD") <> ":IMPORTS: DD-1\n:END:\n[[DD-1]]\n#+begin_src lean\nx\n", "10: this block has no end line"}
+        ] do
+      path = file(text)
+      assert apply(ProposalFile, read, [path]) == {:error, "#{path}:#{given}"}, "with #{said}, the line given is #{given}"
+    end
+  end
+
+  # UI-188: The reply recs-db gives when it refuses a file
+  test "of two wrong lines of one record, the first is the one given, whatever is wrong with each" do
+    head = "#+TITLE: T\n#+SOURCE_RECORD: ?loan\n\n* ?loan Loan\n:PROPERTIES:\n"
+    use_case = head <> ":KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n"
+
+    for {said, text, given} <- [
+          {"an edge's value, then an edge name", head <> ":KIND: UL\n:USES: book?\n:USE: ?book\n:END:\nA borrowing.\n", "7: book? is no handle and no identifier"},
+          {"a level, then a section's name", use_case <> "** Level\nTask\n** Notes\nx\n** Main success scenario\n1. x\n", "13: Task is no level: Summary, User goal or Subfunction"},
+          {"a level, then a step", use_case <> "** Level\nTask\n** Main success scenario\nx\n", "13: Task is no level: Summary, User goal or Subfunction"},
+          {"a step, then a section's name", use_case <> "** Level\nSubfunction\n** Main success scenario\nx\n** Notes\nx\n", "15: this line is none of the lines its section holds"},
+          {"a section with nothing under it, then a section's name", head <> ":KIND: ADR\n:END:\n** Context\n** Decision\nx\n** Consequences\nx\n** Notes\nx\n", "8: Context has nothing under it"},
+          {"a section with nothing under it, then sections out of order", head <> ":KIND: ADR\n:END:\n** Context\n** Consequences\nx\n** Decision\nx\n", "8: Context has nothing under it"},
+          {"an invariant's number, then a line after the block", head <> ":KIND: DD\n:END:\n#+begin_src lean\n  /-- P. -/\n  v2 : n > 0\n#+end_src\nx\n", "10: v2 is not numbered v1"},
+          {"a line before the block, then a second block", head <> ":KIND: DD\n:END:\nx\n#+begin_src lean\n#+end_src\n#+begin_src lean\n#+end_src\n", "8: a data description's text holds nothing outside its lean block but one line of citations before it"},
+          {"an invariant's number, then an import line", head <> ":KIND: DD\n:END:\n#+begin_src lean\n  /-- P. -/\n  v2 : n > 0\nimport «DD-1»\n#+end_src\n", "10: v2 is not numbered v1"}
+        ] do
+      path = file(text)
+      assert ProposalFile.read(path) == {:error, "#{path}:#{given}"}, "of #{said}, the line given is #{given}"
+    end
+  end
+
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-232 §kind: A record in a file
   # UI-188: The reply recs-db gives when it refuses a file

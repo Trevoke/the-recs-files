@@ -125,6 +125,7 @@ defmodule RecsService.EdgeMoves do
     held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
     bodies = field_bodies(record.text, text_blocks)
+    read = fields(record.text)
     claimed = claimed_spans(spans, move, holders, others)
     left = left_to_whole(spans, move, others)
     found_in = fn s -> Enum.sort(citations(s, move, described?(move)) ++ other_form(s, move, others)) end
@@ -155,7 +156,12 @@ defmodule RecsService.EdgeMoves do
       |> Enum.map(fn {name, s} ->
         {from, to} = Map.get(bodies, name, {0, 0})
         in_text = record.text |> binary_part(from, to - from) |> found_in.()
-        found = for {cite, {at, _}} <- Enum.zip(found_in.(s), in_text), MapSet.member?(moved, from + at), do: cite
+        in_field = found_in.(s)
+
+        if in_field ++ in_text != [] and read[name] != s,
+          do: raise(ArgumentError, "a field is the body of its section in the record's text, as its form gives it")
+
+        found = for {cite, {at, _}} <- Enum.zip(in_field, in_text), MapSet.member?(moved, from + at), do: cite
         {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
       end)
@@ -229,6 +235,14 @@ defmodule RecsService.EdgeMoves do
     "minimal_guarantee" => "Minimal guarantee",
     "success_guarantee" => "Success guarantee"
   }
+
+  # IO-216: The text of a use case
+  def fields(text) do
+    for {name, {from, to}} <- field_bodies(text, blocks(text)), into: %{} do
+      lines = text |> binary_part(from, to - from) |> String.split("\n") |> Enum.map(&String.trim/1)
+      {name, lines |> Enum.reject(&(&1 == "")) |> Enum.join(" ") |> String.replace("`", "")}
+    end
+  end
 
   # IO-216: The text of a use case
   # IO-107: A block in a record's text

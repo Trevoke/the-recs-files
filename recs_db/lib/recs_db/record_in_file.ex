@@ -17,31 +17,35 @@ defmodule RecsDb.RecordInFile do
   def identifier_fault(name), do: if(not identifier?(name), do: "#{name} is no identifier")
 
   # BR-201: recs-db reads no line of a block as a heading, edge or section
+  def split(lines) do
+    spans = RecordText.spans(lines)
+
+    {preamble, chunks} =
+      lines
+      |> Enum.with_index()
+      |> Enum.reduce({[], []}, fn {line, i}, {pre, chunks} ->
+        cond do
+          String.starts_with?(line, "* ") and not RecordText.in_block?(spans, i) ->
+            {pre, [%{at: i, heading: line, lines: []} | chunks]}
+
+          chunks == [] ->
+            {[{line, i} | pre], chunks}
+
+          true ->
+            [c | rest] = chunks
+            {pre, [%{c | lines: [{line, i} | c.lines]} | rest]}
+        end
+      end)
+
+    {Enum.reverse(preamble), chunks |> Enum.reverse() |> Enum.map(&%{&1 | lines: Enum.reverse(&1.lines)})}
+  end
+
   # BR-309 §2: A file or object not wholly in its form is refused whole
-  def split(lines, path) do
+  # UI-188: The reply recs-db gives when it refuses a file
+  def unended(lines) do
     case RecordText.block_spans(lines) do
-      {:unclosed, i} ->
-        {:error, "#{path}:#{i + 1}: this block has no end line"}
-
-      {:ok, spans} ->
-        {preamble, chunks} =
-          lines
-          |> Enum.with_index()
-          |> Enum.reduce({[], []}, fn {line, i}, {pre, chunks} ->
-            cond do
-              String.starts_with?(line, "* ") and not RecordText.in_block?(spans, i) ->
-                {pre, [%{at: i, heading: line, lines: []} | chunks]}
-
-              chunks == [] ->
-                {[{line, i} | pre], chunks}
-
-              true ->
-                [c | rest] = chunks
-                {pre, [%{c | lines: [{line, i} | c.lines]} | rest]}
-            end
-          end)
-
-        {:ok, Enum.reverse(preamble), chunks |> Enum.reverse() |> Enum.map(&%{&1 | lines: Enum.reverse(&1.lines)})}
+      {:unclosed, i} -> [{i + 1, "this block has no end line"}]
+      {:ok, _} -> []
     end
   end
 
@@ -66,8 +70,7 @@ defmodule RecsDb.RecordInFile do
 
     {edges, fault, text_lines} = drawer(lines)
 
-    with {:ok, kind} <- earliest(fault, kind(edges, at)),
-         {:ok, cites, supersedes} <- cites(edges),
+    with {:ok, kind, cites, supersedes} <- earliest(fault, kind(edges, at), cites(edges)),
          {:ok, fields, sections} <- form(kind, text_lines, cites, at) do
       named = if handle?(name), do: %{"handle" => name}, else: %{"id" => name}
 
@@ -194,7 +197,7 @@ defmodule RecsDb.RecordInFile do
       for %{name: n, value: v, line: line} <- r.edges, n in ~w(BELONGS_TO CITES USES CALLS IMPORTS),
           [h] <- Regex.scan(@in_text, v), not MapSet.member?(headed, h), do: {line, "#{h} heads no record of this file"}
 
-    {:ok, spans} = RecordText.block_spans(Enum.map(r.text_lines, &elem(&1, 0)))
+    spans = RecordText.spans(Enum.map(r.text_lines, &elem(&1, 0)))
 
     in_text =
       for {{line, i}, j} <- Enum.with_index(r.text_lines), not RecordText.in_block?(spans, j),
@@ -203,13 +206,18 @@ defmodule RecsDb.RecordInFile do
     Enum.min_by(in_edges ++ in_text, &elem(&1, 0), fn -> nil end)
   end
 
-  defp earliest(fault, kind) do
-    case {fault, kind} do
-      {nil, {:ok, k}} -> {:ok, k}
-      {{line, message}, {:ok, _}} -> {:error, {line, message}}
-      {nil, {:error, line, message}} -> {:error, {line, message}}
-      {{fl, _}, {:error, kl, message}} when kl <= fl -> {:error, {kl, message}}
-      {{fl, message}, {:error, _, _}} -> {:error, {fl, message}}
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp earliest(fault, kind, cites) do
+    faults = for({:error, line, message} <- [kind], do: {line, message}) ++ List.wrap(fault) ++ for({:error, held} <- [cites], do: held)
+
+    case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
+      nil ->
+        {:ok, kind} = kind
+        {:ok, cites, supersedes} = cites
+        {:ok, kind, cites, supersedes}
+
+      first ->
+        {:error, first}
     end
   end
 
@@ -324,11 +332,7 @@ defmodule RecsDb.RecordInFile do
   # BR-309: A file or object not wholly in its form is refused whole
   defp words_fault(lines, cites) do
     used_or_called = for %{"rel" => rel, "to" => to} <- cites, rel in ~w(USES CALLS), into: MapSet.new(), do: to
-    spans =
-      case RecordText.block_spans(lines) do
-        {:ok, s} -> s
-        {:unclosed, i} -> [{i, length(lines) - 1}]
-      end
+    spans = RecordText.spans(lines)
 
     lines
     |> Enum.with_index()

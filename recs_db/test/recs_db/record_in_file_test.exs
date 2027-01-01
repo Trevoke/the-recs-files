@@ -6,7 +6,7 @@ defmodule RecsDb.RecordInFileTest do
   alias RecsDb.RecordInFile
 
   defp read(text) do
-    {:ok, _preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"))
     RecordInFile.read(chunk, "f.org")
   end
 
@@ -76,7 +76,7 @@ defmodule RecsDb.RecordInFileTest do
       "* ?screen The review screen\n:PROPERTIES:\n:KIND: SG\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
         "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
 
-    {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_, [first, _second]} = RecordInFile.split(String.split(text, "\n"))
     {:ok, r} = RecordInFile.read(first, "f.org")
     assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
   end
@@ -198,7 +198,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   defp records(text) do
-    {:ok, _, chunks} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_, chunks} = RecordInFile.split(String.split(text, "\n"))
 
     Enum.map(chunks, fn c ->
       {:ok, r} = RecordInFile.read(c, "f.org")
@@ -357,7 +357,7 @@ defmodule RecsDb.RecordInFileTest do
   # BR-309: A file or object not wholly in its form is refused whole
   test "a refusal of the text's form points at its line in the file" do
     assert refused(
-             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
 

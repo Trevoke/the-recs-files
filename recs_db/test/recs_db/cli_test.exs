@@ -3027,6 +3027,7 @@ defmodule RecsDb.CLITest do
         {["retire", "ADR-4"], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--reason", "No longer holds."], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--title", "Stop serving over HTTP"], "retire was given the wrong arguments.\n"},
+        {["since"], "since was given the wrong arguments.\n"},
         {["search"], "search was given the wrong arguments.\n"},
         {["search", "loan", "--limit", "x"], "search was given the wrong arguments.\n"},
         {["show", "EX-5", "--as-of"], "show was given the wrong arguments.\n"},

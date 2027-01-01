@@ -70,6 +70,20 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # IO-107: A block in a record's text
+  # UI-188: The reply recs-db gives when it refuses a file
+  def spans(lines) do
+    case block_spans(lines) do
+      {:ok, spans} ->
+        spans
+
+      {:unclosed, b} ->
+        {:ok, before} = lines |> Enum.take(b) |> block_spans()
+        later = lines |> Enum.drop(b + 1) |> spans()
+        before ++ [{b, b} | Enum.map(later, fn {from, to} -> {from + b + 1, to + b + 1} end)]
+    end
+  end
+
   # IO-225: An edge in a record's text
   def edge_names(line) do
     for match <- Regex.scan(@edge, line) do
@@ -195,10 +209,12 @@ defmodule RecsDb.RecordText do
   # BR-309: A file or object not wholly in its form is refused whole
   def form("UC", lines, _cites) do
     with {:ok, headings} <- h2_sections(lines),
-         :ok <- uc_names(headings),
-         :ok <- uc_required(headings),
-         {:ok, sections} <- uc_sections(headings),
-         :ok <- uc_level(headings, sections) do
+         named = with(:ok <- uc_names(headings), do: uc_required(headings)),
+         read = uc_sections(headings),
+         level = uc_level(headings),
+         nil <- first_fault([named, read, level]),
+         {:ok, sections} = read,
+         :ok <- uc_interests(headings, sections) do
       fields =
         @uc_fields
         |> Enum.flat_map(fn {heading, field} ->
@@ -263,28 +279,10 @@ defmodule RecsDb.RecordText do
   # BR-309: A file or object not wholly in its form is refused whole
   def form("ADR", lines, _cites) do
     with {:ok, sections} <- h2_sections(lines),
-         nil <- named_once(sections, @adr, "an architectural decision") do
-      names = Enum.map(sections, & &1.name)
-      empty = Enum.find(sections, &(body_text(&1.body) == ""))
-
-      cond do
-        names == @adr and empty != nil ->
-          {:error, empty.at, "#{empty.name} has nothing under it"}
-
-        names == @adr ->
-          {:ok, %{},
-           Enum.map(
-             sections,
-             &%{"kind" => "Section", "key" => &1.name, "text" => body_text(&1.body)}
-           )}
-
-        missing = Enum.find(@adr, &(&1 not in names)) ->
-          {:error, 0, "this architectural decision has no #{missing}"}
-
-        true ->
-          {s, _} = Enum.find(Enum.zip(sections, @adr), fn {s, n} -> s.name != n end)
-          {:error, s.at, "#{s.name} is out of order: Context, Decision, Consequences"}
-      end
+         named = named_once(sections, @adr, "an architectural decision") || adr_order(sections),
+         empty = for(s <- sections, s.name in @adr, body_text(s.body) == "", do: {:error, s.at, "#{s.name} has nothing under it"}),
+         nil <- first_fault([named | empty]) do
+      {:ok, %{}, Enum.map(sections, &%{"kind" => "Section", "key" => &1.name, "text" => body_text(&1.body)})}
     end
   end
 
@@ -299,24 +297,22 @@ defmodule RecsDb.RecordText do
           String.trim(line) != "",
           do: i
 
-    case {spans, outside} do
-      {[{b, e}], outside} ->
-        case misplaced(lines, outside, b) do
-          nil ->
-            if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
-              do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b),
-              else: {:error, b, "a data description's text is one lean block"}
-
-          i ->
-            {:error, i,
-             "a data description's text holds nothing outside its lean block but one line of citations before it"}
-        end
-
-      {[], _} ->
+    case spans do
+      [] ->
         {:error, 0, "a data description's text is one lean block"}
 
-      {[_, {b2, _} | _], _} ->
-        {:error, b2, "a data description's text is one lean block"}
+      [{b, e} | more] ->
+        read =
+          if String.downcase(String.trim(Enum.at(lines, b))) == "#+begin_src lean",
+            do: lean(Enum.slice(lines, (b + 1)..(e - 1)//1), b),
+            else: {:error, b, "a data description's text is one lean block"}
+
+        beside =
+          for i <- List.wrap(misplaced(lines, outside, b)),
+              do: {:error, i, "a data description's text holds nothing outside its lean block but one line of citations before it"}
+
+        second = for {b2, _} <- Enum.take(more, 1), do: {:error, b2, "a data description's text is one lean block"}
+        first_fault([read | beside ++ second]) || read
     end
   end
 
@@ -935,24 +931,11 @@ defmodule RecsDb.RecordText do
           [_, n] <- [Regex.run(~r/^  v(\d+) : /, line)],
           do: {n, text, i}
 
-    cond do
-      import_line ->
-        {:error, elem(import_line, 1), "a data description's block holds no import line"}
+    imports = for {_, i} <- List.wrap(import_line), do: {:error, i, "a data description's block holds no import line"}
+    misnumbered = for {{n, _, i}, k} <- Enum.with_index(invariants, 1), n != Integer.to_string(k), do: {:error, i, "v#{n} is not numbered v#{k}"}
 
-      bad =
-          Enum.find(Enum.with_index(invariants, 1), fn {{n, _, _}, k} ->
-            n != Integer.to_string(k)
-          end) ->
-        {{n, _, i}, k} = bad
-        {:error, i, "v#{n} is not numbered v#{k}"}
-
-      true ->
-        {:ok, %{},
-         for(
-           {n, text, _} <- invariants,
-           do: %{"kind" => "Violation", "key" => "v" <> n, "text" => text}
-         )}
-    end
+    first_fault(imports ++ misnumbered) ||
+      {:ok, %{}, for({n, text, _} <- invariants, do: %{"kind" => "Violation", "key" => "v" <> n, "text" => text})}
   end
 
   defp body_text(body) do
@@ -1004,6 +987,23 @@ defmodule RecsDb.RecordText do
     end
   end
 
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp first_fault(read), do: for({:error, _, _} = fault <- read, do: fault) |> Enum.min_by(&elem(&1, 1), fn -> nil end)
+
+  # IO-204: The text of an architectural decision
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp adr_order(sections) do
+    names = Enum.map(sections, & &1.name)
+
+    if missing = Enum.find(@adr, &(&1 not in names)) do
+      {:error, 0, "this architectural decision has no #{missing}"}
+    else
+      Enum.find_value(Enum.zip(sections, @adr), fn {s, name} ->
+        if s.name != name, do: {:error, s.at, "#{s.name} is out of order: Context, Decision, Consequences"}
+      end)
+    end
+  end
+
   defp uc_names(headings) do
     case named_once(headings, @uc_sections, "a use case") do
       nil -> :ok
@@ -1042,34 +1042,35 @@ defmodule RecsDb.RecordText do
 
   # IO-216: The text of a use case
   # BR-309: A file or object not wholly in its form is refused whole
-  defp uc_level(headings, sections) do
-    body = headings |> Enum.find(&(&1.name == "Level")) |> Map.fetch!(:body)
-    level = field_text(body)
+  defp uc_level(headings) do
+    body = uc_body(headings, "Level")
 
-    case level do
+    case field_text(body) do
       "Subfunction" ->
         with %{name: name, at: at} <- Enum.find(headings, &(&1.name in @above_subfunction_alone)),
              do: {:error, at, "a use case whose level is Subfunction holds no #{name}"},
              else: (nil -> :ok)
 
-      level when level in @above_subfunction ->
-        interests = Enum.find(headings, %{at: 0}, &(&1.name == "Stakeholders and interests"))
-        if Enum.any?(sections, &(&1["kind"] == "Interest")), do: :ok, else: {:error, interests.at, "this use case has no interest, and its level is #{level}"}
-
-      "" ->
+      level when level in ["" | @above_subfunction] ->
         :ok
 
-      _ ->
+      level ->
         {_, at, _} = Enum.find(body, &(String.trim(elem(&1, 0)) != ""))
         {:error, at, "#{level} is no level: Summary, User goal or Subfunction"}
     end
   end
 
-  defp spans(lines) do
-    case block_spans(lines) do
-      {:ok, s} -> s
-      {:unclosed, i} -> [{i, length(lines) - 1}]
-    end
+  defp uc_body(headings, name), do: Enum.find_value(headings, [], &(&1.name == name && &1.body))
+
+  # IO-216: The text of a use case
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp uc_interests(headings, sections) do
+    level = headings |> uc_body("Level") |> field_text()
+    interests = Enum.find(headings, %{at: 0}, &(&1.name == "Stakeholders and interests"))
+
+    if level in @above_subfunction and not Enum.any?(sections, &(&1["kind"] == "Interest")),
+      do: {:error, interests.at, "this use case has no interest, and its level is #{level}"},
+      else: :ok
   end
 
   defp uc_sections(headings) do
