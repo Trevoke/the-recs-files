@@ -117,7 +117,7 @@ defmodule RecsService.CheckCopyTest do
     assert Map.drop(bytes(copy), @lock_files) == before, "each file of the copy is as it was"
     assert Enum.sort(Map.keys(bytes(copy)) -- Map.keys(before)) == @lock_files, "the two lock files alone are added"
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
-    assert %{"?late" => _} = late_book_fined!(ctx.writer, %{"title" => "A lost book is replaced"}), "the service still writes"
+    assert_match %{"?late" => _} = late_book_fined!(ctx.writer, %{"title" => "A lost book is replaced"}), "the service still writes"
   end
 
   # UC-311 §8a: Agree to a proposal
