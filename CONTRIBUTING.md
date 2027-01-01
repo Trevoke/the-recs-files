@@ -25,7 +25,7 @@ this repository, and read from the directory `RECS_EVALS_QUESTIONS` names
 a run fails without it.
 
 ```sh
-git clone git@github.com:Trevoke/the-recs-files-evals.git ../the-recs-files-evals
+git clone git@github.com:the-recs-files/the-recs-files-evals.git ../the-recs-files-evals
 export RECS_EVALS_QUESTIONS="$PWD/../the-recs-files-evals"
 ```
 
