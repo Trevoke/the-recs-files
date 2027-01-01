@@ -7,6 +7,8 @@ defmodule RecsService.Start do
   # ADR-208 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
   def binary do
     :ok = :gen_event.add_handler(:erl_signal_server, __MODULE__, [])
+    # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+    Application.put_env(:recs_service, :had_tmp, File.exists?("tmp"))
     {:ok, _} = Application.ensure_all_started(:recs_service)
   end
 
@@ -72,6 +74,15 @@ defmodule RecsService.Start do
     end
   end
 
+  # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+  def remove_plugs_folder do
+    for dir <- :persistent_term.get(Plug.Upload, []) do
+      File.rmdir(dir)
+      under_tmp = Path.join(File.cwd!(), "tmp")
+      if Path.dirname(dir) == under_tmp and not Application.get_env(:recs_service, :had_tmp, true), do: File.rmdir(under_tmp)
+    end
+  end
+
   # UI-158: The reply the service gives when a start fails
   # docs/knowledge-base/a-function-given-to-system-trap-signal-runs-before-the-vms-own-the-last-given-first-taking-it-away-waits-for-one-that-runs-and-one-given-for-sighup-undoes-nohup.org: A function given to System.trap_signal runs before the VM's own, the last given first, taking it away waits for one that runs, and one given for SIGHUP undoes nohup
   defp fail(reason) do
@@ -113,6 +124,7 @@ defmodule RecsService.Start do
 
   # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
   defp say_and_halt(what, why) do
+    remove_plugs_folder()
     :io.setopts(:standard_error, encoding: :latin1)
     IO.binwrite(:stderr, [what, why, "\n"])
     System.halt(1)

@@ -142,11 +142,13 @@ defmodule RecsService.BinaryTest do
 
     for {name, status} <- [{"TERM", 0}, {"INT", 130}] do
       begun = begin_service(env)
-      assert {:answering, _} = await_started(begun), "the service answers before the SIG#{name}"
+      assert {:answering, %{place: place}} = await_started(begun), "the service answers before the SIG#{name}"
       assert [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
       signal(name, begun.os_pid)
 
-      assert {^status, _, ""} = ended!(begun)
+      assert {^status, _, said} = ended!(begun)
+      # UI-186 §3: The reply the service gives as it starts
+      assert said == "the service is loading F2LLM-v2-1.7B before it starts\nthe service answers at #{place}\n", "SIG#{name} has it say nothing but what its start says"
       assert wait_until(fn -> processes_of(home) == [] end), "SIG#{name} leaves no process, and not #{inspect(processes_of(home))}"
     end
   end

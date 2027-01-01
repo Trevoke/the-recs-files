@@ -171,6 +171,20 @@ defmodule RecsService.AttachmentsTest do
       refused = sent(ctx, :binary.copy(" ", 100_000_001))
       assert {refused.status, JSON.decode!(refused.resp_body)} == {503, %{"error" => "the change is larger than 100 MB: send its attachments in more than one proposal"}}
     end
+
+    # IO-197 §malformed: The service's answer to a record change
+    # docs/knowledge-base/plug-1-21-0-refuses-as-too-large-a-json-body-that-takes-over-32-mb-to-read-whatever-length-it-is-given-unless-max-parse-heap-size-is-infinity.org: Plug 1.21.0 refuses as too large a JSON body that takes over 32 MB to read, whatever length it is given, unless max_parse_heap_size is infinity
+    test "a change is read up to the 100 MB the service reads, of whatever it is made", ctx do
+      read = {400, %{"malformed" => [%{"at" => "body", "problem" => "a record change is an object with op"}]}}
+
+      for {what, body} <- [
+            {"100 MB, not a byte more", "{" <> :binary.copy(" ", 99_999_998) <> "}"},
+            {"6 MB of small parts", ~s({"records":[) <> String.duplicate(~s({"a":1},), 750_000) <> "{}]}"}
+          ] do
+        answer = sent(ctx, body)
+        assert {answer.status, JSON.decode!(answer.resp_body)} == read, "a change of #{what} is read, and answered for what it holds"
+      end
+    end
   end
 
   # BR-293 §1, §2: Every attachment a record points to is kept
