@@ -838,6 +838,47 @@ defmodule RecsService.StartTest do
     refute ended.stdout =~ "Running", "and none that it runs to standard output"
   end
 
+  # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+  test "a start that a SIGTERM ends, and a refused start, leave no folder of Plug's in TMPDIR" do
+    for {which, env} <- [{"one a SIGTERM ends", %{}}, {"a refused one", %{"RECS_PLACE" => "nowhere"}}] do
+      tmp = make_folder!("recs-test-tmpdir")
+      started_as_its_binary(Map.put(env, "TMPDIR", tmp), nil)
+
+      assert {which, Path.wildcard(Path.join(tmp, "plug-*"))} == {which, []}, "#{which} leaves no plug- folder in TMPDIR"
+    end
+  end
+
+  # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+  test "where TMPDIR cannot be written to, a start leaves no folder of Plug's under tmp/, and no tmp/ that was not there" do
+    unwritable = Path.join(make_folder!("recs-test-tmpdir"), "a-file")
+    File.write!(unwritable, "")
+
+    for {which, env} <- [{"one a SIGTERM ends", %{}}, {"a refused one", %{"RECS_PLACE" => "nowhere"}}],
+        {there, held} <- [{nil, nil}, {:empty, []}, {:holding, ["notes"]}] do
+      folder = make_folder!("recs-test-started-from")
+      if there, do: File.mkdir!(Path.join(folder, "tmp"))
+      if there == :holding, do: File.write!(Path.join(folder, "tmp/notes"), "")
+
+      started_as_its_binary(Map.put(env, "TMPDIR", unwritable), folder)
+      left = with {:ok, names} <- File.ls(Path.join(folder, "tmp")), do: names
+
+      assert {which, there, left} == {which, there, held || {:error, :enoent}}, "#{which} leaves tmp/ as it found it"
+    end
+  end
+
+  defp started_as_its_binary(env, folder) do
+    begun = begin_service(env, folder, starting: "RecsService.Start.binary()")
+
+    case await_started(begun) do
+      {:answering, _} ->
+        {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
+        assert ended!(begun).status == 0, "the service ends with exit status 0"
+
+      refused ->
+        assert_refused(refused)
+    end
+  end
+
   # UC-313 §1a, §1a1: Start the records service
   # UI-158 §4: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
@@ -858,7 +899,10 @@ defmodule RecsService.StartTest do
     RecsService.Start.binary()
     """
 
-    assert assert_refused(run_service(%{}, nil, starting: starting)) == @stopped_first
+    tmp = make_folder!("recs-test-tmpdir")
+    assert assert_refused(run_service(%{"TMPDIR" => tmp}, nil, starting: starting)) == @stopped_first
+    # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+    assert Path.wildcard(Path.join(tmp, "plug-*")) == [], "it leaves no plug- folder in TMPDIR"
   end
 
   # UI-158: The reply the service gives when a start fails

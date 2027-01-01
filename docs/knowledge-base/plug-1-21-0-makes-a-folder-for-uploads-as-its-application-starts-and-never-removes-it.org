@@ -1,0 +1,56 @@
+#+TITLE: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it
+
+*What it establishes.* The application =:plug= 1.21.0 makes a folder =plug-<random>=
+for uploaded files as it starts, whether a file is ever uploaded or not: in the
+folder =TMPDIR=, =TMP= or =TEMP= names, or =/tmp=, and where that cannot be
+written to, under =tmp/= in the folder it is started from, which it makes where it
+is not there. It keeps the folder's path, in a list, as the persistent term
+=Plug.Upload=, and never removes it. 1.20.4 makes none until a file is uploaded
+through it. =:plug= starts before an application that depends on it, so whether
+=tmp/= was there can be told only before the applications are started.
+
+*On the sources.* =init/1= of =lib/plug/upload/supervisor.ex= in plug 1.21.0. A run
+on 2027-01-01 on Linux, Elixir 1.19.5 on Erlang/OTP 28.3, by =sh run.sh= with the
+=_build= of a service on each release.
+
+=plug.exs=:
+
+#+begin_src elixir
+{:ok, _} = Application.ensure_all_started(:plug)
+IO.puts("plug #{Application.spec(:plug, :vsn)}, key: #{inspect(:persistent_term.get(Plug.Upload))}")
+#+end_src
+
+=run.sh=, given each =_build/<env>= folder, beside =plug.exs=:
+
+#+begin_src sh
+here=$PWD
+for build in "$@"; do
+  paths=; for a in plug plug_crypto mime telemetry; do paths="$paths -pa $build/lib/$a/ebin"; done
+  W=$(mktemp -d); mkdir "$W/tmpdir" "$W/from"; : >"$W/a-file"
+  echo "TMPDIR writable:";   (cd "$W/from" && TMPDIR="$W/tmpdir" elixir $paths "$here/plug.exs") | sed "s|$W|\$W|"
+  (cd "$W" && find tmpdir from | sort)
+  echo "TMPDIR a file:";     (cd "$W/from" && TMPDIR="$W/a-file" elixir $paths "$here/plug.exs") | sed "s|$W|\$W|"
+  (cd "$W" && find from | sort)
+  rm -rf "$W"
+done
+#+end_src
+
+#+begin_example
+TMPDIR writable:
+plug 1.21.0, key: ["$W/tmpdir/plug-FPV-Bylo"]
+from
+tmpdir
+tmpdir/plug-FPV-Bylo
+TMPDIR a file:
+plug 1.21.0, key: ["$W/from/tmp/plug-VZygDnFp"]
+from
+from/tmp
+from/tmp/plug-VZygDnFp
+TMPDIR writable:
+plug 1.20.4, key: {["$W/tmpdir", "…/from/tmp"], "nVsh"}
+from
+tmpdir
+TMPDIR a file:
+plug 1.20.4, key: {["$W/a-file", "…/from/tmp"], "qjYL"}
+from
+#+end_example

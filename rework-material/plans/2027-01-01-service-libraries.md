@@ -54,6 +54,7 @@ Sources: each package's CHANGELOG.md, as its release carries it, and `https://os
 - Inference 2: A limit of memory is not kept as a help: a change read today would be refused, and with a reason that is not so. It is off, as today.
 - Inference 3: The bounds in mix.exs stay as they are but for db_connection's: mix.lock says which version is built, and boltx's bound is the one that has to be overridden.
 - Inference 4: The lock's lines are given here, and not asked of Hex again, so that a release of the days between does not come in untried.
+- Inference 5: A user meets no `plug-…` folder the service did not make before: plug 1.21.0 makes one as its application starts, so the service takes it away as its own application starts and where `Start` halts a start before that, with an empty `tmp/` made for it; File.rmdir alone, so only an empty folder goes. What ends a start before any of the service's code runs, a kill, or a SIGTERM to `mix run`, still leaves it. The knowledge base entry on the folder says what plug does.
 
 ## Every task
 
