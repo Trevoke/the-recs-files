@@ -246,6 +246,27 @@ defmodule RecsService.ReadsTest do
     assert ["UI-2", "UI-10"] == Enum.map(cited, & &1["id"])
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # DD-63: Identifier
+  test "context gives each UL term a cited record uses once, in the order of the identifiers", %{writer: w, conn: c} do
+    for n <- 1..10 do
+      term = term("?term#{n}", %{"title" => "Term #{n}"})
+      standing!(w, [term | use_case_leading_to([term])])
+    end
+
+    rule =
+      draft("BR", "?rule", %{
+        "text" => "A [[UL-10][late]] [[UL-2][loan]].\n\n1. The [[UL-10][late]] one\n",
+        "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The [[UL-10][late]] one"}],
+        "cites" => [%{"to" => "UL-10", "rel" => "USES"}, %{"to" => "UL-2", "rel" => "USES"}, %{"to" => "UL-10", "rel" => "USES", "from" => "1"}]
+      })
+
+    standing!(w, [rule | use_case_leading_to([rule])])
+
+    assert {:ok, %{cited: [%{"id" => "BR-1", "uses" => uses}]}} = Reads.context(c, "UC-11")
+    assert uses == [%{"id" => "UL-2", "title" => "Term 2"}, %{"id" => "UL-10", "title" => "Term 10"}]
+  end
+
   # UI-180: The reply that lists a projection's records
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
     old = draft("ADR", "?old", %{"title" => "Older"})

@@ -701,12 +701,11 @@ defmodule RecsService.Reads do
             "cites" => target.cites,
             "cited_from" => Enum.map(edges, &Map.take(&1, ["from", "rel", "sections"])),
             "sections" => Enum.filter(target.sections, &MapSet.member?(wanted, &1["key"])),
+            # UI-189: The reply that shows a use case and the records it has edges to
+            # DD-63: Identifier
             "uses" =>
-              for(
-                c <- target.cites,
-                c["rel"] == "USES",
-                do: %{"id" => c["to"], "title" => c["title"]}
-              )
+              for(c <- target.cites, c["rel"] == "USES", uniq: true, do: %{"id" => c["to"], "title" => c["title"]})
+              |> Enum.sort_by(&Ordering.key(&1["id"]))
           }
         end)
         |> Enum.sort_by(&Ordering.key(&1["id"]))
