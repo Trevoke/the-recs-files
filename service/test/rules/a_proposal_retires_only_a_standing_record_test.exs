@@ -32,7 +32,7 @@ defmodule RecsService.Rules.AProposalRetiresOnlyAStandingRecordTest do
     assert {:refused, [%{rule: @rule, rows: [%{"status" => "Superseded", "version" => ^v, "successors" => ["ADR-2"]}]}]} = agree(w, ola)
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-197 §proposal, §refused: The service's answer to a record change
   # BR-210: A proposal retires only a standing record
   test "a refused proposal gives no number of its own, and a refused agreement gives the proposal's", %{writer: w} do

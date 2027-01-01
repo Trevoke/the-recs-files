@@ -171,10 +171,6 @@ defmodule RecsService.CheckCopyTest do
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
   end
 
-  test "a check that names no copy is refused", ctx do
-    for query <- ["", "?copy="], do: assert({400, %{"error" => "check copy needs copy"}} = check(ctx, query))
-  end
-
   # UC-311 §8, §8b: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
   test "a running service checks a copy against the records store it writes, and answers on", ctx do

@@ -99,7 +99,7 @@ defmodule RecsService.ReviseTest do
     assert ["referenced_record_exists"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-404"}]})]}))
 
-    # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
     assert ["identifier_form"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"kind" => "BR"})]}))
   end

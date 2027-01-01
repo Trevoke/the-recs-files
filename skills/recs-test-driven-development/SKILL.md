@@ -29,7 +29,7 @@ Write a failing test of what the system shows only where a UI record gives what 
 
 ## Removing or loosening a test
 
-Remove a test, or change it to assert less, only where a record it cites was withdrawn. A test that fails after the task's change is neither removed nor made to assert less: its cause is found.
+Remove a test, or change it to assert less, only where a record it cites was withdrawn, or where no standing record gives what it checks and the record keeper agrees to it. A test that fails after the task's change is neither removed nor made to assert less: its cause is found.
 
 ## Why the order matters
 

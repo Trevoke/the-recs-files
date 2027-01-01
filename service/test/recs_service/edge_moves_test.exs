@@ -72,18 +72,12 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-230: A proposal as sent to the service
+  # IO-216: The text of a use case
   test "a field spanning two sections has only the citation the text rewrites rewritten" do
     base = rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}])
-    {r, _} = EdgeMoves.rewrite(%{base | fields: %{"both" => base.text}}, @move, ["2", "3"])
-    assert r.text == "2. [[UC-3 §5]]\n3. [[UC-1 §4]]\n"
-    assert r.fields["both"] == r.text
-  end
-
-  test "a field that is no span of the text raises" do
-    assert_raise ArgumentError, fn ->
-      EdgeMoves.rewrite(%{text: "[[UC-1 §4]]", sections: [], fields: %{"stray" => "[[UC-1 §4]] elsewhere"}}, %{@move | "from" => nil}, [])
-    end
+    {r, _} = EdgeMoves.rewrite(%{base | text: "** Scope\n" <> base.text, fields: %{"scope" => "2. [[UC-1 §4]] 3. [[UC-1 §4]]"}}, @move, ["2", "3"])
+    assert r.text == "** Scope\n2. [[UC-3 §5]]\n3. [[UC-1 §4]]\n"
+    assert r.fields["scope"] == "2. [[UC-3 §5]] 3. [[UC-1 §4]]"
   end
 
   test "an offset counts characters, not bytes, of the text after the rewrite" do
@@ -94,35 +88,45 @@ defmodule RecsService.EdgeMovesTest do
   end
 
   # IO-107: A block in a record's text
-  # IO-230: A proposal as sent to the service
+  # IO-216: The text of a use case
   test "a field's citations are judged by the blocks of the text, not of the field" do
-    text = "#+begin_src x\n[[UC-1 §4]]\n#+end_src\n"
-    record = %{text: text, sections: [], fields: %{"cut" => "[[UC-1 §4]]\n#+end_src"}}
+    text = "** Scope\n#+begin_src x\n[[UC-1 §4]]\n#+end_src\n"
+    record = %{text: text, sections: [], fields: %{"scope" => "#+begin_src x [[UC-1 §4]] #+end_src"}}
     assert {^record, []} = EdgeMoves.rewrite(record, %{@move | "from" => nil}, [])
   end
 
-  test "a field that occurs twice in the text, decided differently, raises" do
-    base = rec([{"2", "[[UC-1 §4]]"}, {"3", "[[UC-1 §4]]"}])
-    assert_raise ArgumentError, fn -> EdgeMoves.rewrite(%{base | fields: %{"twice" => "[[UC-1 §4]]"}}, @move, ["2", "3"]) end
+  # IO-216: The text of a use case
+  # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+  test "a field that occurs twice in the text, decided differently, is rewritten as its own place in the text is" do
+    step = rec([{"2", "As [[UC-1 §4]] says."}])
+
+    for {text, place} <- [
+          {"** Primary actor\n[[UC-1 §4]]\n** Main success scenario\n" <> step.text, "before"},
+          {"** Main success scenario\n" <> step.text <> "** Primary actor\n[[UC-1 §4]]\n", "after"}
+        ] do
+      before = %{step | text: text, fields: %{"actor" => "[[UC-1 §4]]"}}
+
+      {whole, _} = EdgeMoves.rewrite(before, %{@move | "from" => nil}, ["2"])
+      assert {whole.fields, whole.sections} == {%{"actor" => "[[UC-3 §5]]"}, before.sections}, "the whole record's edge moved, the field #{place} the step is rewritten, and the step is not"
+      assert whole.text == String.replace(text, "actor\n[[UC-1 §4]]", "actor\n[[UC-3 §5]]"), "the text is rewritten under the field's heading alone"
+
+      {section, _} = EdgeMoves.rewrite(before, @move, ["2"], true)
+      assert {section.fields, section.sections} == {before.fields, [%{"key" => "2", "text" => "As [[UC-3 §5]] says."}]}, "the step's edge moved, the step is rewritten, and the field #{place} it is not"
+      assert section.text == String.replace(text, "2. As [[UC-1 §4]]", "2. As [[UC-3 §5]]"), "the text is rewritten in the step alone"
+    end
   end
 
   # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
-  # IO-230: A proposal as sent to the service
+  # IO-216: The text of a use case
   test "a field that occurs twice in the text, decided alike, is rewritten" do
-    record = %{text: "[[UC-1 §4]] [[UC-1 §4]]", sections: [], fields: %{"twice" => "[[UC-1 §4]]"}}
+    record = %{text: "** Scope\n[[UC-1 §4]]\n** Trigger\n[[UC-1 §4]]\n", sections: [], fields: %{"scope" => "[[UC-1 §4]]"}}
     {r, _} = EdgeMoves.rewrite(record, %{@move | "from" => nil}, [])
-    assert r.fields["twice"] == "[[UC-3 §5]]"
+    assert r.fields["scope"] == "[[UC-3 §5]]"
   end
 
   # docs/knowledge-base/string-length-counts-a-carriage-return-and-line-feed-as-one-character-and-string-to-charlist-gives-two.org: String.length counts a carriage return and line feed as one character, and String.to_charlist gives two
   test "an offset counts codepoints, a carriage return and line feed being two" do
     {_, [%{offset: 5}]} = EdgeMoves.rewrite(%{text: "a\r\nb [[UC-1 §4]]", sections: [], fields: %{}}, %{@move | "from" => nil}, [])
-  end
-
-  test "a section that is no span of the text raises" do
-    assert_raise ArgumentError, fn ->
-      EdgeMoves.rewrite(%{text: "x", sections: [%{"key" => "2", "text" => "absent"}], fields: %{}}, @move, ["2"])
-    end
   end
 
   @whole %{@move | "from" => nil}
@@ -154,6 +158,22 @@ defmodule RecsService.EdgeMovesTest do
   test "a field that cites the edge and is not found raises" do
     record = %{text: "** Scope\n[[UC-1 §4]]\n", sections: [], fields: %{"scope" => "elsewhere [[UC-1 §4]]"}}
     assert_raise ArgumentError, fn -> EdgeMoves.rewrite(record, @whole, []) end
+  end
+
+  # IO-216: The text of a use case
+  test "a field whose citations of the edge are not those of its body in the text raises" do
+    for {said, text, scope} <- [
+          {"cites it once where its body does twice", "** Scope\n[[UC-1 §4]] and [[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"cites it twice where its body does once", "** Scope\n[[UC-1 §4]]\n", "[[UC-1 §4]] and [[UC-1 §4]]"},
+          {"cites it where its body does not", "** Scope\nThe library.\n** Trigger\n[[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"does not cite it where its body does", "** Scope\n[[UC-1 §4]]\n", "The library."},
+          {"cites it, its heading not in the text", "[[UC-1 §4]]\n", "[[UC-1 §4]]"},
+          {"cites it, its heading only in a block of the text", "#+begin_example\n** Scope\n[[UC-1 §4]]\n#+end_example\n", "[[UC-1 §4]]"}
+        ] do
+      assert_raise ArgumentError, "a field is the body of its section in the record's text, as its form gives it", fn ->
+        flunk("a field that #{said} is rewritten: #{inspect(EdgeMoves.rewrite(%{text: text, sections: [], fields: %{"scope" => scope}}, @whole, []))}")
+      end
+    end
   end
 
   # ADR-191 §Consequences: Keep a node for each move of an edge
@@ -265,10 +285,10 @@ defmodule RecsService.EdgeMovesTest do
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "multibyte text, and a field spanning two sections, are restored exactly" do
     base = rec([{"2", "é§ [[UC-1 §4]] 日本"}, {"3", "😀 [[UC-1 §4]]"}])
-    before = %{base | fields: %{"both" => base.text}}
+    before = %{base | text: "** Scope\n" <> base.text, fields: %{"scope" => "2. é§ [[UC-1 §4]] 日本 3. 😀 [[UC-1 §4]]"}}
     {now, places} = EdgeMoves.rewrite(before, @move, ["2", "3"])
-    # IO-230: A proposal as sent to the service
-    assert now.fields["both"] == now.text
+    # IO-216: The text of a use case
+    assert now.fields["scope"] == "2. é§ [[UC-3 §5]] 日本 3. 😀 [[UC-1 §4]]"
     {_, back} = EdgeMoves.undo([@edge], now, [hist("2026-12-07T10:00:00Z", 0, "UC-1", ["4"], "UC-3", ["5"], places)], "2026-12-06T00:00:00Z")
     assert back == before
   end

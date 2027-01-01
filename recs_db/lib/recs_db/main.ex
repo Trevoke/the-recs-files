@@ -1,5 +1,5 @@
 defmodule RecsDb.Main do
-  # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
   def binary do
     {:ok, _} = Application.ensure_all_started(:recs_db)
     Kernel.CLI.run(fn _ -> :init.get_plain_arguments() |> Enum.map(&bytes/1) |> main() end)

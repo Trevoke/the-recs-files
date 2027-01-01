@@ -1,5 +1,5 @@
 #!/bin/sh
-# ADR-208 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
+# ADR-230 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
 program=@program@
 case $program in
   recs-db) says=recs-db main=Elixir.RecsDb.Main ;;

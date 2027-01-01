@@ -94,7 +94,7 @@ defmodule RecsService.Rules.ReferencedRecordExistsTest do
   end
 
   test "refuses retiring a record not in the store whose number is past 64 bits", %{writer: w} do
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-197: The service's answer to a record change
     assert propose(w, [], retires: [%{"id" => "UL-9223372036854775808", "reason" => "Gone."}]) ==
              {:refused, [%{rule: "referenced_record_exists", title: "A proposal retires only a standing record", rows: [%{"record" => nil, "section" => nil, "referenced" => "UL-9223372036854775808", "rel" => "RETIRES"}]}]},

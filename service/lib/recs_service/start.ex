@@ -4,7 +4,7 @@ defmodule RecsService.Start do
   @quiet_until_started :recs_service_start
   @stopped_first "it was stopped first"
 
-  # ADR-208 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Decision, §Consequences: Build each binary with mix release, started by a program of our own
   def binary do
     :ok = :gen_event.add_handler(:erl_signal_server, __MODULE__, [])
     # docs/knowledge-base/plug-1-21-0-makes-a-folder-for-uploads-as-its-application-starts-and-never-removes-it.org: Plug 1.21.0 makes a folder for uploads as its application starts, and never removes it

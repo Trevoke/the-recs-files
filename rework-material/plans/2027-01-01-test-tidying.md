@@ -1230,7 +1230,7 @@ before is the commit task 1 was made on: `before=$(git log --format=%P -1 <task 
 
 ## Task 7: a test that each test has a citation
 
-carried-out: false
+carried-out: 0ac15efd2828936931f2857878913ea495d26dd8
 
 Not before each of the fifteen tests above has one: a record the record keeper agrees to gives it, or has the test go with what it tries, and that is work of its own, done on this branch first. The test rests on `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`. It reads the files of its suite alone. It shows that a citation is there, and not that it is the right one: the work and its review hold that.
 

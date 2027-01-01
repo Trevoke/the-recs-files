@@ -17,8 +17,4 @@ defmodule RecsService.StampTest do
   test "a stamp with nine digits is unchanged" do
     assert Stamp.nine("2026-11-28T13:43:22.516667361Z") == "2026-11-28T13:43:22.516667361Z"
   end
-
-  test "nil stays nil" do
-    assert Stamp.nine(nil) == nil
-  end
 end

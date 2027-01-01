@@ -5,8 +5,8 @@ defmodule RecsService.Handles do
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
   # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
-  # IO-229: A record in a file
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-232: A record in a file
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-107: A block in a record's text
   def replace_edges(text, ids) when is_binary(text), do: map_outside_blocks(text, &edges_in(&1, ids))
   def replace_edges(list, ids) when is_list(list), do: Enum.map(list, &replace_edges(&1, ids))
@@ -49,14 +49,18 @@ defmodule RecsService.Handles do
     end)
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-216: The text of a use case
+  # IO-230 §fields: A proposal as sent to the service
   def bind(record, ids) do
     id = record["id"] || Map.fetch!(ids, record["handle"])
+    text = replace_edges(record["text"], ids)
+    read = RecsService.EdgeMoves.fields(text)
 
     record
     |> Map.put("id", id)
-    |> Map.update!("text", &replace_edges(&1, ids))
-    |> Map.update!("fields", &Map.new(&1, fn {k, v} -> {k, replace_edges(v, ids)} end))
+    |> Map.put("text", text)
+    |> Map.update!("fields", &Map.new(&1, fn {k, v} -> {k, read[k] || replace_edges(v, ids)} end))
     |> Map.update!("sections", &Enum.map(&1, fn p -> Map.update!(p, "text", fn t -> replace_edges(t, ids) end) end))
     |> Map.update!("cites", &Enum.map(&1, fn c -> %{c | "from" => id, "to" => Map.get(ids, c["to"], c["to"])} end))
     |> Map.update!("supersedes", &Enum.map(&1, fn o -> Map.get(ids, o, o) end))

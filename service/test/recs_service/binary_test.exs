@@ -36,9 +36,9 @@ defmodule RecsService.BinaryTest do
     store = Path.join(make_folder!("recs-test-store-parent"), "store")
     {:answering, %{service: {{os_pid, _}, _}}} = service = run_service(%{"HOME" => home, "RECS_STORE" => store})
 
-    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
     assert File.read!("/proc/#{os_pid}/comm") == "beam.smp\n", "the process started has become the VM's"
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     refute File.read!("/proc/#{os_pid}/cmdline") =~ ~r/\0-s?name\0/, "the VM is given no node name"
     assert_match [unpacked] = TestBinary.unpacked(home), "one folder is left, and no part of one"
     assert Path.basename(unpacked) =~ ~r/\Arecs-service-[0-9a-f]{64}\z/, "it is named for the program and what it holds"
@@ -135,7 +135,7 @@ defmodule RecsService.BinaryTest do
   end
 
   # BR-256 §1: However the service ends, nothing it started still holds its records store
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   test "a SIGTERM, or a Ctrl-C, stops the service that runs, and Relate with it, and leaves no process" do
     home = make_folder!("recs-test-home")
     env = %{"HOME" => home, "RECS_STORE" => Path.join(make_folder!("recs-test-store-parent"), "store")}

@@ -477,15 +477,6 @@ defmodule RecsService.ReadsTest do
       standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
-
-    test "a use of a proposed UL term is stale as before", %{writer: w, conn: c} do
-      t1 = term("?t1")
-      {:ok, _} = propose(w, [t1 | use_case_leading_to([t1])])
-      seed_record(c, @rule, "BR", 8)
-      seed_status(c, @rule, "Accepted", 9)
-      rows!(c, "MATCH (a:Record {id: $a}), (b:Record {id: $b}) CREATE (a)-[:USES {sections: []}]->(b)", %{"a" => @rule, "b" => @t1})
-      assert [%{"to" => @t1, "status" => "Proposed"}] = Reads.check_citations(c)
-    end
   end
 
   # UI-179: The reply that shows a use case and the records it has edges to

@@ -57,7 +57,7 @@ defmodule RecsDb.BinaryTest do
     # ADR-170 §Context: Write the records service in Elixir
     # UI-183 §7: The reply recs-db gives when it is called wrongly
     for run <- runs, do: assert(ended(run) == {2, RecsDb.CLI.usage()}, "a first run says what recs-db run with no arguments says")
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert_match [folder] = unpacked(home), "one folder is left under ~/.local/share/the-recs-files/, and no part of one"
     assert Path.basename(folder) =~ ~r/\Arecs-db-[0-9a-f]{64}\z/, "it is named for the program and what it holds"
   end
@@ -65,9 +65,9 @@ defmodule RecsDb.BinaryTest do
   test "the process started is the VM's, with no node name" do
     {run, pid, asked} = asking()
 
-    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
     assert File.read!("/proc/#{pid}/comm") == "beam.smp\n", "the process started has become the VM's"
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     refute File.read!("/proc/#{pid}/cmdline") =~ ~r/\0-s?name\0/, "the VM is given no node name"
 
     :gen_tcp.close(asked)
@@ -78,7 +78,7 @@ defmodule RecsDb.BinaryTest do
     for name <- ["ERL_LIBS", "ERL_FLAGS", "ERL_AFLAGS", "ERL_ZFLAGS", "ERL_OTP#{:erlang.system_info(:otp_release)}_FLAGS"] do
       {run, pid, asked} = asking([{name, "-sname a"}])
 
-      # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+      # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
       refute File.read!("/proc/#{pid}/cmdline") =~ ~r/\0-s?name\0/, "the VM is given no node name where #{name} holds one"
       refute "\0" <> File.read!("/proc/#{pid}/environ") =~ "\0#{name}=", "the VM is not given #{name}"
 
@@ -91,7 +91,7 @@ defmodule RecsDb.BinaryTest do
     {run, pid, asked} = asking()
     signal("INT", pid)
 
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert ended(run) == {130, ""}, "the call has ended on the signal, the service having answered nothing"
     :gen_tcp.close(asked)
   end
@@ -122,7 +122,7 @@ defmodule RecsDb.BinaryTest do
       File.write!(Path.join(dir, "goes-on"), "")
 
       assert ended(run) == {status, ""}, "the run by #{Enum.join(shell, " ")} ends on SIG#{name}, saying nothing"
-      # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+      # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
       assert unpacked(home) == [], "SIG#{name} to the run by #{Enum.join(shell, " ")} leaves no part of a folder"
     end
   end
@@ -140,7 +140,7 @@ defmodule RecsDb.BinaryTest do
     unheard = [~s(exec "$0" --service http://127.0.0.1:1 proposals 2>/dev/full), RecsDb.TestBinary.path()]
     System.cmd("sh", ["-c" | unheard], cd: dir, env: [{"HOME", RecsDb.TestBinary.home()}])
 
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert File.ls!(dir) == [], "the folder holds nothing it did not"
   end
 
@@ -156,11 +156,13 @@ defmodule RecsDb.BinaryTest do
   test "with no HOME it ends 1, saying so, and unpacks nothing" do
     dir = RecsDb.TestTmp.dir()
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert ended(open([], nil, dir)) == {1, "recs-db: HOME names no folder to unpack into\n"}
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert File.ls!(dir) == [], "nothing is unpacked into the folder it is run in"
   end
 
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   test "where HOME cannot be written into it ends 1, saying so in one line" do
     {said, status} = System.cmd(RecsDb.TestBinary.path(), [], env: [{"HOME", "/dev/null"}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
@@ -174,8 +176,9 @@ defmodule RecsDb.BinaryTest do
     File.write!(cut, binary_part(File.read!(RecsDb.TestBinary.path()), 0, 4_000_000))
     {said, status} = System.cmd("sh", [cut], env: [{"HOME", home}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert {status, said} == {1, "recs-db: #{cut} could not be unpacked into #{home}/.local/share/the-recs-files/binaries: gzip: stdin: unexpected end of file\n"}
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert unpacked(home) == [], "no part of a folder is left"
   end
 
@@ -184,9 +187,11 @@ defmodule RecsDb.BinaryTest do
     full = [~s(trap '' XFSZ; ulimit -f 0; exec "$0"), RecsDb.TestBinary.path()]
     {said, status} = System.cmd("sh", ["-c" | full], env: [{"HOME", home}, {"LC_ALL", "C"}], stderr_to_stdout: true)
 
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert {status, length(String.split(said, "\n"))} == {1, 2}, "one line is said, not #{inspect(String.slice(said, 0, 400))}"
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert said =~ ~r/\Arecs-db: .* could not be unpacked into .*: tar: .*File too large\n\z/, "it names recs-db, and why"
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     assert unpacked(home) == [], "no part of a folder is left"
   end
 end

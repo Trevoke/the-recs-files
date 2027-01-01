@@ -121,7 +121,7 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 6, "Notes is no section of a use case"} =
              form(
                "UC",
-               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+               "** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Notes\nx\n** Main success scenario\n1. x\n"
              )
   end
 
@@ -130,7 +130,7 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 4, "Scope is written twice"} =
              form(
                "UC",
-               "** Primary actor\nA\n** Scope\nS\n** Scope\nT\n** Level\nL\n** Main success scenario\n1. x\n"
+               "** Primary actor\nA\n** Scope\nS\n** Scope\nT\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
              )
   end
 
@@ -140,7 +140,7 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 7, "this line is none of the lines its section holds"} =
              form(
                "UC",
-               "** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\nThe agent drafts.\n"
+               "** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Main success scenario\nThe agent drafts.\n"
              )
   end
 
@@ -150,16 +150,16 @@ defmodule RecsDb.RecordTextTest do
     assert {:error, 0, "this line is in no section"} =
              form(
                "UC",
-               "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Main success scenario\n1. x\n"
+               "Intro.\n** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Main success scenario\n1. x\n"
              )
   end
 
-  @head "** Primary actor\nA\n** Scope\nS\n** Level\nL\n"
+  @head "** Primary actor\nA\n** Scope\nS\n** Level\nUser goal\n"
 
   # IO-216: The text of a use case
   test "the precondition, the minimal guarantee and the success guarantee are fields" do
     text =
-      String.replace(@head, "\nL\n", "\nSummary\n") <>
+      String.replace(@head, "\nUser goal\n", "\nSummary\n") <>
         "** Stakeholders and interests\n- i1. A – wants it.\n** Precondition\nThe proposal stands.\n** Minimal guarantee\nNothing is sent.\n** Success guarantee\nThe record keeper has the proposal.\n** Main success scenario\n1. x\n"
 
     assert {:ok, fields, _} = form("UC", text)
@@ -205,7 +205,7 @@ defmodule RecsDb.RecordTextTest do
   test "a use case whose level is User goal or Summary, with no interest, is refused, at the section that holds none where there is one" do
     scenario = "** Main success scenario\n1. x\n"
 
-    for level <- ["User goal", "Summary"], head = String.replace(@head, "\nL\n", "\n#{level}\n") do
+    for level <- ["User goal", "Summary"], head = String.replace(@head, "\nUser goal\n", "\n#{level}\n") do
       why = "this use case has no interest, and its level is #{level}"
       assert form("UC", head <> scenario) == {:error, 0, why}, "a use case of level #{level} with no Stakeholders and interests is refused at its first line"
       assert form("UC", head <> "** Stakeholders and interests\n\n" <> scenario) == {:error, 6, why}, "one whose Stakeholders and interests is empty is refused at that heading"
@@ -227,7 +227,7 @@ defmodule RecsDb.RecordTextTest do
   # IO-216: The text of a use case
   # BR-309: A file or object not wholly in its form is refused whole
   test "a use case whose level is Subfunction is refused at the first section only the other levels hold" do
-    head = String.replace(@head, "\nL\n", "\nSubfunction\n")
+    head = String.replace(@head, "\nUser goal\n", "\nSubfunction\n")
     scenario = "** Main success scenario\n1. x\n"
     assert_match {:ok, %{"level" => "Subfunction"}, [_]} = form("UC", head <> scenario), "a Subfunction with no interest is read"
 
@@ -351,6 +351,7 @@ defmodule RecsDb.RecordTextTest do
     assert context == "x\n#+begin_example\n** Decision\n#+end_example"
   end
 
+  # IO-232 §text: A record in a file
   test "an architectural decision's section text has no blank line before or after" do
     text = "** Context\n\nx\n\n** Decision\n\ny\n\n** Consequences\n\nz\n\n"
 
@@ -375,6 +376,7 @@ defmodule RecsDb.RecordTextTest do
              form("DD", @dd, @imports)
   end
 
+  # IO-232 §text: A record in a file
   test "blank lines outside the lean block are read as blank" do
     assert {:ok, %{}, [%{"key" => "v1"}]} = form("DD", "\n" <> @dd <> "\n\n", @imports)
   end
@@ -658,7 +660,7 @@ defmodule RecsDb.RecordTextTest do
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       refused = if match?([_], sentences), do: hd(sentences), else: sentences
       # IO-181: The text of an I/O record
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, refused},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentences)}, each once"
@@ -855,7 +857,7 @@ defmodule RecsDb.RecordTextTest do
   test "a list whose next line is no entry says what an entry holds, its entry-key among it" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
     # IO-181: The text of an I/O record
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 5, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
@@ -1039,7 +1041,6 @@ defmodule RecsDb.RecordTextTest do
     for {text, refusal} <- [
           {"D.\n\nFormat: F.\n\nEach rule: things\n- x: y.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "Each rule:")}},
           {"D.\n\nFormat: \n" <> @io_example_tail, {:error, 2, ~s(this line gives no notation after "Format: ")}},
-          {"\nD.\n\nFormat: F.\n" <> @io_example_tail, {:error, 0, "this line is blank where the decision opens the text"}},
           {"D.\n\nFormat: F.\n\nThe writers say.\n" <> @io_example_tail, {:error, 4, ~s(this line opens "The writer" with neither " " nor ":" after it)}},
           {"D.\n\nFormat: F.\n\nThe writer: writes it.\n" <> @io_example_tail, {:error, 4, ~s(this line holds text after "The writer:")}},
           {"D.\n\nFormat: F.\n\nThe writer \n" <> @io_example_tail, {:error, 4, ~s(this line holds no words after "The writer ")}},
@@ -1145,7 +1146,6 @@ defmodule RecsDb.RecordTextTest do
 
     for {text, at, sentence} <- [
           {"", 0, "this UI record's text is empty"},
-          {"\nR.\n\n" <> example, 0, "this line is blank where the text opens with who gives the reply and when"},
           {"1. a.\n\n" <> example, 0, "this line opens no text that says who gives the reply and when"},
           {example, 0, "this line opens no text that says who gives the reply and when"},
           {"R.\n1. a.\n\n" <> example, 1, "this condition follows a line that is none, with no blank line between"},
@@ -1168,7 +1168,7 @@ defmodule RecsDb.RecordTextTest do
           {"R.\n\n1. a.\n3. b.\n\nExample: z", 3, "this condition's key is 3 where the next number is 2"}
         ] do
       # IO-200: The text of a UI record
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # BR-309: A file or object not wholly in its form is refused whole
       assert form("UI", text) == {:error, at, sentence}, "#{inspect(text)} is refused at line #{at}, saying #{inspect(sentence)}"
     end

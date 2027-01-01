@@ -1,5 +1,5 @@
 // BR-213 §4: An abandoned record keeps its text and its identifier
-// ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+// ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
 UNWIND $ids AS id
 WITH DISTINCT id
 OPTIONAL MATCH (r:Record {id: id})

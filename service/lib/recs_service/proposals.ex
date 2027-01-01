@@ -254,7 +254,7 @@ defmodule RecsService.Proposals do
     end
   end
 
-  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
   defp draw(tx, records) do
     for r <- records, r["handle"] != nil, into: %{},
         do: {r["handle"], "#{r["kind"]}-#{Sequence.draw(tx, r["kind"])}"}

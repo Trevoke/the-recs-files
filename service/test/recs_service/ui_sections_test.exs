@@ -43,7 +43,7 @@ defmodule RecsService.UiSectionsTest do
     assert_match [%{"kind" => "Section", "key" => "1"}, %{"kind" => "Section", "key" => "2", "text" => @three_times}] = shown.sections,
            "the record is shown with its two conditions, in its order"
 
-    # IO-229: A record in a file
+    # IO-232: A record in a file
     assert_match [%{"to" => ^cited, "from" => "1"}] = shown.cites, "§1 holds the edge"
   end
 

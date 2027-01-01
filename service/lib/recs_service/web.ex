@@ -182,17 +182,11 @@ defmodule RecsService.Web do
 
   # UC-219 §3: Bring the reification up to the standing records
   defp route(conn, "GET", ["since"], o) do
-    case conn.query_params["since"] do
-      since when is_binary(since) and since != "" ->
-        as_of = if conn.query_params["as_of"] != "", do: conn.query_params["as_of"]
+    as_of = if conn.query_params["as_of"] != "", do: conn.query_params["as_of"]
 
-        case Reads.since(o.relate, since, as_of: as_of) do
-          {:ok, answer} -> reply(conn, 200, answer)
-          {:earlier, answer} -> reply(conn, 422, answer)
-        end
-
-      _ ->
-        reply(conn, 400, %{"error" => "since needs a version"})
+    case Reads.since(o.relate, conn.query_params["since"], as_of: as_of) do
+      {:ok, answer} -> reply(conn, 200, answer)
+      {:earlier, answer} -> reply(conn, 422, answer)
     end
   end
 
@@ -205,10 +199,7 @@ defmodule RecsService.Web do
   # UC-311 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
-    case conn.query_params["copy"] do
-      copy when is_binary(copy) and copy != "" -> reply(conn, 200, CheckCopy.check(o.relate, o.store, copy))
-      _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
-    end
+    reply(conn, 200, CheckCopy.check(o.relate, o.store, conn.query_params["copy"]))
   end
 
   # UC-301 §4, §4b: Take the recs-db and the service of a newer release

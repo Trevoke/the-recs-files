@@ -92,7 +92,7 @@ defmodule RecsDb.MainTest do
     ~s[elixir -pa "#{Mix.Project.compile_path()}" -e '{:ok, _} = Application.ensure_all_started(:recs_db)' -e 'argv = #{given}; #{@guard}' -e 'RecsDb.Main.main(#{given})']
   end
 
-  # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
   defp binary(binary, argv, dir) do
     # BR-258: Every system's service is at one usual place by default
     refute Enum.any?([inspect(RecsDb.Place.place(dir)) | argv], &String.contains?(&1, ":4790")), "no place the binary is given, or finds, is the usual one"
@@ -222,7 +222,7 @@ defmodule RecsDb.MainTest do
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
       # UC-312 §1a: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-309: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:6: a record of KIND F is no longer drafted\n", ""},
@@ -237,7 +237,7 @@ defmodule RecsDb.MainTest do
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path], 1)
 
       # UC-312 §1a: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # BR-309: A file or object not wholly in its form is refused whole
       assert {status, File.read!(out), errors} == {"1\n", "#{path}:18: [[EX-3 §2: Renew a loan]] is no edge recs-db reads\n", ""},

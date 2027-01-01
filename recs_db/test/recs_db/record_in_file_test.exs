@@ -6,7 +6,7 @@ defmodule RecsDb.RecordInFileTest do
   alias RecsDb.RecordInFile
 
   defp read(text) do
-    {:ok, _preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_preamble, [chunk]} = RecordInFile.split(String.split(text, "\n"))
     RecordInFile.read(chunk, "f.org")
   end
 
@@ -15,7 +15,7 @@ defmodule RecsDb.RecordInFileTest do
     message
   end
 
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   test "a heading names the record by its handle, then its title" do
     {:ok, r} = read("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:END:\nThe last day.\n")
 
@@ -53,7 +53,7 @@ defmodule RecsDb.RecordInFileTest do
            ]
   end
 
-  # IO-229 §belongs_to: A record in a file
+  # IO-232 §belongs_to: A record in a file
   test "a UL term's bounded context is a BELONGS_TO edge" do
     {:ok, r} =
       read("* ?quote Quote\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:END:\nA price.\n")
@@ -62,7 +62,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # BR-316 §1: A file or object is read in any case or order only where this rule says
-  # IO-229 §identifier: A record in a file
+  # IO-232 §identifier: A record in a file
   test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
     {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")
     assert r["kind"] == "UL"
@@ -76,12 +76,35 @@ defmodule RecsDb.RecordInFileTest do
       "* ?screen The review screen\n:PROPERTIES:\n:KIND: SG\n:END:\nIt lists:\n#+begin_src html\n* not a heading\n#+end_src\n\n" <>
         "* ?next Next\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"
 
-    {:ok, _, [first, _second]} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_, [first, _second]} = RecordInFile.split(String.split(text, "\n"))
     {:ok, r} = RecordInFile.read(first, "f.org")
     assert r["text"] == "It lists:\n#+begin_src html\n* not a heading\n#+end_src\n"
   end
 
-  # IO-229 §text: A record in a file
+  # IO-232 §text: A record in a file
+  # BR-302: recs-db sends a file's records as the file holds them
+  test "empty lines before a record's text are read as no part of its form, and the text is sent with them, as the file holds it" do
+    for {kind, text} <- [
+          {"UI", "R.\n\nExample:\n\n    z\n"},
+          {"IO", "D.\n\nFormat: F.\n\nExample:\n\n    z\n\nz.\n"},
+          {"BR", "Rule: R.\n\n1. The one where a\nx\n"},
+          {"UL", "A price.\n"}
+        ] do
+      {:ok, as_given} = read("* ?r R\n:PROPERTIES:\n:KIND: #{kind}\n:END:\n" <> text)
+      assert_match {:ok, opened} = read("* ?r R\n:PROPERTIES:\n:KIND: #{kind}\n:END:\n\n\n" <> text), "a #{kind} record with two empty lines before its text is read"
+      assert RecordInFile.payload(opened) == %{RecordInFile.payload(as_given) | "text" => "\n\n" <> text}, "a #{kind} record is sent with the fields and sections it has with no empty line before its text, and its text as the file holds it"
+    end
+  end
+
+  # UI-188: The reply recs-db gives when it refuses a file
+  # IO-232 §text: A record in a file
+  test "a text after empty lines is refused at the line out of its form, counted in the file" do
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: BR\n:END:\n\n\nNo rule.\n") == "f.org:7: a business rule's text opens with \"Rule: \""
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: UI\n:END:\n\n1. a.\n\nExample:\n\n    z\n") == "f.org:6: this line opens no text that says who gives the reply and when"
+    assert refused("* ?r R\n:PROPERTIES:\n:KIND: IO\n:END:\n\nD.\nFormat: F.\n") == "f.org:7: this line follows the decision with no blank line between"
+  end
+
+  # IO-232 §text: A record in a file
   # IO-230 §fields, §sections: A proposal as sent to the service
   test "a record of a category with no form for fields and sections has none" do
     {:ok, r} = read("* ?q Quote\n:PROPERTIES:\n:KIND: UL\n:END:\nA price.\n")
@@ -105,14 +128,14 @@ defmodule RecsDb.RecordInFileTest do
              }
   end
 
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
   test "an edge whose value is no citation is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1 2\n:END:\n") ==
              "f.org:4: USES holds a citation recs-db cannot read"
   end
 
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309 §3: A file or object not wholly in its form is refused whole
   test "an edge name recs-db does not read is refused at its line" do
     assert refused("* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:USE: ?quote\n:END:\n") ==
@@ -120,24 +143,24 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229: A record in a file
-  # UI-125: The reply recs-db gives when it refuses a file
+  # IO-232: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "an edge name written twice is refused at its second line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\n:USES: EX-1\n:uses: EX-2\n:END:\n") ==
              "f.org:5: USES is written twice in this record"
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229: A record in a file
-  # UI-125: The reply recs-db gives when it refuses a file
+  # IO-232: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a line in the edges that is no edge is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: UL\nUSES EX-1\n:END:\n") ==
              "f.org:4: this line is no edge"
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229 §kind: A record in a file
-  # UI-125: The reply recs-db gives when it refuses a file
+  # IO-232 §kind: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a record with no KIND is refused at its heading" do
     assert refused("* ?q Q\n:PROPERTIES:\n:USES: EX-1\n:END:\n") ==
              "f.org:1: this record has no KIND"
@@ -146,9 +169,9 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229 §kind: A record in a file
+  # IO-232 §kind: A record in a file
   # DD-54: Category
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a KIND that is no category's prefix is refused at its line" do
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: XX\n:END:\n") ==
              "f.org:3: XX is no category's prefix"
@@ -156,16 +179,16 @@ defmodule RecsDb.RecordInFileTest do
 
   test "a KIND of MSG is refused at its line as a KIND that is no category's prefix" do
     # DD-54: Category
-    # IO-229: A record in a file
+    # IO-232: A record in a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert refused("* ?q Q\n:PROPERTIES:\n:KIND: MSG\n:END:\n") == "f.org:3: MSG is no category's prefix",
            "a record of KIND MSG is refused at its KIND line, MSG being no category's prefix"
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229 §kind: A record in a file
+  # IO-232 §kind: A record in a file
   # DD-54: Category
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a feature or a user workflow is refused at its KIND line" do
     assert refused("* ?export Export takes a saved filter\n:PROPERTIES:\n:KIND: F\n:END:\n") ==
              "f.org:3: a record of KIND F is no longer drafted"
@@ -175,7 +198,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   defp records(text) do
-    {:ok, _, chunks} = RecordInFile.split(String.split(text, "\n"), "f.org")
+    {_, chunks} = RecordInFile.split(String.split(text, "\n"))
 
     Enum.map(chunks, fn c ->
       {:ok, r} = RecordInFile.read(c, "f.org")
@@ -275,15 +298,15 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # IO-229 §kind: A record in a file
-  # UI-125: The reply recs-db gives when it refuses a file
+  # IO-232 §kind: A record in a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a KIND fault on an earlier line is given before an edge-name fault on a later line" do
     assert refused("* ?e E\n:PROPERTIES:\n:KIND: F\n:USE: ?q\n:END:\n") ==
              "f.org:3: a record of KIND F is no longer drafted"
   end
 
   # BR-324 §2: recs-db refuses a file that shows it would break an invariant
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "the earliest fault by line is given, a duplicate heading or an unheaded handle" do
     rs =
       records(
@@ -311,7 +334,7 @@ defmodule RecsDb.RecordInFileTest do
     assert refused("* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\ny\nAs [[UL-20261015-jvrn §1]] says.\n") == "f.org:6: [[UL-20261015-jvrn §1]] is no edge recs-db reads"
   end
 
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   test "a use case in a file is sent with the fields and sections read out of its text" do
     {:ok, r} =
       read(
@@ -330,11 +353,11 @@ defmodule RecsDb.RecordInFileTest do
            ]
   end
 
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
   test "a refusal of the text's form points at its line in the file" do
     assert refused(
-             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nL\n** Notes\nx\n** Main success scenario\n1. x\n"
+             "* ?uc U\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nA\n** Scope\nS\n** Level\nSubfunction\n** Notes\nx\n** Main success scenario\n1. x\n"
            ) == "f.org:11: Notes is no section of a use case"
   end
 
@@ -360,7 +383,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # BR-324: recs-db refuses a file that shows it would break an invariant
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "the fault given is the one at the lowest line of the text" do
     text = "* ?e E\n:PROPERTIES:\n:KIND: UL\n:END:\nSee [[?b]].\nAnd [[?a]].\n"
     assert {:error, "f.org:5: ?b heads no record of this file"} = RecordInFile.check_handles(records(text), "f.org")
@@ -379,7 +402,7 @@ defmodule RecsDb.RecordInFileTest do
       "* ?slip Loan slip\n:PROPERTIES:\n:KIND: IO\n:END:\nD.\n\nFormat: F.\n\nEach rule:\n" <>
         "- due [[EX-3 §2]] [[EX-37][ ]]: the day.\n- due]: the day.\n\nExample:\n\n    z\n\nz.\n"
 
-    # UI-125 §1: The reply recs-db gives when it refuses a file
+    # UI-188 §1: The reply recs-db gives when it refuses a file
     # IO-181: The text of an I/O record
     # BR-309: A file or object not wholly in its form is refused whole
     assert refused(text) ==
@@ -403,7 +426,7 @@ defmodule RecsDb.RecordInFileTest do
           "The library's desk refuses a renewal. Say 'No.'\n\n1. Where the [[EX-36][loan]] was renewed three times already, say 'It was renewed three times already.'\n\nExample:\n\n    No.\n"
       )
 
-    # IO-229: A record in a file
+    # IO-232: A record in a file
     # IO-200: The text of a UI record
     # IO-230: A proposal as sent to the service
     assert {r["sections"], r["cites"]} ==
