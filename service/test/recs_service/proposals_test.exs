@@ -66,7 +66,7 @@ defmodule RecsService.ProposalsTest do
     ]
 
     # UC-312 §2: Send a proposal
-    assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
+    assert_match {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
     # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-225: An edge in a record's text

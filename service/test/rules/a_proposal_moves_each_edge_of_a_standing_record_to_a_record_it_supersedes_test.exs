@@ -59,7 +59,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
 
     assert match?({:ok, _}, agree(w, ola)), "the proposal is accepted, holding no move"
     assert {:ok, %{status: "Retired"}} = Reads.show(c, "UC-2")
-    assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2"), "step 2 still cites step 4"
+    assert_match [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2"), "step 2 still cites step 4"
   end
 
   # BR-323: A proposal moves each standing record's edge to what it supersedes

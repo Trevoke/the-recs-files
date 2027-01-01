@@ -53,7 +53,7 @@ defmodule RecsService.EdgeMovesReviseTest do
     assert {:ok, %{status: "Proposed"}} = RecsService.Reads.show(c, "UC-3")
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6: Proposal
   test "removing the successor a held move goes to is malformed", %{writer: w} do
     assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
@@ -76,7 +76,7 @@ defmodule RecsService.EdgeMovesReviseTest do
     {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-2"]})
     {:ok, _} = revise(w, "TRF-2", %{"records" => [draft("UC", "?r", %{"supersedes" => ["UC-2"]})]})
     assert {:ok, _} = revise(w, "TRF-2", %{"remove" => ["UC-4"], "moves" => [return_move(%{"successor" => "UC-3"})]})
-    # BR-309: A file or object not wholly in its form is refused whole
+    # BR-309 §8: A file or object not wholly in its form is refused whole
     # DD-64 §v6: Proposal
     assert {:malformed, [%{at: "proposal.moves[0].successor"}]} = revise(w, "TRF-2", %{"remove" => ["UC-3"]})
   end

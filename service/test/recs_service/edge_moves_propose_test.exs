@@ -163,10 +163,10 @@ defmodule RecsService.EdgeMovesProposeTest do
     assert propose(w, Map.merge(held, twice)) == refused, "the proposal is refused"
     assert Reads.show(c, "UC-3") == :not_found, "no record is written"
 
-    assert {:ok, %{proposal: "TRF-2", ids: %{"?hold" => "UC-3"}}} = propose(w, held), "the same record with the edge once is proposed"
+    assert_match {:ok, %{proposal: "TRF-2", ids: %{"?hold" => "UC-3"}}} = propose(w, held), "the same record with the edge once is proposed"
     revised = held |> Map.delete("handle") |> Map.merge(%{"id" => "UC-3", "title" => "Reserve a book"}) |> Map.merge(twice)
     assert revise(w, "TRF-2", %{"records" => [revised]}) == refused, "the revision is refused"
-    assert {:ok, %{record: %{"title" => "Hold a book"}, cites: [_]}} = Reads.show(c, "UC-3"), "the proposed record is as it was"
+    assert_match {:ok, %{record: %{"title" => "Hold a book"}, cites: [_]}} = Reads.show(c, "UC-3"), "the proposed record is as it was"
   end
 
   # BR-316 §9: A file or object is read in any case or order only where this rule says

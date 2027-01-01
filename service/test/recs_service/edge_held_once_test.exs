@@ -61,7 +61,7 @@ defmodule RecsService.EdgeHeldOnceTest do
                    sections: [%{"text" => "A reserved book is refused, as [[UC-3 §5]] and [[UC-3 §5]] say."}]}} = Reads.show(c, "UC-2")
 
     # ADR-191 §Decision: Keep a node for each move of an edge
-    assert [%{"was" => ["3"]}, %{"was" => ["4"]}] =
+    assert_match [%{"was" => ["3"]}, %{"was" => ["4"]}] =
              rows!(c, "MATCH (:Record {id: 'UC-2'})-[:EDGE_MOVE]->(m:EdgeMove) RETURN m.edge_sections AS was ORDER BY m.order"),
            "each move is kept on a node of its own"
   end
@@ -132,7 +132,7 @@ defmodule RecsService.EdgeHeldOnceTest do
     assert Reads.read(c, asked, %{}, as_of: made) == stood
     assert Reads.read(c, asked, %{}, as_of: made, all: true) == stood
     assert {:ok, [%{"to" => "UC-3", "sections" => ["5"]}]} = Reads.read(c, asked)
-    assert {:ok, [%{"to" => "UC-3", "sections" => ["5"]}]} = Reads.read(c, asked), "a read leaves the edge held once"
+    assert_match {:ok, [%{"to" => "UC-3", "sections" => ["5"]}]} = Reads.read(c, asked), "a read leaves the edge held once"
   end
 
   # BR-323: A proposal moves each standing record's edge to what it supersedes

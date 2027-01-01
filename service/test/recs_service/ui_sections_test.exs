@@ -40,16 +40,16 @@ defmodule RecsService.UiSectionsTest do
 
     # IO-200: The text of a UI record
     # UI-185: The reply that shows a record
-    assert [%{"kind" => "Section", "key" => "1"}, %{"kind" => "Section", "key" => "2", "text" => @three_times}] = shown.sections,
+    assert_match [%{"kind" => "Section", "key" => "1"}, %{"kind" => "Section", "key" => "2", "text" => @three_times}] = shown.sections,
            "the record is shown with its two conditions, in its order"
 
     # IO-229: A record in a file
-    assert [%{"to" => ^cited, "from" => "1"}] = shown.cites, "§1 holds the edge"
+    assert_match [%{"to" => ^cited, "from" => "1"}] = shown.cites, "§1 holds the edge"
   end
 
   test "a record cites a UI record's condition by its key, and is refused one the record lacks", %{writer: w} do
     # BR-223 §1: No citation joins a missing record or section
-    assert {:ok, _} = proposed(w, [refusal(), catalogue(), desk(["2"])]), "a citation of §2 is proposed"
+    assert_match {:ok, _} = proposed(w, [refusal(), catalogue(), desk(["2"])]), "a citation of §2 is proposed"
 
     # BR-223 §2: No citation joins a missing record or section
     assert {:refused, refusals} = proposed(w, [refusal(), catalogue(), desk(["3"])])
@@ -67,7 +67,7 @@ defmodule RecsService.UiSectionsTest do
     assert {:refused, refusals} = proposed(w, [screen, Map.put(catalogue(), "sections", [decision])])
 
     # BR-279 §2: A proposed record's text cites the sections its edges mean
-    assert [%{"record" => "?refusal", "section" => "1"}] =
+    assert_match [%{"record" => "?refusal", "section" => "1"}] =
              for(%{rule: "a_proposed_records_text_cites_in_double_brackets_the_sections_its_edges_mean", rows: rows} <- refusals, row <- rows, do: Map.take(row, ["record", "section"])),
            "§1, which cites the whole record where its edge means Decision, is the one refused"
   end
@@ -84,7 +84,7 @@ defmodule RecsService.UiSectionsTest do
     {:ok, shown} = Reads.show(c, id)
 
     # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
-    assert [%{"to" => ^moved, "from" => "1"}] = shown.cites, "§1 holds the edge to the successor"
+    assert_match [%{"to" => ^moved, "from" => "1"}] = shown.cites, "§1 holds the edge to the successor"
 
     # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     assert hd(shown.sections)["text"] == String.replace(@reserved, "?catalogue", moved), "§1 names the successor"

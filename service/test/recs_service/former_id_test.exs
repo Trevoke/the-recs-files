@@ -42,6 +42,7 @@ defmodule RecsService.FormerIdTest do
     refute Map.has_key?(body, "renumbered_from")
   end
 
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "search by an old identifier as of before the record was recorded finds nothing", %{conn: c} do
     assert [] = Reads.search(c, "UL-20261015-jvrn", all: true, as_of: "2000-01-01T00:00:00.000000000Z")
   end
