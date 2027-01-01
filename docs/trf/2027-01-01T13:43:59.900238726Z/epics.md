@@ -14,6 +14,7 @@ What they change:
 With them, and resting on records that stand:
 - `IO-216: The text of a use case` and `ADR-225 §Decision: Move an edge to a superseded record's successor, in place`: a proposal is not agreed to, answered 503, where a use case's field and one of its steps hold the same citation and it moves both edges.
 - `BR-318: An identifier takes the place of a handle only inside an edge`, with IO-216: a use case's field keeps a handle, a file's path or a superseded record its text does not, where a block stands in its body.
+- `BR-309: A file or object not wholly in its form is refused whole`, with `IO-224: A proposal file`, `IO-203: A revision file` and UI-188: recs-db drops, and says nothing of, a line of a move that stands above its `:PROPERTIES:` or under its `:END:`, and takes the last of a keyword a file gives twice.
 - `ADR-182 §Decision: A comment in code or a test is a citation and nothing else`: a test of each suite that each test has a citation, which is task 7 of rework-material/plans/2027-01-01-test-tidying.md.
 
 The epics, in order:
