@@ -394,7 +394,7 @@ defmodule RecsService.ChangeTest do
           {%{"cites" => [%{"to" => "UL-1", "rel" => "USES"}, %{"to" => "UL-1", "rel" => "USES", "sections" => []}]}, "cites[1]"},
           {%{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}, %{"to" => "BC-1", "rel" => "BELONGS_TO"}]}, "cites[1]"},
           {%{"supersedes" => ["UC-3", "UC-3"]}, "supersedes[1]"},
-          # BR-316 §8: A file or object is read in any case or order only where this rule says
+          # BR-327 §8: A file or object is read in any case or order only where this rule says
           {%{"cites" => [%{step | "sections" => ["3", "4"]}, %{step | "sections" => ["4", "3"]}]}, "cites[1]"}
         ] do
       proposal = %{"op" => "propose", "title" => "t", "source" => "?n", "records" => [draft("?m"), Map.merge(draft("?n"), edges)]}

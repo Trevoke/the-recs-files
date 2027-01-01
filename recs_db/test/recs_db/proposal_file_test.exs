@@ -139,7 +139,7 @@ defmodule RecsDb.ProposalFileTest do
 
   # BR-324 §5: recs-db refuses a file that shows it would break an invariant
   # DD-68 §v4: Proposed record
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   test "an edge given twice in one record is refused at its line, in a proposal file and in a revision file" do
     proposal = fn edges -> "#+TITLE: T\n#+SOURCE_RECORD: ?renew\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n#{edges}\n:END:\n" end
     revision = fn edges -> "#+REVISES: TRF-7\n\n\n* EX-3 Renew a loan\n:PROPERTIES:\n:KIND: UC\n#{edges}\n:END:\n" end
@@ -315,7 +315,7 @@ defmodule RecsDb.ProposalFileTest do
 
   # UI-188: The reply recs-db gives when it refuses a file
   # IO-216: The text of a use case
-  # BR-316 §6: A file or object is read in any case or order only where this rule says
+  # BR-327 §6: A file or object is read in any case or order only where this rule says
   test "a use case's interests written under a second heading are refused at that heading, not as none" do
     head = "#+TITLE: T\n#+SOURCE_RECORD: ?lend\n\n* ?lend Lend\n:PROPERTIES:\n:KIND: UC\n:END:\n** Primary actor\nBorrower\n** Scope\nThe library\n** Level\nUser goal\n** Stakeholders and interests\n** Stakeholders and interests\n"
     scenario = "** Main success scenario\n1. x\n"
@@ -356,10 +356,35 @@ defmodule RecsDb.ProposalFileTest do
     assert_match {:ok, %{payload: %{"moves" => [_, _]}}} = ProposalFile.read_revision(file("#+REVISES: TRF-1\n\n" <> move <> "\n\n" <> String.replace(move, "EX-5", "EX-6") <> "\n")), "both moves are read"
   end
 
+  # BR-327 §10: A file or object is read in any case or order only where this rule says
+  test "a proposal file whose source record keyword comes before its title keyword is read whole" do
+    p = file("#+SOURCE_RECORD: ?a\n#+TITLE: Define a loan\n\n* ?a Loan\n:PROPERTIES:\n:KIND: UL\n:END:\nA book lent.\n")
+    assert_match {:ok, %{payload: payload}} = ProposalFile.read(p), "the file is read, not refused"
+
+    assert payload == %{
+             "op" => "propose",
+             "title" => "Define a loan",
+             "source" => "?a",
+             "records" => [%{"handle" => "?a", "kind" => "UL", "title" => "Loan", "text" => "A book lent.\n", "fields" => %{}, "sections" => [], "cites" => [], "supersedes" => []}],
+             "retires" => [],
+             "moves" => []
+           },
+           "the title, the source record and the record are each read"
+  end
+
+  # BR-327: A file or object is read in any case or order only where this rule says
+  test "a revision file whose title keyword comes before its revises keyword is read whole" do
+    p = file("#+TITLE: Define a loan\n#+REVISES: TRF-7\n\n* Remove EX-4\n")
+    assert_match {:ok, %{payload: payload}} = ProposalFile.read_revision(p), "the file is read, not refused"
+
+    assert payload == %{"op" => "revise", "proposal" => "TRF-7", "title" => "Define a loan", "records" => [], "retires" => [], "moves" => [], "remove" => ["EX-4"]},
+           "the title, the proposal revised and the removal are each read"
+  end
+
   # IO-224: A proposal file
   # IO-203: A revision file
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-316 §2: A file or object is read in any case or order only where this rule says
+  # BR-327 §2: A file or object is read in any case or order only where this rule says
   # UI-188: The reply recs-db gives when it refuses a file
   test "a keyword written twice is refused at the second, in a proposal file and in a revision file, whatever its case" do
     record = "\n* ?a A\n:PROPERTIES:\n:KIND: UL\n:END:\nx\n"

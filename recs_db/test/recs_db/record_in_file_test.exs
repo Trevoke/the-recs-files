@@ -61,7 +61,7 @@ defmodule RecsDb.RecordInFileTest do
     assert r["cites"] == [%{"to" => "EX-2", "rel" => "BELONGS_TO"}]
   end
 
-  # BR-316 §1: A file or object is read in any case or order only where this rule says
+  # BR-327 §1: A file or object is read in any case or order only where this rule says
   # IO-232 §identifier: A record in a file
   test "edge names are read in any case, and the identifier drawn is kept but not as a member" do
     {:ok, r} = read("* ?q Quote\n:Properties:\n:Kind: UL\n:identifier: UL-36\n:end:\nA price.\n")

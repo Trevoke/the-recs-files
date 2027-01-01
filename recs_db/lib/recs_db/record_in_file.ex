@@ -188,7 +188,7 @@ defmodule RecsDb.RecordInFile do
 
   # BR-324 §5: recs-db refuses a file that shows it would break an invariant
   # DD-68 §v4: Proposed record
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   def edge_given_twice(records) do
     Enum.find_value(records, fn r ->
       Enum.find_value(r.edges, fn %{name: name, value: value, line: line} ->

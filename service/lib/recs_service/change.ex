@@ -314,7 +314,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # BR-316 §9: A file or object is read in any case or order only where this rule says
+  # BR-327 §9: A file or object is read in any case or order only where this rule says
   # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
@@ -398,7 +398,7 @@ defmodule RecsService.Change do
 
   # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-68 §v4: Proposed record
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   defp held_twice(record, at) do
     held =
       for {cite, i} <- Enum.with_index(Map.get(record, "cites", [])) do

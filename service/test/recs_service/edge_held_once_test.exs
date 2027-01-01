@@ -67,7 +67,7 @@ defmodule RecsService.EdgeHeldOnceTest do
   end
 
   # BR-323: A proposal moves each standing record's edge to what it supersedes
-  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
   test "two edges moved to the same two sections, given in two orders, are held once", %{writer: w, conn: c} do
     become_one!(w, [move("UC-1", ["3"], "?renew2", ["5", "6"]), move("UC-1", ["4"], "?renew2", ["6", "5"])])
     assert held(c) == [{"2", "CITES", "UC-3", ["5", "6"]}]

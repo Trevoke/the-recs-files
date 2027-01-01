@@ -157,7 +157,7 @@ defmodule RecsService.DataDescriptions do
 
   # IO-226: The text of a data description
   # IO-107: A block in a record's text
-  # BR-316: A file or object is read in any case or order only where this rule says
+  # BR-327: A file or object is read in any case or order only where this rule says
   defp lean(text) do
     case Regex.run(~r/\A(.*?)^#\+begin_src lean(?:[ \t\r][^\n]*)?\n(.*?)^#\+end_src/msi, text) do
       [_, before, block] -> {before, Regex.replace(~r/^,(?=,*(\*|#\+))/m, block, "")}
