@@ -221,8 +221,9 @@ defmodule RecsService.RelateCase do
         note_started(service)
 
         cond do
-          listens?(service, http_port) and answers?(http_port) ->
-            {:answering, %{http_port: http_port, service: service}}
+          place = says_where_it_answers(err) ->
+            assert listens?(service, http_port) and answers?(http_port), "once the service says that it answers at #{place}, it answers at port #{http_port}"
+            {:answering, %{http_port: http_port, service: service, place: place}}
 
           System.monotonic_time(:millisecond) > deadline ->
             stop_service_process(service)
@@ -232,6 +233,11 @@ defmodule RecsService.RelateCase do
             await_service(port, service, http_port, {out, err}, deadline)
         end
     end
+  end
+
+  # UI-186: The reply the service gives as it starts
+  defp says_where_it_answers(err) do
+    with [_, place] <- Regex.run(~r/(?:\A|\n)the service answers at (.*)\n\z/, File.read!(err)), do: place
   end
 
   # docs/knowledge-base/the-inode-in-a-listeners-line-of-proc-net-tcp-is-the-one-a-file-descriptor-of-its-process-leads-to-which-tells-whether-a-process-listens-at-a-port.org: The inode in a listener's line of /proc/net/tcp is the one a file descriptor of its process leads to, which tells whether a process listens at a port

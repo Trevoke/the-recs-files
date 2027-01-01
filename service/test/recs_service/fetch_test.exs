@@ -90,6 +90,8 @@ defmodule RecsService.FetchTest do
 
   defp said(%{files: {_, err}}), do: File.read!(err)
 
+  defp answers_at(%{http_port: port}), do: "the service answers at http://127.0.0.1:#{port}\n"
+
   defp ends_unstarted!(begun) do
     assert {:exited, %{status: 1, stdout: "", stderr: said}} = await_started(begun), "the start ends with 1 and writes nothing to standard output"
     said
@@ -106,7 +108,7 @@ defmodule RecsService.FetchTest do
 
     begun = begin_pinning(pinned, c.home)
     assert {:answering, _} = first = await_started(begun)
-    assert said(begun) == @fetching <> "\n", "one line is written to standard error"
+    assert said(begun) == "#{@fetching}\n#{answers_at(begun)}", "it says first that it fetches, and last where it answers"
     stop_service(first)
 
     lean = Path.join(c.ours, "lean-9.9.9/bin/lean")
@@ -119,7 +121,7 @@ defmodule RecsService.FetchTest do
     assert_received {:asked, "/kept.tar.zst"}
     begun = begin_pinning(pinned, c.home)
     assert {:answering, _} = second = await_started(begun)
-    assert said(begun) == "", "the second start says nothing"
+    assert said(begun) == answers_at(begun), "the second start says where it answers alone"
     refute_received {:asked, _}, "the second start asks for nothing"
     stop_service(second)
   end
@@ -210,6 +212,7 @@ defmodule RecsService.FetchTest do
   end
 
   @fetching_model "the service is fetching F2LLM-v9-1M before it starts: 3450 MB"
+  @loading_model "the service is loading F2LLM-v9-1M before it starts"
 
   defp meminfo(free, available) do
     file = Path.join(make_folder!("recs-test-meminfo"), "meminfo")
@@ -227,7 +230,8 @@ defmodule RecsService.FetchTest do
     model = SmallModel.pinned(c.at <> "/model/")
     begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
     assert {:answering, first} = started = await_started(begun)
-    assert said(begun) == "#{@fetching}\n#{@fetching_model}\n", "a line for each is written to standard error"
+    # UI-186 §1, §3: The reply the service gives as it starts
+    assert said(begun) == "#{@fetching}\n#{@fetching_model}\n#{@loading_model}\n#{answers_at(begun)}", "a line for each it fetches, one for the model it loads, and where it answers, in that order"
     assert searched(first) =~ ~s("nearest":[]), "a search is compared"
     stop_service(started)
 
@@ -239,7 +243,7 @@ defmodule RecsService.FetchTest do
 
     begun = begin_pinning(pinned(c, c.at <> "/lean.tar.zst"), c.home, %{}, model: model)
     assert {:answering, _} = second = await_started(begun)
-    assert said(begun) == "", "the second start says nothing"
+    assert said(begun) == "#{@loading_model}\n#{answers_at(begun)}", "the second start says that it loads the model, and where it answers"
     refute_received {:asked, _}, "the second start asks for nothing"
     stop_service(second)
   end
@@ -274,6 +278,19 @@ defmodule RecsService.FetchTest do
              "#{@did_not_start}F2LLM-v9-1M could not be fetched from #{c.at}/model/: #{folder} holds something other than F2LLM-v9-1M\n"
 
     assert File.ls!(folder) == ["notes"], "the folder is as it was"
+  end
+
+  # UC-313 §3: Start the records service
+  # UI-186 §3: The reply the service gives as it starts
+  # UI-158: The reply the service gives when a start fails
+  test "a start whose model cannot be read says that it loads it, and then why it did not start", c do
+    model = SmallModel.pinned("http://127.0.0.1:1/")
+    folder = Path.join(c.ours, model.folder)
+    File.mkdir_p!(folder)
+    for {name, _} <- model.files, do: File.write!(Path.join(folder, name), "{")
+
+    assert ends_unstarted!(begin_pinning(pinned(c, "http://127.0.0.1:1/"), c.home, %{"RECS_LEAN_BIN" => "/bin/true"}, model: model)) =~
+             ~r/\A#{@loading_model}\n#{@did_not_start}F2LLM-v9-1M could not be read from #{folder}: .+\n\z/
   end
 
   # UC-308 §2h, §2h1: Start the records service

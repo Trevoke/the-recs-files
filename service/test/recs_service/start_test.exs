@@ -453,7 +453,7 @@ defmodule RecsService.StartTest do
 
   @file_name "docs/records-store.name"
   @place_file "docs/records-service.place"
-  @no_folder " is not there, and no other folder is named for the records store"
+  @no_folder " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
   defp checkout!(folder, content, git \\ :folder, place \\ nil) do
     File.mkdir_p!(Path.join(folder, "docs"))
@@ -629,7 +629,9 @@ defmodule RecsService.StartTest do
   test "a start at a place whose host is a name answers at the IPv4 address of that name" do
     port = free_port()
 
-    started = run_service(%{"RECS_PLACE" => "http://LocalHost:#{port}"})
+    {:answering, %{place: said}} = started = run_service(%{"RECS_PLACE" => "http://LocalHost:#{port}"})
+    # UI-186: The reply the service gives as it starts
+    assert said == "http://LocalHost:#{port}", "the place is said as it is named"
     answered!(started, port, "the service answers at 127.0.0.1")
     stop_service(started)
   end
@@ -824,14 +826,16 @@ defmodule RecsService.StartTest do
 
   # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
   # UC-308 §4: Start the records service
-  test "the service started as its binary starts it answers, and a SIGTERM then ends it with 0" do
+  # UI-186: The reply the service gives as it starts
+  test "the service started as its binary starts it says where it answers, and nothing else, and a SIGTERM then ends it with 0" do
     begun = begin_service(%{}, nil, starting: "RecsService.Start.binary()")
     assert {:answering, _} = await_started(begun)
     {_, 0} = System.cmd("kill", ["-TERM", Integer.to_string(begun.os_pid)])
 
     ended = ended!(begun)
     assert ended.status == 0, "the service ends with exit status 0"
-    assert ended.stderr == "", "nothing is written to standard error"
+    assert ended.stderr == "the service answers at http://127.0.0.1:#{begun.http_port}\n", "one line is written to standard error"
+    refute ended.stdout =~ "Running", "and none that it runs to standard output"
   end
 
   # UC-308 §1a, §1a1: Start the records service
@@ -990,7 +994,8 @@ defmodule RecsService.StartTest do
     assert {other, _} = answer, "within 10 seconds the service answers with the record, on another relate serve"
     refute other == first
     assert ended.status == 0, "the service ends with exit status 0"
-    assert ended.stderr == "", "nothing is written to standard error"
+    # UI-186: The reply the service gives as it starts
+    assert ended.stderr == "the service answers at http://127.0.0.1:#{port}\n", "where it answers is said once, as it started"
   end
 
   defp relate_away_at!(away, serving \\ "") do
@@ -1021,7 +1026,7 @@ defmodule RecsService.StartTest do
     %{status: status, stdout: stdout, stderr: stderr} = ended!(begun)
     assert status == 1, "the service ends with exit status 1"
     refute stdout =~ "the service ended", "why is not written to standard output"
-    assert [line, ""] = String.split(stderr, "\n"), "standard error holds one line, ended by a line end"
+    assert ["the service answers at " <> _, line, ""] = String.split(stderr, "\n"), "standard error holds where it answered and one line more, ended by a line end"
     line
   end
 

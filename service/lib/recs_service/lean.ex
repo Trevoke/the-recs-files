@@ -18,19 +18,43 @@ defmodule RecsService.Lean do
     until = now() + within
 
     if File.regular?(bin) do
+      unfinished = fn name -> {:error, "Lean had not compiled #{name} #{within / 1000} seconds after the first data description was begun"} end
+
       in_folder(fn folder ->
         Enum.reduce_while(files, {:ok, %{}}, fn {name, lean}, {:ok, said} ->
-          File.write!(Path.join(folder, name <> ".lean"), lean)
-
-          case run(bin, name, folder, until) do
-            {:ok, messages} -> {:cont, {:ok, Map.put(said, name, messages)}}
-            :unfinished -> {:halt, {:error, "Lean had not compiled #{name} #{within / 1000} seconds after the first data description was begun"}}
-            {:error, why} -> {:halt, {:error, "Lean could not compile #{name}: #{why}"}}
+          with {:ok, messages} <- compiled(bin, name, lean, folder, until),
+               :ok <- if(messages == [] or Enum.any?(said, &(elem(&1, 1) != [])), do: :ok, else: whole(bin, folder, until)) do
+            {:cont, {:ok, Map.put(said, name, messages)}}
+          else
+            {:unfinished, name} -> {:halt, unfinished.(name)}
+            {:error, name, why} -> {:halt, {:error, "Lean could not compile #{name}: #{why}"}}
           end
         end)
       end)
     else
       {:error, "Lean, which compiles data descriptions, is not at #{bin}"}
+    end
+  end
+
+  defp compiled(bin, name, lean, folder, until) do
+    File.write!(Path.join(folder, name <> ".lean"), lean)
+
+    case run(bin, name, folder, until) do
+      {:ok, messages} -> {:ok, messages}
+      :unfinished -> {:unfinished, name}
+      {:error, why} -> {:error, name, why}
+    end
+  end
+
+  @empty "an empty file"
+
+  # IO-197 §error: The service's answer to a record change
+  # docs/knowledge-base/lean-4-37-1-with-a-file-of-its-init-library-missing-says-so-as-an-error-of-whatever-it-compiles-an-empty-file-too.org: lean 4.37.1 with a file of its Init library missing says so as an error of whatever it compiles, an empty file too
+  defp whole(bin, folder, until) do
+    case compiled(bin, @empty, "", folder, until) do
+      {:ok, []} -> :ok
+      {:ok, messages} -> {:error, @empty, Enum.join(messages, "; ")}
+      other -> other
     end
   end
 

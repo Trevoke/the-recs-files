@@ -61,9 +61,22 @@ defmodule RecsService.Service do
     hold!(place, ip)
   end
 
+  # UC-313 §3: Start the records service
+  # UI-186 §3: The reply the service gives as it starts
   # ADR-216 §Consequences: Embed the records' text with F2LLM-v2-1.7B
-  defp loaded(%{files: _} = model), do: Model.load!(model, Config.folder(model))
+  defp loaded(%{files: _, name: name} = model) do
+    IO.binwrite(:stderr, "the service is loading #{name} before it starts\n")
+    Model.load!(model, Config.folder(model))
+  end
+
   defp loaded(model), do: model
+
+  # UC-313 §4: Start the records service
+  # UI-186: The reply the service gives as it starts
+  def say_where_it_answers(service) do
+    {:ok, %{start: {_, :start_bandit, [%{place: place} | _]}}} = :supervisor.get_childspec(service, Bandit)
+    IO.binwrite(:stderr, "the service answers at #{place}\n")
+  end
 
   # IO-187 §host: The file that names the service's place
   defp ip!(%{host: host} = place) do
@@ -99,7 +112,7 @@ defmodule RecsService.Service do
     # docs/knowledge-base/relate-1-2-0-refuses-a-full-text-query-of-more-than-1024-clauses-and-bandit-a-request-line-longer-than-10000-bytes-unless-told-a-longer-one.org: Relate 1.2.0 refuses a full-text query of more than 1,024 clauses, and Bandit a request line longer than 10,000 bytes unless told a longer one
     lines = [max_request_line_length: 4_000_000]
 
-    case Bandit.start_link(plug: {RecsService.Web, web}, ip: ip, port: place.port, thousand_island_options: options, http_1_options: lines) do
+    case Bandit.start_link(plug: {RecsService.Web, web}, ip: ip, port: place.port, startup_log: false, thousand_island_options: options, http_1_options: lines) do
       {:error, {:shutdown, {:failed_to_start_child, :listener, cause}}} when is_atom(cause) -> {:error, cause}
       other -> other
     end

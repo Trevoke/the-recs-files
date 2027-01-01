@@ -175,7 +175,7 @@ defmodule RecsService.ConfigTest do
 
     File.write!(Path.join(inner, ".git"), "gitdir: elsewhere\n")
 
-    assert_raise ArgumentError, Path.join(inner, @file_name) <> " is not there, and no other folder is named for the records store", fn ->
+    assert_raise ArgumentError, Path.join(inner, @file_name) <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart", fn ->
       store_in(start)
     end
 
@@ -189,7 +189,7 @@ defmodule RecsService.ConfigTest do
   # BR-252 §2: The records service starts only where its records store's folder is named
   test "in a folder under no .git the file is read under the folder the service is started in" do
     folder = make_folder!("recs-test-archive")
-    refusal = Path.join(folder, @file_name) <> " is not there, and no other folder is named for the records store"
+    refusal = Path.join(folder, @file_name) <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
     assert_raise ArgumentError, refusal, fn -> store_in(folder) end
 

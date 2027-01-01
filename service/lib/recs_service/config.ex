@@ -106,7 +106,7 @@ defmodule RecsService.Config do
 
       {:error, cause} when cause in [:enoent, :enotdir] ->
         # UI-135: The reply the service gives when nothing names its records store's folder
-        raise ArgumentError, file <> " is not there, and no other folder is named for the records store"
+        raise ArgumentError, file <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
       {:error, cause} ->
         # UI-158: The reply the service gives when a start fails

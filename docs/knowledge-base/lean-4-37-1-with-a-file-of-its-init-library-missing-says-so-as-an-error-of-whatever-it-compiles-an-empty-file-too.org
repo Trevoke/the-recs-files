@@ -1,0 +1,36 @@
+#+TITLE: lean 4.37.1 with a file of its Init library missing says so as an error of whatever it compiles, an empty file too
+
+*What it establishes.* =lean= (4.37.1) imports its library =Init= into every file,
+an empty one too. Where a file of =Init= is missing, it says so under =--json= as
+it says what is wrong in the file it compiles: an error at line 1, column 0, and
+the status 1. So what it says of one file does not tell a fault of the file from a
+fault of Lean; that it does not compile an empty file does. An empty file compiles
+in some 0.1 s. Where =Init.olean= is there and cut short, =lean= ends by a
+segmentation fault, with the status 139 and no message.
+
+What an empty file does not tell: a fault in a library it does not import, such as
+=Std=.
+
+*On the sources.* Run on Linux on 2026-12-31, on a copy of =bin/lean= beside links to
+each file of the toolchain's =lib=.
+
+#+begin_src sh
+T=$(dirname "$(dirname "$(elan which lean)")")
+mkdir -p t/bin t/lib/lean && cp "$T/bin/lean" t/bin/
+for f in "$T"/lib/*; do [ "${f##*/}" = lean ] || ln -s "$f" t/lib/; done
+for f in "$T"/lib/lean/*; do ln -s "$f" t/lib/lean/; done
+: >empty.lean
+t/bin/lean --json -o empty.olean empty.lean; echo "whole: $?"
+rm t/lib/lean/Init.olean
+t/bin/lean --json -o empty.olean empty.lean; echo "no Init.olean: $?"
+head -c 1000 "$T/lib/lean/Init.olean" >t/lib/lean/Init.olean
+t/bin/lean --json -o empty.olean empty.lean; echo "Init.olean cut short: $?"
+#+end_src
+
+#+begin_example
+whole: 0
+{"caption":"","data":"object file '…/t/lib/lean/Init.olean' of module Init does not exist","endPos":null,"fileName":"empty.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":0,"line":1},"severity":"error"}
+no Init.olean: 1
+Segmentation fault (core dumped)
+Init.olean cut short: 139
+#+end_example
