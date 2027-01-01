@@ -112,17 +112,17 @@ defmodule RecsService.Reads do
   defp turned(conn, id, opts, moves, record) do
     before = edges_of(conn, id, opts)
     {edges, record} = EdgeMoves.undo(before, record, moves, p(opts))
-    changed = for {a, b} <- Enum.zip(before, edges), a["to"] != b["to"], do: b["to"]
+    changed = for e <- edges, e not in before, do: e["to"]
     found = targets(conn, Enum.uniq(changed), opts)
 
     edges =
-      for {a, b} <- Enum.zip(before, edges) do
-        if a["to"] == b["to"] do
-          b
+      for e <- edges do
+        if e in before do
+          e
         else
-          case found[b["to"]] do
-            nil -> Map.merge(b, %{"title" => nil, "status" => nil, "visible" => false})
-            t -> Map.merge(b, Map.take(t, ["title", "status", "visible"]))
+          case found[e["to"]] do
+            nil -> Map.merge(e, %{"title" => nil, "status" => nil, "visible" => false})
+            t -> Map.merge(e, Map.take(t, ["title", "status", "visible"]))
           end
         end
       end
@@ -865,12 +865,13 @@ defmodule RecsService.Reads do
   defp leave_what_stands(tx, opts) do
     turned = for {id, moves} <- moves_after(tx, opts, :all), do: stood_then(tx, id, moves, opts)
     turned_edges = Enum.flat_map(turned, & &1.edges)
+    moved = Enum.flat_map(turned, & &1.moved)
     version = %{p: p(opts)}
 
     Relate.query!(tx, "MATCH (r:Record) #{status_of("r", "status")} SET r.status = status", version)
 
     if opts[:as_of] do
-      Relate.query!(tx, "UNWIND $edges AS was MATCH (src)-[e]->() WHERE elementId(src) = was.src AND elementId(e) = was.e DELETE e", %{edges: turned_edges})
+      Relate.query!(tx, "UNWIND $edges AS now MATCH (src)-[e]->() WHERE elementId(src) = now.src AND elementId(e) = now.e DELETE e", %{edges: moved})
       Relate.query!(tx, "MATCH (n:StatusChange|EdgeMove) WHERE n.at > datetime($p) DETACH DELETE n", version)
       Relate.query!(tx, "MATCH (q:Proposal) WHERE q.recorded_at > datetime($p) DETACH DELETE q", version)
     end
@@ -926,7 +927,8 @@ defmodule RecsService.Reads do
     %{
       id: id,
       said: Map.put(record.fields, "text", record.text),
-      edges: for({edge, was} <- Enum.zip(edges, stood), edge != was, do: was),
+      moved: edges -- stood,
+      edges: stood -- edges,
       sections: for({section, was} <- Enum.zip(now.sections, record.sections), section != was, do: Map.put(was, "id", id))
     }
   end

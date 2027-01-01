@@ -159,6 +159,30 @@ defmodule RecsDb.RecordInFile do
     end
   end
 
+  # BR-324 §5: recs-db refuses a file that shows it would break an invariant
+  # DD-68 §v4: Proposed record
+  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  def edge_given_twice(records) do
+    Enum.find_value(records, fn r ->
+      Enum.find_value(r.edges, fn %{name: name, value: value, line: line} ->
+        given = given(name, value)
+
+        case given -- Enum.uniq_by(given, &elem(&1, 0)) do
+          [{_, twice} | _] -> {line, "#{name} gives #{twice} twice in this record"}
+          [] -> nil
+        end
+      end)
+    end)
+  end
+
+  defp given("SUPERSEDES", value), do: for(one <- String.split(value, ", "), do: {one, one})
+
+  defp given(name, value) when name in @rels do
+    for one <- String.split(value, "; "), {:ok, edge} <- [citation(one)], do: {Map.update(edge, "sections", [], &Enum.sort/1), one}
+  end
+
+  defp given(_, _), do: []
+
   defp unheaded(r, headed) do
     in_edges =
       for %{name: n, value: v, line: line} <- r.edges, n in ~w(BELONGS_TO CITES USES CALLS IMPORTS),

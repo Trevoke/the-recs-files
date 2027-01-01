@@ -185,7 +185,13 @@ defmodule RecsService.Proposals.Moves do
     end
   end
 
+  # BR-323 §12: A proposal moves each standing record's edge to what it supersedes
+  # DD-67: Edge
+  # BR-316 §8: A file or object is read in any case or order only where this rule says
   defp shift_edge(tx, move) do
+    moved = %{"to" => move["successor"], "rel" => move["rel"], "sections" => move["sections"], "from" => move["from"]}
+    held? = holds_edge?(tx, %{"record" => move["record"], "edge" => moved})
+
     Relate.query!(
       tx,
       """
@@ -196,7 +202,7 @@ defmodule RecsService.Proposals.Moves do
       WITH src, e LIMIT 1
       MATCH (n:Record {id: $successor})
       DELETE e
-      CREATE (src)-[:#{move["rel"]} {sections: $sections}]->(n)
+      #{if held?, do: "", else: "CREATE (src)-[:#{move["rel"]} {sections: $sections}]->(n)"}
       RETURN 1 AS moved
       """,
       Map.take(move, ["record", "from", "to", "edge_sections", "successor", "sections"])

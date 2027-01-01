@@ -126,6 +126,38 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:2: ?renewal is the handle of no record of this file, and the identifier of none it retires"} == ProposalFile.read(p)
   end
 
+  # BR-324 §5: recs-db refuses a file that shows it would break an invariant
+  # DD-68 §v4: Proposed record
+  # BR-316 §8: A file or object is read in any case or order only where this rule says
+  test "an edge given twice in one record is refused at its line, in a proposal file and in a revision file" do
+    proposal = fn edges -> "#+TITLE: T\n#+SOURCE_RECORD: ?renew\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n#{edges}\n:END:\n" end
+    revision = fn edges -> "#+REVISES: TRF-7\n\n\n* EX-3 Renew a loan\n:PROPERTIES:\n:KIND: UC\n#{edges}\n:END:\n" end
+
+    for {edges, line, twice} <- [
+          {":CITES: EX-12 §1 from 2; EX-6 from 3; EX-12 §1 from 2", 7, "CITES gives EX-12 §1 from 2"},
+          {":CITES: EX-12 §1, §2 from 2; EX-12 §2, §1 from 2", 7, "CITES gives EX-12 §2, §1 from 2"},
+          {":CITES: EX-6\n:USES: EX-1; EX-1", 8, "USES gives EX-1"},
+          {":SUPERSEDES: EX-3, EX-4, EX-3", 7, "SUPERSEDES gives EX-3"}
+        ],
+        {read, text} <- [{&ProposalFile.read/1, proposal.(edges)}, {&ProposalFile.read_revision/1, revision.(edges)}] do
+      p = file(text)
+      assert read.(p) == {:error, "#{p}:#{line}: #{twice} twice in this record"}
+    end
+  end
+
+  # DD-67: Edge
+  # BR-324: recs-db refuses a file that shows it would break an invariant
+  test "edges of one record that differ in their name, the record they name, its sections or the section that holds them are read" do
+    p =
+      file(
+        "#+TITLE: T\n#+SOURCE_RECORD: ?renew\n\n* ?renew The renewal screen\n:PROPERTIES:\n:KIND: UI\n" <>
+          ":CITES: EX-12; EX-12 §1; EX-12 §1, §2; EX-12 §1 from 2; EX-12 §1 from 3; EX-6\n:USES: EX-12\n:END:\nThe desk shows it.\n\nExample:\n\n    Renew\n" <>
+          "* ?return The return screen\n:PROPERTIES:\n:KIND: UI\n:CITES: EX-12; EX-6\n:END:\nThe desk shows it.\n\nExample:\n\n    Return\n"
+      )
+
+    assert {:ok, _} = ProposalFile.read(p)
+  end
+
   # IO-224: A proposal file
   test "a source record is the handle of a record of the file or the identifier of a record it retires, and is sent as source" do
     assert {:ok, %{payload: %{"source" => "?quote"}}} = ProposalFile.read("test/fixtures/define-a-quote")

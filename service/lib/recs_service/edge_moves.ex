@@ -170,13 +170,18 @@ defmodule RecsService.EdgeMoves do
     moves
     |> Enum.filter(&(RecsService.Stamp.nine(&1["at"]) > since))
     |> Enum.sort_by(&{RecsService.Stamp.nine(&1["at"]), &1["order"]}, :desc)
-    |> Enum.reduce({edges, record}, fn move, {edges, record} -> {turn_edge(edges, move), turn_text(record, move)} end)
+    |> Enum.chunk_by(& &1["at"])
+    |> Enum.reduce({edges, record}, fn made, {edges, record} ->
+      {Enum.flat_map(edges, &turn_edge(&1, made)), Enum.reduce(made, record, fn move, record -> turn_text(record, move) end)}
+    end)
   end
 
-  defp turn_edge(edges, move) do
-    case Enum.find_index(edges, &moved_edge?(&1, move)) do
-      nil -> edges
-      i -> List.update_at(edges, i, &(&1 |> Map.put("to", move["to"]) |> Map.put("sections", move["edge_sections"])))
+  # BR-323 §12: A proposal moves each standing record's edge to what it supersedes
+  # ADR-191 §Consequences: Keep a node for each move of an edge
+  defp turn_edge(edge, made) do
+    case Enum.filter(made, &moved_edge?(edge, &1)) do
+      [] -> [edge]
+      moves -> for move <- moves, do: edge |> Map.put("to", move["to"]) |> Map.put("sections", move["edge_sections"])
     end
   end
 

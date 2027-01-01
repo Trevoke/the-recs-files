@@ -198,6 +198,27 @@ defmodule RecsService.EdgeMovesTest do
     assert {[%{"to" => "UC-1"}], _} = EdgeMoves.undo([edge], @plain, moves, "2026-12-06T00:00:00Z")
   end
 
+  # BR-323 §12: A proposal moves each standing record's edge to what it supersedes
+  # ADR-191 §Consequences: Keep a node for each move of an edge
+  test "edges that came to be one, and then one with another, are each as they stood at each version" do
+    moves = [
+      hist("2026-12-07T10:00:00Z", 0, "UC-1", ["3"], "UC-3", ["5", "6"]),
+      hist("2026-12-07T10:00:00Z", 1, "UC-1", ["4"], "UC-3", ["6", "5"]),
+      hist("2026-12-07T10:00:00Z", 2, "UC-1", ["7"], "UC-3", ["8"]),
+      hist("2026-12-08T10:00:00Z", 0, "UC-3", ["5", "6"], "UC-5", ["2"]),
+      hist("2026-12-08T10:00:00Z", 1, "UC-3", ["8"], "UC-5", ["2"])
+    ]
+
+    stood = fn at ->
+      {edges, _} = EdgeMoves.undo([%{@edge | "to" => "UC-5", "sections" => ["2"]}], @plain, moves, at)
+      edges |> Enum.map(&{&1["to"], &1["sections"]}) |> Enum.sort()
+    end
+
+    assert stood.("2026-12-08T10:00:00Z") == [{"UC-5", ["2"]}]
+    assert stood.("2026-12-07T10:00:00Z") == [{"UC-3", ["5", "6"]}, {"UC-3", ["8"]}]
+    assert stood.("2026-12-06T00:00:00Z") == [{"UC-1", ["3"]}, {"UC-1", ["4"]}, {"UC-1", ["7"]}]
+  end
+
   # ADR-191 §Consequences: Keep a node for each move of an edge
   test "the text is turned back where the move rewrote it" do
     before = rec([{"2", "A reserved book is refused, as [[UC-1 §4]] says."}])
