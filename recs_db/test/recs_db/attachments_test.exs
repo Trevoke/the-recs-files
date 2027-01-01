@@ -68,7 +68,7 @@ defmodule RecsDb.AttachmentsTest do
 
   # IO-218 §sent, §shown: An attachment in a record's text
   # BR-309: A file or object not wholly in its form is refused whole
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a file whose attachment is not there, or is out of its form, is refused at its line, and nothing is sent" do
     refused(proposal(screen("[[file:renewal.png][The renewal screen]]")), 11, "renewal.png is no file recs-db can read: no such file or directory")
     refused(proposal(screen("[[file:my images][The renewal screen]]")), 11, "my images is no file recs-db can read: illegal operation on a directory")

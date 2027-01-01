@@ -91,7 +91,7 @@ defmodule RecsService.Rules.AProposalsDataDescriptionsCompileWithThoseThatRestOn
     records = [described("?a", "structure A where\n  a : Missing\n"), described("?b", "structure B where\n  a : A\n", ["?a"])]
 
     # BR-275: A proposal's data descriptions compile, with those that rest on them
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     assert_match {:refused, [%{rule: @rule, rows: [%{"record" => "?a", "says" => "2:6: Unknown identifier `Missing`" <> _}, %{"record" => "?b", "says" => "1:0: unknown module prefix '?a'"}]}]} =
              propose(w, led(records)),
            "the refusal names ?a and ?b, and gives neither the identifier drawn for ?a nor a folder of the service's machine"

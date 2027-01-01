@@ -290,7 +290,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   test "a proposed UL term's text keeps the words of a described edge to a UL term of the same proposal", %{writer: w, conn: c} do
     ids =
       standing!(w, [

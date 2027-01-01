@@ -18,7 +18,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
   end
 
   # BR-308: A record has edges only to its category and those it points to
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a dissolved architectural decision may be superseded by records of other categories", %{writer: w} do
     old = draft("ADR", "?old")
     %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])

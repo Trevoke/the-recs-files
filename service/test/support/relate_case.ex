@@ -119,7 +119,7 @@ defmodule RecsService.RelateCase do
       "-eval #{quoted("application:set_env(recs_service, model, nil), " <> eval)}"
     ]
 
-    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
     started_by = if binary, do: [quoted(binary)], else: from_source
     command = Enum.join(exported ++ ["exec"] ++ started_by ++ [">#{quoted(out)} 2>#{quoted(err)}"], " ")
 
@@ -137,7 +137,7 @@ defmodule RecsService.RelateCase do
     %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
   end
 
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   # ADR-214 §Consequences: Carry Relate inside the service's binary
   def held_in(home) do
     if RecsService.TestBinary.path() do

@@ -179,7 +179,7 @@ defmodule RecsService.DataDescriptions do
   defp lean_file(imports, block),
     do: Enum.map_join(imports, "", &"import «#{&1}»\n") <> "\n" <> block
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   defp by_handle(says, handles),
     do: Regex.replace(~r/\bDD-\d+\b/, says, &Map.get(handles, &1, &1))
 end

@@ -25,7 +25,7 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-1")
   end
 
-  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
   test "each record takes the next number of its kind's sequence", %{writer: w} do
     assert {:ok, %{proposal: "TRF-1", ids: %{"?a" => "UL-1", "?b" => "BR-1", "?c" => "UL-2"}}} =
              propose(w, [term("?a"), draft("BR", "?b"), term("?c") | use_case_leading_to([term("?a"), draft("BR", "?b"), term("?c")])])
@@ -33,8 +33,8 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{proposal: "TRF-2", ids: %{"?d" => "UL-3"}}} = propose(w, [term("?d") | use_case_leading_to([term("?d")])])
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
-  # IO-229: A record in a file
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-232: A record in a file
   test "handles are replaced in text, sections and edges", %{writer: w, conn: c} do
     {:ok, _} =
       propose(w, [
@@ -55,7 +55,7 @@ defmodule RecsService.ProposalsTest do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in an edge whose section holds a tab is replaced by the identifier drawn", %{writer: w, conn: c} do
     step = "A reserved book is refused, as [[?lend §4\t]] says."
 
@@ -68,11 +68,11 @@ defmodule RecsService.ProposalsTest do
     # UC-312 §2: Send a proposal
     assert_match {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-225: An edge in a record's text
     assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",
            "the record's text names #{lend} in place of ?lend, keeping the tab in the edge's section"
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-225: An edge in a record's text
     assert ["A reserved book is refused, as [[#{lend} §4\t]] says."] == Enum.map(shown.sections, & &1["text"]),
            "the step names #{lend} in place of ?lend, keeping the tab in the edge's section"
@@ -91,7 +91,7 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a refused proposal draws no number", %{writer: w} do
     # BR-223 §3: No citation joins a missing record or section
     assert {:refused, [%{rule: "referenced_record_exists"}]} =
@@ -163,7 +163,7 @@ defmodule RecsService.ProposalsTest do
   end
 
   # BR-213: An abandoned record keeps its text and its identifier
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "an abandoned record keeps its number", %{writer: w} do
     {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
     {:ok, _} = abandon(w, "TRF-1")
@@ -194,7 +194,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"id" => "UC-1"}, %{"id" => "UL-1"}, %{"id" => "UL-2"}] =
              rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[:PROPOSES]->(r) RETURN r.id AS id ORDER BY id")
 
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     assert {:ok, %{record: %{"text" => "See [[UL-2]]."}}} = Reads.show(c, "UL-1")
   end
 

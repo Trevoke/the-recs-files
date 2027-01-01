@@ -5,8 +5,8 @@ defmodule RecsService.Handles do
   @edge Regex.compile!(RecsService.EdgeMoves.edge_pattern("\\?"), "u")
 
   # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
-  # IO-229: A record in a file
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-232: A record in a file
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   # IO-107: A block in a record's text
   def replace_edges(text, ids) when is_binary(text), do: map_outside_blocks(text, &edges_in(&1, ids))
   def replace_edges(list, ids) when is_list(list), do: Enum.map(list, &replace_edges(&1, ids))
@@ -49,7 +49,7 @@ defmodule RecsService.Handles do
     end)
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   def bind(record, ids) do
     id = record["id"] || Map.fetch!(ids, record["handle"])
 

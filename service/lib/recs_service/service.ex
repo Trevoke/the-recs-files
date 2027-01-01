@@ -16,7 +16,7 @@ defmodule RecsService.Service do
       {RecsService.Copy, store: store, copy: Config.copy()},
       {RecsService.RelateProcess, bin: Config.relate_bin(), bin_as_given: Config.relate_bin_as_given(), store: store},
       {RecsService.Relate, relate: RecsService.RelateProcess},
-      # BR-284 §2: No record change waits for a standing record's vector
+      # BR-325 §2: No record change waits for a standing record's vector
       {RecsService.CypherReads, name: RecsService.CypherReads},
       RecsService.StoreCheck,
       {RecsService.Writer, conn: RecsService.Relate, attachments: Attachments.folder(store)},
@@ -28,7 +28,7 @@ defmodule RecsService.Service do
     ] ++ vectors(model)
   end
 
-  # BR-284 §2: No record change waits for a standing record's vector
+  # BR-325 §2: No record change waits for a standing record's vector
   defp vectors(nil), do: []
   defp vectors(model), do: [{VectorsSupervisor, conn: Relate, model: model, again_after: Application.get_env(:recs_service, :vectors_again_after, 5_000)}]
 

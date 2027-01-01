@@ -36,7 +36,7 @@ defmodule RecsService.RecordSizesTest do
       get(ctx, "/proposals")
 
       start_supervised!({Vectors, conn: c, model: TestModel.model()}, id: :vectors)
-      # BR-284: No record change waits for a standing record's vector
+      # BR-325: No record change waits for a standing record's vector
       assert wait_until(fn -> length(rows!(c, "MATCH (v:Vector) RETURN v.record AS id")) == map_size(ids) end, 3_000), "each standing record has a vector"
       # BR-280: A search gives up to ten standing records nearest in meaning
       assert %{"nearest" => [_ | _], "without_vector" => 0} = get(ctx, "/search?q=prolong&nearest=true")

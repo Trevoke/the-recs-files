@@ -821,7 +821,7 @@ defmodule RecsService.StartTest do
     end
   end
 
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   # UC-313 §4: Start the records service
   # UI-186: The reply the service gives as it starts
   test "the service started as its binary starts it says where it answers, and nothing else, and a SIGTERM then ends it with 0" do

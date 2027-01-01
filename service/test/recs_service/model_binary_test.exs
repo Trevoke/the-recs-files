@@ -46,7 +46,7 @@ defmodule RecsService.ModelBinaryTest do
     stands!(port, [rule("?long", "The ledger", String.duplicate(line, 200))])
     Process.sleep(1_000)
     {took, %{"nearest" => nearest, "without_vector" => without}} = :timer.tc(fn -> search(port, "prolong") end, :millisecond)
-    # BR-284 §6: No record change waits for a standing record's vector
+    # BR-325 §6: No record change waits for a standing record's vector
     assert nearest != [] and without > 0 and took < 5_000, "a search is answered while the vector of a record of some 15 pieces is made, in #{took} ms"
     assert wait_until(fn -> search(port, "prolong")["without_vector"] == 0 end, 12_000)
 
@@ -57,7 +57,7 @@ defmodule RecsService.ModelBinaryTest do
 
     stop_service(service)
     {:answering, %{http_port: port}} = again = run_service(%{"HOME" => home, "RECS_STORE" => store})
-    # BR-284: No record change waits for a standing record's vector
+    # BR-325: No record change waits for a standing record's vector
     assert search(port, "prolong")["without_vector"] == 0, "a second start makes no vector again"
     stop_service(again)
   end

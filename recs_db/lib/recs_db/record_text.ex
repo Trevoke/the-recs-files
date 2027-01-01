@@ -834,7 +834,7 @@ defmodule RecsDb.RecordText do
   defp io_entry(_line), do: []
 
   # IO-181: The text of an I/O record
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   # BR-309: A file or object not wholly in its form is refused whole
   defp io_key_form(keys, masked_keys) do
     edges = Regex.scan(@io_key_edge, keys) |> Enum.map(&hd/1)

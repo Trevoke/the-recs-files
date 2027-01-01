@@ -322,7 +322,7 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       {:cannot_read, message} -> {2, message <> "\n"}
       # IO-182 §1: Exit statuses and streams of recs-db
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other, f)
     end
@@ -478,7 +478,7 @@ defmodule RecsDb.CLI do
       # IO-182 §2: Exit statuses and streams of recs-db
       {:cannot_read, message} -> {2, message <> "\n"}
       # IO-182 §1: Exit statuses and streams of recs-db
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       {:error, message} -> {1, message <> "\n"}
       {:failed, other} -> failed(other, f)
     end

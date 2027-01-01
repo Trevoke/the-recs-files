@@ -1,4 +1,4 @@
-# IO-229: A record in a file
+# IO-232: A record in a file
 # BR-309: A file or object not wholly in its form is refused whole
 defmodule RecsDb.RecordInFile do
   alias RecsDb.RecordText
@@ -12,7 +12,7 @@ defmodule RecsDb.RecordInFile do
 
   # IO-231: A handle or an identifier in a file
   # BR-309: A file or object not wholly in its form is refused whole
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   def name_fault(name), do: if(not handle?(name) and not identifier?(name), do: "#{name} is no handle and no identifier")
   def identifier_fault(name), do: if(not identifier?(name), do: "#{name} is no identifier")
 
@@ -47,13 +47,13 @@ defmodule RecsDb.RecordInFile do
 
   def read(chunk, path) do
     case read_fault(chunk) do
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       {:error, {line, message}} -> {:error, refusal(path, line, message)}
       ok -> ok
     end
   end
 
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   def refusal(path, line, message),
     do: message |> List.wrap() |> Enum.map_join("\n", &"#{path}:#{line}: #{&1}")
 
@@ -318,7 +318,7 @@ defmodule RecsDb.RecordInFile do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
   defp words_fault(lines, cites) do
     used_or_called = for %{"rel" => rel, "to" => to} <- cites, rel in ~w(USES CALLS), into: MapSet.new(), do: to

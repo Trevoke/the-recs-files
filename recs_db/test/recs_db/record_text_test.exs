@@ -658,7 +658,7 @@ defmodule RecsDb.RecordTextTest do
         {entries, at} <- [{[entry], 5}, {["- x: y.", entry], 6}] do
       refused = if match?([_], sentences), do: hd(sentences), else: sentences
       # IO-181: The text of an I/O record
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # BR-309: A file or object not wholly in its form is refused whole
       assert form("IO", io_list("rule", entries)) == {:error, at, refused},
              "#{inspect(entry)} is refused at line #{at}, saying #{inspect(sentences)}, each once"
@@ -855,7 +855,7 @@ defmodule RecsDb.RecordTextTest do
   test "a list whose next line is no entry says what an entry holds, its entry-key among it" do
     text = "D.\n\nFormat: F.\n\nEach rule:\n- x y.\n\nExample:\n\n    z\n\nz.\n"
     # IO-181: The text of an I/O record
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert form("IO", text) ==
              {:error, 5, ~s(this line is no entry of the list "Each rule:" opens: "- ", an entry-key, ": " and its text)},
@@ -1168,7 +1168,7 @@ defmodule RecsDb.RecordTextTest do
           {"R.\n\n1. a.\n3. b.\n\nExample: z", 3, "this condition's key is 3 where the next number is 2"}
         ] do
       # IO-200: The text of a UI record
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # BR-309: A file or object not wholly in its form is refused whole
       assert form("UI", text) == {:error, at, sentence}, "#{inspect(text)} is refused at line #{at}, saying #{inspect(sentence)}"
     end

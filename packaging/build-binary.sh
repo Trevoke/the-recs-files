@@ -1,5 +1,5 @@
 #!/bin/sh
-# ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+# ADR-230 §Decision: Build each binary with mix release, started by a program of our own
 # IO-198 §program, §platform: The files of a release of the recs files
 set -eu
 [ $# = 1 ] || [ $# = 2 ] || { echo "usage: sh packaging/build-binary.sh FOLDER [ERLANG]" >&2; exit 2; }

@@ -6,7 +6,7 @@ defmodule RecsService.HandlesTest do
   # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle is replaced inside an edge outside a block, and a bare handle stays as written" do
     ids = %{"?quote" => "UL-36"}
     text = "A ?quote, see [[?quote §2, §3]] and [[?quote]].\n#+begin_src json\n{\"?quote\": \"[[?quote]]\"}\n#+end_src"
@@ -18,8 +18,8 @@ defmodule RecsService.HandlesTest do
   # BR-318 §1, §2: An identifier takes the place of a handle only inside an edge
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-229: A record in a file
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-232: A record in a file
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in a described edge is replaced and its description kept, a handle in the description and in a block left" do
     ids = %{"?quote" => "UL-36"}
     text = "A [[?quote][quote]] or [[?quote][the ?quote]], and [[?quote §2][quote]].\n#+begin_example\n[[?quote][quote]]\n#+end_example"
@@ -29,12 +29,12 @@ defmodule RecsService.HandlesTest do
   end
 
   # IO-225: An edge in a record's text
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a described edge naming an identifier is left as written" do
     assert "[[UL-3][quote]]" == Handles.replace_edges("[[UL-3][quote]]", %{"?quote" => "UL-36"})
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record is bound: its identifier, text, fields, sections, citations and supersessions" do
     record = %{
       "handle" => "?r", "id" => nil, "kind" => "BR", "title" => "Uses ?t", "text" => "See [[?t]], not ?t.",
@@ -55,7 +55,7 @@ defmodule RecsService.HandlesTest do
   end
 
   # IO-203: A revision file
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a record named by its identifier keeps it" do
     record = %{"handle" => nil, "id" => "UL-3", "title" => "t", "text" => "[[?n]]", "fields" => %{}, "sections" => [],
                "cites" => [%{"from" => "UL-3", "to" => "?n", "section" => nil, "rel" => "CITES", "sections" => []}],
