@@ -66,7 +66,7 @@ Tasks 1 and 2 are on one branch and one lock file, so they go one after the othe
 
 ## Task 1: plug, bandit, hpax and websock
 
-carried-out: false
+carried-out: 70266d3b
 
 1. The tools, in a home and a network of the tests' own: `block 1 >$P/env.sh`. Each run of tests is in a subshell that reads it first.
 
@@ -174,7 +174,7 @@ carried-out: false
 
 ## Task 2: db_connection
 
-carried-out: false
+carried-out: 8d3b11d8
 
 6. The test first, for `IO-197 §error: The service's answer to a record change`: `block 6 >$P/t2.patch; git apply $P/t2.patch`. Who waits too long for a connection is told so, in the words alone, by a read and by a change; the test before it holds that twice as many who ask as there are connections each get one. `(. $P/env.sh; tests before2 service test/recs_service/relate_test.exs)` has no failure.
 
@@ -268,7 +268,7 @@ carried-out: false
 
 ## Task 3: the whole, and the binary
 
-carried-out: false
+carried-out: 0f5ce5ca
 
 9. A test of the binary that fails at 75f5415c already, whatever the libraries: it has a service that is stopped say nothing, and since TRF-290 a start says what it waits on and where it answers, as `UI-186 §3: The reply the service gives as it starts` has it. `block 9 >$P/t3.patch; git apply $P/t3.patch`, and commit service/test/recs_service/binary_test.exs by name, as "The test of a stopped binary expects what its start says (UI-186)". Step 12 runs it.
 
