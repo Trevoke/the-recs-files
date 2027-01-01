@@ -1,6 +1,8 @@
 defmodule RecsDb.MainTest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   @record %{
     "record" => %{"id" => "UL-20261015-jvrn", "kind" => "UL", "title" => "Term", "text" => String.duplicate("A word.\n", 50_000)},
     "status" => "Accepted",
@@ -97,10 +99,12 @@ defmodule RecsDb.MainTest do
     Enum.map_join(["env", "PATH=" <> RecsDb.TestBinary.tools(), "HOME=" <> RecsDb.TestBinary.home(), binary | argv], " ", &"'#{&1}'")
   end
 
+  # IO-182 §0: Exit statuses and streams of recs-db
   test "an output closed early ends recs-db quietly, the read having succeeded" do
     assert run("(ELIXIR) | head -c1 >/dev/null") == {"", "0\n"}
   end
 
+  # docs/knowledge-base/a-raw-file-on-dev-stdout-gives-the-cause-of-a-failed-write-which-io-write-hides-behind-terminated.org: A raw file on /dev/stdout gives the cause of a failed write, which IO.write hides behind :terminated
   test "an output that cannot take the write ends recs-db with an error" do
     {errors, status} = run("(ELIXIR) >/dev/full")
 
@@ -247,7 +251,7 @@ defmodule RecsDb.MainTest do
       # UC-312 §2a1, §var 2: Send a proposal
       # BR-210: A proposal retires only a standing record
       # IO-182 §1: Exit statuses and streams of recs-db
-      assert {1, reply} = RecsDb.CLI.run(["propose", path], fn _, _, _ -> {:ok, 409, JSON.encode!(refused)} end),
+      assert_match {1, reply} = RecsDb.CLI.run(["propose", path], fn _, _, _ -> {:ok, 409, JSON.encode!(refused)} end),
              "propose sent without --dry-run and answered 409 ends 1"
       out = RecsDb.TestTmp.path("stdout")
       {errors, status} = run(~s[(ELIXIR) >"#{out}"], ["propose", path, "--dry-run"], port)
@@ -398,6 +402,8 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    # BR-266 §1: --service names the service's place for one call of recs-db
+    # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
     test "--service=URL, before the command or after it, reaches the service at URL and no other, as --service URL does" do
       assert_reaches([fn url, _ -> ["--service", url] end, fn url, _ -> ["--service=#{url}"] end])
     end
@@ -717,6 +723,8 @@ defmodule RecsDb.MainTest do
              "the proposal files are as they were"
     end
 
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
     test "a service that fails with an answer holding bytes that are not UTF-8 ends 3, its status and its answer byte for byte on standard error alone" do
       assert_fails([["proposals"]], [{503, "Service Unavailable", "ferm" <> <<0xE9>> <> " é\n", "ferm" <> <<0xE9>> <> " é"}])
     end
@@ -726,6 +734,8 @@ defmodule RecsDb.MainTest do
       assert_fails([["projection", "UC"]], [{404, "Not Found", "rien " <> <<0xE0>> <> " prêter\n", "rien " <> <<0xE0>> <> " prêter"}])
     end
 
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
     test "a service that fails with an answer of UTF-8 letters outside ASCII ends 3, its status and its answer byte for byte on standard error alone" do
       assert_fails([["proposals"]], [{503, "Service Unavailable", "la bibliothèque est fermée, 図書館\n", "la bibliothèque est fermée, 図書館"}])
     end
@@ -804,6 +814,8 @@ defmodule RecsDb.MainTest do
       end
     end
 
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
+    # IO-182 §3: Exit statuses and streams of recs-db
     test "under LC_ALL=C a service that fails ends 3, its status and its answer byte for byte on standard error alone" do
       assert_fails(
         [["proposals"]],
