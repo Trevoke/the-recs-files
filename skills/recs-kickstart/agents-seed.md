@@ -11,8 +11,8 @@
   a folder of their own for the records store, `RECS_STORE=`, that folder's absolute
   path in single quotes and a space before it>.
 - Its git worktrees: <the folder they are made in, the setup and the baseline checks
-  to run in each, and how a worktree's checks run that worktree's files; this line is left out,
-  and nothing asked, where the history shows one person committing straight to the main branch; and left out where the record keeper wants none>.
+  to run in each, and how a worktree's checks run that worktree's files; this line is left out where
+  the record keeper wants none, and, unasked, where the history shows one person committing straight to the main branch>.
 - <How the work is recorded and a change is merged in version control.> Pushed without a word from the record keeper: <what they want pushed so, and where to; `nothing` where they have named nothing and the way a change is merged needs no push; do not ask>.
 - Its records are started from commit <the one the analysis ran against>.
 
@@ -70,7 +70,7 @@ them give the folder the service started on before, and no other; otherwise they
 move those files to another folder and start it again. Where it says that Lean or the model
 could not be fetched, they put right what kept it, such as no network or no room on disk, and
 start it again. Where it says that one does not have its checksum, they start it again,
-once, and put nothing else in its place. Where it says anything else about how to
+once, and put nothing else in its place. Where it says that docs/records-store.name is not there, they start it from the root of a git worktree of the repository. Where it says anything else about how to
 start, that is what they do; where it names nothing to put right, stop.
 
 Where `recs-db` is not on this machine, or `recs-service` where the service is to be started here,
