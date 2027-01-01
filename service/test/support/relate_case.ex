@@ -401,7 +401,7 @@ defmodule RecsService.RelateCase do
     [use_case | Enum.reject(through, &is_nil/1)]
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   def leading_move(record, to, successor, step \\ "1")
 
   def leading_move(term, "BC-" <> _ = to, successor, _step) do

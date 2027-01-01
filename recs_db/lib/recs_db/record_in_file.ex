@@ -129,7 +129,7 @@ defmodule RecsDb.RecordInFile do
   # IO-225: An edge in a record's text
   # IO-201: A handle or an identifier in a file
   # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
-  # BR-300: recs-db refuses a file that shows it would break an invariant
+  # BR-324: recs-db refuses a file that shows it would break an invariant
   def check_handles(records, path) do
     case handle_fault(records) do
       nil -> :ok

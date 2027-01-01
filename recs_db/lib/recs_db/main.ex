@@ -73,7 +73,7 @@ defmodule RecsDb.Main do
     if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
   end
 
-  # UC-310 §1, §2c: Send a proposal
+  # UC-312 §1, §2c: Send a proposal
   defp ask(service, method, path, body) do
     with {:ok, service} <- place(service), do: RecsDb.HTTP.request(service, method, path, body)
   end

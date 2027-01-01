@@ -136,7 +136,7 @@ defmodule RecsService.ReviseTest do
     assert {:ok, _} = agree(w, "TRF-1")
   end
 
-  # UC-310 §var 2: Send a proposal
+  # UC-312 §var 2: Send a proposal
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])

@@ -199,7 +199,7 @@ defmodule RecsDb.RecordInFileTest do
              RecordInFile.check_handles(edge, "f.org")
   end
 
-  # BR-300 §1: recs-db refuses a file that shows it would break an invariant
+  # BR-324 §1: recs-db refuses a file that shows it would break an invariant
   # IO-225: An edge in a record's text
   test "a handle in a described edge that heads a record of the file is read" do
     rs =
@@ -290,7 +290,7 @@ defmodule RecsDb.RecordInFileTest do
   end
 
   # IO-226: The text of a data description
-  # BR-300: recs-db refuses a file that shows it would break an invariant
+  # BR-324: recs-db refuses a file that shows it would break an invariant
   test "a handle in the line citing a data description's IMPORTS edges that heads no record of the file is refused at its line" do
     text = "* ?dd D\n:PROPERTIES:\n:KIND: DD\n:IMPORTS: ?base\n:END:\n[[?base]]\n#+begin_src lean\n/-- A. -/\nstructure A where\n  x : Nat\n#+end_src\n"
 

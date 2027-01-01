@@ -112,7 +112,7 @@ defmodule RecsService.DataDescriptions do
     end
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   defp held(tx, params) do
     withdrawn =
       Enum.map(params["supersedes"], & &1["old"]) ++ Enum.map(params["retires"], & &1["id"])

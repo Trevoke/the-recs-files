@@ -120,7 +120,7 @@ defmodule RecsDb.ProposalFileTest do
     assert {:error, "#{p}:1: this file has no #+SOURCE_RECORD"} == ProposalFile.read(p)
   end
 
-  # BR-300 §4: recs-db refuses a file that shows it would break an invariant
+  # BR-324 §4: recs-db refuses a file that shows it would break an invariant
   test "a source record that heads no record of the file and is retired by none is refused at its line" do
     p = file("#+TITLE: T\n#+SOURCE_RECORD: ?renewal\n\n* ?renew Renew a loan\n:PROPERTIES:\n:KIND: UC\n:SUPERSEDES: EX-3\n:END:\n")
     assert {:error, "#{p}:2: ?renewal is the handle of no record of this file, and the identifier of none it retires"} == ProposalFile.read(p)
