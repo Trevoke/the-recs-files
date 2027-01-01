@@ -1,5 +1,5 @@
 defmodule RecsService.Config do
-  # UC-308 §3, §4: Start the records service
+  # UC-313 §3, §4: Start the records service
   def relate_bin do
     case relate_bin_as_given() do
       "" -> ""
@@ -13,7 +13,7 @@ defmodule RecsService.Config do
   end
 
   # BR-275: A proposal's data descriptions compile, with those that rest on them
-  # UC-308 §2: Start the records service
+  # UC-313 §2: Start the records service
   def lean_bin, do: if(lean_set?(), do: Path.expand(System.get_env("RECS_LEAN_BIN")), else: Path.join(lean_folder(), lean().holds))
 
   def lean_set?, do: System.get_env("RECS_LEAN_BIN", "") != ""
@@ -105,7 +105,7 @@ defmodule RecsService.Config do
         end
 
       {:error, cause} when cause in [:enoent, :enotdir] ->
-        # UI-135: The reply the service gives when nothing names its records store's folder
+        # UI-187: The reply the service gives when nothing names its records store's folder
         raise ArgumentError, file <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
       {:error, cause} ->
@@ -122,7 +122,7 @@ defmodule RecsService.Config do
     end
   end
 
-  # UC-308 §1, §3a, §3b, §3c: Start the records service
+  # UC-313 §1, §3a, §3b, §3c: Start the records service
   def copy do
     case worktree(File.cwd!()) do
       nil ->

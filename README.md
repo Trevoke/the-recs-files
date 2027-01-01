@@ -147,7 +147,7 @@ the model F2LLM-v2-1.7B, on the machine's processor:
   `~/.local/share/the-recs-files/F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83/`.
 - A start needs 7,000 MB of memory free, and is refused, before it downloads
   anything, where less is. The service holds some 4 GB while it runs.
-- Each start takes some seconds more, to load it.
+- Each start takes some seconds more, to load it, and says so first.
 - The first start on a records store with no vectors makes one for each standing
   record while it answers: a quarter of an hour for 278 records on 8 threads. Until
   then a search says how many cannot be compared yet. They are kept in the records
@@ -162,9 +162,8 @@ the libraries, which takes a minute or two and a C++ compiler, and downloads XLA
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
-in `$TMPDIR`, or in `/tmp` where that is not set. Check that it answers at the
-usual place with `curl -s http://127.0.0.1:4790/projections/ADR`; at another,
-put that place in the command.
+in `$TMPDIR`, or in `/tmp` where that is not set. Once it answers, it says
+so there, and where: "the service answers at http://127.0.0.1:4790".
 
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `proposals`, `proposal`, and `read`, which

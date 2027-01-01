@@ -163,8 +163,8 @@ defmodule RecsService.ConfigTest do
     for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
   end
 
-  # UC-308 §2, §2a: Start the records service
-  # UI-135: The reply the service gives when nothing names its records store's folder
+  # UC-313 §2, §2a: Start the records service
+  # UI-187: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")
     inner = Path.join(outer, ".worktrees/inner")
@@ -185,7 +185,7 @@ defmodule RecsService.ConfigTest do
     assert store_in(start) == kept("library-p04tz8wd"), "the file of its own names the folder"
   end
 
-  # UI-135: The reply the service gives when nothing names its records store's folder
+  # UI-187: The reply the service gives when nothing names its records store's folder
   # BR-252 §2: The records service starts only where its records store's folder is named
   test "in a folder under no .git the file is read under the folder the service is started in" do
     folder = make_folder!("recs-test-archive")

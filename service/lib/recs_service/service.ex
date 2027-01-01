@@ -1,7 +1,7 @@
 defmodule RecsService.Service do
   alias RecsService.{Attachments, Config, Fetch, Model, Relate, VectorsSupervisor}
 
-  # UC-308 §2, §2f, §2f1, §2g, §2h, §3: Start the records service
+  # UC-313 §2, §2f, §2f1, §2g, §2h, §3: Start the records service
   def children do
     store = Config.store()
     place = Config.place()
@@ -32,7 +32,7 @@ defmodule RecsService.Service do
   defp vectors(nil), do: []
   defp vectors(model), do: [{VectorsSupervisor, conn: Relate, model: model, again_after: Application.get_env(:recs_service, :vectors_again_after, 5_000)}]
 
-  # UC-308 §2h, §2h1: Start the records service
+  # UC-313 §2h, §2h1: Start the records service
   # UI-158 §16: The reply the service gives when a start fails
   defp enough_memory!(%{memory: needed, name: name}) do
     free = Config.free_memory()
@@ -52,7 +52,7 @@ defmodule RecsService.Service do
     Enum.reject(pinned, &File.regular?(Path.join(Config.folder(&1), &1.holds)))
   end
 
-  # UC-308 §2g, §2g1: Start the records service
+  # UC-313 §2g, §2g1: Start the records service
   defp fetch!([], held, _place, _ip), do: held
 
   defp fetch!(lacked, held, place, ip) do
@@ -86,7 +86,7 @@ defmodule RecsService.Service do
     end
   end
 
-  # UC-308 §2f, §2f1: Start the records service
+  # UC-313 §2f, §2f1: Start the records service
   def hold!(place, ip) do
     case :gen_tcp.listen(place.port, ip: ip, reuseaddr: true) do
       {:ok, held} -> held
@@ -94,7 +94,7 @@ defmodule RecsService.Service do
     end
   end
 
-  # UC-308 §2f, §2f1: Start the records service
+  # UC-313 §2f, §2f1: Start the records service
   # docs/knowledge-base/on-linux-a-listener-given-so-reuseport-after-its-bind-lets-another-that-has-it-listen-beside-it-and-keeps-out-one-that-has-not.org: On Linux a listener given SO_REUSEPORT after its bind lets another that has it listen beside it, and keeps out one that has not
   def start_bandit(place, ip, held, web \\ []) do
     beside = with :ok <- :inet.setopts(held, reuseport: true), do: bandit(place, ip, web, reuseport: true)

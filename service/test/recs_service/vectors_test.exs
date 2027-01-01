@@ -508,7 +508,7 @@ defmodule RecsService.VectorsTest do
     reply
   end
 
-  # UC-308 §4: Start the records service
+  # UC-313 §4: Start the records service
   # BR-284 §2: No record change waits for a standing record's vector
   test "a service with a model answers before it has made a vector for the records of its store", ctx do
     loans!(ctx.writer)
