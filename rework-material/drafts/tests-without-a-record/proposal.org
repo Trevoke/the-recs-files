@@ -1,5 +1,6 @@
 #+TITLE: Five records give what the tests check and no record gave
 #+SOURCE_RECORD: ?identifier
+#+PROPOSAL: TRF-291
 
 * ?identifier Number each category of record, and proposals, in its own sequence
 :PROPERTIES:
@@ -7,6 +8,7 @@
 :SUPERSEDES: ADR-186
 :CITES: ADR-175 §Decision from Context; ADR-192 §Decision from Context
 :USES: UL-76; UL-142; UL-73 from Context; UL-103 from Context; UL-107 from Context; UL-126 from Context; UL-127 from Context; UL-141 from Context; UL-144 from Context; UL-73 from Decision; UL-107 from Decision; UL-126 from Decision; UL-127 from Decision; UL-141 from Decision; UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-100 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-121 from Consequences; UL-126 from Consequences; UL-127 from Consequences; UL-130 from Consequences; UL-139 from Consequences; UL-141 from Consequences; UL-134 from Consequences
+:IDENTIFIER: ADR-229
 :END:
 ** Context
 The [[UL-126][identifier]] of the [[UL-141][record]] this one replaces, a [[UL-107][category's]] prefix, the
@@ -55,6 +57,7 @@ identifiers, by its prefix, then its number.
 :SUPERSEDES: ADR-208
 :CITES: ADR-170 §Context from Context
 :USES: UL-122 from Context; UL-144 from Context; UL-122 from Consequences
+:IDENTIFIER: ADR-230
 :END:
 ** Context
 recs-db and the service each ship as a binary with nothing else installed to run it, as [[ADR-170 §Context]] gives, so each carries the Erlang VM, unpacks it and starts it. The [[UL-144][record keeper]] stops the service with a signal to the process they started, at any moment, its start included.
@@ -76,6 +79,7 @@ The first run of a binary unpacks it into a folder under =~/.local/share/the-rec
 :KIND: UI
 :SUPERSEDES: UI-125
 :CITES: IO-181; IO-182; IO-215
+:IDENTIFIER: UI-188
 :END:
 The reply recs-db gives when it refuses a file, and sends nothing, points at the line it refuses by the file's path, as recs-db was given it, and the line's number, counted from 1, and says in one sentence what the line holds that its form does not allow. Where it finds several such lines before it asks the service anything, it points at the first of them, alone. Say '[path of the file, as given]:[number of the line]: [what is wrong there]'.
 
@@ -100,6 +104,7 @@ Example, where an entry's key holds more than one thing its form does not allow:
 :SUPERSEDES: IO-229
 :CITES: IO-107; IO-181; IO-200; IO-204; IO-216; IO-218; IO-225; IO-226; IO-228; IO-231; ?identifier §Consequences; ADR-222 §Decision
 :USES: UL-50; UL-76; UL-102; UL-107; UL-114; UL-126; UL-129; UL-136; UL-141; UL-142; UL-143; UL-155
+:IDENTIFIER: IO-232
 :END:
 A [[UL-141][record]] in a file is a heading of its [[UL-76][handle]] or [[UL-126][identifier]] and its [[UL-102][title]], its [[UL-107][category]] and [[UL-142][edges]], and its text.
 
@@ -206,6 +211,7 @@ Example, a UI record whose text holds HTML in a block:
 :SUPERSEDES: BR-284
 :CITES: ADR-216 §Decision; ADR-218 §Decision
 :USES: UL-71; UL-102; UL-103; UL-133; UL-141; UL-73 from 1; UL-121 from 2; UL-110 from 3; UL-129 from 4
+:IDENTIFIER: BR-325
 :END:
 Rule: The service makes a vector, as [[ADR-216 §Decision]] and [[ADR-218 §Decision]] give, for each [[UL-133][standing record]] that has none made from its [[UL-102][title]] and text as they stand, once it has started and once each [[UL-103][record change]] is written, and removes the vector of each [[UL-141][record]] that no longer stands. A vector it cannot make it passes over, writing in its log which and why, and goes on with the others. No start, record change or read waits for it, but that a search waits until the one piece then being read is done, and a vector made or removed is no record change and has no [[UL-71][version]].
 

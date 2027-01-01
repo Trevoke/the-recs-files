@@ -1,11 +1,13 @@
 #+TITLE: A test no record gives is removed where the record keeper agrees
 #+SOURCE_RECORD: ?test
+#+PROPOSAL: TRF-292
 
 * ?test A test is removed or loosened only where no standing record gives what it checks
 :PROPERTIES:
 :KIND: BR
 :SUPERSEDES: BR-238
 :USES: UL-129; UL-134; UL-141; UL-110 from 1; UL-135 from 1; UL-137 from 1; UL-133; UL-144; UL-110 from 3; UL-110 from 4
+:IDENTIFIER: BR-326
 :END:
 Rule: A test is removed, or changed to assert less, only where a [[UL-141][record]] it [[UL-129][cites]] was [[UL-134][withdrawn]], or where no [[UL-133][standing record]] gives what it checks and the [[UL-144][record keeper]] agrees to it.
 
