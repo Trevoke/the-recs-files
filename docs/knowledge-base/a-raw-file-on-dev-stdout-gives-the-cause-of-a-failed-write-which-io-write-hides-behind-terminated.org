@@ -86,7 +86,9 @@ defp write(:stdio, out) do
 
   case standard_output([:append, :raw, :binary]) do
     {:ok, device} -> raw_write(device, out)
-    {:error, _} -> IO.write(:stdio, out)
+    {:error, _} ->
+      :ok = :io.setopts(:standard_io, encoding: :latin1)
+      IO.binwrite(:stdio, out)
   end
 end
 
