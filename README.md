@@ -152,7 +152,7 @@ the model F2LLM-v2-1.7B, on the machine's processor:
   `~/.local/share/the-recs-files/F2LLM-v2-1.7B-c5650fe0573b810008b5fbf79f51ff9bfa1f2e83/`.
   With Lean it takes 7.0 GB on disk.
 - A start needs 7,000 MB of memory free, and is refused, before it downloads
-  anything, where less is. The service holds some 4 GB while it runs.
+  anything, where less is. The service holds some 4.5 GB while it runs.
 - Each start takes some seconds more, to load it, and says so first.
 - The first start on a records store with no vectors makes one for each standing
   record while it answers: a quarter of an hour for 278 records on 8 threads. Until
@@ -169,7 +169,7 @@ repository.
 To run the service from this repository, run `mix deps.get` in `service/` first, and
 again where `service/mix.lock` has changed. The first start after that compiles
 the libraries, which takes a minute or two and a C++ compiler, and downloads XLA,
-162 MB, into `~/.cache/xla`, and the tokenizers library, from GitHub.
+157 MB, into `~/.cache/xla`, and the tokenizers library, from GitHub.
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
@@ -300,7 +300,7 @@ steps from the root of the clone.
      If you have Relate 1.2.0 already, set `RECS_RELATE_BIN` to its path instead.
 2. Build the two programs, into a folder you choose:
    `sh packaging/build-binary.sh FOLDER`. The first build needs the network: it
-   downloads XLA (162 MB) and the tokenizers library from GitHub.
+   downloads XLA (157 MB) and the tokenizers library from GitHub.
 3. Put them on your PATH as `recs-db` and `recs-service`, for example:
 
    ```sh

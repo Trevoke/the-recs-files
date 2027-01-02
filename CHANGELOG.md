@@ -31,7 +31,7 @@ anything.
 - x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04, with
   `libgcc_s.so.1`, and `libstdc++.so.6` of GCC 13.2 or later.
 - 7,000 MB of memory free each time the service starts: `free -m` shows it, under
-  "available". The service holds some 4 GB while it runs.
+  "available". The service holds some 4.5 GB while it runs.
 - 8 GB of disk, and the network. The two programs are 141 MB to download. The
   first start on a machine then downloads 4.1 GB, once: Lean 4.37.1, which checks
   the records that describe data, and F2LLM-v2-1.7B, the model that searches by
@@ -64,7 +64,7 @@ network_access = true
   trust. A web page open in your browser may be able to reach it too.
 - **A second system on one machine** needs an address of its own, such as
   `http://127.0.0.1:4800`: `recs-kickstart` stops where it finds another system's
-  records, and says how to name one. Each service holds some 4 GB and needs 7,000
+  records, and says how to name one. Each service holds some 4.5 GB and needs 7,000
   MB free to start, so a laptop with 16 GB runs one at a time.
 - **Behind a proxy.** The first start does not use one: it does not read
   `https_proxy`, and stops where it cannot reach GitHub and huggingface.co

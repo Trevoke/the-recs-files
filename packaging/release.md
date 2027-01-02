@@ -10,7 +10,7 @@ the command that downloads these files, and runs it once you agree.
 
 **What you need:** x86-64 Linux with glibc 2.39 or later, `libgcc_s.so.1`, and
 `libstdc++.so.6` of GCC 13.2 or later. The service needs 7,000 MB of memory free
-to start, and holds some 4 GB while it runs. Its first start on a machine
+to start, and holds some 4.5 GB while it runs. Its first start on a machine
 downloads 4.1 GB. With the programs, unpacked, it all takes some 7.6 GB of disk.
 
 **What does not work yet:** there are no programs for macOS, Windows or arm64. The
