@@ -447,7 +447,7 @@ UC-3: Renew a loan, at 3b</pre>
 <section id="l-start" class="row">
 <div class="idx"><b>05</b>Get started</div>
 <div>
-<h2 class="h2">Ask your agent to set it up, then tell us how it went.</h2>
+<h2 class="h2">Install the skills for your agent, then tell us how it went.</h2>
 <p class="lede" style="margin-bottom: 24px">This is an early version. Install the package for the agent you use:</p>
 <div class="box inst">
 <div><b>Claude Code</b><span class="mono">claude plugin marketplace add the-recs-files/the-recs-files-claude<br>claude plugin install recs-files@the-recs-files</span></div>
@@ -456,7 +456,7 @@ UC-3: Renew a loan, at 3b</pre>
 <div><b>Antigravity</b><span class="mono">agy plugin install https://github.com/the-recs-files/the-recs-files-agy</span></div>
 </div>
 <div style="font-size: 18px; line-height: 1.6; max-width: 700px; margin-top: 24px">
-<p style="margin: 0 0 16px"><b>What your machine needs.</b> For now this only works on x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04. You need 7,000 MB of free memory and 8 GB of disk. If you use Codex, put <span class="mono" style="font-size: 16px; white-space: nowrap">network_access = true</span> under <span class="mono" style="font-size: 16px; white-space: nowrap">[sandbox_workspace_write]</span> in <span class="mono" style="font-size: 16px; white-space: nowrap">~/.codex/config.toml</span>. That opens the whole network to its commands, the service included.</p>
+<p style="margin: 0 0 16px"><b>What your machine needs.</b> For now this only works on x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04. You need 7,000 MB of free memory and 8 GB of disk. If you use Codex, put <span class="mono" style="font-size: 16px; white-space: nowrap">network_access = true</span> under <span class="mono" style="font-size: 16px; white-space: nowrap">[sandbox_workspace_write]</span> in <span class="mono" style="font-size: 16px; white-space: nowrap">~/.codex/config.toml</span>. Then start a new session. That opens the whole network to its commands, the service included. pi needs <span class="mono" style="font-size: 16px">npm</span> to install the package.</p>
 <p style="margin: 0 0 16px"><b>Your first records.</b> Open your agent in your repository and ask for <span class="mono" style="font-size: 16px; white-space: nowrap">recs-kickstart</span>. It offers to download the two programs and shows you how to start the service, which downloads another 4.1 GB the first time. Then it drafts your first records, and leaves your code alone. The service has no login, so keep it on a network you trust.</p>
 <p style="margin: 0"><b>Then tell us how it went.</b> Which agent's package did you install, what worked, and what didn't? We want to make each package better. Please <a href="https://github.com/the-recs-files/the-recs-files/issues">open an issue</a>.</p>
 </div>
