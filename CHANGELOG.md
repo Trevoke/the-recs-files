@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.2
+## 1.0.0-beta.2 — 2027-01-01
 
 You get skills for your coding agent, and two programs. With them, you write down
 what your system does and why, in short numbered notes called records. Your agent
