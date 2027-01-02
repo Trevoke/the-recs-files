@@ -41,6 +41,17 @@ carry_licenses() {
     find "$2/deps/$name" -maxdepth 1 \( -name 'LICENSE*' -o -name 'NOTICE*' \) -exec cp {} "$1/licenses/$name/" \;
     [ -n "$(command ls "$1/licenses/$name")" ] || cp "$2/deps/$name/README.md" "$1/licenses/$name/"
   done
+  # docs/knowledge-base/the-libraries-of-xla-0-12-0-and-tokenizers-0-5-2-hold-code-of-others-and-neither-ships-their-notices.org: The libraries of xla 0.12.0 and tokenizers 0.5.2 hold code of others, and neither ships their notices
+  for name in xla tokenizers; do
+    [ -d "$1/licenses/$name" ] || continue
+    given=$(sed -n "s/^  \"$name\": {:hex, :$name, \"\([^\"]*\)\".*/\1/p" "$2/mix.lock")
+    head -n 1 "$here/$name/THIRDPARTY-NOTICES" | grep -qxF "Third-party notices of $name $given" || {
+      echo "$0: packaging/$name/THIRDPARTY-NOTICES is not of $name $given, which the service has: gather its notices anew" >&2
+      exit 1
+    }
+    cp "$here/$name/THIRDPARTY-NOTICES" "$1/licenses/$name/"
+  done
+  [ ! -d "$1/licenses/castore" ] || cp "$here/castore/NOTICE-cacerts" "$1/licenses/castore/"
   [ ! -d "$1/licenses/plug" ] || sed -n '/^%%/!q;p' "$2/deps/plug/src/plug_multipart.erl" >"$1/licenses/plug/LICENSE-plug_multipart"
 }
 

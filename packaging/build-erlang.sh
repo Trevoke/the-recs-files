@@ -14,9 +14,9 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-source=otp_src_28.3.tar.gz
-curl -fsSL -o "$work/$source" "https://github.com/erlang/otp/releases/download/OTP-28.3/$source"
-echo "1956ad6584678b631ab4f9b8aebe2dac037cd7401abb44564a01134ff0ac5bed  $work/$source" | sha256sum --check --quiet >&2
+source=otp_src_28.5.0.11.tar.gz
+curl -fsSL -o "$work/$source" "https://github.com/erlang/otp/releases/download/OTP-28.5.0.11/$source"
+echo "8a16d1cc815be6c3ae327cfafb56bc84b309334867df2cf477e6778dd215d717  $work/$source" | sha256sum --check --quiet >&2
 
 # docs/knowledge-base/an-erlang-otp-28-3-built-on-ubuntu-24-04-with-its-libcrypto-and-c-libraries-linked-in-asks-for-no-library-but-glibcs-at-2-38-and-runs-from-any-folder.org: An Erlang/OTP 28.3 built on Ubuntu 24.04 with its libcrypto and C++ libraries linked in asks for no library but glibc's, at 2.38, and runs from any folder
 # docs/knowledge-base/podman-run-ends-where-systemd-gives-the-session-no-scope-and-runs-there-with-cgroups-disabled.org: podman run ends where systemd gives the session no scope, and runs there with --cgroups=disabled
