@@ -15,7 +15,7 @@ The records are read and changed with two programs, `recs-db` and `recs-service`
        trap 'rm -rf "$folder"' EXIT &&
        cd "$folder" &&
        for file in recs-db-linux-amd64 recs-service-linux-amd64 SHA256SUMS; do
-         curl -fsSLO "https://github.com/Trevoke/the-recs-files/releases/download/$tag/$file" || { echo "$file was not downloaded"; exit 1; }
+         curl -fsSLO "https://github.com/the-recs-files/the-recs-files/releases/download/$tag/$file" || { echo "$file was not downloaded"; exit 1; }
        done &&
        sha256sum --check --strict SHA256SUMS &&
        mkdir -p ~/.local/bin &&

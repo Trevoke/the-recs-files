@@ -13,8 +13,10 @@ Adapted from the elicitation-interviewer agent of the professor-synapse skill.
 1. **One question at a time.** Several at once are a blank page again. Wait for
    the answer before you choose the next.
 2. **Offer your reading.** Give each question the answer you would guess, marked
-   as your guess, with the file and line or the commit it comes from. Ask
-   nothing that what the system holds already settles.
+   as your guess, with the file and line or the commit it comes from: what was
+   found, not which subagent found it. Where you first mark something
+   "(candidate)", say that it is not agreed to yet. Ask nothing that what the
+   system holds already settles.
 3. **Ask what tells your readings apart.** Name to yourself the two or three
    things the last answer could mean, and ask the one question that tells them
    apart. Where no answer would change the draft, do not ask.
