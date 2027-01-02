@@ -1,0 +1,146 @@
+#+TITLE: The libraries of xla 0.12.0 and tokenizers 0.5.2 hold code of others, and neither ships their notices
+
+The service's binary carries two libraries others built. Each has code of other
+projects linked into it, whose licenses ask that their notices go along with it,
+and neither download holds one. They are gathered in
+=packaging/xla/THIRDPARTY-NOTICES= and =packaging/tokenizers/THIRDPARTY-NOTICES=.
+
+Established on 2026-12-27, for x86-64 Linux.
+
+** libxla_extension.so of xla 0.12.0
+
+=xla_extension-0.12.0-x86_64-linux-gnu-cpu.tar.gz= holds the library, 433 MB, not
+stripped, and headers: no license and no notice.
+
+#+begin_src sh
+tar -tzf xla_extension-0.12.0-x86_64-linux-gnu-cpu.tar.gz | grep -iE 'licen[cs]e|notice|copying'
+#+end_src
+
+says nothing. =service/deps/xla/Makefile= names the commit of XLA it is built from,
+=d867969800d4a8fd045505eabc65e1e66f30794f=. What is linked in was found from the
+folders of its headers, the names of its source files and its symbols:
+
+#+begin_src sh
+readelf -sW libxla_extension.so | awk '$4 == "FILE" { print $8 }' | sort -u
+nm -DC --defined-only libxla_extension.so | grep -c 'dnnl::'
+#+end_src
+
+LLVM and MLIR, oneDNN with Xbyak, ittnotify, spdlog and fmt, gRPC, BoringSSL,
+Protocol Buffers, Abseil, Eigen, SQLite, hwloc, zlib, Zstandard, liblzma, Brotli,
+snappy and others are. No symbol of curl, libuv, KleidiAI, FlatBuffers or
+OpenCensus is. The address of each is in =MODULE.bazel=, in
+=third_party/*/workspace.bzl= and in the Bazel registry's =source.json= for each
+module, at that commit; the license texts are from the archives at those
+addresses. Five are of files compiled from API descriptions, which no file of
+XLA's names: gRPC asks for them, and Bazel takes, for each module, the highest
+version any module in the graph asks for. From XLA's =MODULE.bazel= at that
+commit and the Bazel registry, at =https://bcr.bazel.build/=, that gives
+
+| module              | version                  |
+|---------------------+--------------------------|
+| cel-spec            | 0.25.1                   |
+| envoy_api           | 0.0.0-20251216-6ef568c   |
+| googleapis          | 0.0.0-20251003-2193a2bf  |
+| protoc-gen-validate | 1.2.1.bcr.2              |
+| xds                 | 0.0.0-20251210-ee656c7   |
+
+The archive each version's =source.json= names, seen to have the checksum it
+gives, holds one =LICENSE=, the text of the Apache License 2.0, the same in all
+five, and no =NOTICE=. The versions, by this, saved as =select.py= and run as
+=python3 select.py MODULE.bazel=:
+
+#+begin_src python
+import re, sys, urllib.request
+
+def key(v):
+    release, _, pre = v.partition('-')
+    ids = lambda s: [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in s.split('.')] if s else []
+    return (ids(release), pre == '', ids(pre))
+
+def deps(text):
+    text = re.sub(r'(?m)^\s*#.*$', '', text)
+    for call in re.findall(r'bazel_dep\((.*?)\)', text, re.S):
+        name, version = re.search(r'name\s*=\s*"([^"]+)"', call), re.search(r'version\s*=\s*"([^"]+)"', call)
+        if name and version and not re.search(r'dev_dependency\s*=\s*True', call):
+            yield name.group(1), version.group(1)
+
+root = open(sys.argv[1]).read()
+fixed = {}
+for call in re.findall(r'single_version_override\((.*?)\n\)', root, re.S):
+    version = re.search(r'version = "([^"]+)"', call)
+    if version:
+        fixed[re.search(r'module_name = "([^"]+)"', call).group(1)] = version.group(1)
+
+chosen, seen, asked = {}, set(), list(deps(root))
+while asked:
+    name, version = asked.pop()
+    version = fixed.get(name, version)
+    if name not in chosen or key(version) > key(chosen[name]):
+        chosen[name] = version
+    if (name, version) in seen:
+        continue
+    seen.add((name, version))
+    try:
+        url = f'https://bcr.bazel.build/modules/{name}/{version}/MODULE.bazel'
+        asked += deps(urllib.request.urlopen(url, timeout=60).read().decode())
+    except urllib.error.HTTPError:
+        pass
+
+for name in ('cel-spec', 'envoy_api', 'googleapis', 'protoc-gen-validate', 'xds'):
+    print(name, chosen[name])
+#+end_src
+
+#+begin_example
+cel-spec 0.25.1
+envoy_api 0.0.0-20251216-6ef568c
+googleapis 0.0.0-20251003-2193a2bf
+protoc-gen-validate 1.2.1.bcr.2
+xds 0.0.0-20251210-ee656c7
+#+end_example
+
+BoringSSL is the one module here whose version is not the one XLA's
+=MODULE.bazel= names, 0.20250818.0: its =curl=, at 8.22.0, asks for
+0.20260616.0, the higher, and XLA has no =MODULE.bazel.lock= at that commit to
+say otherwise. The library holds the higher one. These five files are in the
+sources of 0.20260616.0 and not of 0.20250818.0,
+
+#+begin_src sh
+readelf -sW libxla_extension.so | awk '$4 == "FILE" { print $8 }' |
+  grep -xE 'evp_kem\.cc|p_dsa\.cc|p_mldsa\.cc|p_mlkem\.cc|p_xwing\.cc' | sort -u
+#+end_src
+
+#+begin_example
+evp_kem.cc
+p_dsa.cc
+p_mldsa.cc
+p_mlkem.cc
+p_xwing.cc
+#+end_example
+
+and it holds functions that only they declare, such as
+=CBB_add_asn1_relative_oid_from_text=. The =LICENSE= and =AUTHORS= of
+BoringSSL and of its =third_party/fiat= are the same in both.
+
+- Eigen is under the MPL 2.0, which asks that whoever gets the binary be told
+  where its source is: the notices give the address.
+- ducc is under the GPL 2, and its FFT files, which XLA uses, under a BSD license
+  too. Of the files XLA's =ducc.BUILD= lists, one, =infra/string_utils.h=, is under
+  the GPL alone. It declares functions only, of the namespace
+  =detail_string_utils=, and the library holds no symbol of it.
+
+** libex_tokenizers of tokenizers 0.5.2
+
+The download holds the library alone. =service/deps/tokenizers/native/= holds its
+=Cargo.lock=, and
+
+#+begin_src sh
+cargo tree --locked --target x86_64-unknown-linux-gnu -e normal --prefix none -f '{p} | {l}'
+readelf -p .comment libex_tokenizers-v0.5.2-nif-2.15-x86_64-unknown-linux-gnu.so
+#+end_src
+
+give its crates with their licenses, all of them permissive, and the Rust that
+built it, 1.99.1. =onig_sys= compiles the C library Oniguruma in. Rust's standard
+library is linked in too, with crates of its own: its notices are in
+=COPYRIGHT-library.html= of Rust's release, which lacks =addr2line=, =adler2=,
+=miniz_oxide= and =object=, taken from crates.io at the versions of Rust's
+=library/Cargo.lock=.

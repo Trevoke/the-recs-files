@@ -36,7 +36,10 @@ defmodule RecsDb.Main do
 
     case standard_output([:append, :raw, :binary]) do
       {:ok, device} -> raw_write(device, out)
-      {:error, _} -> IO.write(:stdio, out)
+      {:error, _} ->
+        # docs/knowledge-base/linux-does-not-open-dev-stdout-anew-where-it-is-a-socket-or-another-users-and-erlangs-own-output-then-follows-the-locale.org: Linux does not open /dev/stdout anew where it is a socket, or another user's, and Erlang's own output then follows the locale
+        :ok = :io.setopts(:standard_io, encoding: :latin1)
+        IO.binwrite(:stdio, out)
     end
   end
 

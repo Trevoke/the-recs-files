@@ -93,16 +93,51 @@ write('README.md', `# ${repo}
 
 The [recs files](${source}) packaged for ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}: ${contents[harness]}, version ${version}.
 
+You get skills for your coding agent, used with two programs. With them, you write
+down what your system does and why, in short records. You agree to each one, and
+your agent reads them before it changes your system.
+
 This repository is generated from ${source} on each release. Open issues and
 pull requests there; changes made here are overwritten.
 
 ## Install
 
+You need x86-64 Linux with glibc 2.39 or later, 7,000 MB of memory free and 8 GB
+of disk. Install the package:
+
 \`\`\`sh
 ${install[harness].join('\n')}
 \`\`\`
+${harness === 'pi' ? `
+This needs \`npm\` on your \`PATH\`, which some packages of pi, such as Arch's, do not
+bring.
+` : ''}${harness === 'codex' ? `
+Before you ask for \`recs-kickstart\`, put this in \`~/.codex/config.toml\`, then
+start a new session: one already begun, even one you resume, does not pick it up.
+It lets the commands your agent runs reach the whole network.
 
-Then open your system's repository and ask for \`recs-kickstart\`.
+\`\`\`toml
+[sandbox_workspace_write]
+network_access = true
+\`\`\`
+
+Without it, \`recs-db\` says "cannot reach the service at
+http://127.0.0.1:4790: not owner". With or without it, approve two things when
+Codex asks. The first run of each program unpacks it under \`~/.local/share\`,
+which Codex keeps read-only ("could not be unpacked … Read-only file system"). So
+is \`.git\`, which each commit writes to.
+` : ''}
+Then open your system's repository and ask for \`recs-kickstart\`. The two
+programs, \`recs-db\` and \`recs-service\`, are not in this package: your agent
+shows you the command that downloads them, and runs it once you agree.
+
+What else you need, what does not work yet, and what changed, is in
+\`CHANGELOG.md\`.
+
+## Tell us how it went
+
+What worked for you in ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}, and what did not? Please
+[open an issue](${source}/issues) and say which agent you used.
 
 ## License
 
@@ -148,7 +183,7 @@ if (harness === 'pi') {
 if (harness === 'agy') {
   write('plugin.json', {
     $schema: 'https://antigravity.google/schemas/v1/plugin.json',
-    name: plugin, description,
+    name: plugin, version, description,
   });
 }
 

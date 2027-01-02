@@ -29,6 +29,9 @@ git clone git@github.com:the-recs-files/the-recs-files-evals.git ../the-recs-fil
 export RECS_EVALS_QUESTIONS="$PWD/../the-recs-files-evals"
 ```
 
+The cases were written for records kept as org files, which the skills no longer
+keep, so a run does not measure the skills as they are now.
+
 `evals/` runs each case under `evals/cases/` with promptfoo, on each model in
 `evals/promptfooconfig.yaml`, with the skills installed and without. Every
 model runs in the same harness, pi (`evals/providers/pi.js`), reached through
@@ -74,6 +77,13 @@ Before you make a tag, write it after `tag=` in
 commit that: the agent downloads the binaries of the release named there, and
 each package carries the line as it is. The tag marks that commit, or a later
 one. It stays there until the next tag is written.
+
+In the same commit, date the release's section of `CHANGELOG.md`, headed
+`## 1.1.0-beta`, by adding ` — ` and the day of the tag, and write the tag in the
+link to the changelog in `packaging/release.md` and in the command for pi in
+`README.md`. Each package's release
+takes its notes from the section whose heading names its version, and has none
+where no heading does.
 
 Where what the tag marks names another tag there, or none, the run fails before
 anything is built, and no release is made: write the tag, commit it, and push the
