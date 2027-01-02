@@ -182,6 +182,30 @@ defmodule RecsDb.MainTest do
            "show ends 0, the whole answer in the pipe and nothing on standard error"
   end
 
+  test "an answer of status 0 reaches a socket byte for byte where the locale is not UTF-8" do
+    record = put_in(@record, ["record", "text"], String.duplicate("A loan – as §2 gives.\n", 20_000))
+    {0, expected} = RecsDb.CLI.run(["show", "UL-20261015-jvrn"], fn :get, _, _ -> {:ok, 200, JSON.encode!(record)} end)
+
+    {:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+    {:ok, port} = :inet.port(listen)
+
+    arrived =
+      Task.async(fn ->
+        {:ok, socket} = :gen_tcp.accept(listen)
+        Stream.repeatedly(fn -> :gen_tcp.recv(socket, 0) end) |> Enum.take_while(&match?({:ok, _}, &1)) |> Enum.map_join(&elem(&1, 1))
+      end)
+
+    shell = "cat >command <<'END'\nELIXIR\nEND\nbash -c 'exec bash command >/dev/tcp/127.0.0.1/#{port}'"
+    {_, status} = run(shell, ["show", "UL-20261015-jvrn"], serve(JSON.encode!(record)), RecsDb.TestTmp.dir(), [{"LC_ALL", "C"}])
+    arrived = Task.await(arrived, 30_000)
+
+    # IO-182 §0: Exit statuses and streams of recs-db
+    # UI-185: The reply that shows a record
+    # docs/knowledge-base/linux-does-not-open-dev-stdout-anew-where-it-is-a-socket-or-another-users-and-erlangs-own-output-then-follows-the-locale.org: Linux does not open /dev/stdout anew where it is a socket, or another user's, and Erlang's own output then follows the locale
+    assert {status, arrived == expected} == {"0\n", true},
+           "show ends 0, the whole answer arriving at the socket byte for byte, and #{inspect(binary_part(arrived, 0, min(byte_size(arrived), 200)), binaries: :as_strings)} opens what arrived"
+  end
+
   describe "the stream of an answer" do
     test "an answer of status 1 is written to standard output" do
       port = serve(JSON.encode!(%{"error" => "no record EX-99"}), "404 Not Found")

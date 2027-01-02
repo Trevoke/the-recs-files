@@ -1,0 +1,90 @@
+#+TITLE: Linux does not open /dev/stdout anew where it is a socket, or another user's, and Erlang's own output then follows the locale
+
+*What it establishes.* Opening =/dev/stdout= opens anew whatever descriptor 1
+is. Linux refuses that for a socket (=enxio=), which is what a program run by
+Node or Bun is given as its standard output, and for a pipe another user made
+(=Permission denied=), such a pipe being its maker's alone. What writes there
+writes to descriptor 1 itself, and Erlang's way to it, =IO=, writes in the
+encoding of the device, which follows the locale: where the locale is not UTF-8,
+=IO.write= of "– §" gives the seven letters =\x{2013}= for "–" and the one byte
+A7 for "§". Once =:io.setopts(:standard_io, encoding: :latin1)= is called,
+=IO.binwrite= writes the bytes as given, and writes them all to a socket that
+does not block, whose reader starts late.
+
+A socket whose reader closes early makes either way raise =:terminated=, and the
+logger says that the writer crashed.
+
+*From runs*, on 2027-01-01, Elixir 1.19.5 on Erlang/OTP 28.3, Linux 7.3.7.
+
+=listen.exs= takes what a command writes into a socket, reading after a while:
+
+#+begin_src elixir
+[command, wait] = System.argv()
+{:ok, listen} = :gen_tcp.listen(0, [:binary, active: false, ip: {127, 0, 0, 1}])
+{:ok, port} = :inet.port(listen)
+ran = Task.async(fn -> System.cmd("bash", ["-c", "#{command} >/dev/tcp/127.0.0.1/#{port}"]) end)
+{:ok, socket} = :gen_tcp.accept(listen)
+Process.sleep(String.to_integer(wait))
+:ok = :io.setopts(:standard_io, encoding: :latin1)
+IO.binwrite(Stream.repeatedly(fn -> :gen_tcp.recv(socket, 0) end) |> Enum.take_while(&match?({:ok, _}, &1)) |> Enum.map(&elem(&1, 1)))
+Task.await(ran, :infinity)
+#+end_src
+
+=out.exs=:
+
+#+begin_src elixir
+IO.puts(:stderr, inspect(:file.open(~c"/dev/stdout", [:append, :raw, :binary])))
+
+case System.argv() do
+  ["write"] -> IO.write(:stdio, "– §\n")
+  ["latin1"] ->
+    :ok = :io.setopts(:standard_io, encoding: :latin1)
+    IO.binwrite(:stdio, "– §\n")
+end
+#+end_src
+
+The command's standard error says ={:error, :enxio}= in each run, and:
+
+#+begin_src sh
+elixir listen.exs 'LC_ALL=C exec elixir out.exs write' 0 | xxd
+#+end_src
+
+#+begin_example
+00000000: 5c78 7b32 3031 337d 20a7 0a              \x{2013} ..
+#+end_example
+
+#+begin_src sh
+elixir listen.exs 'LC_ALL=C exec elixir out.exs latin1' 0 | xxd
+#+end_src
+
+#+begin_example
+00000000: e280 9320 c2a7 0a                        ... ...
+#+end_example
+
+=long.exs=, 1,750,000 bytes, to a socket that =dd= has set not to block:
+
+#+begin_src elixir
+:ok = :io.setopts(:standard_io, encoding: :latin1)
+IO.binwrite(:stdio, String.duplicate("– §\n", 250_000))
+System.halt(0)
+#+end_src
+
+#+begin_src sh
+elixir listen.exs 'dd oflag=nonblock count=0 status=none </dev/null; LC_ALL=C exec elixir long.exs' 2000 | wc -c
+#+end_src
+
+#+begin_example
+1750000
+#+end_example
+
+Another user's pipe, in the image =packaging/ubuntu-24.04.image= names, where
+root makes the pipe and the writer is the user 65534:
+
+#+begin_src sh
+podman run --rm --cgroups=disabled --network=none "$(cat packaging/ubuntu-24.04.image)" sh -c 'setpriv --reuid=65534 --regid=65534 --clear-groups sh -c "echo through descriptor 1; echo anew >/dev/stdout" | cat'
+#+end_src
+
+#+begin_example
+through descriptor 1
+sh: 1: cannot create /dev/stdout: Permission denied
+#+end_example
