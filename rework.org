@@ -1490,6 +1490,7 @@ The release waits. Before it, one at a time, then the list is looked at again: (
     - [X] The addresses in README.md, CONTRIBUTING.md, packaging/, recs-kickstart and the site are the organization's (merged 2027-01-01).
   - Ruled (record keeper, 2027-01-01), asked whether 1.0.0-beta.2 publishes the two programs alone, its packages waiting for feedback, or the packages too: (b) the packages too, as ADR-211 and ADR-212 have it.
     - Agreed (record keeper, 2027-01-01): each package is tried once for real in its agent, in a container here, on their accounts: Claude Code and Codex by API key, pi on a local model, Antigravity by the Google account.
+      - Claude Code: the whole way on a clean Ubuntu 24.04, 2.78 dollars; the follow-up session found the record, cited it and asked. Antigravity: installs, lists 14 skills, replaces the old package; its session is put off (record keeper, 2027-01-01), as it needs a sign-in in a browser. By its documentation its sandbox keeps commands from the network, so recs-db may not reach the service there.
     - Planned: rework-material/plans/2027-01-02-release-beta-2.md. Relate stays at 1.2.0 for this release: on 1.7.0 the service does not start as it is, and a store written by 1.7.0 no longer opens in 1.2.0. To take up on its own later.
     - [ ] Each package tried in its own agent before the tag. Known: Codex keeps its commands from the service unless the user allows it.
   - Ruled (record keeper, 2027-01-01): before the release the site is brought up to the records as they are now.
