@@ -18,6 +18,8 @@ anything.
    `claude plugin install recs-files@the-recs-files`. For Codex, pi or
    Antigravity, see
    [Installing](https://github.com/the-recs-files/the-recs-files#installing).
+   pi's install needs `npm` on your `PATH`, which some packages of pi, such as
+   Arch's, do not bring.
    With Codex, do "With Codex" below before step 3.
 3. Open your system's repository and ask for `recs-kickstart`. Your agent shows
    you the command that downloads the two programs, and runs it once you agree.
@@ -84,6 +86,8 @@ to.
 - **Antigravity** has been tried only as far as installing. By its documentation,
   its sandbox runs commands without the network, so `recs-db` may say that it
   cannot reach the service. To update the package, run the install command again.
+- **pi** has been tried with one local model alone. It has no subagents of its
+  own, so the steps of the skills that ask for them can be slow there.
 - **Images are never removed** from your repository's copy of the records, even
   when you drop the change that brought them.
 

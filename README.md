@@ -239,7 +239,7 @@ You need:
 |---|---|
 | Claude Code | `claude plugin marketplace add the-recs-files/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
 | Codex | `codex plugin marketplace add the-recs-files/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
-| pi | `pi install git:github.com/the-recs-files/the-recs-files-pi@v1.0.0-beta.2` |
+| pi | `pi install git:github.com/the-recs-files/the-recs-files-pi@v1.0.0-beta.2`, which needs `npm` on your `PATH` |
 | Antigravity | `agy plugin install https://github.com/the-recs-files/the-recs-files-agy` |
 
 With another agent that reads skills, copy (or link) each folder `skills/recs-*`

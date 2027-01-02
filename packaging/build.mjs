@@ -108,7 +108,10 @@ of disk. Install the package:
 \`\`\`sh
 ${install[harness].join('\n')}
 \`\`\`
-${harness === 'codex' ? `
+${harness === 'pi' ? `
+This needs \`npm\` on your \`PATH\`, which some packages of pi, such as Arch's, do not
+bring.
+` : ''}${harness === 'codex' ? `
 Before you ask for \`recs-kickstart\`, put this in \`~/.codex/config.toml\`, then
 start a new session: one already begun, even one you resume, does not pick it up.
 It lets the commands your agent runs reach the whole network.
