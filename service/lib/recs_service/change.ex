@@ -6,7 +6,8 @@ defmodule RecsService.Change do
   # IO-230: A proposal as sent to the service
   @section_kinds ~w(Step Extension Variation Interest Example Violation Section)
   @rels ~w(CITES USES CALLS IMPORTS BELONGS_TO)
-  @identifier ~r/^[A-Z]+-(\d+|\d{8}-[0-9a-z]{4})$/
+  @identifier ~r/^[A-Z]{1,4}-\d+$/
+  @identifier_form "an identifier is a category's prefix in capitals, - and its number"
   @handle ~r/^\?[a-z0-9-]+$/
 
   def kinds, do: @kinds
@@ -36,7 +37,7 @@ defmodule RecsService.Change do
   defp proposal_op(op, tag) do
     title = op["title"]
 
-    # BR-211: A proposal has a title
+    # DD-64 §v1: Proposal
     title_errors =
       cond do
         tag == :revise and is_nil(title) -> []
@@ -190,9 +191,15 @@ defmodule RecsService.Change do
     end
   end
 
-  defp retirement(%{"id" => id, "reason" => reason}, _at)
-       when is_binary(id) and id != "" and is_binary(reason) and reason != "",
-       do: {:ok, %{"id" => id, "reason" => reason}}
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
+  defp retirement(%{"id" => id, "reason" => reason} = retirement, at)
+       when is_binary(id) and id != "" and is_binary(reason) and reason != "" do
+    case need_identifier([], retirement, "id", at) do
+      [] -> {:ok, %{"id" => id, "reason" => reason}}
+      errors -> {:error, errors}
+    end
+  end
 
   defp retirement(_, at),
     do: {:error, [%{at: at, problem: "a retirement names a record and gives its reason"}]}
@@ -239,7 +246,7 @@ defmodule RecsService.Change do
       id when is_binary(id) ->
         if id =~ @identifier,
           do: errors,
-          else: [%{at: "#{at}.#{key}", problem: "an identifier is a category's prefix in capitals, - and its number"} | errors]
+          else: [%{at: "#{at}.#{key}", problem: @identifier_form} | errors]
 
       _ ->
         [%{at: "#{at}.#{key}", problem: "an identifier is a non-empty string"} | errors]
@@ -307,7 +314,7 @@ defmodule RecsService.Change do
 
   defp check_move_edge(errors, _, at), do: [%{at: "#{at}.edge", problem: "an edge is an object"} | errors]
 
-  # BR-316 §9: A file or object is read in any case or order only where this rule says
+  # BR-327 §9: A file or object is read in any case or order only where this rule says
   # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6, §v7: Proposal
   defp move_pairing_errors(moves, records, raw_records, tag) do
@@ -353,7 +360,11 @@ defmodule RecsService.Change do
 
   defp successor_problem(:revise), do: "the successor is an identifier, or the handle of a record the revision adds"
 
-  defp removal(id, _at, :revise) when is_binary(id) and id != "", do: {:ok, id}
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-191: A revision as sent to the service
+  defp removal(id, at, :revise) when is_binary(id) and id != "",
+    do: if(id =~ @identifier, do: {:ok, id}, else: {:error, [%{at: at, problem: @identifier_form}]})
+
   defp removal(_, at, :revise), do: {:error, [%{at: at, problem: "an identifier is a non-empty string"}]}
   defp removal(_, at, :propose), do: {:error, [%{at: at, problem: "a new proposal removes nothing"}]}
 
@@ -366,7 +377,7 @@ defmodule RecsService.Change do
             else: [%{at: "#{at}.handle", problem: "a handle is a ? and lowercase letters, digits and hyphens"}]
 
         {:revise, nil, id} when is_binary(id) and id != "" ->
-          []
+          need_identifier([], record, "id", at)
 
         {:propose, _, _} ->
           [%{at: "#{at}.handle", problem: "a new record is named by a handle"}]
@@ -375,13 +386,30 @@ defmodule RecsService.Change do
           [%{at: at, problem: "a record is named by its identifier, or by a handle if it is new"}]
       end
 
-    case name_errors ++ body_errors(record, at) do
-      [] -> {:ok, normalize(record) |> Map.put("handle", record["handle"])}
+    with [] <- name_errors ++ body_errors(record, at),
+         [] <- held_twice(record, at) do
+      {:ok, normalize(record) |> Map.put("handle", record["handle"])}
+    else
       errors -> {:error, errors}
     end
   end
 
   defp proposed_record(_, at, _), do: {:error, [%{at: at, problem: "a record is an object"}]}
+
+  # BR-309 §8: A file or object not wholly in its form is refused whole
+  # DD-68 §v4: Proposed record
+  # BR-327 §8: A file or object is read in any case or order only where this rule says
+  defp held_twice(record, at) do
+    held =
+      for {cite, i} <- Enum.with_index(Map.get(record, "cites", [])) do
+        edge = normalize_cite(cite, nil)
+        {Map.update!(edge, "sections", &Enum.sort/1), "#{at}.cites[#{i}]"}
+      end
+
+    superseded = for {id, i} <- Enum.with_index(Map.get(record, "supersedes", [])), do: {id, "#{at}.supersedes[#{i}]"}
+    edges = held ++ superseded
+    for {_edge, twice_at} <- edges -- Enum.uniq_by(edges, &elem(&1, 0)), do: %{at: twice_at, problem: "no edge is held twice"}
+  end
 
   defp body_errors(record, at) do
     []
@@ -438,6 +466,16 @@ defmodule RecsService.Change do
     case map[key] do
       value when is_binary(value) and value != "" -> errors
       _ -> [%{at: "#{at}.#{key}", problem: "a non-empty string is needed"} | errors]
+    end
+  end
+
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
+  defp need_name(errors, map, key, at) do
+    with ^errors <- need_string(errors, map, key, at) do
+      if map[key] =~ @handle or map[key] =~ @identifier,
+        do: errors,
+        else: [%{at: "#{at}.#{key}", problem: "an edge names a record by its handle or its identifier"} | errors]
     end
   end
 
@@ -534,7 +572,7 @@ defmodule RecsService.Change do
         |> Enum.reduce(errors, fn
           {cite, i}, acc when is_map(cite) ->
             cat = "#{at}.cites[#{i}]"
-            acc = need_string(acc, cite, "to", cat)
+            acc = need_name(acc, cite, "to", cat)
 
             acc =
               if Map.get(cite, "rel", "CITES") in @rels,
@@ -577,11 +615,15 @@ defmodule RecsService.Change do
     end
   end
 
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-230: A proposal as sent to the service
   defp check_supersedes(errors, record, at) do
     case Map.get(record, "supersedes", []) do
       s when is_list(s) ->
+        out_of_form = for {id, i} <- Enum.with_index(s), is_binary(id), not (id =~ @identifier), do: %{at: "#{at}.supersedes[#{i}]", problem: @identifier_form}
+
         if Enum.all?(s, &(is_binary(&1) and &1 != "")),
-          do: errors,
+          do: Enum.reverse(out_of_form) ++ errors,
           else: [%{at: "#{at}.supersedes", problem: "identifiers are non-empty strings"} | errors]
 
       _ ->

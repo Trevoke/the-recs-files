@@ -70,7 +70,7 @@ defmodule RecsService.Relate do
   def transaction(conn, fun, within \\ 60_000) do
     Boltx.transaction(conn, fn tx -> fun.(tx) end, timeout: within)
   rescue
-    error -> {:error, {:relate, Exception.message(error)}}
+    error -> {:error, {:relate, unnamed(Exception.message(error))}}
   catch
     :exit, reason -> {:error, {:relate, inspect(reason)}}
   end
@@ -85,6 +85,9 @@ defmodule RecsService.Relate do
   end
 
   def describe(%Boltx.Error{bolt: %{message: message}}), do: message
-  def describe(%{message: message}) when is_binary(message), do: message
+  def describe(%{message: message}) when is_binary(message), do: unnamed(message)
   def describe(other), do: inspect(other)
+
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  defp unnamed(message), do: Regex.replace(~r/\A\[[^\]\n]*\] (?=connection not available and request was dropped from queue)/, message, "")
 end

@@ -17,7 +17,7 @@ const repo = `the-recs-files-${harness}`;
 const plugin = 'recs-files';
 const description = 'Skills for working on a system whose records are the source of truth.';
 const author = { name: 'Aldric Giacomoni' };
-const source = 'https://github.com/Trevoke/the-recs-files';
+const source = 'https://github.com/the-recs-files/the-recs-files';
 
 function write(file, content) {
   const full = path.join(out, file);
@@ -31,15 +31,15 @@ function copy(from, to = from) {
 
 const install = {
   claude: [
-    `claude plugin marketplace add Trevoke/${repo}`,
+    `claude plugin marketplace add the-recs-files/${repo}`,
     `claude plugin install ${plugin}@the-recs-files`,
   ],
   codex: [
-    `codex plugin marketplace add Trevoke/${repo}`,
+    `codex plugin marketplace add the-recs-files/${repo}`,
     `codex plugin add ${plugin}@the-recs-files`,
   ],
-  pi: [`pi install git:github.com/Trevoke/${repo}@v${version}`],
-  agy: [`agy plugin install https://github.com/Trevoke/${repo}`],
+  pi: [`pi install git:github.com/the-recs-files/${repo}@v${version}`],
+  agy: [`agy plugin install https://github.com/the-recs-files/${repo}`],
 };
 
 const contents = {
@@ -93,28 +93,33 @@ write('README.md', `# ${repo}
 
 The [recs files](${source}) packaged for ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}: ${contents[harness]}, version ${version}.
 
-They are skills for your coding agent, used with two programs. With them, what your
-system does and why is kept as short records. You agree to each one, and your agent
-reads them before it changes the system.
+You get skills for your coding agent, used with two programs. With them, you write
+down what your system does and why, in short records. You agree to each one, and
+your agent reads them before it changes your system.
 
 This repository is generated from ${source} on each release. Open issues and
 pull requests there; changes made here are overwritten.
 
 ## Install
 
-The skills need two programs, \`recs-db\` and \`recs-service\`, which run on x86-64
-Linux with glibc 2.39 or later, and on nothing else. They need 7,000 MB of memory
-free and 8 GB of disk. They are not in this package: your agent shows you the
-command that downloads them, and runs it once you agree.
+You need x86-64 Linux with glibc 2.39 or later, 7,000 MB of memory free and 8 GB
+of disk. Install the package:
 
 \`\`\`sh
 ${install[harness].join('\n')}
 \`\`\`
 
-Then open your system's repository and ask for \`recs-kickstart\`.
+Then open your system's repository and ask for \`recs-kickstart\`. The two
+programs, \`recs-db\` and \`recs-service\`, are not in this package: your agent
+shows you the command that downloads them, and runs it once you agree.
 
-What is new, what else is needed, and what does not work yet, is in
+What else you need, what does not work yet, and what changed, is in
 \`CHANGELOG.md\`.
+
+## Tell us how it went
+
+What worked for you in ${{ claude: 'Claude Code', codex: 'Codex', pi: 'pi', agy: 'Antigravity' }[harness]}, and what did not? Please
+[open an issue](${source}/issues) and say which agent you used.
 
 ## License
 
@@ -160,7 +165,7 @@ if (harness === 'pi') {
 if (harness === 'agy') {
   write('plugin.json', {
     $schema: 'https://antigravity.google/schemas/v1/plugin.json',
-    name: plugin, description,
+    name: plugin, version, description,
   });
 }
 

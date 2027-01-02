@@ -7,7 +7,7 @@ defmodule RecsService.CheckCopy do
 
   @latest "MATCH (k:Clock {id: 'recs'}) WHERE k.last > datetime('1970-01-01T00:00:00Z') RETURN toString(k.last) AS last"
 
-  # UC-302 §8, §8b, §8c: Agree to a proposal
+  # UC-311 §8, §8b, §8c: Agree to a proposal
   # UI-150 §1, §2, §3: The reply that says whether the copy holds a record change the records store lacks
   def check(held, store, copy) do
     if same_folder?(store, copy) do
@@ -16,7 +16,7 @@ defmodule RecsService.CheckCopy do
       %{"copy" => true, "holds" => Copy.with_clone(store, copy, &holds_one_lacking?(&1, held))}
     end
   rescue
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     error in StoreFailed -> reraise error, __STACKTRACE__
     # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
     error -> %{"copy" => true, "cannot_be_read" => String.replace_prefix(Start.reason(error), copy <> ": ", "")}

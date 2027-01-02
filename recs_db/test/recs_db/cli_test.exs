@@ -1,6 +1,8 @@
 defmodule RecsDb.CLITest do
   use ExUnit.Case, async: true
 
+  import RecsDb.TestMatch
+
   alias RecsDb.CLI
 
   defp fake(routes, otherwise \\ nil) do
@@ -35,6 +37,7 @@ defmodule RecsDb.CLITest do
   @version "2026-12-03T09:58:01.204117350Z"
   @asked_version "2026-12-03T09%3A58%3A01.204117350Z"
 
+  # UI-185: The reply that shows a record
   test "show names the record by its record name, with its status and text" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([{{:get, "/records/UL-20261015-jvrn?led_to_by=true"}, {200, @term}}]))
     assert out =~ "UL-20261015-jvrn: Term\n"
@@ -42,11 +45,15 @@ defmodule RecsDb.CLITest do
     assert out =~ "A word, or a few words."
   end
 
+  # UI-185: The reply that shows a record
+  # IO-213: A time given to recs-db
   test "show passes a stamp to read as of" do
     {0, _} = CLI.run(["show", "UL-20261015-jvrn", "--as-of", "2026-11-28T05:31:12.896550442Z"], fake([]) |> always(200, @term))
     assert_received {:request, :get, "/records/UL-20261015-jvrn?as_of=2026-11-28T05%3A31%3A12.896550442Z&led_to_by=true", nil}
   end
 
+  # UI-185: The reply that shows a record
+  # UI-177: The reply that lists a record's edges
   test "show cites each cited record by record name with its sections, from the section that cites it" do
     shown =
       @term
@@ -61,12 +68,16 @@ defmodule RecsDb.CLITest do
 
   defp shown(text, cites), do: @term |> put_in(["record", "text"], text) |> Map.put("cites", cites)
 
+  # UI-185: The reply that shows a record
+  # IO-225: An edge in a record's text
   test "show writes each edge in the text with the citation of the record it names" do
     s = shown("A reserved book is refused, as [[EX-12 §2]] says.\n", [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2"], "rel" => "CITES"}])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
     assert out =~ "A reserved book is refused, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
   end
 
+  # UI-185: The reply that shows a record
+  # IO-225: An edge in a record's text
   test "an edge with no sections is shown with the record name alone" do
     s = shown("See [[EX-7]].\n", [%{"to" => "EX-7", "title" => "Loan", "sections" => [], "rel" => "CITES"}])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
@@ -83,6 +94,8 @@ defmodule RecsDb.CLITest do
     assert out =~ "The library [[EX-13][lent]] the book, as [[EX-12 §2][EX-12 §2: Renew a loan]] says."
   end
 
+  # UI-185: The reply that shows a record
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   test "text inside a block is shown as it is" do
     text = "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3]]\n"
     s = shown(text, [%{"to" => "EX-12", "title" => "Renew a loan", "sections" => ["2", "3"], "rel" => "CITES"}])
@@ -90,6 +103,8 @@ defmodule RecsDb.CLITest do
     assert out =~ "#+begin_src lean\n[[EX-12 §2]]\n#+end_src\n[[EX-12 §2, §3][EX-12 §2, §3: Renew a loan]]"
   end
 
+  # UI-185: The reply that shows a record
+  # ADR-191 §Consequences: Keep a node for each move of an edge
   test "show --as-of fills in from the edges the service gave as of that version" do
     s = shown("As [[EX-15 §3]] says.\n", [%{"to" => "EX-15", "title" => "Renew a loan again", "sections" => ["3"], "rel" => "CITES"}])
     {0, out} = CLI.run(["show", "EX-5", "--as-of", @version], fake([{{:get, "/records/EX-5?as_of=#{@asked_version}&led_to_by=true"}, {200, s}}]))
@@ -98,18 +113,23 @@ defmodule RecsDb.CLITest do
 
   defp edge(to, title), do: %{"to" => to, "title" => title, "sections" => [], "rel" => "CITES"}
 
+  # UI-185: The reply that shows a record
   test "a citation of a record that is not among the edges is shown as it is" do
     s = shown("See [[EX-9 §1]] and [[EX-7]].\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
     assert out =~ "See [[EX-9 §1]] and [[EX-7][EX-7: Loan]]."
   end
 
+  # UI-185: The reply that shows a record
+  # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
   test "an unclosed block runs to the end of the text, and the text before it is filled" do
     s = shown("Before [[EX-7]].\n#+begin_src lean\n[[EX-7]]\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
     assert out =~ "Before [[EX-7][EX-7: Loan]].\n#+begin_src lean\n[[EX-7]]\n"
   end
 
+  # UI-185: The reply that shows a record
+  # IO-225: An edge in a record's text
   test "show fills the text of a section" do
     s = Map.put(shown("x\n", [edge("EX-7", "Loan")]), "sections", [%{"kind" => "Step", "key" => "1", "text" => "Follow [[EX-7]]", "stakeholder" => nil}])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
@@ -124,18 +144,21 @@ defmodule RecsDb.CLITest do
       ])
 
     {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5?led_to_by=true"}, {200, s}}]))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert out =~
              ~r/Each loan slip is one line\.\n\n+Section barcode: the book's barcode\. It has no default\.\nSection due: the day the book is due back\. It has no default\.\n\z/,
            "show writes each Section after the text, one to a line, in the order the service gave them"
   end
 
+  # IO-225: An edge in a record's text
   test "a section holds no space, so a citation with one is shown as it is" do
     s = shown("See [[EX-7 §2 3]].\n", [edge("EX-7", "Loan")])
     {0, out} = CLI.run(["show", "EX-5"], fake([{{:get, "/records/EX-5?led_to_by=true"}, {200, s}}]))
     assert out =~ "See [[EX-7 §2 3]]."
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # IO-225: An edge in a record's text
   test "context fills the text of a section of a cited record" do
     c = %{
       "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "x\n"},
@@ -150,6 +173,8 @@ defmodule RecsDb.CLITest do
     assert out =~ "Step 2: Rests on [[EX-3][EX-3: Loan]]"
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # IO-225: An edge in a record's text
   test "context writes each edge in the texts with the citation of the record it names" do
     c = %{
       "record" => %{"id" => "UC-1", "title" => "Renew", "text" => "Follows [[EX-12 §2]].\n"},
@@ -165,7 +190,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "Rests on [[EX-3][EX-3: Loan]]."
   end
 
-  # UI-179: The reply that shows a use case and the records it has edges to
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context indents each line of a text of several lines as its first" do
     cited = fn id, title, text, sections -> %{"id" => id, "title" => title, "status" => "Accepted", "text" => text, "cites" => [], "cited_from" => [%{"from" => "1", "sections" => []}], "sections" => sections, "uses" => []} end
     c = %{
@@ -179,17 +204,21 @@ defmodule RecsDb.CLITest do
     }
 
     {0, out} = CLI.run(["context", "UC-1"], fake([{{:get, "/records/UC-1/context"}, {200, c}}]))
-    # UI-179: The reply that shows a use case and the records it has edges to
+    # UI-189: The reply that shows a use case and the records it has edges to
     assert out =~ "EX-7: Book\n  cited from 1\n  A copy the library lends.\n  It is one of many.\n\n  Each has a number.\n", "a text's lines"
-    # UI-179: The reply that shows a use case and the records it has edges to
+    # UI-189: The reply that shows a use case and the records it has edges to
     assert out =~ "EX-12: Renew a loan\n  cited from 1\n  Step 2: The librarian renews it,\n  and says so.\n", "a section's lines"
   end
 
+  # UI-185 §4: The reply that shows a record
+  # IO-182 §1: Exit statuses and streams of recs-db
   test "a record not in the store is said to be missing, by its identifier" do
     assert {1, out} = CLI.run(["show", "UC-20261128-zzzz"], fake([], {404, %{"error" => "no record UC-20261128-zzzz"}}))
     assert out =~ "UC-20261128-zzzz"
   end
 
+  # UI-157 §1: The reply that lists the records a search finds
+  # SG-42: A record name in a reply recs-db gives
   test "search lists each record by record name" do
     hits = [%{"id" => "UL-20261015-jvrn", "title" => "Term", "kind" => "UL", "status" => "Accepted", "score" => 1.0, "sections" => []}]
     {0, out} = CLI.run(["search", "bounded", "context"], fake([]) |> always(200, hits))
@@ -197,6 +226,8 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :get, "/search?q=bounded+context&nearest=true", nil}
   end
 
+  # UI-148: The reply that lists the records with an edge to a record
+  # SG-42: A record name in a reply recs-db gives
   test "uses, cites and cited-by list records by record name" do
     rows = [%{"from" => "BR-20261128-aaaa", "title" => "A term is defined once", "section" => nil, "sections" => [], "rel" => "USES", "status" => "Accepted"}]
     {0, out} = CLI.run(["uses", "UL-20261015-jvrn"], fake([{{:get, "/records/UL-20261015-jvrn"}, {200, @term}}, {{:get, "/records/UL-20261015-jvrn/uses"}, {200, rows}}]))
@@ -207,6 +238,8 @@ defmodule RecsDb.CLITest do
     assert out == "UC-20261128-aaaa: Rename a term, at 2, cites §1\n"
   end
 
+  # UI-117: The reply that lists the records a record supersedes and its successors
+  # SG-42: A record name in a reply recs-db gives
   test "lineage lists predecessors and successors by record name" do
     answer = %{
       "predecessors" => [%{"id" => "F-20261014-bhn8", "title" => "A superseded record names its successor", "status" => "Superseded", "depth" => 1}],
@@ -231,7 +264,7 @@ defmodule RecsDb.CLITest do
     }
 
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
+    assert_match {0, out} = CLI.run(["since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
            "since ends with status 0"
 
     # UI-130: The reply that names each record standing at one version and not the other
@@ -252,7 +285,7 @@ defmodule RecsDb.CLITest do
     answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
 
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert {0, out} =
+    assert_match {0, out} =
              CLI.run(["since", "2026-12-01T09:14:02.118400310Z", "--as-of", "2026-12-11T22:30:10.735039770Z"], fake([]) |> always(200, answer)),
            "since ends with status 0"
 
@@ -271,7 +304,7 @@ defmodule RecsDb.CLITest do
 
     # UI-130 §2: The reply that names each record standing at one version and not the other
     # IO-182 §1: Exit statuses and streams of recs-db
-    assert {1, out} =
+    assert_match {1, out} =
              CLI.run(["since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, answer)),
            "since ends with status 1 where the later version is earlier than the other"
 
@@ -286,7 +319,7 @@ defmodule RecsDb.CLITest do
   test "since with --json gives the service's answer, with the same status" do
     answer = %{"version" => "2026-12-11T22:30:10.735039770Z", "since" => "2026-12-01T09:14:02.118400310Z", "records" => []}
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert {0, out} = CLI.run(["--json", "since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
+    assert_match {0, out} = CLI.run(["--json", "since", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(200, answer)),
            "since --json ends with status 0 for an answer"
 
     # IO-215: recs-db's answer under --json
@@ -294,13 +327,15 @@ defmodule RecsDb.CLITest do
 
     earlier = %{"version" => "2026-12-01T09:14:02.118400310Z", "since" => "2026-12-11T22:30:10.735039770Z"}
     # IO-182 §1: Exit statuses and streams of recs-db
-    assert {1, out} = CLI.run(["--json", "since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, earlier)),
+    assert_match {1, out} = CLI.run(["--json", "since", "2026-12-11T22:30:10.735039770Z", "--as-of", "2026-12-01T09:14:02.118400310Z"], fake([]) |> always(422, earlier)),
            "since --json ends with status 1 for the refusal"
 
     # IO-215: recs-db's answer under --json
     assert JSON.decode!(out) == earlier, "since --json writes the service's refusal"
   end
 
+  # UI-180: The reply that lists a projection's records
+  # SG-42: A record name in a reply recs-db gives
   test "projection lists the record names of a kind, one to a line" do
     answer = [%{"id" => "BR-20261015-3avc", "title" => "Category"}, %{"id" => "BR-20261015-jvrn", "title" => "Term"}]
     {0, out} = CLI.run(["projection", "BR"], fake([]) |> always(200, answer))
@@ -361,7 +396,7 @@ defmodule RecsDb.CLITest do
     # IO-215: recs-db's answer under --json
     assert CLI.run(["--json", "projection", "UL", "EX-2"], fake([{{:get, "/projections/UL?bounded_context=EX-2"}, {200, []}}])) == {0, "[]\n"}, "under --json the service's answer is given as it came"
 
-    # UI-169 §3: The reply recs-db gives when it is called wrongly
+    # UI-183 §3: The reply recs-db gives when it is called wrongly
     assert CLI.run(["projection", "UC", "EX-2"], fake([])) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()}, "no other category is listed by bounded context"
   end
 
@@ -384,6 +419,7 @@ defmodule RecsDb.CLITest do
     assert out == "No use case is proposed.\n", "an empty projection of UC under --proposed says no use case is proposed"
   end
 
+  # IO-215: recs-db's answer under --json
   test "projection with --json gives the raw answer" do
     answer = [%{"id" => "UL-20261015-jvrn", "title" => "Term"}]
     {0, out} = CLI.run(["--json", "projection", "UL"], fake([]) |> always(200, answer))
@@ -391,7 +427,7 @@ defmodule RecsDb.CLITest do
   end
 
   test "a prefix that is no category's ends 2 with the one line saying so" do
-    # UI-169 §5: The reply recs-db gives when it is called wrongly
+    # UI-183 §5: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["projection", "XYZ"], fake([]) |> always(404, %{"error" => "no projection of kind XYZ"})) == {2, "XYZ is a prefix that is no category's.\n"},
            "projection XYZ ends 2 with the one line 'XYZ is a prefix that is no category's.'"
@@ -437,6 +473,8 @@ defmodule RecsDb.CLITest do
     path
   end
 
+  # UI-123: The reply recs-db gives when a proposal is made
+  # IO-230: A proposal as sent to the service
   test "propose sends the proposal file as one propose operation and prints its name and version" do
     path = copy("define-a-quote")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
@@ -461,7 +499,7 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote", [{":KIND: UL", ":KIND: MSG"}])
     before = File.read!(path)
     # BR-309: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert {1, "#{path}:6: MSG is no category's prefix\n"} == CLI.run(["propose", path], fake([])),
            "propose ends 1 with the one line pointing at the KIND line on standard output"
@@ -477,14 +515,14 @@ defmodule RecsDb.CLITest do
   test "the one where a block has no end line" do
     path = copy("define-a-quote", [{"The price offered", "#+begin_src html\n<ol>\n</ol>\nThe price offered"}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-309 §2: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:9: this block has no end line\n", "recs-db points at the line that begins the block"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -493,19 +531,19 @@ defmodule RecsDb.CLITest do
   end
 
   # BR-309 §3: A file or object not wholly in its form is refused whole
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   test "the one where one record of two has an edge name recs-db does not read" do
     expiry = "* ?expiry Expiry date\n:PROPERTIES:\n:KIND: UL\n:BELONGS_TO: EX-2\n:USE: ?quote\n:END:\nThe last day.\n\n* Retire EX-4"
     path = copy("define-a-quote", [{"* Retire EX-4", expiry}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-309 §3: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:15: USE is no edge name recs-db reads\n", "recs-db points at the line of :USE:"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -520,19 +558,19 @@ defmodule RecsDb.CLITest do
   # IO-225: An edge in a record's text
   # ADR-221 §Decision: Write each edge in a record's text with no record name
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge in a record's text holds the title of the record it names" do
     path = copy("define-a-quote", [{@quote_text, "valid until its expiry date, as #{@titled_edge} says."}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-309: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:9: #{@titled_edge} is no edge recs-db reads\n",
            "recs-db points at the line of the edge, saying what is wrong there"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -542,21 +580,21 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge opened by [[ does not close on its line" do
     for {text, opened} <- [{"valid until its expiry date, as [[EX-3\n§2]] says.", "[[EX-3"}, {"valid until [[EX-3 is due.", "[[EX-3 is due."}] do
       path = copy("define-a-quote", [{@quote_text, text}])
 
-      # UC-304 §1a1: Send a proposal
-      assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+      # UC-314 §1a: Send a proposal
+      assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
       # IO-225: An edge in a record's text
       # BR-309: A file or object not wholly in its form is refused whole
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       assert out == "#{path}:9: #{opened} opens an edge that does not close on its line\n",
              "recs-db points at the line of the [[, saying the edge does not close on it"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -567,15 +605,15 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §1: A file or object not wholly in its form is refused whole
   test "recs-db sends a proposal file whose edge holds a tab or a no-break space where the grammar of an edge allows any VCHAR" do
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
 
     for edge <- ["[[EX-3][a\tb]]", "[[EX-3 §a\u00A0b]]", "[[EX-3 §2\t]]"] do
       path = copy("define-a-quote", [{":BELONGS_TO: EX-2", ":BELONGS_TO: EX-2\n:USES: EX-3"}, {@quote_text, "valid as long as #{edge} says."}])
 
-      # BR-309: A file or object not wholly in its form is refused whole
-      assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+      # BR-309 §1: A file or object not wholly in its form is refused whole
+      assert_match {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
              "recs-db sends the proposal file holding #{inspect(edge)}"
 
       # BR-302: recs-db sends a file's records as the file holds them
@@ -587,24 +625,24 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge whose section holds a tab names a handle that heads no record of the file, as it does without the tab" do
     for edge <- ["[[?nope §2]]", "[[?nope §2\t]]"] do
       path = copy("define-a-quote", [{@quote_text, "valid as long as #{edge} says."}])
 
-      # UC-304 §1a1: Send a proposal
-      assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+      # UC-314 §1a: Send a proposal
+      assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
       # IO-225: An edge in a record's text
-      # IO-201: A handle or an identifier in a file
+      # IO-231: A handle or an identifier in a file
       # BR-309: A file or object not wholly in its form is refused whole
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       assert out == "#{path}:9: ?nope heads no record of this file\n",
              "recs-db points at the line of #{inspect(edge)}, saying ?nope heads no record of this file"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -615,20 +653,20 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge's words are empty or hold a bracket" do
     for edge <- ["[[EX-3][]]", "[[EX-3][a [b] c]]"] do
       path = copy("define-a-quote", [{@quote_text, "valid until #{edge} is due."}])
 
-      # UC-304 §1a1: Send a proposal
-      assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+      # UC-314 §1a: Send a proposal
+      assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
       # BR-309: A file or object not wholly in its form is refused whole
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       assert out == "#{path}:9: #{edge} is no edge recs-db reads\n",
              "recs-db points at the line of #{edge}, saying what is wrong there"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -639,19 +677,19 @@ defmodule RecsDb.CLITest do
 
   # IO-225: An edge in a record's text
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where an edge in a record's text gives both sections and words" do
     path = copy("define-a-quote", [{@quote_text, "valid until #{@described_edge_with_sections} is due."}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-309: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:9: #{@described_edge_with_sections} is no edge recs-db reads\n",
            "recs-db points at the line of the edge, saying what is wrong there"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -662,20 +700,20 @@ defmodule RecsDb.CLITest do
   # IO-225: An edge in a record's text
   # ADR-221 §Decision: Write each edge in a record's text with no record name
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole revision file where an edge in a record's text holds a title, or both sections and words" do
     for edge <- [@titled_edge, @described_edge_with_sections] do
       path = copy("revision-replace", [{"valid for thirty days.", "valid as long as #{edge} says."}])
 
-      # UC-304 §1a1: Send a proposal
-      assert {status, out} = CLI.run(["revise", path], fake([@ex4])), "recs-db answers the send"
+      # UC-314 §1a: Send a proposal
+      assert_match {status, out} = CLI.run(["revise", path], fake([@ex4])), "recs-db answers the send"
       # BR-309: A file or object not wholly in its form is refused whole
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       assert out == "#{path}:8: #{edge} is no edge recs-db reads\n",
              "recs-db points at the line of #{edge}, saying what is wrong there"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -688,21 +726,21 @@ defmodule RecsDb.CLITest do
   @words_for_a_cited_record "#{@fine_rule_edge} gives words for EX-6, which this record neither uses nor calls"
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole proposal file where a record's text gives words for a business rule it cites" do
     path = copy("define-a-quote", [{":BELONGS_TO: EX-2", ":BELONGS_TO: EX-2\n:CITES: EX-6"}, {@quote_text, "valid as long as #{@fine_rule_edge} says."}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-309: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:10: #{@words_for_a_cited_record}\n",
            "recs-db points at the line of #{@fine_rule_edge}, saying EX-6 is neither used nor called"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -711,7 +749,7 @@ defmodule RecsDb.CLITest do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309 §1: A file or object not wholly in its form is refused whole
   test "recs-db sends a proposal file whose record's text gives words for a UL term its edges use" do
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
@@ -719,7 +757,7 @@ defmodule RecsDb.CLITest do
     path = copy("define-a-quote", [{":BELONGS_TO: EX-2", ":BELONGS_TO: EX-2\n:USES: EX-36"}, {@quote_text, "valid for the #{edge}."}])
 
     # BR-309 §1: A file or object not wholly in its form is refused whole
-    assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+    assert_match {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the proposal file holding #{edge}"
 
     # BR-302: recs-db sends a file's records as the file holds them
@@ -729,7 +767,7 @@ defmodule RecsDb.CLITest do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309 §1: A file or object not wholly in its form is refused whole
   test "recs-db sends a proposal file whose use case gives words for a use case one of its steps calls" do
     ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
@@ -743,7 +781,7 @@ defmodule RecsDb.CLITest do
       ])
 
     # BR-309 §1: A file or object not wholly in its form is refused whole
-    assert {0, _} = CLI.run(["supersede", path], fake([ex5, {{:post, "/changes"}, {200, answer}}])),
+    assert_match {0, _} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the proposal file holding #{edge}"
 
     # BR-302: recs-db sends a file's records as the file holds them
@@ -753,21 +791,21 @@ defmodule RecsDb.CLITest do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   # BR-309: A file or object not wholly in its form is refused whole
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1a: Send a proposal
   test "recs-db refuses the whole revision file where a record's text gives words for a record it cites" do
     path = copy("revision-replace", [{":BELONGS_TO: EX-2", ":BELONGS_TO: EX-2\n:CITES: EX-6"}, {"valid for thirty days.", "valid as long as #{@fine_rule_edge} says."}])
 
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["revise", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1a: Send a proposal
+    assert_match {status, out} = CLI.run(["revise", path], fake([@ex4])), "recs-db answers the send"
     # BR-309: A file or object not wholly in its form is refused whole
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:9: #{@words_for_a_cited_record}\n",
            "recs-db points at the line of #{@fine_rule_edge}, saying EX-6 is neither used nor called"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -777,14 +815,14 @@ defmodule RecsDb.CLITest do
 
   # IO-107: A block in a record's text
   # BR-201 §2: recs-db reads no line of a block as a heading, edge or section
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §1: A file or object not wholly in its form is refused whole
   test "recs-db sends a proposal file or a revision file whose record's text holds, inside a block, an edge with a title or with both sections and words" do
     block = "#+begin_example\nAs #{@titled_edge} says.\nUntil #{@described_edge_with_sections} is due.\n#+end_example"
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{}, "abandoned" => []}
 
     proposal = copy("define-a-quote", [{"The price offered for a set of line items, #{@quote_text}", block}])
-    # BR-309: A file or object not wholly in its form is refused whole
-    assert {0, _} = CLI.run(["propose", proposal], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+    # BR-309 §1: A file or object not wholly in its form is refused whole
+    assert_match {0, _} = CLI.run(["propose", proposal], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the proposal file"
 
     # BR-302: recs-db sends a file's records as the file holds them
@@ -794,8 +832,8 @@ defmodule RecsDb.CLITest do
     assert text == block <> "\n", "recs-db sends the block as the file holds it"
 
     revision = copy("revision-replace", [{"The price offered for a set of line items, valid for thirty days.", block}])
-    # BR-309: A file or object not wholly in its form is refused whole
-    assert {0, _} = CLI.run(["revise", revision], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
+    # BR-309 §1: A file or object not wholly in its form is refused whole
+    assert_match {0, _} = CLI.run(["revise", revision], fake([@ex4, {{:post, "/changes"}, {200, answer}}])),
            "recs-db sends the revision file"
 
     # BR-302: recs-db sends a file's records as the file holds them
@@ -806,25 +844,25 @@ defmodule RecsDb.CLITest do
   end
 
   # BR-310 §4: recs-db does not send a file twice
-  # UC-304 §1a1: Send a proposal
+  # UC-314 §1b: Send a proposal
   test "recs-db refuses the whole proposal file sent again without its proposal keyword, pointing at the IDENTIFIER's line" do
     path = copy("define-a-quote")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Define a quote", "ids" => %{"?quote" => "UL-36"}}
     # BR-306: recs-db writes the identifiers the service drew into the file
-    assert {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])), "the service makes the proposal"
+    assert_match {0, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, answer}}])), "the service makes the proposal"
     # BR-306: recs-db writes the identifiers the service drew into the file
     assert_received {:request, :post, "/changes", _}, "recs-db sends the file once"
 
     File.write!(path, String.replace(File.read!(path), "#+PROPOSAL: TRF-7\n", ""))
-    # UC-304 §1a1: Send a proposal
-    assert {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
+    # UC-314 §1b: Send a proposal
+    assert_match {status, out} = CLI.run(["propose", path], fake([@ex4])), "recs-db answers the send"
     # BR-310 §4: recs-db does not send a file twice
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{path}:8: ?quote carries an identifier already\n",
            "recs-db points at the line of the IDENTIFIER"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1b: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -832,16 +870,16 @@ defmodule RecsDb.CLITest do
     refute_received {:request, :post, _, _}, "recs-db sends nothing the second time"
   end
 
-  test "propose, supersede and check form refuse a proposal file holding its proposal keyword with status 1 and the one line at the keyword's line, with and without --json and --dry-run, sending nothing and leaving the file as it was" do
-    for cmd <- [["propose"], ["propose", "--dry-run"], ["supersede"], ["supersede", "--dry-run"], ["check", "form"]], json <- [[], ["--json"]] do
+  test "propose and check form refuse a proposal file holding its proposal keyword with status 1 and the one line at the keyword's line, with and without --json and --dry-run, sending nothing and leaving the file as it was" do
+    for cmd <- [["propose"], ["propose", "--dry-run"], ["check", "form"]], json <- [[], ["--json"]] do
       path = copy("sent-twice")
       [verb | flags] = cmd
       args = json ++ if(verb == "check", do: cmd ++ [path], else: [verb, path | flags])
       said = Enum.join(json ++ cmd, " ")
 
       # BR-310 §1: recs-db does not send a file twice
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1b: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # IO-215: recs-db's answer under --json
       assert CLI.run(args, fake([])) == {1, "#{path}:3: this file was sent already, as TRF-9; a change to TRF-9 goes in a revision file\n"},
@@ -861,8 +899,8 @@ defmodule RecsDb.CLITest do
       said = Enum.join(json ++ ["revise" | flags], " ")
 
       # BR-310 §2: recs-db does not send a file twice
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1b: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       # IO-215: recs-db's answer under --json
       assert CLI.run(json ++ ["revise", path | flags], fake([])) == {1, "#{path}:6: ?expiry carries an identifier already\n"},
@@ -909,13 +947,13 @@ defmodule RecsDb.CLITest do
     given = as_given(path)
     {status, out} = CLI.run(["propose", given], fake([]))
     # BR-309: A file or object not wholly in its form is refused whole
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     assert out == "#{given}:27: this line opens no \"Format: \", where the form is given after the decision and a blank line\n",
            "the file is refused at the grammar's line, 27, by its path as given, saying what that line holds"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "recs-db ends the refusal with status 1"
 
@@ -935,11 +973,11 @@ defmodule RecsDb.CLITest do
       {status, out} = CLI.run(["propose", given], fake([]))
       # IO-181: The text of an I/O record
       # BR-309: A file or object not wholly in its form is refused whole
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "the refusal of #{inspect(to)} ends with status 1"
 
@@ -973,14 +1011,14 @@ defmodule RecsDb.CLITest do
       written = File.read!(path)
       given = as_given(path)
       {status, out} = CLI.run(["propose", given], fake([]))
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-181: The text of an I/O record
       # BR-309: A file or object not wholly in its form is refused whole
       assert out == "#{given}:#{line}: #{sentence}\n", "#{inspect(to)} is refused at line #{line}, saying what that line holds"
 
-      # UC-304 §1a1: Send a proposal
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UC-314 §1a: Send a proposal
+      # UI-188: The reply recs-db gives when it refuses a file
       # IO-182 §1: Exit statuses and streams of recs-db
       assert status == 1, "the refusal of #{inspect(to)} ends with status 1"
 
@@ -997,17 +1035,17 @@ defmodule RecsDb.CLITest do
     given = as_given(path)
     {proposed_status, proposed} = CLI.run(["propose", given], fake([]))
     {checked_status, checked} = CLI.run(["check", "form", given], fake([]))
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert checked == "#{given}:35: this entry's key holds a cites edge, where a key holds only a uses edge\n",
            "check form refuses the file at line 35, saying what that line holds"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert {proposed_status, checked_status} == {1, 1}, "propose and check form each end the refusal with status 1"
 
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     assert checked == proposed, "check form refuses the file in the words propose refuses it in"
 
     # BR-309: A file or object not wholly in its form is refused whole
@@ -1032,10 +1070,10 @@ defmodule RecsDb.CLITest do
       err =
         ExUnit.CaptureIO.capture_io(:stderr, fn ->
           {status, out} = CLI.run(args, fake([]))
-          # UI-125 §1: The reply recs-db gives when it refuses a file
+          # UI-188 §1: The reply recs-db gives when it refuses a file
           # IO-215: recs-db's answer under --json
           # IO-181: The text of an I/O record
-          # UC-304 §1a1: Send a proposal
+          # UC-314 §1a: Send a proposal
           assert out == refusal,
                  "#{Enum.join(args, " ")} answers the two lines at line 35, one for each thing the entry's keys hold out of their form, each once, and none for line 36"
 
@@ -1062,7 +1100,7 @@ defmodule RecsDb.CLITest do
     slip = Enum.find(records, &(&1["handle"] == "?slip"))
 
     # IO-181 §section: The text of an I/O record
-    # UC-304 §1: Send a proposal
+    # UC-314 §1: Send a proposal
     assert slip["sections"] == [
              %{"kind" => "Section", "key" => "barcode", "text" => "the book's barcode. It has no default."},
              %{"kind" => "Section", "key" => "due", "text" => "the day the book is due back. It has no default."}
@@ -1077,7 +1115,7 @@ defmodule RecsDb.CLITest do
       |> Map.put("sections", for(p <- slip["sections"], do: Map.put(p, "stakeholder", nil)))
 
     {0, out} = CLI.run(["show", "IO-5"], fake([{{:get, "/records/IO-5?led_to_by=true"}, {200, s}}]))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert out =~ "Section barcode: the book's barcode. It has no default.\nSection due: the day the book is due back. It has no default.\n",
            "show writes Section barcode and Section due, each with its text"
   end
@@ -1086,7 +1124,7 @@ defmodule RecsDb.CLITest do
     path = copy("lend-a-book")
     answer = %{"version" => "V", "proposal" => "TRF-7", "title" => "Print a loan slip when a book is lent", "ids" => %{}}
     {_status, _out} = CLI.run(["propose", path], fake([{{:post, "/changes"}, {200, answer}}]))
-    # BR-309: A file or object not wholly in its form is refused whole
+    # BR-309 §1: A file or object not wholly in its form is refused whole
     assert_received {:request, :post, "/changes", %{"op" => "propose"}}, "the file whose I/O record is in its form is sent"
   end
 
@@ -1096,13 +1134,13 @@ defmodule RecsDb.CLITest do
     refusal = "#{path}:33: this paragraph opens \"Each \" with no list-word: rule, member, section, field or exit status\n"
 
     {status, out} = CLI.run(["propose", path], fake([]))
-    # UI-125: The reply recs-db gives when it refuses a file
-    # UC-304 §1a1: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
     # BR-309: A file or object not wholly in its form is refused whole
     assert out == refusal, "the file named by its absolute path is refused at line 33 by that absolute path"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert status == 1, "the refusal by the absolute path ends with status 1"
 
@@ -1113,12 +1151,12 @@ defmodule RecsDb.CLITest do
     assert json_status == status, "under --json the refusal ends with the exit status it ends with without --json"
 
     {check_status, check_out} = CLI.run(["check", "form", path], fake([]))
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UI-188: The reply recs-db gives when it refuses a file
     # BR-309: A file or object not wholly in its form is refused whole
     assert check_out == refusal, "check form refuses the file at the same line in the same words"
 
-    # UC-304 §1a1: Send a proposal
-    # UI-125: The reply recs-db gives when it refuses a file
+    # UC-314 §1a: Send a proposal
+    # UI-188: The reply recs-db gives when it refuses a file
     # IO-182 §1: Exit statuses and streams of recs-db
     assert check_status == 1, "check form ends the refusal with status 1"
 
@@ -1145,7 +1183,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that errors on the title lookup fails the propose before sending" do
     path = copy("define-a-quote")
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert {3, "the service answered 500: {\"error\": \"boom\"}\n"} == CLI.run(["propose", path], fake([{{:get, "/records/EX-4"}, {500, ~s({"error": "boom"})}}])),
            "propose on a service answering 500 to the title lookup ends 3 with 'the service answered 500: {\"error\": \"boom\"}'"
@@ -1167,7 +1205,7 @@ defmodule RecsDb.CLITest do
   # BR-306 §3: recs-db writes the identifiers the service drew into the file
   test "a refused proposal changes nothing in the file" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"retired" => "EX-4"}]}]}
     {1, _} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     # BR-306 §3: recs-db writes the identifiers the service drew into the file
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
@@ -1176,7 +1214,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §2: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a retired record points at its heading's line" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record",
+    refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record",
                                 "rows" => [%{"proposal" => "TRF-7", "retired" => "EX-4", "status" => "Retired"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    proposal: TRF-7, retired: EX-4: Use pub/sub for job notifications, status: Retired\n      #{path}:11\n"
@@ -1185,10 +1223,10 @@ defmodule RecsDb.CLITest do
   # UI-170: The reply recs-db gives when the service refuses a record change
   test "a refusal gives a retirement's reason on one line, each line end in it as one space, and one that ends it left out" do
     for {reason, given} <- [{"Gone.\n", "Gone."}, {"Gone.", "Gone."}, {"Gone. \r\n\n", "Gone."}, {"Sent by email, \n\n  and by no broker.\n", "Sent by email, and by no broker."}] do
-      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
+      refused = %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"reason" => reason, "retired" => "EX-4", "status" => "Retired"}]}]}
       {1, out} = CLI.run(["accept", "TRF-7"], fake([{{:post, "/changes"}, {409, refused}}]))
 
-      assert out == "The service refused the change:\n  a_proposal_retires_only_a_standing_record\n    reason: #{given}, retired: EX-4, status: Retired\n",
+      assert out == "The service refused the change:\n  A proposal retires only a standing record\n    reason: #{given}, retired: EX-4, status: Retired\n",
              "the row goes on after the reason #{inspect(reason)}: #{inspect(out)}"
     end
   end
@@ -1196,7 +1234,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §1: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a handle names it by its handle and title, and points at the line of its heading" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "cited_section_exists", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
+    refused = %{"refused" => [%{"rule" => "cited_section_exists", "title" => "No citation joins a missing record or section", "rows" => [%{"record" => "?quote", "referenced" => "EX-2"}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    record: ?quote: Quote, referenced: EX-2\n      #{path}:4\n"
   end
@@ -1205,7 +1243,7 @@ defmodule RecsDb.CLITest do
   test "a refusal that names a section of a handle names it by the handle, the section and the title" do
     path = copy("move-proposal")
     ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
-    refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another",
+    refused = %{"refused" => [%{"rule" => "a_proposals_records_rest_only_on_standing_records_and_on_one_another", "title" => "A proposal's records rest only on standing ones and one another",
                                 "rows" => [%{"record" => "?renew", "section" => "5", "rel" => "CITES", "cited" => "EX-12"}]}]}
     {1, out} = CLI.run(["propose", path], fake([ex5, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    cited: EX-12, record: ?renew §5: Renew a loan, rel: CITES, section: 5\n      #{path}:4\n"
@@ -1265,7 +1303,7 @@ defmodule RecsDb.CLITest do
   # BR-278 §1: recs-db points the service's refusal at the named record's heading
   test "a refusal that names a handle in a list points at the line of its heading" do
     path = copy("define-a-quote")
-    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+    refused = %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from", "title" => "No chain of up to eleven edges leads back to its start",
                                 "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
     {1, out} = CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {409, refused}}]))
     assert out =~ "    chain: ?quote: Quote, EX-2, record: EX-2\n      #{path}:4\n"
@@ -1314,7 +1352,7 @@ defmodule RecsDb.CLITest do
   test "a write-back that fails ends 0, says the proposal was made and the file was left as it was" do
     path = copy("define-a-quote")
 
-    # UC-304 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     # UI-123 §1: The reply recs-db gives when a proposal is made
     # IO-182 §0: Exit statuses and streams of recs-db
     assert CLI.run(["propose", path], unwritable_after_post(path, @made)) ==
@@ -1325,16 +1363,16 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "the proposal file is as it was"
   end
 
-  test "supersede of a file not written back ends 0, says the proposal was made and the file was left as it was" do
+  test "propose of a file whose record supersedes another, not written back, ends 0, says the proposal was made and the file was left as it was" do
     path = copy("move-proposal")
 
-    # UC-304 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     # UI-123 §1: The reply recs-db gives when a proposal is made
     # IO-182 §0: Exit statuses and streams of recs-db
-    assert CLI.run(["supersede", path], unwritable_after_post(path, @renew, [@ex5])) ==
+    assert CLI.run(["propose", path], unwritable_after_post(path, @renew, [@ex5])) ==
              {0,
               "TRF-8: Renew loans for a fixed period proposed at V\nTRF-8: Renew loans for a fixed period was proposed, and #{path} was left as it was\n"},
-           "supersede ends 0, says that TRF-8 was proposed at V, then that it was proposed and the file was left as it was"
+           "propose ends 0, says that TRF-8 was proposed at V, then that it was proposed and the file was left as it was"
 
     # UI-123 §1: The reply recs-db gives when a proposal is made
     assert File.read!(path) == File.read!("test/fixtures/move-proposal"), "the proposal file is as it was"
@@ -1448,24 +1486,17 @@ defmodule RecsDb.CLITest do
     assert File.read!(path) == sent, "the revision file is as it was"
   end
 
-  test "supersede refuses a record that names nothing it supersedes, before sending" do
-    path = copy("define-a-quote")
-    # IO-182 §1: Exit statuses and streams of recs-db
-    assert {1, "#{path}:4: ?quote names nothing it supersedes\n"} == CLI.run(["supersede", path], fake([@ex4]))
-    refute_received {:request, :post, _, _}
-  end
-
-  # UC-304 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   # BR-306 §2: recs-db writes the identifiers the service drew into the file
-  test "propose and supersede --dry-run send the proposal file as a dry run and leave it as it was" do
+  test "propose --dry-run sends the proposal file as a dry run and leaves it as it was, whether or not its record supersedes another" do
     ex5 = {{:get, "/records/EX-5"}, {200, %{"record" => %{"id" => "EX-5", "title" => "Return a book"}}}}
 
-    for {command, fixture, routes} <- [{"propose", "define-a-quote", [@ex4]}, {"supersede", "move-proposal", [ex5]}] do
+    for {command, fixture, routes} <- [{"propose", "define-a-quote", [@ex4]}, {"propose", "move-proposal", [ex5]}] do
       path = copy(fixture)
       text = File.read!(path)
       {0, _} = CLI.run([command, path, "--dry-run"], fake(routes ++ [{{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
 
-      # UC-304 §var 2: Send a proposal
+      # UC-314 §var 2: Send a proposal
       assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}},
                       "#{command} --dry-run sends the proposal as a dry run"
       # BR-306 §2: recs-db writes the identifiers the service drew into the file
@@ -1473,6 +1504,8 @@ defmodule RecsDb.CLITest do
     end
   end
 
+  # UI-124: The reply recs-db gives to a dry run nothing refuses
+  # IO-230 §dry_run: A proposal as sent to the service
   test "check form sends the proposal file as a dry run" do
     path = copy("define-a-quote")
     {0, out} = CLI.run(["check", "form", path], fake([@ex4, {{:post, "/changes"}, {200, %{"version" => "V", "dry_run" => true}}}]))
@@ -1480,7 +1513,7 @@ defmodule RecsDb.CLITest do
     assert_received {:request, :post, "/changes", %{"op" => "propose", "dry_run" => true}}
   end
 
-  # UC-302 §5: Agree to a proposal
+  # UC-311 §5: Agree to a proposal
   # IO-192: An agreement or an abandonment as sent to the service
   test "accept sends the agreement of one proposal and prints its name and version" do
     answer = %{"version" => "2026-12-03T09:58:01.204117350Z", "proposal" => "TRF-14", "title" => "Define a quote", "attention" => []}
@@ -1489,7 +1522,7 @@ defmodule RecsDb.CLITest do
     assert out == "TRF-14: Define a quote accepted at 2026-12-03T09:58:01.204117350Z\n"
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "accept prints what now needs attention, by record name" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1505,7 +1538,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    TRF-15: Other\n"
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "accept prints a UL term's bounded context edge as belongs to it" do
     answer = %{
       "version" => "V", "proposal" => "TRF-14", "title" => "Define a quote",
@@ -1518,12 +1551,7 @@ defmodule RecsDb.CLITest do
     assert out =~ "    UL-4: Quote, belongs to it\n"
   end
 
-  test "a dry-run accept prints that the change would be applied" do
-    {0, out} = CLI.run(["accept", "TRF-14"], fake([{{:post, "/changes"}, {200, %{"dry_run" => true}}}]))
-    assert out == "The change would be applied; nothing was written.\n"
-  end
-
-  # UC-302 §5b1: Agree to a proposal
+  # UC-311 §5f1: Agree to a proposal
   # BR-202 §3: A proposal is accepted or abandoned once
   test "a refused accept prints the title of the rule that refused it and what it found" do
     refused = %{"refused" => [%{"rule" => "a_proposal_is_accepted_or_abandoned_once", "title" => "A proposal is accepted or abandoned once", "rows" => [%{"proposal" => "TRF-14", "status" => "Abandoned"}]}]}
@@ -1541,13 +1569,15 @@ defmodule RecsDb.CLITest do
   end
 
   test "reject is not a command" do
-    # UI-169 §1: The reply recs-db gives when it is called wrongly
+    # UI-183 §2: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["reject", "UL-20261015-jvrn"], fake([])) == {2, "reject is no command recs-db reads.\n" <> CLI.usage()},
            "reject ends 2 with 'reject is no command recs-db reads.', then the list"
     refute_received {:request, _, _, _}
   end
 
+  # IO-230 §title, §source, §retires: A proposal as sent to the service
+  # UI-123: The reply recs-db gives when a proposal is made
   test "retire proposes one retirement, with its reason, under its title" do
     answer = %{"version" => "V", "proposal" => "TRF-15", "title" => "Stop serving over HTTP", "ids" => %{}}
     {0, out} = CLI.run(["retire", "ADR-4", "--reason", "No longer holds.", "--title", "Stop serving over HTTP"], fake([{{:post, "/changes"}, {200, answer}}]))
@@ -1560,19 +1590,20 @@ defmodule RecsDb.CLITest do
   end
 
   test "retire under no title is refused before sending" do
-    # UI-169 §3: The reply recs-db gives when it is called wrongly
+    # UI-183 §3: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
-    # BR-211 §2: A proposal has a title
+    # DD-64 §v1: Proposal
     assert CLI.run(["retire", "ADR-4", "--reason", "No longer holds."], fake([])) == {2, "retire was given the wrong arguments.\n" <> CLI.usage()},
            "retire with no --title ends 2 with 'retire was given the wrong arguments.', then the list"
     refute_received {:request, _, _, _}
   end
 
+  # UI-170: The reply recs-db gives when the service refuses a record change
+  # IO-182 §1: Exit statuses and streams of recs-db
   test "a refused record change names each broken rule and what broke it" do
-    refused = %{"refused" => [%{"rule" => "identifier_form", "rows" => [%{"record" => "UL-bad", "kind" => "UL"}]}]}
+    refused = %{"refused" => [%{"rule" => "identifier_form", "title" => "Number each category of record, and proposals, in its own sequence", "rows" => [%{"record" => "UL-bad", "kind" => "UL"}]}]}
     {1, out} = CLI.run(["accept", "UL-bad"], fake([]) |> always(409, refused))
-    assert out =~ "identifier_form"
-    assert out =~ "record: UL-bad"
+    assert out == "The service refused the change:\n  Number each category of record, and proposals, in its own sequence\n    kind: UL, record: UL-bad\n"
   end
 
   @screen_cites %{"from" => "EX-53", "title" => "The loan screen", "section" => nil, "rel" => "CITES", "sections" => [], "to" => "EX-3", "to_title" => "Renew a loan",
@@ -1616,7 +1647,7 @@ defmodule RecsDb.CLITest do
     worktree
   end
 
-  # UC-302 §8, §8b, §8c: Agree to a proposal
+  # UC-311 §8, §8b, §8c: Agree to a proposal
   test "check copy asks the service of the copy at records/store of the worktree, from its root or a folder under it, and says what it finds" do
     why = "Failed to clone database: storage error: key must be a string at line 1 column 1"
 
@@ -1646,7 +1677,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-302 §8c: Agree to a proposal
+  # UC-311 §8c: Agree to a proposal
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   # IO-182 §1: Exit statuses and streams of recs-db
   test "check copy asks the service of a copy that has lost its manifest.json, and says why it cannot be read" do
@@ -1661,7 +1692,7 @@ defmodule RecsDb.CLITest do
     end
   end
 
-  # UC-302 §8a: Agree to a proposal
+  # UC-311 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   # IO-215: recs-db's answer under --json
   # IO-182 §0: Exit statuses and streams of recs-db
@@ -1707,17 +1738,18 @@ defmodule RecsDb.CLITest do
 
   test "check compile called wrongly, or asked of a service that fails, says so" do
     for argv <- [["check", "compile", "DD-1"], ["check", "compile", "--all"]] do
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183 §3: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
-      assert {2, "check was given the wrong arguments.\n" <> _} = CLI.run(argv, fake([]))
+      assert {2, "check compile was given the wrong arguments.\n" <> _} = CLI.run(argv, fake([]))
     end
 
     fails = fake([{{:get, "/checks/compile"}, {503, ~s({"error":"Lean, which compiles data descriptions, is not at /opt/lean"})}}])
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["check", "compile"], fails) == {3, ~s(the service answered 503: {"error":"Lean, which compiles data descriptions, is not at /opt/lean"}\n)}
   end
 
+  # IO-215: recs-db's answer under --json
   test "--json prints the service's answer as it came" do
     {0, out} = CLI.run(["show", "UL-20261015-jvrn", "--json"], fake([]) |> always(200, @term))
     assert JSON.decode!(out) == @term
@@ -1725,6 +1757,7 @@ defmodule RecsDb.CLITest do
 
   test "read sends Cypher and prints the rows as JSON" do
     {0, out} = CLI.run(["read", "MATCH (r:Record) RETURN count(r) AS n"], fake([]) |> always(200, %{"rows" => [%{"n" => 3}]}))
+    # UI-165: The reply recs-db gives to a read with Cypher
     assert JSON.decode!(out) == [%{"n" => 3}]
     # BR-322 §1: A read with Cypher finds only records that stand, unless asked for all
     assert_received {:request, :post, "/read", asked} when asked == %{"cypher" => "MATCH (r:Record) RETURN count(r) AS n"}, "asked for no version and not for all, it sends the query alone"
@@ -1749,7 +1782,7 @@ defmodule RecsDb.CLITest do
 
   test "a service that does not answer is named with its address" do
     down = fn _, _, _ -> {:error, {"http://127.0.0.1:1", :econnrefused}} end
-    # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
     # IO-182 §3: Exit statuses and streams of recs-db
     assert CLI.run(["show", "X"], down) == {3, "cannot reach the service at http://127.0.0.1:1: connection refused\n"},
            "show ends 3 with the one line 'cannot reach the service at http://127.0.0.1:1: connection refused'"
@@ -1766,7 +1799,7 @@ defmodule RecsDb.CLITest do
           {:no_posix_error, "protocol error"}
         ],
         flags <- [[], ["--json"]] do
-      # UI-151 §1: The reply recs-db gives when the service cannot be reached or fails
+      # UI-184 §1: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ ["proposals"], fn _, _, _ -> {:error, {"http://library.example", reason}} end) ==
                {3, "cannot reach the service at http://library.example: #{why}\n"},
@@ -1788,11 +1821,11 @@ defmodule RecsDb.CLITest do
         flags <- [[], ["--json"]] do
       said = inspect(flags ++ argv)
 
-      # UI-169 §3: The reply recs-db gives when it is called wrongly
+      # UI-183 §3: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       assert CLI.run(flags ++ argv, fake([])) == {2, "#{cmd} was given the wrong arguments.\n" <> CLI.usage()},
              "#{said} ends 2 with '#{cmd} was given the wrong arguments.', then the list"
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       refute_received {:request, _, _, _}, "#{said} sends no request to the service"
     end
@@ -1808,26 +1841,33 @@ defmodule RecsDb.CLITest do
 
         # IO-182 §0: Exit statuses and streams of recs-db
         assert status == 0, "#{said} ends 0"
-        # UC-302 §5: Agree to a proposal
+        # UC-311 §5: Agree to a proposal
         assert_received {:request, :post, "/changes", body}, "#{said} sends the agreement to the service"
-        # UC-302 §5: Agree to a proposal
+        # UC-311 §5: Agree to a proposal
         assert body == %{"op" => "agree", "proposal" => "TRF-7", "dry_run" => false}, "#{said} sends the agreement of TRF-7 and nothing else"
         reply
       end
 
-    # UC-302 §5: Agree to a proposal
+    # UC-311 §5: Agree to a proposal
     assert with_later == without, "accept TRF-7 --service <<0xE9>> is answered the same as accept TRF-7"
   end
 
   test "an unknown command ends 2 with the sentence naming it, then the list" do
-    # UI-169 §1: The reply recs-db gives when it is called wrongly
+    # UI-183 §2: The reply recs-db gives when it is called wrongly
     # IO-182 §2: Exit statuses and streams of recs-db
     assert CLI.run(["frobnicate"], fake([])) == {2, "frobnicate is no command recs-db reads.\n" <> CLI.usage()},
            "frobnicate ends 2 with 'frobnicate is no command recs-db reads.', then the list"
   end
 
+  test "the list of commands gives propose and no supersede" do
+    # UI-183 §7: The reply recs-db gives when it is called wrongly
+    # IO-224: A proposal file
+    assert for(command <- ~w(propose supersede), CLI.usage() =~ ~r/^ *#{command} /m, do: command) == ["propose"],
+           "a proposal is sent with propose, whether or not its records supersede others"
+  end
+
   test "the list of commands ends with where the service is" do
-    # UI-169: The reply recs-db gives when it is called wrongly
+    # UI-183: The reply recs-db gives when it is called wrongly
     # BR-258: Every system's service is at one usual place by default
     # BR-259 §1: A committed file names another place for a system's service
     # BR-266 §1: --service names the service's place for one call of recs-db
@@ -1836,8 +1876,7 @@ defmodule RecsDb.CLITest do
            "the last line of the list names --service, the file and the usual place, in that order, and nothing else"
   end
 
-  # UI-181 §5: The reply that shows a record
-  # ADR-223 §Consequences: Migrate the records once, in place
+  # UI-185 §5: The reply that shows a record
   test "show of an old identifier says the record was renumbered" do
     shown = Map.put(put_in(@term, ["record", "id"], "UL-30"), "renumbered_from", "UL-20261015-jvrn")
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
@@ -1864,13 +1903,13 @@ defmodule RecsDb.CLITest do
       ])
 
     {0, out} = CLI.run(["show", "UL-20261015-jvrn"], fake([]) |> always(200, shown))
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     # SG-34: A proposal named in a reply
     assert out =~ "Proposed by TRF-14: Renew a loan\n", "show names the open proposal TRF-14 that proposes the record as 'Proposed by TRF-14: Renew a loan'"
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     # SG-34: A proposal named in a reply
     assert out =~ "Proposed by TRF-13: Keep a loan\n", "show names the accepted proposal TRF-13 that proposed the record as 'Proposed by TRF-13: Keep a loan'"
-    # UI-181 §3: The reply that shows a record
+    # UI-185 §3: The reply that shows a record
     # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
     refute out =~ "TRF-15", "show names no abandoned proposal TRF-15 that would have retired the record"
   end
@@ -1953,6 +1992,9 @@ defmodule RecsDb.CLITest do
            "an edge the whole record holds is given with no section"
   end
 
+  # UI-173 §4: The reply recs-db gives when asked for a proposal
+  # BR-218 §1: recs-db writes a review file whole, at the path asked for
+  # IO-220: A review file
   test "proposal --file writes the review file and prints its path" do
     path = RecsDb.TestTmp.path("review")
 
@@ -1976,13 +2018,13 @@ defmodule RecsDb.CLITest do
       path
     end
 
-    test "check form, propose and supersede end with status 1, the file's path and the refused line's number, then a sentence" do
+    test "check form and propose end with status 1, the file's path and the refused line's number, then a sentence" do
       path = out_of_form("define-a-quote")
 
-      for cmd <- [["check", "form"], ["propose"], ["supersede"]] do
+      for cmd <- [["check", "form"], ["propose"]] do
         {code, out} = CLI.run(cmd ++ [path], fake([@ex4]))
         # IO-182 §1: Exit statuses and streams of recs-db
-        # UI-125: The reply recs-db gives when it refuses a file
+        # UI-188: The reply recs-db gives when it refuses a file
         # BR-309: A file or object not wholly in its form is refused whole
         assert code == 1 and String.starts_with?(out, "#{path}:6: ") and String.trim(String.replace_prefix(out, "#{path}:6: ", "")) != "",
                "#{Enum.join(cmd, " ")} of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
@@ -1996,7 +2038,7 @@ defmodule RecsDb.CLITest do
 
       {code, out} = CLI.run(["revise", path], fake([]))
       # IO-182 §1: Exit statuses and streams of recs-db
-      # UI-125: The reply recs-db gives when it refuses a file
+      # UI-188: The reply recs-db gives when it refuses a file
       # BR-309: A file or object not wholly in its form is refused whole
       assert code == 1 and String.starts_with?(out, "#{path}:5: ") and String.trim(String.replace_prefix(out, "#{path}:5: ", "")) != "",
              "revise of a file out of its form ends 1, giving the file's path, the line's number and a sentence that is not empty"
@@ -2004,11 +2046,11 @@ defmodule RecsDb.CLITest do
       refute_received {:request, :post, _, _}
     end
 
-    test "check form, propose, supersede and revise of a file that does not exist end with status 2 and the one line saying it cannot be read and why" do
+    test "check form, propose and revise of a file that does not exist end with status 2 and the one line saying it cannot be read and why" do
       path = RecsDb.TestTmp.path("no-such-file")
 
-      for cmd <- [["check", "form"], ["propose"], ["supersede"], ["revise"]] do
-        # UI-169 §6: The reply recs-db gives when it is called wrongly
+      for cmd <- [["check", "form"], ["propose"], ["revise"]] do
+        # UI-183 §6: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(cmd ++ [path], fake([])) == {2, "cannot read #{path}: no such file or directory\n"},
                "#{Enum.join(cmd, " ")} of a file that does not exist ends 2 with the one line 'cannot read #{path}: no such file or directory'"
@@ -2022,7 +2064,7 @@ defmodule RecsDb.CLITest do
                             {{:get, "/projections/XX?proposed=true"}, {404, %{"error" => "no projection of kind XX"}}}])
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-169 §5: The reply recs-db gives when it is called wrongly
+        # UI-183 §5: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "XX"], no_projection) == {2, "XX is a prefix that is no category's.\n"},
                "projection XX #{Enum.join(flags, " ")} ends 2 with the one line 'XX is a prefix that is no category's.'"
@@ -2036,11 +2078,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["projection", prefix], " ")
 
         # DD-54: Category
-        # UI-169 §5: The reply recs-db gives when it is called wrongly
+        # UI-183 §5: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", prefix], served) == {2, "#{prefix} is a prefix that is no category's.\n"},
                "#{said} ends 2 with the one line '#{prefix} is a prefix that is no category's.'"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -2052,7 +2094,7 @@ defmodule RecsDb.CLITest do
       no_projection = fake([], {404, ~s({"error": "no projection of kind UC"})})
 
       for flags <- [[], ["--proposed"], ["--json"], ["--json", "--proposed"]] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["projection", "UC"], no_projection) == {3, ~s(the service answered 404: {"error": "no projection of kind UC"}\n)},
                "projection UC #{Enum.join(flags, " ")} on a service answering 404 ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -2065,13 +2107,13 @@ defmodule RecsDb.CLITest do
       path = copy("define-a-quote")
 
       for status <- [500, 503, 600], flags <- [[], ["--json"]], cmd <- [["show", "EX-5"], ["propose", path], ["check", "citations"]] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ cmd, fake([@ex4], {status, ~s({"error": "boom"})})) == {3, ~s(the service answered #{status}: {"error": "boom"}\n)},
                "#{Enum.join(flags ++ cmd, " ")} on a service answering #{status} ends 3 with the one line giving the status and what the service answered, as it sent it"
       end
 
-      # UI-151: The reply recs-db gives when the service cannot be reached or fails
+      # UI-184: The reply recs-db gives when the service cannot be reached or fails
       # IO-182 §3: Exit statuses and streams of recs-db
       assert_received {:request, :post, "/changes", _}, "propose sent its proposal to the service that failed"
     end
@@ -2088,7 +2130,7 @@ defmodule RecsDb.CLITest do
           [["proposal", "TRF-7"], ["proposal", "TRF-7", "--file", review], ["propose", copy("define-a-quote")], ["revise", copy("revision-replace")], ["accept", "TRF-7"], ["abandon", "TRF-7"]]
 
       for args <- calls, flags <- [[], ["--json"]], answer <- [~s({"error":"nothing at /a/path"}), "nothing here"] do
-        # UI-151: The reply recs-db gives when the service cannot be reached or fails
+        # UI-184: The reply recs-db gives when the service cannot be reached or fails
         # IO-182 §3: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {404, answer}), fn -> worktree end) == {3, "the service answered 404: #{answer}\n"},
                "#{Enum.join(flags ++ args, " ")} ends 3 with the one line giving the status and what the service answered, as it sent it"
@@ -2140,7 +2182,7 @@ defmodule RecsDb.CLITest do
   end
 
   describe "an answer of no from the service, under --json" do
-    @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "rows" => [%{"retired" => "EX-4"}]}]}
+    @refused %{"refused" => [%{"rule" => "a_proposal_retires_only_a_standing_record", "title" => "A proposal retires only a standing record", "rows" => [%{"retired" => "EX-4"}]}]}
     @malformed %{"malformed" => [%{"at" => "records[0].kind", "problem" => "is no kind"}]}
     @no_trf99 %{"error" => "no proposal TRF-99"}
 
@@ -2188,10 +2230,10 @@ defmodule RecsDb.CLITest do
       assert File.read!(path) == File.read!("test/fixtures/revision-add"), "the revision file is as it was"
     end
 
-    test "propose and supersede end with status 0, the value the service answered with on one line then the words given without --json, on standard output alone" do
+    test "propose ends with status 0, whether or not the file's record supersedes another, the value the service answered with on one line then the words given without --json, on standard output alone" do
       for {cmd, fixture, answer, routes, named} <- [
             {"propose", "define-a-quote", @made, [@ex4], "TRF-7: Define a quote"},
-            {"supersede", "move-proposal", @renew, [@ex5], "TRF-8: Renew loans for a fixed period"}
+            {"propose", "move-proposal", @renew, [@ex5], "TRF-8: Renew loans for a fixed period"}
           ] do
         path = copy(fixture)
         words = "#{named} was proposed, and #{path} was left as it was\n"
@@ -2463,24 +2505,24 @@ defmodule RecsDb.CLITest do
       for words <- [[""], ["  "], ["", " "], ["  ", ""], ["—", "!!"], ["— !!", "--all"]], flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search" | Enum.map(words, &inspect/1)], " ")
 
-        # UI-169 §4: The reply recs-db gives when it is called wrongly
+        # UI-183 §4: The reply recs-db gives when it is called wrongly
         # BR-281: A search finds by its words each record that holds any of them
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search" | words], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search needs a word.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
     end
 
     test "a byte that is not UTF-8 alone, ends with status 2, saying search needs a word, then the list, without asking the service" do
-      # UI-169 §4: The reply recs-db gives when it is called wrongly
+      # UI-183 §4: The reply recs-db gives when it is called wrongly
       # BR-281: A search finds by its words each record that holds any of them
       # IO-182 §2: Exit statuses and streams of recs-db
       assert CLI.run(["search", <<0xE9>>], fake([], {200, []})) == {2, "search needs a word.\n" <> CLI.usage()},
              "search <<0xE9>> ends 2 with 'search needs a word.', then the list"
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
       refute_received {:request, _, _, _}, "search <<0xE9>> sends no request to the service"
     end
@@ -2489,11 +2531,11 @@ defmodule RecsDb.CLITest do
       for flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ ["search", "--all"], " ")
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search", "--all"], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -2629,7 +2671,7 @@ defmodule RecsDb.CLITest do
                        ])
 
     test "show gives the record name, its status, what it supersedes, its text, each edge written as cited shown with the citation of the record it names as its description, then each section and each edge" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       # IO-225: An edge in a record's text
       # SG-42: A record name in a reply recs-db gives
       assert CLI.run(["show", "EX-12"], fake([{{:get, "/records/EX-12?led_to_by=true"}, {200, @renews_twice}}])) ==
@@ -2675,7 +2717,7 @@ defmodule RecsDb.CLITest do
             {[renew, return | further], "Led to by EX-3: Renew a loan, EX-5: Return a book and 4 more\n"},
             {[], "No use case leads to it.\n"}
           ] do
-        # UI-181 §6, §7: The reply that shows a record
+        # UI-185 §6, §7: The reply that shows a record
         # SG-42: A record name in a reply recs-db gives
         assert led_to_by(%{}, leading) == said, "of #{length(leading)} use cases show ends #{inspect(said)}, after an empty line"
       end
@@ -2692,18 +2734,18 @@ defmodule RecsDb.CLITest do
             {%{"kind" => "UC", "level" => "User goal"}, [], "Accepted"},
             {%{"kind" => "UC", "level" => "Summary"}, [], "Accepted"}
           ] do
-        # UI-181 §8: The reply that shows a record
+        # UI-185 §8: The reply that shows a record
         refute led_to_by(record, leading, status) =~ ~r/Led to by|No use case leads/, "show of #{inspect(record)}, #{status}, has no such line"
       end
 
-      # UI-181 §7, §8: The reply that shows a record
+      # UI-185 §7, §8: The reply that shows a record
       assert {led_to_by(%{"kind" => "UC", "level" => "Subfunction"}, []), led_to_by(%{"kind" => "UC", "level" => "User goal"}, [renew])} ==
                {"No use case leads to it.\n", "Led to by EX-3: Renew a loan\n"},
              "a subfunction no use case leads to, and a user's goal one leads to, have it"
     end
 
     test "show gives each field as '[name of the field]: [value]', the proposal that proposes the record by identifier and title, and an interest with its stakeholder" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       # IO-225: An edge in a record's text
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-13"], fake([{{:get, "/records/EX-13?led_to_by=true"}, {200, @renew_a_loan}}])) ==
@@ -2757,13 +2799,13 @@ defmodule RecsDb.CLITest do
       retired = put_in(@backups_retired, ["history", Access.at(2), "reason"], "Nightly backups are no longer promised,\nand none is made.\n")
       {0, out} = CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, retired}}]))
 
-      # UI-181 §2: The reply that shows a record
+      # UI-185 §2: The reply that shows a record
       assert out =~ "Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised,\nand none is made.\n\n** Context\n",
              "one empty line, the one before the text, follows the reason: #{inspect(out)}"
     end
 
     test "show of a retired record says the reason it was retired on its status line" do
-      # UI-181 §2: The reply that shows a record
+      # UI-185 §2: The reply that shows a record
       assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, @backups_retired}}])) ==
                {0,
                 """
@@ -2783,14 +2825,14 @@ defmodule RecsDb.CLITest do
                 """},
              "show EX-9 says 'Retired since 2026-12-03T09:58:01.204117350Z: Nightly backups are no longer promised.', then its text and its three sections"
 
-      # UI-181 §3: The reply that shows a record
+      # UI-185 §3: The reply that shows a record
       # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
       refute elem(CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, @backups_retired}}])), 1) =~ "Would be retired by",
              "show EX-9 gives no 'Would be retired by' line for the accepted EXP-8 that retired it"
     end
 
     test "show of a superseded F record gives a line 'Requirement [key]: [text of the section]' for each of its Requirement sections, in the record's order" do
-      # UI-181: The reply that shows a record
+      # UI-185: The reply that shows a record
       assert CLI.run(["show", "F-1"], fake([{{:get, "/records/F-1?led_to_by=true"}, {200, @lending_superseded}}])) ==
                {0,
                 """
@@ -2809,7 +2851,7 @@ defmodule RecsDb.CLITest do
     end
 
     test "show of a record an open proposal would retire names the proposal, then (Open)" do
-      # UI-181 §3: The reply that shows a record
+      # UI-185 §3: The reply that shows a record
       # SG-34: A proposal named in a reply
       assert CLI.run(["show", "EX-4"], fake([{{:get, "/records/EX-4?led_to_by=true"}, {200, @pub_sub_to_retire}}])) ==
                {0,
@@ -2836,7 +2878,7 @@ defmodule RecsDb.CLITest do
       for {ending, kept} <- [{"\r\n", ""}, {"\n\n\r\n", ""}, {" \n", " "}] do
         ended = update_in(@backups_retired, ["record", "text"], &(String.trim_trailing(&1, "\n") <> ending))
 
-        # UI-181: The reply that shows a record
+        # UI-185: The reply that shows a record
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["show", "EX-9"], fake([{{:get, "/records/EX-9?led_to_by=true"}, {200, ended}}])) ==
                  {0,
@@ -2884,8 +2926,7 @@ defmodule RecsDb.CLITest do
     @renews_twice_renumbered put_in(@renews_twice, ["record", "former_id"], "EX-20261201-k3v9")
 
     test "show gives no line for the identifier a record held before it was renumbered" do
-      # UI-181: The reply that shows a record
-      # ADR-223 §Decision: Migrate the records once, in place
+      # UI-185: The reply that shows a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["show", "EX-12"], fake([{{:get, "/records/EX-12?led_to_by=true"}, {200, @renews_twice_renumbered}}])) == {0, @renews_twice_reply},
              "show EX-12, its record holding former_id EX-20261201-k3v9, gives no 'former_id:' line, its other lines as before, and ends 0"
@@ -2894,8 +2935,7 @@ defmodule RecsDb.CLITest do
     test "show of the identifier a record held before it was renumbered opens with the line that says so, then the same reply" do
       shown = Map.put(@renews_twice_renumbered, "renumbered_from", "EX-20261201-k3v9")
 
-      # UI-181 §5: The reply that shows a record
-      # ADR-223 §Decision: Migrate the records once, in place
+      # UI-185 §5: The reply that shows a record
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["show", "EX-20261201-k3v9"], fake([{{:get, "/records/EX-20261201-k3v9?led_to_by=true"}, {200, shown}}])) ==
                {0, "EX-20261201-k3v9 was renumbered EX-12: A loan renews twice.\n" <> @renews_twice_reply},
@@ -2951,17 +2991,19 @@ defmodule RecsDb.CLITest do
         {["--frob", "proposals"], "--frob"},
         {["show", "EX-5", "--frob"], "--frob"},
         {["--frob=3", "show", "EX-5"], "--frob"},
-        {["-x"], "-x"}
+        {["-x"], "-x"},
+        {["proposals", "--no-service"], "--no-service"},
+        {["search", "loan", "--no-limit", "3"], "--no-limit"}
       ]
 
       for {args, option} <- calls, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args, " ")
 
-        # UI-169 §2: The reply recs-db gives when it is called wrongly
+        # UI-183 §1: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {200, []})) == {2, "#{option} is no option recs-db reads.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{option} is no option recs-db reads.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -2971,29 +3013,40 @@ defmodule RecsDb.CLITest do
       calls = [
         {["frob"], "frob is no command recs-db reads.\n"},
         {["reject", "UL-20261015-jvrn"], "reject is no command recs-db reads.\n"},
+        {["supersede", copy("move-proposal")], "supersede is no command recs-db reads.\n"},
+        {["supersede", copy("move-proposal"), "--dry-run"], "supersede is no command recs-db reads.\n"},
         {["show"], "show was given the wrong arguments.\n"},
         {["show", "EX-4", "EX-5"], "show was given the wrong arguments.\n"},
         {["proposals", "TRF-14"], "proposals was given the wrong arguments.\n"},
-        {["check", "frob"], "check was given the wrong arguments.\n"},
-        {["check", "copy", "records/store"], "check was given the wrong arguments.\n"},
-        {["check", "copy", "--as-of", "2026-12-03"], "check was given the wrong arguments.\n"},
+        {["check"], "check is no command recs-db reads.\n"},
+        {["check", "frob"], "check frob is no command recs-db reads.\n"},
+        {["check", "frob", "EX-4"], "check frob is no command recs-db reads.\n"},
+        {["check form"], "check form is no command recs-db reads.\n"},
+        {["check", "form"], "check form was given the wrong arguments.\n"},
+        {["check", "copy", "records/store"], "check copy was given the wrong arguments.\n"},
+        {["check", "copy", "--as-of", "2026-12-03"], "check copy was given the wrong arguments.\n"},
         {["retire", "ADR-4"], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--reason", "No longer holds."], "retire was given the wrong arguments.\n"},
         {["retire", "ADR-4", "--title", "Stop serving over HTTP"], "retire was given the wrong arguments.\n"},
+        {["since"], "since was given the wrong arguments.\n"},
         {["search"], "search was given the wrong arguments.\n"},
         {["search", "loan", "--limit", "x"], "search was given the wrong arguments.\n"},
         {["show", "EX-5", "--as-of"], "show was given the wrong arguments.\n"},
+        {["proposals", "--service"], "proposals was given the wrong arguments.\n"},
+        {["proposals", "--", "--service", "http://127.0.0.1:1"], "proposals was given the wrong arguments.\n"},
+        {["--", "--frob"], "--frob is no command recs-db reads.\n"},
         {[], ""}
       ]
 
       for {args, sentence} <- calls, flags <- [[], ["--json"]] do
         said = Enum.join(["recs-db" | flags ++ Enum.map(args, &inspect/1)], " ")
 
-        # UI-169 §1, §3, §7: The reply recs-db gives when it is called wrongly
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+        # UI-183 §2, §3, §7: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
                "#{said} ends 2 with #{inspect(sentence)}, then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3007,7 +3060,7 @@ defmodule RecsDb.CLITest do
     test "propose ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do
       path = copy("define-a-quote")
 
-      # UC-304 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       # UI-123: The reply recs-db gives when a proposal is made
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(["propose", path], fake([@ex4, {{:post, "/changes"}, {200, @made}}])) == {0, "TRF-7: Define a quote proposed at V\n"},
@@ -3019,14 +3072,14 @@ defmodule RecsDb.CLITest do
              "recs-db writes #+PROPOSAL: TRF-7 under the source record's line and :IDENTIFIER: UL-36 into the edges of ?quote, and changes nothing else in the file"
     end
 
-    test "supersede ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do
+    test "propose of a file whose record supersedes another ends 0 with the one line naming the proposal and its version, and writes the identifiers into the file" do
       path = copy("move-proposal")
 
-      # UC-304 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       # UI-123: The reply recs-db gives when a proposal is made
       # IO-182 §0: Exit statuses and streams of recs-db
-      assert CLI.run(["supersede", path], fake([@ex5, {{:post, "/changes"}, {200, @renew}}])) == {0, "TRF-8: Renew loans for a fixed period proposed at V\n"},
-             "supersede ends 0 with the one line 'TRF-8: Renew loans for a fixed period proposed at V'"
+      assert CLI.run(["propose", path], fake([@ex5, {{:post, "/changes"}, {200, @renew}}])) == {0, "TRF-8: Renew loans for a fixed period proposed at V\n"},
+             "propose ends 0 with the one line 'TRF-8: Renew loans for a fixed period proposed at V'"
 
       # BR-306 §1: recs-db writes the identifiers the service drew into the file
       assert File.read!(path) ==
@@ -3035,18 +3088,18 @@ defmodule RecsDb.CLITest do
     end
 
     test "retire ends 0 with the one line naming the proposal and its version" do
-      # UC-304 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       # UI-123: The reply recs-db gives when a proposal is made
       # IO-182 §0: Exit statuses and streams of recs-db
       assert CLI.run(@retire, fake([{{:post, "/changes"}, {200, @retired}}])) == {0, "TRF-15: Stop serving over HTTP proposed at V\n"},
              "retire ends 0 with the one line 'TRF-15: Stop serving over HTTP proposed at V'"
     end
 
-    test "under --json, propose, supersede and retire each end 0 with the value the service answered with, on one line" do
+    test "under --json, propose, of a file whose record supersedes another too, and retire each end 0 with the value the service answered with, on one line" do
       calls = [
         {["propose", copy("define-a-quote")], [@ex4], @made,
          ~s({"ids":{"?quote":"UL-36"},"proposal":"TRF-7","title":"Define a quote","version":"V"}\n)},
-        {["supersede", copy("move-proposal")], [@ex5], @renew,
+        {["propose", copy("move-proposal")], [@ex5], @renew,
          ~s({"ids":{"?renew":"UC-40"},"proposal":"TRF-8","title":"Renew loans for a fixed period","version":"V"}\n)},
         {@retire, [], @retired, ~s({"ids":{},"proposal":"TRF-15","title":"Stop serving over HTTP","version":"V"}\n)}
       ]
@@ -3067,29 +3120,29 @@ defmodule RecsDb.CLITest do
     defp dry_runs do
       [
         {"propose --dry-run", "define-a-quote", &["propose", &1, "--dry-run"], [@ex4]},
-        {"supersede --dry-run", "move-proposal", &["supersede", &1, "--dry-run"], [@ex5]},
+        {"propose --dry-run of a file whose record supersedes another", "move-proposal", &["propose", &1, "--dry-run"], [@ex5]},
         {"revise --dry-run", "revision-replace", &["revise", &1, "--dry-run"], [@ex4]},
         {"check form", "define-a-quote", &["check", "form", &1], [@ex4]}
       ]
     end
 
-    test "propose, supersede and revise with --dry-run, and check form, each end 0 with the one line that the change would be applied, and leave the file as it was" do
+    test "propose and revise with --dry-run, and check form, each end 0 with the one line that the change would be applied, and leave the file as it was" do
       for {said, fixture, args, routes} <- dry_runs() do
         path = copy(fixture)
 
-        # UC-304 §var 2: Send a proposal
+        # UC-314 §var 2: Send a proposal
         # UI-124: The reply recs-db gives to a dry run nothing refuses
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(args.(path), fake(routes ++ [{{:post, "/changes"}, {200, @dry}}])) == {0, "The change would be applied; nothing was written.\n"},
                "#{said} ends 0 with the one line 'The change would be applied; nothing was written.'"
 
-        # UC-304 §var 2: Send a proposal
+        # UC-314 §var 2: Send a proposal
         # BR-306 §2: recs-db writes the identifiers the service drew into the file
         assert File.read!(path) == File.read!(Path.join("test/fixtures", fixture)), "#{said} leaves the file as it was"
       end
     end
 
-    test "under --json, propose, supersede and revise with --dry-run, and check form, each end 0 with the value the service answered with, on one line" do
+    test "under --json, propose and revise with --dry-run, and check form, each end 0 with the value the service answered with, on one line" do
       for {said, fixture, args, routes} <- dry_runs() do
         # UI-124: The reply recs-db gives to a dry run nothing refuses
         # IO-215: recs-db's answer under --json
@@ -3101,64 +3154,77 @@ defmodule RecsDb.CLITest do
   end
 
   describe "an option that takes no value" do
-    test "written with --no- before its name, ends 2 with the sentence that recs-db does not read it, then the list, sending no request and leaving the file as it was" do
-      path = copy("define-a-quote")
-
+    test "turned off, as --no-json or --json=false, or given again and off the last time, is as one not given" do
       calls = [
-        {["--no-json", "proposals"], "--no-json"},
-        {["accept", "TRF-7", "--no-dry-run"], "--no-dry-run"},
-        {["propose", path, "--no-dry-run"], "--no-dry-run"},
-        {["search", "loan", "--no-all"], "--no-all"},
-        {["projection", "UC", "--no-proposed"], "--no-proposed"}
+        {"json", ["proposals"], "No open proposals.\n", "/proposals"},
+        {"all", ["search", "loan"], "No standing record holds loan.\n", "/search?q=loan&nearest=true"},
+        {"proposed", ["projection", "UC"], "No use case stands.\n", "/projections/UC"},
+        {"proposed", ["projection", "UC", "--as-of", "2026-12-11"], "No use case stands.\n", "/projections/UC?as_of=2026-12-11"}
       ]
 
-      for {args, option} <- calls, flags <- [[], ["--json"]] do
-        said = Enum.join(flags ++ args, " ")
+      for {name, args, reply, asked} <- calls,
+          off <- [["--no-#{name}"], ["--#{name}=false"], ["--#{name}", "--no-#{name}"], ["--#{name}", "--#{name}=false"]],
+          argv <- [args ++ off, off ++ args] do
+        said = Enum.join(argv, " ")
 
-        # UI-169 §2: The reply recs-db gives when it is called wrongly
-        # IO-182 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ args, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {2, "#{option} is no option recs-db reads.\n" <> CLI.usage()},
-               "#{said} ends 2 with '#{option} is no option recs-db reads.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
-        # IO-182 §2: Exit statuses and streams of recs-db
-        refute_received {:request, _, _, _}, "#{said} sends no request to the service"
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+        # IO-182 §0: Exit statuses and streams of recs-db
+        assert CLI.run(argv, fake([], {200, []})) == {0, reply}, "#{said} ends 0 with #{inspect(reply)}"
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+        assert_received {:request, :get, ^asked, nil}, "#{said} asks the service for #{asked}"
       end
-
-      # BR-306: recs-db writes the identifiers the service drew into the file
-      # UI-169: The reply recs-db gives when it is called wrongly
-      assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --no-dry-run leaves the file as it was"
     end
 
-    test "given a value after =, ends 2 with the sentence that the command was given the wrong arguments, then the list, sending no request and leaving the file as it was" do
+    test "--dry-run turned off, sends the proposal, and writes the identifiers into the file" do
+      for off <- [["--no-dry-run"], ["--dry-run=false"], ["--dry-run", "--no-dry-run"]] do
+        path = copy("define-a-quote")
+        said = Enum.join(["propose" | off], " ")
+
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+        # UI-123: The reply recs-db gives when a proposal is made
+        assert CLI.run(["propose", path | off], fake([@ex4, {{:post, "/changes"}, {200, @made}}])) == {0, "TRF-7: Define a quote proposed at V\n"},
+               "#{said} ends 0 with the one line 'TRF-7: Define a quote proposed at V'"
+
+        assert_received {:request, :post, "/changes", body}
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+        assert body["dry_run"] == false, "#{said} sends the proposal, and no dry run"
+        # BR-306 §1: recs-db writes the identifiers the service drew into the file
+        assert File.read!(path) =~ "#+PROPOSAL: TRF-7\n", "#{said} writes the proposal's identifier into the file"
+      end
+    end
+
+    test "that the command does not take, turned off, or with a value neither true nor false, ends 2 with the sentence that the command was given the wrong arguments, then the list, sending nothing" do
       path = copy("define-a-quote")
 
       calls = [
-        {["--json=false", "proposals"], "proposals"},
-        {["--json=true", "proposals"], "proposals"},
-        {["propose", path, "--dry-run=false"], "propose"},
-        {["propose", path, "--dry-run=true"], "propose"},
-        {["search", "loan", "--all=false"], "search"},
-        {["projection", "UC", "--proposed=true"], "projection"}
+        {["accept", "TRF-7", "--no-dry-run"], "accept"},
+        {["accept", "TRF-7", "--dry-run=false"], "accept"},
+        {["show", "EX-5", "--no-all"], "show"},
+        {["check", "form", path, "--no-dry-run"], "check form"},
+        {["--json=x", "proposals"], "proposals"},
+        {["--no-json=false", "proposals"], "proposals"},
+        {["propose", path, "--dry-run=x"], "propose"},
+        {["propose", path, "--no-dry-run=true"], "propose"}
       ]
 
       for {args, command} <- calls, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args, " ")
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ args, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {2, "#{command} was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with '#{command} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
 
       # BR-306: recs-db writes the identifiers the service drew into the file
-      # UI-169: The reply recs-db gives when it is called wrongly
-      assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "propose --dry-run=false and propose --dry-run=true leave the file as it was"
+      # UI-183: The reply recs-db gives when it is called wrongly
+      assert File.read!(path) == File.read!("test/fixtures/define-a-quote"), "each leaves the file as it was"
     end
 
-    test "written alone, once or more than once, before the argument or after it, is read" do
+    test "written alone, once or more than once, or with =true, or on the last time it is given, before the argument or after it, is read" do
       path = copy("define-a-quote")
 
       calls = [
@@ -3168,21 +3234,54 @@ defmodule RecsDb.CLITest do
         {"--dry-run", ["propose", path], "The change would be applied; nothing was written.\n", {:post, "/changes"}}
       ]
 
-      for {option, args, reply, {method, asked}} <- calls, times <- 1..3, options = List.duplicate(option, times), argv <- [args ++ options, options ++ args] do
+      for {option, args, reply, {method, asked}} <- calls, options <- [[option], [option, option], [option <> "=true"], [String.replace_prefix(option, "--", "--no-"), option]], argv <- [args ++ options, options ++ args] do
         said = Enum.join(argv, " ")
 
         # UI-180 §2: The reply that lists a projection's records
         # UI-157 §3: The reply that lists the records a search finds
         # UI-124: The reply recs-db gives to a dry run nothing refuses
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
         # IO-215: recs-db's answer under --json
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(argv, fake([@ex4, {{:post, "/changes"}, {200, @dry}}], {200, []})) == {0, reply}, "#{said} ends 0 with #{inspect(reply)}"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
         assert_received {:request, ^method, ^asked, body}, "#{said} asks the service for #{asked}"
-        # UC-304 §var 2: Send a proposal
+        # UC-314 §var 2: Send a proposal
         assert body["dry_run"] == if(option == "--dry-run", do: true), "#{said} sends dry_run true where it is given --dry-run"
       end
+    end
+  end
+
+  test "an option that takes a value, given twice, is read with the last, and what follows a bare -- is an argument" do
+    for {args, asked} <- [
+          {["search", "loan", "--limit", "1", "--limit", "5"], "/search?q=loan&limit=5&nearest=true"},
+          {["search", "loan", "--as-of", "2026-12-03", "--as-of=2026-12-11"], "/search?q=loan&as_of=2026-12-11&nearest=true"},
+          {["search", "--", "loan", "--limit", "--frob"], "/search?q=loan+--limit+--frob&nearest=true"}
+        ] do
+      said = Enum.join(args, " ")
+
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+      # IO-182 §0: Exit statuses and streams of recs-db
+      assert_match {0, _} = CLI.run(args, fake([], {200, []})), "#{said} ends 0"
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+      assert_received {:request, :get, ^asked, nil}, "#{said} asks the service for #{asked}"
+    end
+  end
+
+  test "the service's place is the last --service gives before a bare --, and none where it gives none" do
+    for {argv, place} <- [
+          {["proposals"], nil},
+          {["--service", "a", "proposals"], "a"},
+          {["proposals", "--service=a"], "a"},
+          {["--service", "a", "proposals", "--service=b"], "b"},
+          {["--service=a", "--service", "b", "proposals"], "b"},
+          {["proposals", "--service="], ""},
+          {["--service", "a", "search", "--", "--service", "b"], "a"},
+          {["search", "--", "--service", "b"], nil}
+        ] do
+      # ADR-228 §Consequences: Read what recs-db is called with by OptionParser's rules
+      # BR-266 §1: --service names the service's place for one call of recs-db
+      assert CLI.service(argv) == place, "#{Enum.join(argv, " ")} names #{inspect(place)}"
     end
   end
 
@@ -3193,6 +3292,8 @@ defmodule RecsDb.CLITest do
         {["show", "--limit", "x", "--frob"], "--frob is no option recs-db reads.\n"},
         {["frob", "--all"], "frob is no command recs-db reads.\n"},
         {["frob", "--limit", "x"], "frob is no command recs-db reads.\n"},
+        {["check", "--all"], "check is no command recs-db reads.\n"},
+        {["check", "frob", "--limit", "x"], "check frob is no command recs-db reads.\n"},
         {["search", "—", "--proposed"], "search was given the wrong arguments.\n"},
         {["projection", "XX", "--all"], "projection was given the wrong arguments.\n"},
         {["projection", "XX", "--proposed", "--as-of", @version], "projection was given the wrong arguments.\n"},
@@ -3200,11 +3301,11 @@ defmodule RecsDb.CLITest do
       ]
 
       for {args, sentence} <- calls do
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183 §1, §2, §3, §4, §5, §7: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, fake([], {200, []})) == {2, sentence <> CLI.usage()},
                "#{Enum.join(args, " ")} ends 2 with #{inspect(sentence)}, then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{Enum.join(args, " ")} sends no request to the service"
       end
@@ -3212,6 +3313,9 @@ defmodule RecsDb.CLITest do
   end
 
   describe "the options of a command" do
+    defp called(["check", check | _]), do: "check " <> check
+    defp called([command | _]), do: command
+
     defp calls do
       proposing = copy("define-a-quote")
       superseding = copy("move-proposal")
@@ -3232,7 +3336,7 @@ defmodule RecsDb.CLITest do
         {["projection", "UL", "EX-2"], ["--proposed", "--as-of"]},
         {["read", "RETURN 1"], ["--all", "--as-of"]},
         {["propose", proposing], ["--dry-run"]},
-        {["supersede", superseding], ["--dry-run"]},
+        {["propose", superseding], ["--dry-run"]},
         {["revise", revising], ["--dry-run"]},
         {["accept", "TRF-7"], []},
         {["abandon", "TRF-7"], []},
@@ -3260,9 +3364,9 @@ defmodule RecsDb.CLITest do
     defp each_argument_and_option(arguments_and_options), do: ~r/\[[^\]]*\]|--[a-z-]+ [A-Z-]+|[^ ]+/ |> Regex.scan(arguments_and_options) |> List.flatten()
 
     test "are each listed with the command" do
-      # UI-169 §7: The reply recs-db gives when it is called wrongly
+      # UI-183 §7: The reply recs-db gives when it is called wrongly
       # IO-182 §2: Exit statuses and streams of recs-db
-      assert {2, list} = CLI.run([], fake([])), "recs-db with no arguments ends 2"
+      assert_match {2, list} = CLI.run([], fake([])), "recs-db with no arguments ends 2"
 
       for {command, arguments_and_options} <- [
             {"show", ["ID", "[--as-of STAMP]"]},
@@ -3278,7 +3382,6 @@ defmodule RecsDb.CLITest do
             {"proposal", ["TRF-N", "[--file PATH]"]},
             {"read", ["CYPHER", "[--all]", "[--as-of STAMP]"]},
             {"propose", ["FILE", "[--dry-run]"]},
-            {"supersede", ["FILE", "[--dry-run]"]},
             {"revise", ["FILE", "[--dry-run]"]},
             {"accept", ["TRF-N"]},
             {"abandon", ["TRF-N"]},
@@ -3288,7 +3391,7 @@ defmodule RecsDb.CLITest do
           ] do
         held = listed(list, command)
 
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert held && Enum.sort(held) == Enum.sort(arguments_and_options),
                "the list names #{command} with #{inspect(arguments_and_options)} and no other argument or option, where it holds #{inspect(held)}"
       end
@@ -3297,7 +3400,7 @@ defmodule RecsDb.CLITest do
     test "give a projection --as-of or --proposed, one to a line of the list" do
       # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
       # UI-180: The reply that lists a projection's records
-      # UI-169: The reply recs-db gives when it is called wrongly
+      # UI-183: The reply recs-db gives when it is called wrongly
       assert for("projection " <> _ = line <- Enum.map(String.split(CLI.usage(), "\n"), &String.trim/1), do: line) ==
                ["projection KIND [--as-of STAMP]", "projection KIND [--proposed]", "projection UL BC-N [--as-of STAMP]", "projection UL BC-N [--proposed]"],
              "the list gives projection with --as-of on one line and with --proposed on another"
@@ -3309,12 +3412,12 @@ defmodule RecsDb.CLITest do
         said = Enum.join(args, " ")
 
         # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, fake([], {200, []})) == {2, "projection was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'projection was given the wrong arguments.', then the list"
         # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3326,11 +3429,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(args, " ")
 
         # UI-177: The reply that lists a record's edges
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(args, held_with_none()) == {2, "cites was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'cites was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3342,11 +3445,11 @@ defmodule RecsDb.CLITest do
       for {args, taken} <- calls(), [name | _] = option <- options, name not in taken, flags <- [[], ["--json"]] do
         said = Enum.join(flags ++ args ++ option, " ")
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ args ++ option, fake([@ex4], {200, Map.merge(@term, @dry)})) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
-               "#{said} ends 2 with '#{hd(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        assert CLI.run(flags ++ args ++ option, fake([@ex4], {200, Map.merge(@term, @dry)})) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3357,11 +3460,11 @@ defmodule RecsDb.CLITest do
         said = Enum.join(flags ++ ["search", "loan" | limit], " ")
 
         # UI-157: The reply that lists the records a search finds
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         assert CLI.run(flags ++ ["search", "loan" | limit], fake([], {200, []})) == {2, "search was given the wrong arguments.\n" <> CLI.usage()},
                "#{said} ends 2 with 'search was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3383,11 +3486,11 @@ defmodule RecsDb.CLITest do
       for args <- calls, flags <- [[], ["--json"]] do
         said = Enum.map_join(flags ++ args, " ", &inspect/1)
 
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ args, fake([])) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
-               "#{said} ends 2 with '#{hd(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        assert CLI.run(flags ++ args, fake([])) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3422,11 +3525,11 @@ defmodule RecsDb.CLITest do
         said = Enum.map_join(flags ++ args, " ", &inspect/1)
 
         # IO-213 §day, §clock, §offset: A time given to recs-db
-        # UI-169 §3: The reply recs-db gives when it is called wrongly
+        # UI-183 §3: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
-        assert CLI.run(flags ++ args, fake([], {500, ""})) == {2, "#{hd(args)} was given the wrong arguments.\n" <> CLI.usage()},
-               "#{said} ends 2 with '#{hd(args)} was given the wrong arguments.', then the list"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        assert CLI.run(flags ++ args, fake([], {500, ""})) == {2, "#{called(args)} was given the wrong arguments.\n" <> CLI.usage()},
+               "#{said} ends 2 with '#{called(args)} was given the wrong arguments.', then the list"
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §2: Exit statuses and streams of recs-db
         refute_received {:request, _, _, _}, "#{said} sends no request to the service"
       end
@@ -3460,9 +3563,9 @@ defmodule RecsDb.CLITest do
         # IO-213: A time given to recs-db
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
-        # UI-169: The reply recs-db gives when it is called wrongly
-        assert [_ | _] = asked_for = paths_asked(), "#{said} asks the service"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
+        assert_match [_ | _] = asked_for = paths_asked(), "#{said} asks the service"
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert Enum.all?(asked_for, &(query in String.split(&1, ["?", "&"]))), "#{said} sends #{query}, the time given, where it asked for #{inspect(asked_for)}"
       end
     end
@@ -3489,39 +3592,39 @@ defmodule RecsDb.CLITest do
       for {args, path} <- calls do
         said = Enum.join(["--json" | args], " ")
 
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         # IO-182 §0: Exit statuses and streams of recs-db
         assert CLI.run(["--json" | args], fake([], {200, nothing_found(args)})) == {0, JSON.encode!(nothing_found(args)) <> "\n"}, "#{said} ends 0 with the service's answer"
-        # UI-169: The reply recs-db gives when it is called wrongly
+        # UI-183: The reply recs-db gives when it is called wrongly
         assert_received {:request, :get, ^path, nil}, "#{said} asks the service for #{path}"
       end
     end
   end
 
   describe "a dry run the service refuses" do
-    @chain_refused %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from",
+    @chain_refused %{"refused" => [%{"rule" => "no_chain_of_edges_leads_back_to_the_record_it_starts_from", "title" => "No chain of up to eleven edges leads back to its start",
                                      "rows" => [%{"record" => "EX-2", "chain" => ["?quote", "EX-2"]}]}]}
 
     defp refused_dry_runs do
       [
         {"propose --dry-run", "define-a-quote", &["propose", &1, "--dry-run"], &["propose", &1], [@ex4]},
-        {"supersede --dry-run", "move-proposal", &["supersede", &1, "--dry-run"], &["supersede", &1], [@ex5]},
+        {"propose --dry-run of a file whose record supersedes another", "move-proposal", &["propose", &1, "--dry-run"], &["propose", &1], [@ex5]},
         {"revise --dry-run", "revision-replace", &["revise", &1, "--dry-run"], &["revise", &1], [@ex4]},
         {"check form", "define-a-quote", &["check", "form", &1], &["propose", &1], [@ex4]}
       ]
     end
 
-    test "propose, supersede and revise with --dry-run, and check form, answered 409 or 400, end 1 with the reply given to the same refusal sent without --dry-run, and leave the file as it was" do
+    test "propose and revise with --dry-run, and check form, answered 409 or 400, end 1 with the reply given to the same refusal sent without --dry-run, and leave the file as it was" do
       for {said, fixture, dry, sent, routes} <- refused_dry_runs() do
         refused = fake(routes ++ [{{:post, "/changes"}, {409, @refused}}])
         path = copy(fixture)
 
-        # UC-304 §2a1, §var 2: Send a proposal
+        # UC-314 §2a1, §var 2: Send a proposal
         # BR-210: A proposal retires only a standing record
         # IO-182 §1: Exit statuses and streams of recs-db
-        assert {1, reply} = CLI.run(sent.(path), refused), "#{said} sent without --dry-run and answered 409 ends 1"
+        assert_match {1, reply} = CLI.run(sent.(path), refused), "#{said} sent without --dry-run and answered 409 ends 1"
 
-        # UC-304 §2a1, §var 2: Send a proposal
+        # UC-314 §2a1, §var 2: Send a proposal
         # BR-210: A proposal retires only a standing record
         # IO-182 §1: Exit statuses and streams of recs-db
         assert CLI.run(dry.(path), refused) == {1, reply},
@@ -3533,12 +3636,12 @@ defmodule RecsDb.CLITest do
         chain_refused = fake(routes ++ [{{:post, "/changes"}, {409, @chain_refused}}])
         path = copy(fixture)
 
-        # UC-304 §2b1, §var 2: Send a proposal
+        # UC-314 §2b1, §var 2: Send a proposal
         # BR-226: No chain of up to eleven edges leads back to its start
         # IO-182 §1: Exit statuses and streams of recs-db
-        assert {1, reply} = CLI.run(sent.(path), chain_refused), "#{said} sent without --dry-run and refused by a write rule ends 1"
+        assert_match {1, reply} = CLI.run(sent.(path), chain_refused), "#{said} sent without --dry-run and refused by a write rule ends 1"
 
-        # UC-304 §2b1, §var 2: Send a proposal
+        # UC-314 §2b1, §var 2: Send a proposal
         # BR-226: No chain of up to eleven edges leads back to its start
         # IO-182 §1: Exit statuses and streams of recs-db
         assert CLI.run(dry.(path), chain_refused) == {1, reply},
@@ -3550,10 +3653,12 @@ defmodule RecsDb.CLITest do
         malformed = fake(routes ++ [{{:post, "/changes"}, {400, @malformed}}])
         path = copy(fixture)
 
+        # UC-314 §2d: Send a proposal
         # BR-309: A file or object not wholly in its form is refused whole
         # IO-182 §1: Exit statuses and streams of recs-db
-        assert {1, reply} = CLI.run(sent.(path), malformed), "#{said} sent without --dry-run and answered 400 ends 1"
+        assert_match {1, reply} = CLI.run(sent.(path), malformed), "#{said} sent without --dry-run and answered 400 ends 1"
 
+        # UC-314 §2d, §var 2: Send a proposal
         # BR-309: A file or object not wholly in its form is refused whole
         # IO-182 §1: Exit statuses and streams of recs-db
         assert CLI.run(dry.(path), malformed) == {1, reply},
@@ -3564,11 +3669,11 @@ defmodule RecsDb.CLITest do
       end
     end
 
-    test "under --json, propose, supersede and revise with --dry-run, and check form, answered 409 or 400, end 1 with the value the service answered with, on one line, and leave the file as it was" do
+    test "under --json, propose and revise with --dry-run, and check form, answered 409 or 400, end 1 with the value the service answered with, on one line, and leave the file as it was" do
       for {said, fixture, dry, _sent, routes} <- refused_dry_runs() do
         path = copy(fixture)
 
-        # UC-304 §2a1, §var 2: Send a proposal
+        # UC-314 §2a1, §var 2: Send a proposal
         # BR-210: A proposal retires only a standing record
         # IO-215: recs-db's answer under --json
         # IO-182 §1: Exit statuses and streams of recs-db
@@ -3580,7 +3685,7 @@ defmodule RecsDb.CLITest do
 
         path = copy(fixture)
 
-        # UC-304 §2b1, §var 2: Send a proposal
+        # UC-314 §2b1, §var 2: Send a proposal
         # BR-226: No chain of up to eleven edges leads back to its start
         # IO-215: recs-db's answer under --json
         # IO-182 §1: Exit statuses and streams of recs-db

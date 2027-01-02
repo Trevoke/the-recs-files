@@ -27,13 +27,27 @@ defmodule RecsService.RelateTest do
     assert asking |> Task.await_many(30_000) |> List.flatten() |> Enum.all?(&(&1 == :ok))
   end
 
+  # IO-197 §error: The service's answer to a record change
+  # docs/knowledge-base/db-connection-2-6-0-says-of-a-server-that-takes-no-connection-what-it-says-of-a-pool-too-busy-in-a-message-of-several-lines.org: db_connection 2.6.0 says of a server that takes no connection what it says of a pool too busy, in a message of several lines
+  test "who waits too long for a connection is told so, in the words alone", %{relate: relate} do
+    {:ok, c} = Relate.start_link(relate: relate, name: nil, pool_size: 1, queue_target: 50, queue_interval: 50)
+    assert {:ok, [%{"n" => 1}]} = Relate.query(c, "RETURN 1 AS n")
+    test = self()
+    holding = Task.async(fn -> DBConnection.run(c, fn _ -> send(test, :held) && Process.sleep(2_000) end) end)
+    assert_receive :held, 5_000
+
+    assert {:error, "connection not available and request was dropped from queue after " <> _} = Relate.query(c, "RETURN 1 AS n")
+    assert {:error, {:relate, "connection not available and request was dropped from queue after " <> _}} = Relate.transaction(c, fn _ -> :ok end)
+    Task.await(holding)
+  end
+
   # docs/knowledge-base/bolt-gives-a-message-longer-than-65535-bytes-in-more-than-one-chunk-and-boltx-0-0-6-reads-one.org: Bolt gives a message longer than 65,535 bytes in more than one chunk, and Boltx 0.0.6 reads one
   test "a string longer than one chunk holds comes back whole, alone and among others", %{conn: c} do
     for size <- [65_520, 65_535, 65_536, 131_100, 1_048_576] do
       said = String.duplicate("a", size)
-      assert {:ok, [%{"s" => ^said}]} = RecsService.Relate.query(c, "RETURN $s AS s", %{s: said}), "#{size} bytes come back"
+      assert_match {:ok, [%{"s" => ^said}]} = RecsService.Relate.query(c, "RETURN $s AS s", %{s: said}), "#{size} bytes come back"
 
-      assert {:ok, [%{"s" => ^said, "t" => "2026-12-27T00:00:00.000000001Z" <> _}, %{"s" => "b"}]} =
+      assert_match {:ok, [%{"s" => ^said, "t" => "2026-12-27T00:00:00.000000001Z" <> _}, %{"s" => "b"}]} =
                RecsService.Relate.query(c, "UNWIND [$s, 'b'] AS s RETURN s, datetime('2026-12-27T00:00:00.000000001Z') AS t", %{s: said}),
              "#{size} bytes come back with a version whole beside them, and the next row after them"
     end
@@ -93,6 +107,7 @@ defmodule RecsService.RelateTest do
   ]
 
   for {why, cypher, said} <- @refused do
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
     test "a statement #{why} is answered with what Relate says of it", %{conn: c} do
       assert {:error, unquote(said) <> _} = Relate.query(c, unquote(cypher))
     end

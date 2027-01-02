@@ -1,0 +1,226 @@
+#+TITLE: What the records say of a refused file, an unanswered sending, a closed proposal and an edge held twice
+#+SOURCE_RECORD: ?send
+#+PROPOSAL: TRF-287
+
+* ?send Send a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-304
+:CITES: BR-201 from 1; BR-259 from 1; BR-266 from 1; BR-302 from 1; IO-191 from 1; IO-203 from 1; IO-224 from 1; IO-230 from 1; BR-306 from 2; BR-318 from 2; UI-92 from 2; UI-123 from 2; UI-125 from 1a1; UI-93 from 1c1; IO-220 from 1c1; BR-209 from 2a1; BR-210 from 2a1; UI-170 from 2a1; BR-278 from 2a2; UI-97 from 2a2; UI-170 from 2b; BR-152 from 2b1; BR-196 from 2b1; BR-211 from 2b1; BR-223 from 2b1; BR-226 from 2b1; BR-275 from 2b1; BR-278 from 2b1; BR-279 from 2b1; BR-293 from 2b1; BR-297 from 2b1; BR-299 from 2b1; BR-301 from 2b1; BR-304 from 2b1; BR-305 from 2b1; BR-307 from 2b1; BR-308 from 2b1; BR-315 from 2b1; BR-317 from 2b1; BR-319 from 2b1; BR-321 from 2b1; UI-155 from 2b1; UI-184 from 2c1; BR-306 from var 2; UI-124 from var 2; ADR-169 §Consequences from var 2; BR-309 from 1a; BR-300 from 1a; BR-291 from 1a1; BR-310 from 1b; UI-125 from 1a1a; UI-125 from 1b1
+:USES: UL-50; UL-73; UL-75; UL-133; UL-141; UL-142; UL-144; UL-50 from 1; UL-73 from 1; UL-75 from 1; UL-110 from 1; UL-141 from 1; UL-142 from 1; UL-73 from 2; UL-126 from 2; UL-127 from 2; UL-110 from 1a1; UL-73 from 1c; UL-110 from 1c; UL-73 from 1c1; UL-79 from 1c1; UL-110 from 1c1; UL-138 from 1c1; UL-73 from 1c1a; UL-110 from 1c1a; UL-144 from 1c1a; UL-73 from 2a; UL-133 from 2a; UL-135 from 2a; UL-136 from 2a; UL-141 from 2a; UL-73 from 2a1; UL-110 from 2a2; UL-133 from 2a2; UL-141 from 2a2; UL-73 from 2b; UL-110 from 2b1; UL-144 from 2b1; UL-110 from 2c1; UL-144 from 2c1; UL-73 from var 2; UL-110 from var 2; UL-110 from 1a1a; UL-144 from 1a1a; UL-110 from 1b1; UL-144 from 1b1
+:IDENTIFIER: UC-310
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+Subfunction
+
+** Main success scenario
+1. The [[UL-110][agent]] sends the [[UL-73][proposal]], as [[IO-224]] and [[IO-230]] give, or the revision of an open proposal, as [[IO-203]] and [[IO-191]] give: each [[UL-141][record]], each [[UL-75][retirement]] with its reason, each [[UL-50][successor]] drafted and each move of an [[UL-142][edge]] given.
+2. The system makes the [[UL-73][proposal]], or revises it, and writes the identifiers it drew, the proposal's [[UL-127][identifier]] and each record's [[UL-126][identifier]], into the file; recs-db answers as [[UI-123]] gives for a proposal, and as [[UI-92]] gives for a revision.
+
+** Extensions
+1a. recs-db refuses the file:
+    1a1. The [[UL-110][agent]] puts right what recs-db's reply points at, as [[UI-125]] gives; back to 1.
+        1a1a. recs-db refuses the file put right too: the [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-125]] gives; the use case fails.
+1b. recs-db refuses the file as one sent already:
+    1b1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-125]] gives; the use case fails.
+1c. The [[UL-110][agent]] sent the [[UL-73][proposal]], or the revision, before, and the service could not be reached, or failed:
+    1c1. The [[UL-110][agent]] validates that no open [[UL-73][proposal]] was made from the file, from the [[UL-138][title]] and the [[UL-79][source record]] of each, as [[UI-93]] gives them, or, for a revision, that the open proposal does not hold what the file changes, as [[IO-220]] gives it; back to 1.
+        1c1a. The [[UL-73][proposal]] was made, or revised, from the file: the [[UL-110][agent]] names it to the [[UL-144][record keeper]], and does not send the file again; the use case succeeds.
+2a. A [[UL-141][record]] the [[UL-73][proposal]] [[UL-136][supersedes]] or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    2a1. The system refuses the [[UL-73][proposal]], as [[UI-170]] gives.
+    2a2. The [[UL-110][agent]] names the [[UL-141][record]] and the change that took it out of [[UL-133][standing]], as [[UI-97]] gives; the use case fails.
+2b. A write rule refuses the [[UL-73][proposal]], as [[UI-170]] gives:
+    2b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-155]] gives; the use case fails.
+2c. The service cannot be reached, or fails:
+    2c1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-184]] gives; the use case fails.
+
+** Technology and data variations
+var 2. The [[UL-110][agent]] sends the [[UL-73][proposal]] as a dry run: the system answers as it would at 2, 2a and 2b, and makes, revises and writes nothing, as [[ADR-169 §Consequences]] gives; where nothing refuses it, recs-db answers as [[UI-124]] gives.
+
+** Business rules
+- 1: [[BR-201]]; [[BR-302]]; [[BR-259]]; [[BR-266]]
+- 1a: [[BR-309]]; [[BR-300]]
+- 1a1: [[BR-291]]
+- 1b: [[BR-310]]
+- 2: [[BR-306]]; [[BR-318]]
+- 2a1: [[BR-209]]; [[BR-210]]
+- 2a2: [[BR-278]]
+- 2b1: [[BR-317]]; [[BR-293]]; [[BR-223]]; [[BR-152]]; [[BR-196]]; [[BR-301]]; [[BR-305]]; [[BR-211]]; [[BR-308]]; [[BR-226]]; [[BR-319]]; [[BR-275]]; [[BR-307]]; [[BR-279]]; [[BR-315]]; [[BR-297]]; [[BR-304]]; [[BR-299]]; [[BR-278]]; [[BR-321]]
+- var 2: [[BR-306]]
+
+* ?agree Agree to a proposal
+:PROPERTIES:
+:KIND: UC
+:SUPERSEDES: UC-302
+:CITES: BR-312 from 2; UI-99 from 2; BR-284 from 5; UI-166 from 5; IO-192 from 5; ADR-191 §Decision from 5; ADR-204 §Decision from 5; UI-166 from 6; UI-150 from 8; BR-289 from 9; ADR-217 §Decision from 9; ADR-226 §Decision from 9; BR-209 from 5a1; BR-210 from 5a1; UI-170 from 5a1; UI-170 from 5b; BR-152 from 5b1; BR-196 from 5b1; BR-275 from 5b1; BR-304 from 5b1; BR-317 from 5b1; BR-319 from 5b1; BR-321 from 5b1; UI-155 from 5b1; BR-305 from 5c1; UI-170 from 5c1; UI-184 from 5e1; UI-184 from 6b1; UI-178 from var 6; BR-202 from 5f1; UI-170 from 5f1; UI-91 from 5f2
+:USES: UL-73 from i1; UL-132 from i1; UL-133 from i2; UL-141 from i2; UL-141 from i3; UL-141 from i4; UL-73 from 1; UL-110 from 1; UL-144 from 1; UL-68 from 2; UL-73 from 2; UL-110 from 2; UL-144 from 2; UL-144 from 3; UL-110 from 4; UL-133 from 4; UL-73 from 5; UL-132 from 5; UL-73 from 6; UL-110 from 6; UL-133 from 6; UL-135 from 6; UL-136 from 6; UL-141 from 6; UL-142 from 6; UL-110 from 7; UL-144 from 7; UL-103 from 8; UL-110 from 8; UL-118 from 8; UL-121 from 8; UL-110 from 9; UL-118 from 9; UL-121 from 9; UL-144 from 9; UL-73 from 1a; UL-73 from 1b; UL-144 from 1b; UL-144 from 1b1; UL-73 from 3a; UL-144 from 3a; UL-73 from 3b; UL-144 from 3b; UL-73 from 3c; UL-144 from 3c; UL-73 from 4a; UL-133 from 4a; UL-73 from 4a1; UL-110 from 4a1; UL-132 from 4a1; UL-144 from 4a1; UL-144 from 4a2; UL-73 from 4a2a; UL-132 from 4a2a; UL-144 from 4a2a; UL-73 from 5a; UL-133 from 5a; UL-135 from 5a; UL-141 from 5a; UL-110 from 5b1; UL-144 from 5b1; UL-144 from 5b2; UL-73 from 5c; UL-133 from 5c; UL-141 from 5c; UL-142 from 5c; UL-110 from 5c2; UL-141 from 5c2; UL-142 from 5c2; UL-144 from 5c2; UL-73 from 5c3; UL-144 from 5c3; UL-110 from 5e1; UL-144 from 5e1; UL-73 from 6a; UL-133 from 6a; UL-135 from 6a; UL-136 from 6a; UL-141 from 6a; UL-142 from 6a; UL-110 from 6b1; UL-144 from 6b1; UL-118 from 8a; UL-103 from 8b; UL-121 from 8b; UL-110 from 8b1; UL-144 from 8b1; UL-110 from 8c1; UL-144 from 8c1; UL-110 from 8d1; UL-144 from 8d1; UL-110 from 9a1; UL-144 from 9a1; UL-73 from var 6; UL-110 from var 6; UL-133 from var 6; UL-141 from var 6; UL-142 from var 6; UL-73 from 5f; UL-132 from 5f; UL-140 from 5f; UL-110 from 5f2; UL-144 from 5f2
+:CALLS: UC-187 from 4; UC-186 from 1b1; UC-199 from 3a; UC-298 from 3b; UC-306 from 4a1; UC-199 from 4a2; UC-199 from 5b2; UC-199 from 5c3
+:IDENTIFIER: UC-311
+:END:
+** Primary actor
+Record keeper
+
+** Scope
+The recs files
+
+** Level
+User goal
+
+** Precondition
+The proposal is open.
+
+** Minimal guarantee
+Whatever the outcome, the standing records are exactly those the record keepers agreed to.
+
+** Success guarantee
+The proposal is Accepted: every record it proposes stands, every record it supersedes is superseded, each edge it moves is moved, and every record it retires is retired, in one record change.
+
+** Stakeholders and interests
+- i1. Record keeper – wants the [[UL-73][proposal]] to be [[UL-132][accepted]] whole, as they agreed to it, or not at all.
+- i2. Record keeper – wants nothing to [[UL-133][stand]] that was agreed against [[UL-141][records]] that no longer stand.
+- i3. Record keeper – wants each question the work raises brought to them answerable from their own [[UL-141][records]].
+- i4. Record keeper – wants the [[UL-141][records]] backed up as they were last agreed to, and not to have to remember a copy.
+
+** Main success scenario
+1. The [[UL-144][record keeper]] asks the [[UL-110][agent]] for a [[UL-73][proposal]] to agree to.
+2. The [[UL-110][agent]] shows the [[UL-144][record keeper]] the [[UL-73][proposal]], as [[UI-99]] gives, with each sentence it [[UL-68][invalidates]] and its replacement.
+3. The [[UL-144][record keeper]] agrees.
+4. The [[UL-110][agent]] [[UC-187][validates the proposal against the standing records]].
+5. The system [[UL-132][accepts]] the [[UL-73][proposal]] whole, the agreement sent to it as [[IO-192]] gives, as [[ADR-204 §Decision]] and [[ADR-191 §Decision]] give, and recs-db answers as [[UI-166]] gives.
+6. The system gives the [[UL-110][agent]] each [[UL-133][standing record]] and each open [[UL-73][proposal]] that has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]], as [[UI-166]] gives.
+7. The [[UL-110][agent]] shows the [[UL-144][record keeper]] what now needs attention.
+8. The system says to the [[UL-110][agent]] that the copy at =records/store= in the [[UL-118][system's]] repository holds no [[UL-103][record change]] the [[UL-121][records store]] lacks, as [[UI-150]] gives.
+9. The [[UL-110][agent]] copies the [[UL-121][records store]], with what vectors it then holds, as [[ADR-217 §Decision]] gives, to =records/store= in the [[UL-118][system's]] repository, in place of the copy there, as [[ADR-226 §Decision]] gives, commits the copy, and tells the [[UL-144][record keeper]] so, and that it is not pushed.
+
+** Extensions
+1a. A review has just shown the [[UL-73][proposal]]: continue at 3.
+1b. The [[UL-144][record keeper]] does not name the [[UL-73][proposal]]:
+    1b1. The [[UL-144][record keeper]] [[UC-186][finds an open proposal]]; continue at 2.
+3a. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+3b. The [[UL-144][record keeper]] [[UC-298][abandons the proposal]]; the use case fails.
+3c. The [[UL-144][record keeper]] defers: the use case fails; the [[UL-73][proposal]] stays open.
+4a. The [[UL-73][proposal]] does not hold against the [[UL-133][standing records]]:
+    4a1. The [[UL-110][agent]] [[UC-306][asks the record keeper]] whether to revise the [[UL-73][proposal]] or [[UL-132][accept]] it as it stands, with what it found.
+    4a2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+        4a2a. The [[UL-144][record keeper]] agrees to [[UL-132][accept]] the [[UL-73][proposal]]; continue at 5.
+5a. A [[UL-141][record]] the [[UL-73][proposal]] supersedes or [[UL-135][retires]] no longer [[UL-133][stands]]:
+    5a1. The system refuses the acceptance, as [[UI-170]] gives; back to 4.
+5b. A write rule refuses the acceptance, as [[UI-170]] gives:
+    5b1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each rule that refused it and what it found, as [[UI-155]] gives.
+    5b2. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5c. A [[UL-141][record]] of the [[UL-73][proposal]] has an [[UL-142][edge]] to a record that no longer [[UL-133][stands]] and that it does not supersede:
+    5c1. The system refuses the acceptance, as [[UI-170]] gives.
+    5c2. The [[UL-110][agent]] tells the [[UL-144][record keeper]] each [[UL-142][edge]] that refused it and what the [[UL-141][records]] now say of the record it names.
+    5c3. The [[UL-144][record keeper]] [[UC-199][revises the proposal]]; back to 2.
+5e. The service cannot be reached, or fails:
+    5e1. The [[UL-110][agent]] gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-184]] gives; the use case fails.
+5f. The [[UL-73][proposal]] is already [[UL-132][accepted]] or [[UL-140][abandoned]]:
+    5f1. The system refuses the acceptance, as [[UI-170]] gives.
+    5f2. The [[UL-110][agent]] tells the [[UL-144][record keeper]] so, as [[UI-91]] gives; the use case fails.
+6a. No [[UL-133][standing record]] and no open [[UL-73][proposal]] has, or holds a [[UL-141][record]] that has, an [[UL-142][edge]] to a record the proposal [[UL-136][superseded]] or [[UL-135][retired]]: continue at 8.
+6b. The service cannot be reached, or fails, here or at 8:
+    6b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and gives the [[UL-144][record keeper]] recs-db's reply, as [[UI-184]] gives; the use case succeeds.
+8a. The [[UL-118][system's]] repository holds no copy: the use case succeeds.
+8b. The copy there holds a [[UL-103][record change]] the [[UL-121][records store]] lacks:
+    8b1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] that the copy holds a record change their records store lacks; the use case succeeds.
+8c. The copy there cannot be read:
+    8c1. The [[UL-110][agent]] leaves the copy as it is, commits none, and tells the [[UL-144][record keeper]] why; the use case succeeds.
+8d. The service runs on another machine:
+    8d1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] that no copy was made; the use case succeeds.
+9a. The copying or the commit fails:
+    9a1. The [[UL-110][agent]] tells the [[UL-144][record keeper]] what failed, tries no second time and undoes nothing; the use case succeeds.
+
+** Technology and data variations
+var 6. The [[UL-110][agent]] asks for each [[UL-142][edge]] of a [[UL-133][standing record]] to a [[UL-141][record]] that no longer [[UL-133][stands]], whatever [[UL-73][proposal]] took it out of standing: the system gives them, as [[UI-178]] gives.
+
+** Business rules
+- 2: [[BR-312]]
+- 5: [[BR-284]]
+- 5a1: [[BR-209]]; [[BR-210]]
+- 9: [[BR-289]]
+- 5b1: [[BR-317]]; [[BR-152]]; [[BR-196]]; [[BR-321]]; [[BR-304]]; [[BR-319]]; [[BR-275]]
+- 5c1: [[BR-305]]
+- 5f1: [[BR-202]]
+
+* ?proposed Proposed record
+:PROPERTIES:
+:KIND: DD
+:SUPERSEDES: DD-66
+:USES: UL-73; UL-76; UL-102; UL-107; UL-130; UL-141; UL-142; UL-155
+:IMPORTS: DD-54; DD-55; DD-67
+:IDENTIFIER: DD-68
+:END:
+[[UL-141][record]], [[UL-107][category]], [[UL-155][UL term]], [[UL-130][proposed]], [[UL-102][title]], [[UL-73][proposal]], [[UL-76][handle]], [[UL-142][edges]], [[DD-54]], [[DD-55]], [[DD-67]]
+#+begin_src lean
+/-- A proposed record is a record as a proposal proposes it: its handle, category, title, text and edges. -/
+structure ProposedRecord where
+  /-- The handle the proposal names the record by. -/
+  handle : Handle
+  /-- The record's category. -/
+  category : Category
+  /-- The record's title. -/
+  title : String
+  /-- The record in its category's form. -/
+  text : String
+  /-- The record's edges, in the order they were written. -/
+  edges : List Edge
+  /-- The title is not empty. -/
+  v1 : title ≠ ""
+  /-- The text is not empty. -/
+  v2 : text ≠ ""
+  /-- A UL term belongs to exactly one bounded context. -/
+  v3 : category = .ul → (edges.filter Edge.isBelongsTo).length = 1
+  /-- No edge is held twice. -/
+  v4 : edges.Nodup
+#+end_src
+
+* Move BR-299 A UL term belongs to one bounded context
+:PROPERTIES:
+:CITES: DD-66 §v3 to ?proposed §v3
+:END:
+
+* Move BR-309 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: DD-66 to ?proposed
+:END:
+
+* Move DD-64 Proposal
+:PROPERTIES:
+:IMPORTS: DD-66 to ?proposed
+:END:
+
+* Move IO-230 A proposal as sent to the service
+:PROPERTIES:
+:CITES: DD-66 to ?proposed
+:END:
+
+* Move UC-176 Supersede an accepted record
+:PROPERTIES:
+:CALLS: UC-304 from 5 to ?send
+:END:
+
+* Move UC-177 Retire an accepted record
+:PROPERTIES:
+:CALLS: UC-304 from 5 to ?send
+:END:
+
+* Move UC-188 Change the standing records
+:PROPERTIES:
+:CALLS: UC-302 from 2 to ?agree; UC-302 from 2b1 to ?agree
+:END:
+
+* Move UC-199 Revise a proposal
+:PROPERTIES:
+:CALLS: UC-304 from 4 to ?send
+:END:
+
+* Move UC-283 Create a proposal
+:PROPERTIES:
+:CALLS: UC-304 from 7 to ?send
+:END:

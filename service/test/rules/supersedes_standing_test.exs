@@ -18,7 +18,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
   end
 
   # BR-308: A record has edges only to its category and those it points to
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a dissolved architectural decision may be superseded by records of other categories", %{writer: w} do
     old = draft("ADR", "?old")
     %{"?old" => "ADR-1"} = standing!(w, [old | use_case_leading_to([old])])
@@ -50,7 +50,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
-    # UC-302 §i1: Agree to a proposal
+    # UC-311 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 
@@ -73,7 +73,7 @@ defmodule RecsService.Rules.SupersedesStandingTest do
               }
             ]} = agree(w, "TRF-2")
 
-    # UC-302 §i1: Agree to a proposal
+    # UC-311 §i1: Agree to a proposal
     assert before == rows!(conn, "MATCH (n) RETURN count(n) AS n")
   end
 

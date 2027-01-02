@@ -1,7 +1,7 @@
 defmodule RecsService.ConfigTest do
   use ExUnit.Case, async: false
 
-  import RecsService.RelateCase, only: [make_folder!: 1]
+  import RecsService.RelateCase, only: [make_checkout!: 3, make_folder!: 1]
 
   alias RecsService.Config
 
@@ -67,14 +67,7 @@ defmodule RecsService.ConfigTest do
   @place_file "docs/records-service.place"
   @kept "~/.local/share/the-recs-files/stores/"
 
-  defp checkout!(name, content, place \\ nil) do
-    folder = make_folder!(name)
-    File.mkdir_p!(Path.join(folder, "docs"))
-    File.mkdir_p!(Path.join(folder, ".git"))
-    if content, do: File.write!(Path.join(folder, @file_name), content)
-    if place, do: File.write!(Path.join(folder, @place_file), place)
-    folder
-  end
+  defp checkout!(name, content, place \\ nil), do: name |> make_folder!() |> make_checkout!(content, place)
 
   defp store_in(folder) do
     with_env("RECS_STORE", nil)
@@ -163,8 +156,8 @@ defmodule RecsService.ConfigTest do
     for content <- @only_empty_lines, do: folder_refused(content, "it is empty")
   end
 
-  # UC-308 §2, §2a: Start the records service
-  # UI-135: The reply the service gives when nothing names its records store's folder
+  # UC-313 §2, §2a: Start the records service
+  # UI-187: The reply the service gives when nothing names its records store's folder
   test "from a worktree in a checkout the nearest .git is the worktree's and its file is the one read" do
     outer = checkout!("recs-test-outer", "library-7k3m9x2q\n")
     inner = Path.join(outer, ".worktrees/inner")
@@ -175,7 +168,7 @@ defmodule RecsService.ConfigTest do
 
     File.write!(Path.join(inner, ".git"), "gitdir: elsewhere\n")
 
-    assert_raise ArgumentError, Path.join(inner, @file_name) <> " is not there, and no other folder is named for the records store", fn ->
+    assert_raise ArgumentError, Path.join(inner, @file_name) <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart", fn ->
       store_in(start)
     end
 
@@ -185,11 +178,11 @@ defmodule RecsService.ConfigTest do
     assert store_in(start) == kept("library-p04tz8wd"), "the file of its own names the folder"
   end
 
-  # UI-135: The reply the service gives when nothing names its records store's folder
+  # UI-187: The reply the service gives when nothing names its records store's folder
   # BR-252 §2: The records service starts only where its records store's folder is named
   test "in a folder under no .git the file is read under the folder the service is started in" do
     folder = make_folder!("recs-test-archive")
-    refusal = Path.join(folder, @file_name) <> " is not there, and no other folder is named for the records store"
+    refusal = Path.join(folder, @file_name) <> " is not there, and no other folder is named for the records store; where the system keeps no records yet, have your agent start them with recs-kickstart"
 
     assert_raise ArgumentError, refusal, fn -> store_in(folder) end
 

@@ -1,4 +1,4 @@
-# BR-321: A proposal moves each standing record's edge to what it supersedes
+# BR-323: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.EdgeMovesAgreeTest do
   use RecsService.RelateCase, async: false
 
@@ -10,7 +10,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     :ok
   end
 
-  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §1: A proposal moves each standing record's edge to what it supersedes
   test "agreeing moves the edge to the successor's sections", %{writer: w, conn: c} do
     {:ok, _} = agree(w, "TRF-2")
     assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2", "rel" => "CITES"}] = Reads.cites(c, "UC-2")
@@ -27,7 +27,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
             }} = Reads.show(c, "UC-2")
   end
 
-  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §1: A proposal moves each standing record's edge to what it supersedes
   # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
@@ -44,10 +44,10 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = draft("UC", "?lend2", %{"title" => "Lend a book", "supersedes" => [lend], "text" => "5. x\n", "sections" => [%{"kind" => "Step", "key" => "5", "text" => "x"}]})
     move = %{"record" => hold, "edge" => %{"to" => lend, "rel" => "CITES", "sections" => ["4\t"], "from" => "2"}, "successor" => "?lend2", "sections" => ["5"]}
 
-    # UC-304 §2: Send a proposal
-    assert {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
-    # UC-302 §5: Agree to a proposal
-    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+    # UC-314 §2: Send a proposal
+    assert_match {:ok, %{proposal: p, ids: %{"?lend2" => lend2}}} = propose(w, successor, moves: [move, leading_move(use_case, lend, "?lend2")]), "the service makes the proposal holding the move"
+    # UC-311 §5: Agree to a proposal
+    assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     {:ok, %{record: %{"text" => text}, sections: [%{"text" => section}]}} = Reads.show(c, hold)
     # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
@@ -56,12 +56,12 @@ defmodule RecsService.EdgeMovesAgreeTest do
     # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
     # IO-225: An edge in a record's text
     assert section == "A reserved book is refused, as [[#{lend2} §5]] says.", "the step cites #{lend2} §5 in place of #{lend} §4 and its tab"
-    # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
-    assert [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
+    # BR-323 §1: A proposal moves each standing record's edge to what it supersedes
+    assert_match [%{"to" => ^lend2, "sections" => ["5"], "from" => "2"} | _] = Reads.cites(c, hold), "the edge names #{lend2} §5"
   end
 
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "agreeing rewrites a citation with no words of a UL term the record only uses", %{writer: w, conn: c} do
     {hold, term, successor} = held_term!(w, c, "A [[?loan][loan]] is one, as [[?loan]] says.", "USES")
 
@@ -70,7 +70,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   end
 
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "agreeing rewrites a citation with words beside a cites edge to the same UL term", %{writer: w, conn: c} do
     {hold, term, successor} = held_term!(w, c, "As [[?loan]] says.", "CITES", "As [[?loan]] says, a [[?loan][loan]] is one.")
 
@@ -92,9 +92,9 @@ defmodule RecsService.EdgeMovesAgreeTest do
       %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => edge_sections, "from" => "2"}, "successor" => "?lend2", "sections" => sections}
     end
 
-    # UC-304 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: [move.("CALLS", [], []), move.("CITES", ["4"], ["5"]), leading_move(use_case, lend_id, "?lend2")])
-    # UC-302 §5: Agree to a proposal
+    # UC-311 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
 
     # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
@@ -120,9 +120,9 @@ defmodule RecsService.EdgeMovesAgreeTest do
           %{"record" => hold_id, "edge" => %{"to" => lend_id, "rel" => rel, "sections" => [], "from" => from}, "successor" => "?lend2", "sections" => sections}
         end
 
-      # UC-304 §2: Send a proposal
+      # UC-314 §2: Send a proposal
       {:ok, %{proposal: p, ids: %{"?lend2" => new}}} = propose(w, successor, moves: given ++ [leading_move(use_case, lend_id, "?lend2")])
-      # UC-302 §5: Agree to a proposal
+      # UC-311 §5: Agree to a proposal
       {:ok, _} = agree(w, p)
 
       # BR-279: A proposed record's text cites the sections its edges mean
@@ -131,9 +131,41 @@ defmodule RecsService.EdgeMovesAgreeTest do
     end
   end
 
+  for order <- [[nil, "1"], ["1", nil]] do
+    # UC-311 §5: Agree to a proposal
+    # BR-323: A proposal moves each standing record's edge to what it supersedes
+    # IO-216: The text of a use case
+    test "agreeing rewrites a use case's primary actor and a step that says the same, the moves given #{Enum.map_join(order, " then ", &(&1 || "the whole record's"))}", %{writer: w, conn: c} do
+      seed_bounded_context(c)
+      borrower = term("?borrower", %{"title" => "Borrower"})
+      text = "** Primary actor\nThe [[?borrower][borrower]]\n\n** Main success scenario\n1. The [[?borrower][borrower]] asks for a book.\n"
+      step = %{"kind" => "Step", "key" => "1", "text" => "The [[?borrower][borrower]] asks for a book."}
+      edges = [%{"to" => "?borrower", "rel" => "USES"}, %{"to" => "?borrower", "rel" => "USES", "from" => "1"}]
+      lend = draft("UC", "?lend", %{"title" => "Lend a book", "text" => text, "fields" => %{"actor" => "The [[?borrower][borrower]]"}, "sections" => [step], "cites" => edges})
+      %{"?borrower" => old, "?lend" => held} = standing!(w, [borrower, lend])
+
+      moves = for from <- unquote(order), do: %{"record" => held, "edge" => %{"to" => old, "rel" => "USES", "sections" => [], "from" => from}, "successor" => "?borrower2", "sections" => []}
+      # UC-314 §2: Send a proposal
+      {:ok, %{proposal: p, version: made, ids: %{"?borrower2" => new}}} = propose(w, term("?borrower2", %{"title" => "Borrower", "supersedes" => [old]}), moves: moves)
+      # UC-311 §5: Agree to a proposal
+      assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
+
+      {:ok, %{record: now, sections: [%{"text" => now_step}]}} = Reads.show(c, held)
+      # IO-216: The text of a use case
+      assert {now["actor"], now_step} == {"The [[#{new}][borrower]]", "The [[#{new}][borrower]] asks for a book."}, "the primary actor and the step each name #{new}"
+      # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+      assert now["text"] == String.replace(text, "?borrower", new), "no citation of #{old} is left in the text"
+
+      {:ok, %{record: before, sections: [%{"text" => step_before}]}} = Reads.show(c, held, as_of: made)
+      # ADR-191 §Consequences: Keep a node for each move of an edge
+      assert {before["actor"], step_before, before["text"]} == {"The [[#{old}][borrower]]", "The [[#{old}][borrower]] asks for a book.", String.replace(text, "?borrower", old)},
+             "as of before the agreement, each names #{old}"
+    end
+  end
+
   # IO-181 §section: The text of an I/O record
   # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "agreeing moves an edge a record holds whose entry of two keys gives two sections with one text", %{writer: w, conn: c} do
     seed_bounded_context(c)
     loan = term("?loan", %{"title" => "Loan"})
@@ -145,10 +177,10 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term_id]})
     move = %{"record" => hold, "edge" => %{"to" => term_id, "rel" => "USES", "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
 
-    # UC-304 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term_id, "?loan2")])
-    # UC-302 §5: Agree to a proposal
-    assert {:ok, _} = agree(w, p), "the service accepts the proposal"
+    # UC-311 §5: Agree to a proposal
+    assert_match {:ok, _} = agree(w, p), "the service accepts the proposal"
 
     # ADR-225 §Consequences: Move an edge to a superseded record's successor, in place
     assert text_of(c, hold) == "Each member:\n- first, last: The day the [[#{new}][loan]] is due, as [[#{new}]] says.\n", "no citation of #{term_id} is left"
@@ -171,9 +203,9 @@ defmodule RecsService.EdgeMovesAgreeTest do
     successor = term("?loan2", %{"title" => "Loan", "supersedes" => [term]})
     move = %{"record" => hold, "edge" => %{"to" => term, "rel" => rel, "sections" => [], "from" => nil}, "successor" => "?loan2", "sections" => []}
 
-    # UC-304 §2: Send a proposal
+    # UC-314 §2: Send a proposal
     {:ok, %{proposal: p, ids: %{"?loan2" => new}}} = propose(w, successor, moves: [move, leading_move(use_case, term, "?loan2")])
-    # UC-302 §5: Agree to a proposal
+    # UC-311 §5: Agree to a proposal
     {:ok, _} = agree(w, p)
     {hold, term, new}
   end
@@ -205,12 +237,12 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [] = Reads.check_citations(c)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "what now needs attention leaves out the moved edge", %{writer: w} do
     assert {:ok, %{attention: []}} = agree(w, "TRF-2")
   end
 
-  # BR-321 §7: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §7: A proposal moves each standing record's edge to what it supersedes
   test "an edge of a record of another open proposal is not moved", %{writer: w, conn: c} do
     {:ok, _} =
       propose(
@@ -225,7 +257,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-4")
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "a UL term's edge to its bounded context moves to the bounded context's successor", %{writer: w, conn: c} do
     loan = draft("UL", "?loan", %{"cites" => [%{"to" => "?bc", "rel" => "BELONGS_TO"}]})
     _ = standing!(w, [draft("BC", "?bc"), loan | use_case_leading_to([loan])])
@@ -290,7 +322,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
   end
 
   # IO-225: An edge in a record's text
-  # IO-229: A record in a file
+  # IO-232: A record in a file
   test "a proposed UL term's text keeps the words of a described edge to a UL term of the same proposal", %{writer: w, conn: c} do
     ids =
       standing!(w, [
@@ -312,7 +344,84 @@ defmodule RecsService.EdgeMovesAgreeTest do
     assert [%{"to" => "UC-1"}] = Reads.cites(c, "UC-2")
   end
 
-  # UC-302 §i1, §5: Agree to a proposal
+  describe "a use case whose precondition shows an edge in a block and cites it after" do
+    @block "#+begin_example\n[[?card §Decision]]\n#+end_example\n"
+
+    defp decision(handle, overrides \\ %{}) do
+      said = [{"Context", "Cards are read by hand."}, {"Decision", "Read each card by its chip."}, {"Consequences", "A desk needs a reader."}]
+      sections = for {key, text} <- said, do: %{"kind" => "Section", "key" => key, "text" => text}
+      draft("ADR", handle, Map.merge(%{"title" => "Read a card by its chip", "text" => Enum.map_join(said, fn {key, text} -> "** #{key}\n#{text}\n" end), "sections" => sections}, overrides))
+    end
+
+    defp lend(name, opening) do
+      body = opening <> @block <> "As [[?card §Decision]] gives."
+      step = "Ola reads the card, as [[?card]] gives."
+
+      Map.merge(name, %{
+        "kind" => "UC",
+        "title" => "Lend a book",
+        "text" => "** Precondition\n#{body}\n** Main success scenario\n1. #{step}\n",
+        "fields" => %{"level" => "User goal", "precondition" => String.replace(body, "\n", " ")},
+        "sections" => [%{"kind" => "Step", "key" => "1", "text" => step}],
+        "cites" => [%{"to" => "?card", "sections" => ["Decision"]}, %{"to" => "?card", "from" => "1"}]
+      })
+    end
+
+    defp precondition(opening, id), do: String.replace(opening <> @block, "\n", " ") <> "As [[#{id} §Decision]] gives."
+
+    for {said, opening} <- [{"opens with the block", ""}, {"holds the block after a line", "Write:\n"}] do
+      # IO-216: The text of a use case
+      # BR-318: An identifier takes the place of a handle only inside an edge
+      # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
+      test "has its field name what its text names, as it is proposed and as the edge moves, where it #{said}", %{writer: w, conn: c} do
+        opening = unquote(opening)
+        %{"?card" => old, "?lend" => held} = standing!(w, [decision("?card"), lend(%{"handle" => "?lend"}, opening)])
+        {:ok, %{record: proposed}} = Reads.show(c, held)
+        assert proposed["precondition"] == precondition(opening, old), "the field cites #{old} where the text does, and shows the handle in the block"
+
+        moves = for {from, sections} <- [{nil, ["Decision"]}, {"1", []}], do: %{"record" => held, "edge" => %{"to" => old, "rel" => "CITES", "sections" => sections, "from" => from}, "successor" => "?chip", "sections" => sections}
+        {:ok, %{proposal: p, ids: %{"?chip" => new}}} = propose(w, decision("?chip", %{"supersedes" => [old]}), moves: moves)
+        {:ok, _} = agree(w, p)
+        {:ok, %{record: moved}} = Reads.show(c, held)
+        assert moved["precondition"] == precondition(opening, new), "the field cites #{new} where the text does"
+        assert moved["text"] == String.replace(proposed["text"], old, new), "no citation of #{old} is left in the text"
+      end
+
+      # IO-216: The text of a use case
+      # IO-191: A revision as sent to the service
+      # BR-318: An identifier takes the place of a handle only inside an edge
+      test "has its field name what its text names, as a revision replaces it, where it #{said}", %{writer: w, conn: c} do
+        opening = unquote(opening)
+        {:ok, %{proposal: p, ids: %{"?first" => held}}} = propose(w, draft("UC", "?first", %{"title" => "Lend a book"}))
+        {:ok, %{ids: %{"?card" => card}}} = revise(w, p, %{"records" => [decision("?card"), lend(%{"id" => held}, opening)]})
+        {:ok, %{record: revised}} = Reads.show(c, held)
+        assert revised["precondition"] == precondition(opening, card), "the field cites #{card} where the text does, and shows the handle in the block"
+      end
+    end
+  end
+
+  # IO-216: The text of a use case
+  # IO-218 §kept: An attachment in a record's text
+  test "a use case's field gives an attachment as its text does, after a block that opens it", %{writer: w, conn: c} do
+    body = "#+begin_example\nx\n#+end_example\nAs [[file:desk.png][the desk]] shows."
+    lend = draft("UC", "?lend", %{"title" => "Lend a book", "text" => "** Precondition\n#{body}\n", "fields" => %{"precondition" => String.replace(body, "\n", " ")}, "attachments" => %{"desk.png" => Base.encode64("desk")}})
+    {:ok, %{ids: %{"?lend" => held}}} = propose(w, lend)
+    {:ok, %{record: record}} = Reads.show(c, held)
+    kept = "As [[attachment:#{RecsService.Attachments.name("desk.png", "desk")}][the desk]] shows."
+    assert {record["precondition"], record["text"]} == {"#+begin_example x #+end_example " <> kept, "** Precondition\n#+begin_example\nx\n#+end_example\n#{kept}\n"}, "the field and the text each give it by the name it is kept under"
+  end
+
+  # IO-216: The text of a use case
+  # UC-311 §i1: Agree to a proposal
+  test "an agreement that moves an edge a field cites and its body in the text does not fails, and nothing is written", %{writer: w, conn: c} do
+    rows!(c, "MATCH (r:Record {id: 'UC-2'}) SET r.scope = 'As [[UC-1 §4]] says.'")
+    before = {Reads.show(c, "UC-2"), Reads.cites(c, "UC-2")}
+    assert_match {:error, _} = agree(w, "TRF-2"), "the service does not accept the proposal"
+    assert {Reads.show(c, "UC-2"), Reads.cites(c, "UC-2")} == before, "the use case, its edge and its text are as they were"
+    assert [] = rows!(c, "MATCH (:Record)-[:EDGE_MOVE]->(m:EdgeMove) RETURN m")
+  end
+
+  # UC-311 §i1, §5: Agree to a proposal
   test "an agreement whose held edge is gone is refused, and nothing is moved", %{writer: w, conn: c} do
     _ = rows!(c, "MATCH (:Record {id: 'UC-2'})-[:HAS_SECTION]->(:Section {key: '2'})-[e:CITES]->(:Record {id: 'UC-1'}) DELETE e")
     assert {:malformed, [%{at: "proposal.moves[0]"}]} = agree(w, "TRF-2")
@@ -412,7 +521,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
 
   @rule "a_move_of_an_edge_acts_on_a_standing_record"
 
-  # BR-321 §9: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §9: A proposal moves each standing record's edge to what it supersedes
   # UI-155 §2: The reply that says why a write rule refused a record change
   test "Mara's successor of the record agreed first: the acceptance is refused, naming it, and nothing is written", %{writer: w, conn: c} do
     {:ok, %{proposal: mara}} =
@@ -452,7 +561,7 @@ defmodule RecsService.EdgeMovesAgreeTest do
              agree(w, second)
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "the record retired first: the acceptance is refused, naming the retirement and its reason", %{writer: w} do
     :ok = retire!(w, "UC-2", "Returns are taken at the desk.")
 

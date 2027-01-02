@@ -7,6 +7,22 @@ defmodule RecsService.RelateCase do
     end
   end
 
+  # docs/knowledge-base/exunits-assert-of-a-match-with-a-message-fails-with-the-value-and-no-message.org: ExUnit's assert of a match with a message fails with the value and no message
+  defmacro assert_match({:=, _, [pattern, expression]}, message) do
+    wanted = Macro.to_string(pattern)
+    binding_nothing = Macro.prewalk(pattern, &Macro.update_meta(&1, fn meta -> Keyword.put(meta, :generated, true) end))
+
+    quote do
+      value = unquote(expression)
+
+      if not match?(unquote(binding_nothing), value) do
+        ExUnit.Assertions.flunk(unquote(message) <> "\n\nwanted: " <> unquote(wanted) <> "\n\ngiven: " <> inspect(value, pretty: true))
+      end
+
+      unquote(pattern) = value
+    end
+  end
+
   setup do: start_records_store!()
 
   def start_records_store!(id \\ & &1) do
@@ -27,11 +43,26 @@ defmodule RecsService.RelateCase do
     %{conn: conn, writer: writer, relate: relate, store: store}
   end
 
+  def with_store(store, fun) do
+    RecsService.RelateProcess.while_held(store, fn conn ->
+      :ok = RecsService.Schema.ensure(conn)
+      fun.(conn)
+    end)
+  end
+
   def make_folder!(name) do
     dir = Path.join(System.tmp_dir!(), "#{name}-#{Base.encode16(:crypto.strong_rand_bytes(8), case: :lower)}")
     on_exit(fn -> File.rm_rf(dir) end)
     File.mkdir_p!(dir)
     dir
+  end
+
+  def make_checkout!(folder, store_named, place_named, git \\ :folder) do
+    File.mkdir_p!(Path.join(folder, "docs"))
+    if git == :folder, do: File.mkdir_p!(Path.join(folder, ".git")), else: File.write!(Path.join(folder, ".git"), "gitdir: elsewhere\n")
+    if store_named, do: File.write!(Path.join(folder, "docs/records-store.name"), store_named)
+    if place_named, do: File.write!(Path.join(folder, "docs/records-service.place"), place_named)
+    folder
   end
 
   @service_wait 30_000
@@ -88,13 +119,9 @@ defmodule RecsService.RelateCase do
       "-eval #{quoted("application:set_env(recs_service, model, nil), " <> eval)}"
     ]
 
-    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
     started_by = if binary, do: [quoted(binary)], else: from_source
     command = Enum.join(exported ++ ["exec"] ++ started_by ++ [">#{quoted(out)} 2>#{quoted(err)}"], " ")
-
-    unset =
-      for name <- ~w(RECS_RUN_RELATE RECS_RELATE_ADDRESS XDG_DATA_HOME), not Map.has_key?(env, name),
-          do: {String.to_charlist(name), false}
 
     set =
       for {name, value} <- env, value not in [nil, ""], do: {String.to_charlist(name), String.to_charlist(value)}
@@ -102,7 +129,7 @@ defmodule RecsService.RelateCase do
     absent = for {name, value} <- env, value in [nil, ""], do: {String.to_charlist(name), false}
 
     port =
-      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: unset ++ set ++ absent, cd: folder || dir])
+      Port.open({:spawn_executable, "/bin/sh"}, [:exit_status, args: ["-c", command], env: set ++ absent, cd: folder || dir])
 
     {:os_pid, os_pid} = Port.info(port, :os_pid)
     service = {{Integer.to_string(os_pid), start_time(os_pid)}, started}
@@ -110,7 +137,7 @@ defmodule RecsService.RelateCase do
     %{port: port, service: service, os_pid: os_pid, http_port: http_port, files: {out, err}}
   end
 
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   # ADR-214 §Consequences: Carry Relate inside the service's binary
   def held_in(home) do
     if RecsService.TestBinary.path() do
@@ -196,11 +223,17 @@ defmodule RecsService.RelateCase do
   end
 
   def http_get(port, path) do
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
-    :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
-    reply = read_all(socket, "")
-    :gen_tcp.close(socket)
+    {:ok, reply} = try_get(port, path, :infinity)
     reply
+  end
+
+  def try_get(port, path, within \\ 500) do
+    with {:ok, socket} <- :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false], within) do
+      :ok = :gen_tcp.send(socket, "GET #{path} HTTP/1.0\r\n\r\n")
+      reply = read_all(socket, "")
+      :gen_tcp.close(socket)
+      {:ok, reply}
+    end
   end
 
   def read_all(socket, acc) do
@@ -221,8 +254,9 @@ defmodule RecsService.RelateCase do
         note_started(service)
 
         cond do
-          listens?(service, http_port) and answers?(http_port) ->
-            {:answering, %{http_port: http_port, service: service}}
+          place = says_where_it_answers(err) ->
+            assert listens?(service, http_port) and answers?(http_port), "once the service says that it answers at #{place}, it answers at port #{http_port}"
+            {:answering, %{http_port: http_port, service: service, place: place}}
 
           System.monotonic_time(:millisecond) > deadline ->
             stop_service_process(service)
@@ -232,6 +266,11 @@ defmodule RecsService.RelateCase do
             await_service(port, service, http_port, {out, err}, deadline)
         end
     end
+  end
+
+  # UI-186: The reply the service gives as it starts
+  defp says_where_it_answers(err) do
+    with [_, place] <- Regex.run(~r/(?:\A|\n)the service answers at (.*)\n\z/, File.read!(err)), do: place
   end
 
   # docs/knowledge-base/the-inode-in-a-listeners-line-of-proc-net-tcp-is-the-one-a-file-descriptor-of-its-process-leads-to-which-tells-whether-a-process-listens-at-a-port.org: The inode in a listener's line of /proc/net/tcp is the one a file descriptor of its process leads to, which tells whether a process listens at a port
@@ -401,7 +440,7 @@ defmodule RecsService.RelateCase do
     [use_case | Enum.reject(through, &is_nil/1)]
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   def leading_move(record, to, successor, step \\ "1")
 
   def leading_move(term, "BC-" <> _ = to, successor, _step) do
@@ -525,6 +564,14 @@ defmodule RecsService.RelateCase do
     {:ok, rows} = RecsService.Relate.query(conn, cypher, params)
 
     rows
+  end
+
+  def held_moves(conn, proposal) do
+    rows!(conn, """
+    MATCH (:Proposal {id: $p})-[h:MOVES]->(m:EdgeMove)
+    RETURN m.record AS record, m.rel AS rel, m.from AS from, m.to AS to, m.edge_sections AS edge_sections,
+           m.successor AS successor, m.sections AS sections ORDER BY h.order
+    """, %{p: proposal})
   end
 
   def rows!(conn, cypher, params \\ %{}) do

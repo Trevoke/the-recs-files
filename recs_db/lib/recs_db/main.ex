@@ -1,5 +1,5 @@
 defmodule RecsDb.Main do
-  # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
   def binary do
     {:ok, _} = Application.ensure_all_started(:recs_db)
     Kernel.CLI.run(fn _ -> :init.get_plain_arguments() |> Enum.map(&bytes/1) |> main() end)
@@ -9,18 +9,19 @@ defmodule RecsDb.Main do
   defp bytes({_, read, rest}), do: List.to_string(read) <> rest
   defp bytes(argument), do: List.to_string(argument)
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
-  # UI-169: The reply recs-db gives when it is called wrongly
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
+  # UI-183: The reply recs-db gives when it is called wrongly
   # IO-182 §0, §1, §2, §3: Exit statuses and streams of recs-db
   def main(argv) do
-    {service, argv} = argv |> Enum.map(&as_given/1) |> service()
+    argv = Enum.map(argv, &as_given/1)
+    service = RecsDb.CLI.service(argv)
     {code, out} = RecsDb.CLI.run(argv, &ask(service, &1, &2, &3), &folder/0, fn -> place(service) end)
     write(if(code in [0, 1], do: :stdio, else: :stderr), out)
     System.halt(code)
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
-  # UI-169: The reply recs-db gives when it is called wrongly
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
+  # UI-183: The reply recs-db gives when it is called wrongly
   # IO-182 §2, §3: Exit statuses and streams of recs-db
   defp write(:stderr, out) do
     # docs/knowledge-base/io-binwrite-to-standard-error-writes-bytes-as-given-once-its-encoding-is-latin1-and-a-raw-file-on-dev-stderr-can-write-into-another-file.org: IO.binwrite to standard error writes bytes as given once its encoding is latin1, and a raw file on /dev/stderr can write into another file
@@ -65,23 +66,14 @@ defmodule RecsDb.Main do
 
   defp not_written(reason), do: raise(File.Error, reason: reason, action: "write", path: "/dev/stdout")
 
-  # UI-151 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
-  # UI-169: The reply recs-db gives when it is called wrongly
+  # UI-184 §2, §3, §4, §5, §6: The reply recs-db gives when the service cannot be reached or fails
+  # UI-183: The reply recs-db gives when it is called wrongly
   defp as_given(value) do
     # docs/knowledge-base/the-vm-reads-each-argument-and-environment-variable-as-latin-1-where-the-locale-is-not-utf-8.org: The VM reads each argument and environment variable as Latin-1 where the locale is not UTF-8
     if :file.native_name_encoding() == :latin1, do: :unicode.characters_to_binary(value, :utf8, :latin1), else: value
   end
 
-  # BR-266 §1: --service names the service's place for one call of recs-db
-  defp service(argv) do
-    case Enum.split_while(argv, &(&1 != "--service" and not String.starts_with?(&1, "--service="))) do
-      {before, ["--service=" <> url | rest]} -> {url, before ++ rest}
-      {before, ["--service", url | rest]} -> {url, before ++ rest}
-      _ -> {nil, argv}
-    end
-  end
-
-  # UC-304 §1, §2c: Send a proposal
+  # UC-314 §1, §2c: Send a proposal
   defp ask(service, method, path, body) do
     with {:ok, service} <- place(service), do: RecsDb.HTTP.request(service, method, path, body)
   end

@@ -1,0 +1,191 @@
+#+TITLE: recs-db reads what it is called with by OptionParser's rules, and says the first thing wrong
+#+SOURCE_RECORD: ?parser
+#+PROPOSAL: TRF-286
+
+* ?parser Read what recs-db is called with by OptionParser's rules
+:PROPERTIES:
+:KIND: ADR
+:CITES: ADR-208 §Decision from Context
+:USES: UL-122 from Context
+:IDENTIFIER: ADR-228
+:END:
+** Context
+recs-db is called with a command, its arguments and its options. How each is written could follow rules of our own, which would read the spellings recs-db lists and no other, and which we would write down and keep up. Or it could follow those of OptionParser, a library that comes with Elixir, which recs-db is written in and built with, as [[ADR-208 §Decision]] gives: its documentation gives its rules, and it is nothing more to install or keep up.
+
+OptionParser also reads spellings recs-db does not list, and takes the last value of an option given twice, saying nothing of the others, as the [[UL-122][knowledge base]] gives under "OptionParser turns an option off in two spellings no list of options gives, and keeps the last of one given twice".
+** Decision
+We will read what recs-db is called with by OptionParser's rules, and add none of our own.
+** Consequences
+OptionParser's documentation says what is an option, what is its value and what is an argument, and no record lists its rules. By them, where =--service= is given twice, recs-db asks the service at the last; =--no-json= and =--json=false= each turn =--json= off; and whatever follows a bare =--= is an argument, =--service= among it. Whoever gives an option twice by a slip is not told.
+
+A newer Elixir that reads a call otherwise changes what recs-db reads, with no record change.
+
+* ?wrongly The reply recs-db gives when it is called wrongly
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-169
+:CITES: IO-182; ?parser §Decision; IO-213 from 3; DD-54 from 5
+:USES: UL-107 from 5
+:IDENTIFIER: UI-183
+:END:
+The reply recs-db gives when it is called wrongly, as [[IO-182]] gives a call made wrongly, says in one sentence what is wrong; where the call is of no command's form, it then lists each command recs-db reads, with its arguments and options, as recs-db run with no arguments lists them. Say '[what is wrong]', then, where the call is of no command's form, the list.
+
+The list opens with 'usage: recs-db [--service URL] [--json] COMMAND'. It then gives, under 'read:', 'write (one record change each):' and 'check:', each command that reads, that writes or that checks, one to a line, with what it is given in capitals and each option in square brackets, commands given alike standing on one line with ' | ' between them; a line under a command says what it does where its name does not. It ends by saying where recs-db looks for the service.
+
+recs-db reads what it is called with as [[?parser §Decision]] gives. Where more than one of the conditions below holds, say what the first of them gives, alone. A check's command is two words, as 'check form', so 'check' alone is a command recs-db does not read.
+
+1. Where recs-db was given an option it does not read, say '[option] is no option recs-db reads.', then the list.
+2. Where recs-db was given a command it does not read, say '[command] is no command recs-db reads.', then the list.
+3. Where a command recs-db reads was given arguments or options it does not take, or lacks one it needs, search given no argument at all, a time out of the form [[IO-213]] gives, and a --limit that is no whole number from 1 up among them, say '[command] was given the wrong arguments.', then the list.
+4. Where search was given one argument or more, and no word holding a letter or a digit among them, say 'search needs a word.', then the list.
+5. Where projection was given a prefix that is no [[UL-107][category's]], as [[DD-54]] gives the categories, say '[prefix] is a prefix that is no category's.'
+6. Where recs-db cannot read the file it was given, say 'cannot read [path of the file, as given]: [why, as the system says it]'.
+7. Where recs-db was run with no arguments, give the list alone.
+
+The reply's exit status and stream are as [[IO-182]] gives. Under --json, the reply is the same.
+
+Example:
+
+    shw is no command recs-db reads.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where recs-db was given an option it does not read:
+
+    --shout is no option recs-db reads.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where a command was given the wrong arguments:
+
+    check form was given the wrong arguments.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where search was given no argument at all:
+
+    search was given the wrong arguments.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where search was given no word holding a letter or a digit:
+
+    search needs a word.
+    usage: recs-db [--service URL] [--json] COMMAND
+    …
+
+Example, where projection was given a prefix that is no category's:
+
+    EX is a prefix that is no category's.
+
+Example, where recs-db cannot read the file:
+
+    cannot read proposals/loan.org: no such file or directory
+
+* ?unreached The reply recs-db gives when the service cannot be reached or fails
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-151
+:CITES: IO-182; IO-187; DD-54; ADR-103 §Decision
+:USES: UL-100; UL-107
+:IDENTIFIER: UI-184
+:END:
+The reply recs-db gives when the service, which it reaches as [[ADR-103 §Decision]] gives, fails says in one line how the service answered: an HTTP status of 500 or more, or an answer that it does not know what recs-db asks, such as that it holds no [[UL-100][projection]] of a [[UL-107][category]] [[DD-54]] gives. Say 'the service answered [HTTP status]: [the service's answer, as it gave it]'.
+
+1. Where the service cannot be reached, closes the connection before it has answered, or does not answer in time, say 'cannot reach the service at [the service's place]: [why, as the system says it]'. The place is the one recs-db asked, whatever address the service redirected it to.
+2. Where the file that names the service's place, as [[IO-187]] gives, is out of its form, say 'cannot reach the service: [path of the file] does not name a place: [the line it holds]'.
+3. Where a line after the first in that file is not empty, a line of spaces included, say, in place of the words of 2 and whatever the first line holds, 'cannot reach the service: [path of the file] does not name a place: it holds more than one line'.
+4. Where that file is empty, or holds only empty lines, say, in place of the words of 2, 'cannot reach the service: [path of the file] does not name a place: it is empty'.
+5. Where that file cannot be read, say 'cannot reach the service: [path of the file]: [why, as the system says it]'.
+6. Where the option =--service= is given a value out of the form of a place [[IO-187]] gives, say 'cannot reach the service: --service does not name a place: [its value]'; where the value is empty, say 'it is empty' in place of it.
+
+The reply's exit status and stream are as [[IO-182]] gives. Under --json, the reply is the same.
+
+Example:
+
+    the service answered 503: {"error":"timeout"}
+
+Example, where the service does not know what recs-db asks:
+
+    the service answered 404: {"error":"nothing at /checks/copy"}
+
+Example, where the service cannot be reached:
+
+    cannot reach the service at http://127.0.0.1:1: connection refused
+
+Example, where the service closes the connection before it has answered:
+
+    cannot reach the service at http://127.0.0.1:4790: connection reset by peer
+
+Example, where the service does not answer in time:
+
+    cannot reach the service at http://127.0.0.1:4790: connection timed out
+
+Example, where the file that names the service's place is out of its form:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: 127.0.0.1:4800
+
+Example, where a line after the first in that file is not empty:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: it holds more than one line
+
+Example, where that file is empty:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place does not name a place: it is empty
+
+Example, where that file cannot be read:
+
+    cannot reach the service: /home/ola/src/lending-library/docs/records-service.place: permission denied
+
+Example, where --service is given a value out of the form of a place:
+
+    cannot reach the service: --service does not name a place: 127.0.0.1:4900
+
+Example, where that value is empty:
+
+    cannot reach the service: --service does not name a place: it is empty
+
+* Move BR-266 --service names the service's place for one call of recs-db
+:PROPERTIES:
+:CITES: UI-151 to ?unreached; UI-151 from 3 to ?unreached
+:END:
+
+* Move BR-291 The agent stops only for what it can't settle itself
+:PROPERTIES:
+:CITES: UI-169 from 1 to ?wrongly
+:END:
+
+* Move UC-297 Validate that a record still stands
+:PROPERTIES:
+:CITES: UI-151 from 1c1 to ?unreached
+:END:
+
+* Move UC-298 Abandon a proposal
+:PROPERTIES:
+:CITES: UI-151 from 2d1 to ?unreached
+:END:
+
+* Move UC-300 Find what a proposal changes
+:PROPERTIES:
+:CITES: UI-151 from 1b1 to ?unreached
+:END:
+
+* Move UC-301 Take the recs-db and the service of a newer release
+:PROPERTIES:
+:CITES: UI-151 from 4b1 to ?unreached
+:END:
+
+* Move UC-302 Agree to a proposal
+:PROPERTIES:
+:CITES: UI-151 from 5e1 to ?unreached; UI-151 from 6b1 to ?unreached
+:END:
+
+* Move UC-304 Send a proposal
+:PROPERTIES:
+:CITES: UI-151 from 2c1 to ?unreached
+:END:
+
+* Move UC-309 Start a system's records from its reification
+:PROPERTIES:
+:CITES: UI-151 from 4a to ?unreached
+:END:

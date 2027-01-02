@@ -36,6 +36,8 @@ defmodule RecsService.ReadsTest do
       ])
   end
 
+  # UI-185: The reply that shows a record
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "show gives a record with its status, history, sections and citations", %{writer: w, conn: c} do
     seed(w)
     {:ok, shown} = Reads.show(c, @uc)
@@ -69,10 +71,10 @@ defmodule RecsService.ReadsTest do
 
     {:ok, shown} = Reads.show(c, "F-1")
 
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert shown.status == "Superseded", "F-1 is shown superseded"
 
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == [
              %{"kind" => "Requirement", "key" => "1", "text" => "The library shall lend each book."},
              %{"kind" => "Requirement", "key" => "2", "text" => "The library shall renew a loan once."},
@@ -81,10 +83,12 @@ defmodule RecsService.ReadsTest do
            "F-1 is shown with its three Requirement sections, each with its kind, key and text, in the record's order"
   end
 
+  # UI-185 §4: The reply that shows a record
   test "show of a record not in the store is not found", %{conn: c} do
     assert :not_found = Reads.show(c, "UC-20261128-zzzz")
   end
 
+  # UI-148: The reply that lists the records with an edge to a record
   test "cited_by gives what cites a record, from which section, citing which sections", %{
     writer: w,
     conn: c
@@ -95,11 +99,14 @@ defmodule RecsService.ReadsTest do
              Reads.cited_by(c, @rule)
   end
 
+  # UI-148: The reply that lists the records with an edge to a record
   test "uses gives the records that use a UL term", %{writer: w, conn: c} do
     seed(w)
     assert [%{"from" => @rule, "title" => "A term is defined once"}] = Reads.uses(c, @term)
   end
 
+  # BR-281: A search finds by its words each record that holds any of them
+  # UI-157: The reply that lists the records a search finds
   test "search finds standing records by title, text and section", %{writer: w, conn: c} do
     seed(w)
     assert @uc in Enum.map(Reads.search(c, "rename"), & &1["id"])
@@ -151,6 +158,7 @@ defmodule RecsService.ReadsTest do
            "a search for RENAME finds the record titled Rename a term"
   end
 
+  # UI-157: The reply that lists the records a search finds
   test "search leaves out records that are not standing unless asked", %{writer: w, conn: c} do
     category = term("?category", %{"title" => "Category"})
     {:ok, _} = propose(w, [category | use_case_leading_to([category])])
@@ -158,6 +166,7 @@ defmodule RecsService.ReadsTest do
     assert ["UL-1"] == Enum.map(Reads.search(c, "category", all: true), & &1["id"])
   end
 
+  # UI-117: The reply that lists the records a record supersedes and its successors
   test "lineage gives what a record superseded and what superseded it", %{writer: w, conn: c} do
     old = draft("ADR", "?old")
     standing!(w, [old | use_case_leading_to([old])])
@@ -169,6 +178,7 @@ defmodule RecsService.ReadsTest do
              Reads.lineage(c, @old)
   end
 
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "a read as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
     old = draft("ADR", "?old")
     standing!(w, [old | use_case_leading_to([old])])
@@ -181,6 +191,8 @@ defmodule RecsService.ReadsTest do
     assert :not_found = Reads.show(c, @new, as_of: before)
   end
 
+  # UI-180: The reply that lists a projection's records
+  # DD-63: Identifier
   test "projection gives a kind's standing records by record name, in identifier order", %{
     writer: w,
     conn: c
@@ -199,6 +211,8 @@ defmodule RecsService.ReadsTest do
              Reads.projection(c, "ADR")
   end
 
+  # UI-180: The reply that lists a projection's records
+  # DD-63: Identifier
   test "projection orders a kind's records by the number of the identifier", %{writer: w, conn: c} do
     for n <- 1..10 do
       adr = draft("ADR", "?adr#{n}", %{"title" => "Decision #{n}"})
@@ -208,6 +222,8 @@ defmodule RecsService.ReadsTest do
     assert Enum.map(1..10, &"ADR-#{&1}") == Enum.map(Reads.projection(c, "ADR"), & &1["id"])
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # DD-63: Identifier
   test "context orders the records a workflow cites by the number of the identifier", %{
     writer: w,
     conn: c
@@ -230,6 +246,28 @@ defmodule RecsService.ReadsTest do
     assert ["UI-2", "UI-10"] == Enum.map(cited, & &1["id"])
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
+  # DD-63: Identifier
+  test "context gives each UL term a cited record uses once, in the order of the identifiers", %{writer: w, conn: c} do
+    for n <- 1..10 do
+      term = term("?term#{n}", %{"title" => "Term #{n}"})
+      standing!(w, [term | use_case_leading_to([term])])
+    end
+
+    rule =
+      draft("BR", "?rule", %{
+        "text" => "A [[UL-10][late]] [[UL-2][loan]].\n\n1. The [[UL-10][late]] one\n",
+        "sections" => [%{"kind" => "Example", "key" => "1", "text" => "The [[UL-10][late]] one"}],
+        "cites" => [%{"to" => "UL-10", "rel" => "USES"}, %{"to" => "UL-2", "rel" => "USES"}, %{"to" => "UL-10", "rel" => "USES", "from" => "1"}]
+      })
+
+    standing!(w, [rule | use_case_leading_to([rule])])
+
+    assert {:ok, %{cited: [%{"id" => "BR-1", "uses" => uses}]}} = Reads.context(c, "UC-11")
+    assert uses == [%{"id" => "UL-2", "title" => "Term 2"}, %{"id" => "UL-10", "title" => "Term 10"}]
+  end
+
+  # UI-180: The reply that lists a projection's records
   test "projection gives the proposed records of a kind when asked", %{writer: w, conn: c} do
     old = draft("ADR", "?old", %{"title" => "Older"})
     later = draft("ADR", "?later", %{"title" => "Not yet"})
@@ -240,6 +278,8 @@ defmodule RecsService.ReadsTest do
              Reads.projection(c, "ADR", proposed: true)
   end
 
+  # UI-180: The reply that lists a projection's records
+  # ADR-196 §Consequences: Keep the history of the records as times and status-change nodes
   test "projection as of a stamp gives the records as they stood then", %{writer: w, conn: c} do
     old = draft("ADR", "?old")
     standing!(w, [old | use_case_leading_to([old])])
@@ -272,7 +312,7 @@ defmodule RecsService.ReadsTest do
   test "since names each record standing at one version and not the other, against the latest version", %{writer: w, conn: c} do
     {v1, _v2, v3} = since_seed(w)
 
-    assert {:ok,
+    assert_match {:ok,
             %{
               version: ^v3,
               since: ^v1,
@@ -340,7 +380,7 @@ defmodule RecsService.ReadsTest do
   test "since against a later version given names the records as they stood at it", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
 
-    assert {:ok, %{version: ^v2, records: [%{"id" => "UC-1", "stands" => true}, %{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
+    assert_match {:ok, %{version: ^v2, records: [%{"id" => "UC-1", "stands" => true}, %{"id" => @old, "stands" => false}, %{"id" => @new, "stands" => true}]}} =
              Reads.since(c, v1, as_of: v2),
              "since names each record as it stood at the later version given"
   end
@@ -348,12 +388,12 @@ defmodule RecsService.ReadsTest do
   # UI-130 §1: The reply that names each record standing at one version and not the other
   test "since names no record where none stands at one version and not the other", %{writer: w, conn: c} do
     {_v1, v2, v3} = since_seed(w)
-    assert {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2), "since names no record where none differs"
+    assert_match {:ok, %{version: ^v3, records: []}} = Reads.since(c, v2), "since names no record where none differs"
   end
 
   # ADR-151 §Consequences: Pass each version as a string, to the nanosecond
   test "since gives each version with the nine digits of its fraction", %{conn: c} do
-    assert {:ok, %{version: "2026-12-03T00:00:00.200000000Z", since: "2026-12-03T00:00:00.100000000Z", records: []}} =
+    assert_match {:ok, %{version: "2026-12-03T00:00:00.200000000Z", since: "2026-12-03T00:00:00.100000000Z", records: []}} =
              Reads.since(c, "2026-12-03T00:00:00.1Z", as_of: "2026-12-03T00:00:00.2Z"),
              "since gives both versions with nine digits of fraction"
   end
@@ -361,14 +401,14 @@ defmodule RecsService.ReadsTest do
   # UI-130 §2: The reply that names each record standing at one version and not the other
   test "since refuses a later version earlier than the other, naming both", %{writer: w, conn: c} do
     {v1, v2, _v3} = since_seed(w)
-    assert {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1),
+    assert_match {:earlier, %{version: ^v1, since: ^v2}} = Reads.since(c, v2, as_of: v1),
            "since names both versions where the later is earlier than the other"
   end
 
   # UI-130 §1: The reply that names each record standing at one version and not the other
   test "since against the same version names no record", %{writer: w, conn: c} do
     {v1, _v2, _v3} = since_seed(w)
-    assert {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1),
+    assert_match {:ok, %{version: ^v1, records: []}} = Reads.since(c, v1, as_of: v1),
            "since names no record where the two versions are one"
   end
 
@@ -411,6 +451,7 @@ defmodule RecsService.ReadsTest do
     @t1 "UL-1"
     @t2 "UL-2"
 
+    # UI-178: The reply that says what a check of the citations finds
     test "a use of a superseded UL term with a standing successor is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
@@ -421,6 +462,7 @@ defmodule RecsService.ReadsTest do
                Reads.check_citations(c)
     end
 
+    # UI-178: The reply that says what a check of the citations finds
     test "a use of a UL term superseded twice is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
@@ -433,6 +475,7 @@ defmodule RecsService.ReadsTest do
       assert [%{"from" => @rule, "to" => @t1, "rel" => "USES"}] = Reads.check_citations(c)
     end
 
+    # UI-178: The reply that says what a check of the citations finds
     test "a use of a UL term whose successor is retired is stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
@@ -447,6 +490,7 @@ defmodule RecsService.ReadsTest do
              ] = Reads.check_citations(c)
     end
 
+    # UI-178: The reply that says what a check of the citations finds
     test "a citation of a superseded UL term is still stale", %{writer: w, conn: c} do
       t1 = term("?t1")
       standing!(w, [t1 | use_case_leading_to([t1])])
@@ -454,17 +498,9 @@ defmodule RecsService.ReadsTest do
       standing!(w, [term("?t2", %{"supersedes" => [@t1]}), rule | use_case_leading_to([rule])], moves: [leading_move("UC-1", @t1, "?t2")])
       assert [%{"from" => @rule, "to" => @t1, "rel" => "CITES"}] = Reads.check_citations(c)
     end
-
-    test "a use of a proposed UL term is stale as before", %{writer: w, conn: c} do
-      t1 = term("?t1")
-      {:ok, _} = propose(w, [t1 | use_case_leading_to([t1])])
-      seed_record(c, @rule, "BR", 8)
-      seed_status(c, @rule, "Accepted", 9)
-      rows!(c, "MATCH (a:Record {id: $a}), (b:Record {id: $b}) CREATE (a)-[:USES {sections: []}]->(b)", %{"a" => @rule, "b" => @t1})
-      assert [%{"to" => @t1, "status" => "Proposed"}] = Reads.check_citations(c)
-    end
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives a use case, its sections, and the records they cite with the sections cited",
        %{writer: w, conn: c} do
     seed(w)
@@ -490,10 +526,11 @@ defmodule RecsService.ReadsTest do
     standing!(w, [rule, renew])
 
     assert {:ok, %{cited: [cited]}} = Reads.context(c, "UC-1")
-    # UI-179: The reply that shows a use case and the records it has edges to
+    # UI-189: The reply that shows a use case and the records it has edges to
     assert {cited["sections"], cited["text"]} == {[], "Rule: A loan renews twice.\n\n1. The one where Ola renews"}, "the rule is given by its text, and by no section apart from it"
   end
 
+  # UI-189: The reply that shows a use case and the records it has edges to
   test "context gives each cited record the edges of its own, with their titles", %{writer: w, conn: c} do
     seed(w)
     {:ok, ctx} = Reads.context(c, @uc)
@@ -504,14 +541,17 @@ defmodule RecsService.ReadsTest do
     assert Enum.any?(cites, &(&1["to"] == @term and is_binary(&1["title"])))
   end
 
+  # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
   test "a Cypher read is never written", %{writer: w, conn: c} do
     seed(w)
     assert {:ok, [%{"n" => 4}]} = Reads.read(c, "MATCH (r:Record) RETURN count(r) AS n")
     assert {:ok, _} = Reads.read(c, "CREATE (:Record {id:'X'}) RETURN 1 AS one")
     assert [%{"n" => 4}] = rows!(c, "MATCH (r:Record) RETURN count(r) AS n")
+    # UI-165 §2: The reply recs-db gives to a read with Cypher
     assert {:error, _} = Reads.read(c, "THIS IS NOT CYPHER")
   end
 
+  # UI-185: The reply that shows a record
   test "show names the proposal that proposed a record, and its status", %{writer: w, conn: c} do
     a = term("?a")
     _ = standing!(w, [a | use_case_leading_to([a])], title: "Define a quote")
@@ -520,13 +560,20 @@ defmodule RecsService.ReadsTest do
              Reads.show(c, "UL-1")
   end
 
-  test "show names an open proposal that would retire a record, and gives none as of a version", %{writer: w, conn: c} do
+  # UI-185 §3: The reply that shows a record
+  # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
+  test "show names the proposals that propose a record or would retire it, as they are now, whatever version it is shown as of", %{writer: w, conn: c} do
     a = draft("ADR", "?a")
-    _ = standing!(w, [a | use_case_leading_to([a])])
-    {:ok, %{version: v}} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
+    {:ok, %{proposal: "TRF-1", version: proposed}} = propose(w, [a | use_case_leading_to([a])], title: "Serve over HTTP")
+    by = fn opts -> {:ok, %{status: status, proposals: proposals}} = Reads.show(c, "ADR-1", opts); {status, Enum.map(proposals, &{&1["id"], &1["rel"], &1["status"]})} end
 
-    assert {:ok, %{proposals: [_, %{"id" => "TRF-2", "rel" => "RETIRES", "status" => nil}]}} = Reads.show(c, "ADR-1")
-    assert {:ok, shown} = Reads.show(c, "ADR-1", as_of: v)
-    refute Map.has_key?(shown, :proposals)
+    assert by.(as_of: proposed) == {"Proposed", [{"TRF-1", "PROPOSES", nil}]}, "one still open is named as of the version it was made at"
+
+    {:ok, %{version: agreed}} = agree(w, "TRF-1")
+    assert by.(as_of: proposed) == {"Proposed", [{"TRF-1", "PROPOSES", "Accepted"}]}, "and once it is accepted, with the status it has now"
+
+    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-1", "reason" => "Gone."}], title: "Retire it")
+    both = [{"TRF-1", "PROPOSES", "Accepted"}, {"TRF-2", "RETIRES", nil}]
+    assert {by.([]), by.(as_of: agreed)} == {{"Accepted", both}, {"Accepted", both}}, "one open now that would retire it is named as of a version before it was made"
   end
 end

@@ -4,32 +4,22 @@ defmodule RecsDb.ProposalFile do
   # IO-224: A proposal file
   # BR-309: A file or object not wholly in its form is refused whole
   def read(path) do
-    with {:ok, lines} <- lines(path),
-         {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
-      kept = keywords(preamble, ~w(TITLE SOURCE_RECORD PROPOSAL))
+    with {:ok, lines} <- lines(path) do
+      {preamble, chunks} = RecordInFile.split(lines)
+      {kept, keyword_faults} = keywords(preamble, ~w(TITLE SOURCE_RECORD PROPOSAL))
       {items, item_faults} = items(chunks, :propose)
-
-      outlines = outlines(chunks)
-
-      {items, unread} = with_attachments(items, path)
+      outlines = outlines(chunks, :propose)
+      sent = sent(outlines, path)
 
       faults =
-        unread ++
-          file_faults(kept) ++
-          errors([source_record(elem(kept, 0), chunks, outlines)]) ++
-          item_faults ++
-          added_with_identifier(items) ++
-          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :propose)
+        RecordInFile.unended(lines) ++
+          keyword_faults ++
+          errors([title(kept), source_record(kept, chunks, outlines)]) ++
+          faults(chunks, outlines, item_faults, sent, :propose)
 
-      case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
-        nil ->
-          %{"TITLE" => %{value: title}} = elem(kept, 0)
-          %{"SOURCE_RECORD" => %{value: source}} = elem(kept, 0)
-          {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, items)}
-
-        # UI-125: The reply recs-db gives when it refuses a file
-        {line, message} ->
-          {:error, RecordInFile.refusal(path, line, message)}
+      with :ok <- first_refused(faults, path) do
+        %{"TITLE" => %{value: title}, "SOURCE_RECORD" => %{value: source}} = kept
+        {:ok, read_of(%{"op" => "propose", "title" => title, "source" => source}, with_attachments(items, sent))}
       end
     end
   end
@@ -38,61 +28,86 @@ defmodule RecsDb.ProposalFile do
   # IO-191: A revision as sent to the service
   # BR-309: A file or object not wholly in its form is refused whole
   def read_revision(path) do
-    with {:ok, lines} <- lines(path),
-         {:ok, preamble, chunks} <- RecordInFile.split(lines, path) do
+    with {:ok, lines} <- lines(path) do
+      {preamble, chunks} = RecordInFile.split(lines)
       {kept, keyword_faults} = keywords(preamble, ~w(REVISES TITLE))
       {items, item_faults} = items(chunks, :revise)
-      outlines = outlines(chunks)
-
-      {items, unread} = with_attachments(items, path)
+      outlines = outlines(chunks, :revise)
+      sent = sent(outlines, path)
 
       faults =
-        unread ++
+        RecordInFile.unended(lines) ++
           keyword_faults ++
-          errors([revises(kept)]) ++
-          item_faults ++
-          named_twice(items) ++
-          added_with_identifier(items) ++
-          List.wrap(RecordInFile.handle_fault(outlines)) ++ moves_to_fault(items, outlines, :revise)
+          errors([revises(kept), new_title(kept)]) ++
+          faults(chunks, outlines, item_faults, sent, :revise) ++ named_twice(chunks) ++ revises_nothing(preamble, chunks)
 
-      case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
-        nil ->
-          {:ok, %{value: revises}} = revises(kept)
+      with :ok <- first_refused(faults, path) do
+        {:ok, %{value: revises}} = revises(kept)
 
-          base =
-            case kept["TITLE"] do
-              %{value: t} when t != "" -> %{"op" => "revise", "proposal" => revises, "title" => t}
-              _ -> %{"op" => "revise", "proposal" => revises}
-            end
+        base =
+          case kept["TITLE"] do
+            %{value: t} -> %{"op" => "revise", "proposal" => revises, "title" => t}
+            nil -> %{"op" => "revise", "proposal" => revises}
+          end
 
-          read = read_of(base, items)
-          {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
-
-        # UI-125: The reply recs-db gives when it refuses a file
-        {line, message} ->
-          {:error, RecordInFile.refusal(path, line, message)}
+        read = read_of(base, with_attachments(items, sent))
+        {:ok, put_in(read, [:payload, "remove"], for({:remove, r} <- items, do: r.id))}
       end
     end
   end
 
-  # IO-218 §sent, §path: An attachment in a record's text
-  # IO-230 §attachments: A proposal as sent to the service
-  # BR-309: A file or object not wholly in its form is refused whole
-  defp with_attachments(items, path) do
-    Enum.map_reduce(items, [], fn
-      {:record, r}, faults ->
-        read = for {given, line} <- RecordInFile.sent(r), do: {given, line, File.read(Path.expand(given, Path.dirname(path)))}
-        attachments = for {given, _, {:ok, bytes}} <- read, into: %{}, do: {given, Base.encode64(bytes)}
-        unread = for {given, line, {:error, why}} <- read, do: {line, "#{given} is no file recs-db can read: #{:file.format_error(why)}"}
-        {{:record, if(attachments == %{}, do: r, else: Map.put(r, "attachments", attachments))}, faults ++ unread}
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp first_refused(faults, path) do
+    case Enum.min_by(faults, &elem(&1, 0), fn -> nil end) do
+      nil -> :ok
+      {line, message} -> {:error, RecordInFile.refusal(path, line, message)}
+    end
+  end
 
-      item, faults ->
-        {item, faults}
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp faults(chunks, outlines, item_faults, sent, op) do
+    item_faults ++
+      misnamed(outlines, op) ++
+      unread(sent) ++
+      added_with_identifier(outlines) ++
+      List.wrap(RecordInFile.handle_fault(outlines)) ++
+      List.wrap(RecordInFile.edge_given_twice(outlines)) ++ outside_edges(chunks) ++ moves_to_fault(chunks, outlines, op) ++ unended_moves(chunks)
+  end
+
+  # IO-224: A proposal file
+  # IO-231: A handle or an identifier in a file
+  defp misnamed(outlines, :propose),
+    do: for(r <- outlines, not RecordInFile.handle?(r.name), do: {r.line, "a record of a proposal file is headed by a handle"})
+
+  defp misnamed(outlines, :revise), do: for(r <- outlines, fault = RecordInFile.name_fault(r.name), do: {r.line, fault})
+
+  # IO-218 §sent, §path: An attachment in a record's text
+  defp sent(outlines, path) do
+    for r <- outlines, {given, line} <- RecordInFile.sent(r),
+        do: %{record: r.line, given: given, line: line, read: File.read(Path.expand(given, Path.dirname(path)))}
+  end
+
+  # IO-218 §path: An attachment in a record's text
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp unread(sent),
+    do: for(%{read: {:error, why}} = s <- sent, do: {s.line, "#{s.given} is no file recs-db can read: #{:file.format_error(why)}"})
+
+  # IO-230 §attachments: A proposal as sent to the service
+  defp with_attachments(items, sent) do
+    bytes = for %{read: {:ok, bytes}} = s <- sent, do: {s.record, s.given, Base.encode64(bytes)}
+
+    Enum.map(items, fn
+      {:record, r} ->
+        attachments = for {line, given, base64} <- bytes, line == r.line, into: %{}, do: {given, base64}
+        {:record, if(attachments == %{}, do: r, else: Map.put(r, "attachments", attachments))}
+
+      item ->
+        item
     end)
   end
 
-  defp outlines(chunks),
-    do: for(c <- chunks, not retirement?(c), not move?(c), not removal?(c), do: RecordInFile.outline(c))
+  defp outlines(chunks, op),
+    do: for(c <- chunks, not retirement?(c), not move?(c), op == :propose or not removal?(c), do: RecordInFile.outline(c))
 
   defp revises(%{"REVISES" => %{value: p, line: line} = kept}) when p != "" do
     if RecordInFile.identifier?(p),
@@ -102,12 +117,25 @@ defmodule RecsDb.ProposalFile do
 
   defp revises(_), do: {:error, {1, "this file has no #+REVISES"}}
 
-  defp named_twice(items) do
-    items
-    |> Enum.flat_map(fn
-      {:record, r} -> if r["id"], do: [{r["id"], r.line}], else: []
-      {_, r} -> [{r.id, r.line}]
-    end)
+  # IO-203: A revision file
+  # IO-224 §title: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp new_title(%{"TITLE" => %{value: "", line: line}}), do: {:error, {line, "this file has no #+TITLE"}}
+  defp new_title(_), do: :ok
+
+  # IO-203: A revision file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp revises_nothing(preamble, []),
+    do: for({_, i} <- Enum.take(Enum.reject(preamble, fn {l, _} -> String.trim(l) == "" end), -1), do: {i + 1, "this revision changes no record"})
+
+  defp revises_nothing(_preamble, _chunks), do: []
+
+  defp named_twice(chunks) do
+    chunks
+    |> Enum.map(fn c -> {c.heading |> String.replace(~r/^\* ((Retire|Move|Remove) )?/, "") |> String.split(" ") |> hd(), c.at + 1} end)
+    |> Enum.reject(fn {name, _} -> RecordInFile.handle?(name) end)
     |> Enum.reduce({MapSet.new(), []}, fn {id, line}, {seen, faults} ->
       if MapSet.member?(seen, id),
         do: {seen, faults ++ [{line, "#{id} is named twice in this file"}]},
@@ -117,17 +145,8 @@ defmodule RecsDb.ProposalFile do
   end
 
   # BR-310 §2, §4: recs-db does not send a file twice
-  defp added_with_identifier(items),
-    do:
-      for(
-        {:record, r} <- items,
-        r["handle"],
-        r.identifier,
-        do: {Enum.find_value(r.edges, &(&1.name == "IDENTIFIER" && &1.line)), "#{r.name} carries an identifier already"}
-      )
-
-  defp file_faults({kept, faults}),
-    do: faults ++ errors([not_sent(kept), title(kept)])
+  defp added_with_identifier(outlines),
+    do: for(%{"handle" => name} = r <- outlines, %{name: "IDENTIFIER", line: line} <- r.edges, do: {line, "#{name} carries an identifier already"})
 
   defp errors(results), do: for({:error, fault} <- results, do: fault)
 
@@ -140,12 +159,15 @@ defmodule RecsDb.ProposalFile do
   defp removal?(%{heading: "* Remove " <> _}), do: true
   defp removal?(_), do: false
 
+  # UI-188: The reply recs-db gives when it refuses a file
   defp lines(path) do
     case File.read(path) do
-      {:ok, contents} -> {:ok, String.split(contents, "\n")}
+      {:ok, contents} -> {:ok, contents |> String.split("\n") |> without_last_end()}
       {:error, reason} -> {:cannot_read, "cannot read #{path}: #{:file.format_error(reason)}"}
     end
   end
+
+  defp without_last_end(parts), do: if(List.last(parts) == "", do: Enum.drop(parts, -1), else: parts)
 
   defp keywords(preamble, allowed) do
     Enum.reduce(preamble, {%{}, []}, fn {line, i}, {acc, faults} ->
@@ -153,9 +175,17 @@ defmodule RecsDb.ProposalFile do
         [_, name, value] ->
           name = String.upcase(name)
 
-          if name in allowed,
-            do: {Map.put(acc, name, %{value: String.trim(value), line: i + 1}), faults},
-            else: {acc, faults ++ [{i + 1, "#{name} is no keyword this file reads"}]}
+          value = String.trim(value)
+
+          cond do
+            name not in allowed -> {acc, faults ++ [{i + 1, "#{name} is no keyword this file reads"}]}
+            # BR-310 §1: recs-db does not send a file twice
+            name == "PROPOSAL" -> {acc, faults ++ [{i + 1, "this file was sent already, as #{value}; a change to #{value} goes in a revision file"}]}
+            is_map_key(acc, name) ->
+              kept = if acc[name].value == "" and value != "", do: Map.put(acc, name, %{value: value, line: i + 1}), else: acc
+              {kept, faults ++ [{i + 1, "#{name} is written twice in this file"}]}
+            true -> {Map.put(acc, name, %{value: value, line: i + 1}), faults}
+          end
 
         nil ->
           if String.trim(line) == "",
@@ -164,13 +194,6 @@ defmodule RecsDb.ProposalFile do
       end
     end)
   end
-
-  defp not_sent(%{"PROPOSAL" => %{value: p, line: line}}),
-    do:
-      {:error,
-       {line, "this file was sent already, as #{p}; a change to #{p} goes in a revision file"}}
-
-  defp not_sent(_), do: :ok
 
   defp source_record(%{"SOURCE_RECORD" => %{value: s, line: line}}, chunks, outlines) when s != "" do
     handles = for r <- outlines, r["handle"], do: r["handle"]
@@ -181,10 +204,14 @@ defmodule RecsDb.ProposalFile do
       else: {:error, {line, "#{s} is the handle of no record of this file, and the identifier of none it retires"}}
   end
 
-  defp source_record(_, _chunks, _outlines), do: {:error, {1, "this file has no #+SOURCE_RECORD"}}
+  defp source_record(kept, _chunks, _outlines), do: {:error, {empty_at(kept, "SOURCE_RECORD"), "this file has no #+SOURCE_RECORD"}}
 
   defp title(%{"TITLE" => %{value: t}}) when t != "", do: {:ok, t}
-  defp title(_), do: {:error, {1, "this file has no #+TITLE"}}
+  defp title(kept), do: {:error, {empty_at(kept, "TITLE"), "this file has no #+TITLE"}}
+
+  # IO-224 §title, §source-record: A proposal file
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp empty_at(kept, name), do: if(is_map_key(kept, name), do: kept[name].line, else: 1)
 
   defp items(chunks, op) do
     results = Enum.map(chunks, &item(&1, op))
@@ -203,16 +230,19 @@ defmodule RecsDb.ProposalFile do
     end
   end
 
-  defp item(%{heading: "* Retire " <> rest} = c, _op), do: retirement(c, rest)
+  defp item(%{heading: "* Retire " <> rest} = c, _op), do: unnamed(c, rest) || retirement(c, rest)
 
-  defp item(%{heading: "* Move " <> rest} = c, _op), do: move(c, rest)
+  defp item(%{heading: "* Move " <> rest} = c, _op), do: unnamed(c, rest) || move(c, rest)
 
-  defp item(c, op) do
-    with {:ok, r} <- RecordInFile.read_fault(c) do
-      if op == :propose and not RecordInFile.handle?(r.name),
-        do: {:error, {r.line, "a record of a proposal file is headed by a handle"}},
-        else: {:ok, {:record, r}}
-    end
+  defp item(c, _op) do
+    with {:ok, r} <- RecordInFile.read_fault(c), do: {:ok, {:record, r}}
+  end
+
+  # IO-224: A proposal file
+  # IO-231: A handle or an identifier in a file
+  defp unnamed(%{at: at}, rest) do
+    fault = rest |> String.split(" ", parts: 2) |> hd() |> RecordInFile.identifier_fault()
+    if fault, do: {:error, {at + 1, fault}}
   end
 
   defp retirement(%{at: at, lines: lines}, rest) do
@@ -225,9 +255,17 @@ defmodule RecsDb.ProposalFile do
       |> Enum.drop_while(&(String.trim(&1) == ""))
       |> Enum.reverse()
 
-    if reason == [],
-      do: {:error, {at + 1, "the retirement of #{id} gives no reason"}},
-      else:
+    cond do
+      reason == [] ->
+        {:error, {at + 1, "the retirement of #{id} gives no reason"}}
+
+      # IO-224 §retirement: A proposal file
+      # BR-309: A file or object not wholly in its form is refused whole
+      # UI-188: The reply recs-db gives when it refuses a file
+      untitled?(title) ->
+        {:error, {at + 1, "this retirement has no title"}}
+
+      true ->
         {:ok,
          {:retire,
           %{
@@ -237,41 +275,73 @@ defmodule RecsDb.ProposalFile do
             reason: Enum.join(reason, "\n") <> "\n",
             line: at + 1
           }}}
+    end
   end
+
+  defp untitled?(title), do: String.trim(List.first(title, "")) == ""
 
   @moved ~w(BELONGS_TO CITES USES CALLS IMPORTS)
 
   # IO-224: A proposal file
   # BR-309: A file or object not wholly in its form is refused whole
-  defp move(%{at: at, lines: lines}, rest) do
+  defp move(%{at: at} = c, rest) do
     [id | title] = String.split(rest, " ", parts: 2)
+    read = move_lines(c, id)
+    moves = for {:ok, moves} <- read, mv <- moves, do: mv
 
-    lines
-    |> Enum.drop_while(fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
-    |> Enum.drop(1)
-    |> Enum.take_while(fn {l, _} -> String.upcase(l) != ":END:" end)
-    |> Enum.reduce_while({:ok, []}, fn {line, i}, {:ok, acc} ->
+    case {errors(read), untitled?(title)} do
+      {[], _} when moves == [] -> {:error, {at + 1, "the move of #{id} gives no edge"}}
+      # IO-224 §move: A proposal file
+      # BR-309: A file or object not wholly in its form is refused whole
+      # UI-188: The reply recs-db gives when it refuses a file
+      {_, true} -> {:error, {at + 1, "this move has no title"}}
+      {[first | _], _} -> {:error, first}
+      {[], _} -> {:ok, {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
+    end
+  end
+
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp move_lines(c, id) do
+    {_above, edges, _below} = move_parts(c)
+
+    Enum.map(edges, fn {line, i} ->
       with [_, name, value] <- Regex.run(~r/^:([A-Za-z_]+):\s(.*)$/, line),
            rel = String.upcase(name),
            true <- rel in @moved || {:not_moved, rel},
-           {:ok, moves} <- moved(value, id, rel) do
-        {:cont, {:ok, acc ++ Enum.map(moves, &Map.put(&1, :line, i + 1))}}
+           {:ok, moves} <- moved(value, id, rel),
+           nil <- Enum.find_value(moves, &(RecordInFile.name_fault(&1["edge"]["to"]) || RecordInFile.name_fault(&1["successor"]))) do
+        {:ok, Enum.map(moves, &Map.put(&1, :line, i + 1))}
       else
-        {:not_moved, rel} -> {:halt, {:error, {i + 1, "#{rel} is no edge a move moves"}}}
-        _ -> {:halt, {:error, {i + 1, "this line is no move of an edge"}}}
+        {:not_moved, rel} -> {:error, {i + 1, "#{rel} is no edge a move moves"}}
+        fault when is_binary(fault) -> {:error, {i + 1, fault}}
+        _ -> {:error, {i + 1, "this line is no move of an edge"}}
       end
     end)
-    |> case do
-      {:ok, []} ->
-        {:error, {at + 1, "the move of #{id} gives no edge"}}
+  end
 
-      {:ok, moves} ->
-        {:ok,
-         {:move, %{id: id, name: id, title: List.first(title, ""), line: at + 1, moves: moves}}}
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  defp outside_edges(chunks) do
+    Enum.flat_map(Enum.filter(chunks, &move?/1), fn c ->
+      {above, _edges, below} = move_parts(c)
 
-      error ->
-        error
-    end
+      for({_, i} <- above, do: {i + 1, "this line stands between the move's heading and its :PROPERTIES:"}) ++
+        for({line, i} <- below, String.trim(line) != "", do: {i + 1, "a move has no text under its edges"})
+    end)
+  end
+
+  # IO-224: A proposal file
+  # BR-309: A file or object not wholly in its form is refused whole
+  # UI-188: The reply recs-db gives when it refuses a file
+  defp unended_moves(chunks),
+    do: for(c <- chunks, move?(c), line = RecordInFile.unended_edges(c.lines), do: {line, "this move has no :END:"})
+
+  # IO-224: A proposal file
+  defp move_parts(%{lines: lines}) do
+    {above, from} = Enum.split_while(lines, fn {l, _} -> String.upcase(l) != ":PROPERTIES:" end)
+    {edges, below} = from |> Enum.drop(1) |> Enum.split_while(fn {l, _} -> String.upcase(l) != ":END:" end)
+    {above, RecordInFile.unended_trimmed(edges, below), Enum.drop(below, 1)}
   end
 
   defp moved(value, record, rel) do
@@ -296,18 +366,19 @@ defmodule RecsDb.ProposalFile do
     end)
   end
 
-  defp moves_to_fault(items, outlines, op) do
+  defp moves_to_fault(chunks, outlines, op) do
     headed = for r <- outlines, r["handle"], into: MapSet.new(), do: r["handle"]
 
-    for {:move, m} <- items,
-        mv <- m.moves,
+    for %{heading: "* Move " <> id} = c <- chunks,
+        {:ok, moves} <- move_lines(c, id),
+        mv <- moves,
         not MapSet.member?(headed, mv["successor"]),
         not (op == :revise and RecordInFile.identifier?(mv["successor"])),
         do: {mv.line, "#{mv["successor"]} heads no record of this file"}
   end
 
   # IO-224: A proposal file
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §6: A file or object not wholly in its form is refused whole
   def check_titles(titles, path, lookup) do
     Enum.reduce_while(titles, :ok, fn %{id: id, title: title, line: line}, :ok ->
       case lookup.(id) do
@@ -397,13 +468,12 @@ defmodule RecsDb.ProposalFile do
   defp sections(s), do: " " <> Enum.map_join(s, ", ", &("§" <> &1))
 
   # DD-63: Identifier
-  @places ~w(BC UL UC BR UI SG IO DD ADR PERF F UW MSG) |> Enum.with_index() |> Map.new()
+  @places ~w(BC UL UC BR UI SG IO DD ADR PERF) |> Enum.with_index() |> Map.new()
 
   # DD-63: Identifier
   defp identifier_order(id) do
     [prefix, number] = String.split(id, "-", parts: 2)
-    {n, rest} = Integer.parse(number)
-    {Map.get(@places, prefix, map_size(@places)), prefix, n, rest}
+    {Map.get(@places, prefix, map_size(@places)), prefix, String.to_integer(number)}
   end
 
   defp ends(""), do: ""

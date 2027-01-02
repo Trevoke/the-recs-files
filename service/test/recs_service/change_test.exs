@@ -1,6 +1,8 @@
 defmodule RecsService.ChangeTest do
   use ExUnit.Case, async: true
 
+  import RecsService.RelateCase, only: [assert_match: 2]
+
   alias RecsService.Change
 
   defp draft(handle), do: %{"handle" => handle, "kind" => "UL", "title" => "Quote", "text" => "A price offered."}
@@ -42,7 +44,7 @@ defmodule RecsService.ChangeTest do
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
-  # BR-211: A proposal has a title
+  # DD-64 §v1: Proposal
   # IO-197: The service's answer to a record change
   test "a proposal under no title is malformed" do
     assert {:malformed, [%{at: "change.title"}]} = Change.parse_op(%{"op" => "propose", "source" => "?q", "records" => [draft("?q")]})
@@ -60,7 +62,7 @@ defmodule RecsService.ChangeTest do
     assert {:malformed, _} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("UL-3")]})
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # IO-230: A proposal as sent to the service
   # DD-55 §v1: Handle
   # IO-197: The service's answer to a record change
@@ -81,7 +83,7 @@ defmodule RecsService.ChangeTest do
       # IO-230: A proposal as sent to the service
       # IO-197: The service's answer to a record change
       # BR-309: A file or object not wholly in its form is refused whole
-      assert {:malformed, [%{at: "change.records[0].kind"}]} =
+      assert_match {:malformed, [%{at: "change.records[0].kind"}]} =
                Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [record]}),
              "a proposed record of #{prefix} is malformed at change.records[0].kind and nowhere else"
     end
@@ -95,7 +97,7 @@ defmodule RecsService.ChangeTest do
              Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "ADR-4", "retires" => [%{"id" => "ADR-4"}]})
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v2: Proposal
   # IO-197: The service's answer to a record change
   test "a proposal proposes or retires at least one record" do
@@ -151,7 +153,7 @@ defmodule RecsService.ChangeTest do
 
     # IO-203: A revision file
     # IO-191: A revision as sent to the service
-    assert {:ok, %{moves: [_, _]}} =
+    assert_match {:ok, %{moves: [_, _]}} =
              Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "records" => [Map.put(draft("?n"), "supersedes", ["UL-8", "UL-9"])], "moves" => [move.("UL-8"), move.("UL-9")]}),
            "the two moves of edges of UL-3 name it once"
   end
@@ -181,28 +183,28 @@ defmodule RecsService.ChangeTest do
     assert {:ok, %{moves: []}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?q", "records" => [draft("?q")]})
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-58 §v1: Edge move
   # IO-197: The service's answer to a record change
   test "an edge that names a handle is malformed" do
     assert {:malformed, [%{at: "change.moves[0].edge.to"}]} = moving([mv(%{"edge" => %{"to" => "?n", "sections" => ["4"]}})])
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-58 §v2: Edge move
   # IO-197: The service's answer to a record change
   test "a supersession is no edge that moves" do
     assert {:malformed, [%{at: "change.moves[0].edge.rel"}]} = moving([mv(%{"edge" => %{"to" => "UC-1", "rel" => "SUPERSEDES"}})])
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v7: Proposal
   # IO-197: The service's answer to a record change
   test "an edge moved twice is malformed" do
     assert {:malformed, [%{at: "change.moves[1]"}]} = moving([mv(), mv(%{"sections" => ["6"]})])
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v6: Proposal
   # IO-197: The service's answer to a record change
   test "a move to a record of the proposal that does not supersede the record the edge names is malformed" do
@@ -237,7 +239,7 @@ defmodule RecsService.ChangeTest do
            "the revision is parsed with its move to ?n, the handle of the record it adds, and not as #{inspect(revised)}"
   end
 
-  # BR-309: A file or object not wholly in its form is refused whole
+  # BR-309 §8: A file or object not wholly in its form is refused whole
   # DD-64 §v7: Proposal
   # IO-197: The service's answer to a record change
   test "a duplicate is reported at its place in the list, whatever came before it" do
@@ -257,11 +259,33 @@ defmodule RecsService.ChangeTest do
 
   # BR-309: A file or object not wholly in its form is refused whole
   # IO-203: A revision file
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   # IO-197: The service's answer to a record change
   test "a revision's successor that is neither an identifier nor a handle is malformed" do
-    assert {:malformed, [%{at: "change.moves[0].successor"}]} =
-             Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => "uc-3"})]})
+    for successor <- ["uc-3", "UC-20261205-h9yd"] do
+      assert {:malformed, [%{at: "change.moves[0].successor"}]} =
+               Change.parse_op(%{"op" => "revise", "proposal" => "TRF-2", "moves" => [mv(%{"successor" => successor})]})
+    end
+  end
+
+  # BR-309: A file or object not wholly in its form is refused whole
+  # IO-231: A handle or an identifier in a file
+  # IO-230: A proposal as sent to the service
+  # IO-191: A revision as sent to the service
+  # IO-197: The service's answer to a record change
+  test "a name that is no identifier, and in an edge no handle either, is malformed at each place a change names a record" do
+    proposing = fn change -> Change.parse_op(Map.merge(%{"op" => "propose", "title" => "T", "source" => "?q"}, change)) end
+    revising = fn change -> Change.parse_op(Map.merge(%{"op" => "revise", "proposal" => "TRF-2"}, change)) end
+    drafted = fn overrides -> proposing.(%{"records" => [Map.merge(draft("?q"), overrides)]}) end
+
+    for name <- ["UL-20261015-jvrn", "ul-3"] do
+      assert {:malformed, [%{at: "change.records[0].cites[0].to"}]} = drafted.(%{"cites" => [%{"to" => name}]})
+      assert {:malformed, [%{at: "change.records[0].supersedes[1]"}]} = drafted.(%{"supersedes" => ["UL-1", name]})
+      assert {:malformed, [%{at: "change.retires[0].id"}]} = proposing.(%{"source" => name, "retires" => [%{"id" => name, "reason" => "Gone."}]})
+      assert {:malformed, [%{at: "change.retires[0].id"}]} = revising.(%{"retires" => [%{"id" => name, "reason" => "Gone."}]})
+      assert {:malformed, [%{at: "change.remove[0]"}]} = revising.(%{"remove" => [name]})
+      assert {:malformed, [%{at: "change.records[0].id"}]} = revising.(%{"records" => [draft(nil) |> Map.delete("handle") |> Map.put("id", name)]})
+    end
   end
 
   # BR-309: A file or object not wholly in its form is refused whole
@@ -330,7 +354,7 @@ defmodule RecsService.ChangeTest do
 
       # IO-230: A proposal as sent to the service
       # BR-309: A file or object not wholly in its form is refused whole
-      assert {:ok, %{records: [%{"sections" => [parsed]}]}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => [record]}),
+      assert_match {:ok, %{records: [%{"sections" => [parsed]}]}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => [record]}),
              "a proposed section of kind #{kind} is parsed"
 
       # IO-230: A proposal as sent to the service
@@ -358,6 +382,49 @@ defmodule RecsService.ChangeTest do
     assert [%{"sections" => [%{"key" => "1", "kind" => "Step", "order" => 0}]}] = change.records
   end
 
+  # BR-309 §8: A file or object not wholly in its form is refused whole
+  # DD-68 §v4: Proposed record
+  # IO-197 §malformed: The service's answer to a record change
+  test "an edge a proposed record holds twice is malformed, in a proposal and in a revision, at its second place" do
+    step = %{"to" => "UC-1", "sections" => ["4"], "from" => "2"}
+
+    for {edges, at} <- [
+          {%{"cites" => [step, step]}, "cites[1]"},
+          {%{"cites" => [step, %{"to" => "UL-1", "rel" => "USES"}, Map.put(step, "rel", "CITES")]}, "cites[2]"},
+          {%{"cites" => [%{"to" => "UL-1", "rel" => "USES"}, %{"to" => "UL-1", "rel" => "USES", "sections" => []}]}, "cites[1]"},
+          {%{"cites" => [%{"to" => "BC-1", "rel" => "BELONGS_TO"}, %{"to" => "BC-1", "rel" => "BELONGS_TO"}]}, "cites[1]"},
+          {%{"supersedes" => ["UC-3", "UC-3"]}, "supersedes[1]"},
+          # BR-327 §8: A file or object is read in any case or order only where this rule says
+          {%{"cites" => [%{step | "sections" => ["3", "4"]}, %{step | "sections" => ["4", "3"]}]}, "cites[1]"}
+        ] do
+      proposal = %{"op" => "propose", "title" => "t", "source" => "?n", "records" => [draft("?m"), Map.merge(draft("?n"), edges)]}
+      revision = %{"op" => "revise", "proposal" => "TRF-1", "records" => [draft("?m"), draft("UC-2") |> Map.delete("handle") |> Map.put("id", "UC-2") |> Map.merge(edges)]}
+
+      for op <- [proposal, revision] do
+        assert Change.parse_op(op) == {:malformed, [%{at: "change.records[1].#{at}", problem: "no edge is held twice"}]},
+               "#{op["op"]} names the second of #{inspect(edges)}"
+      end
+    end
+  end
+
+  # DD-67: Edge
+  # DD-68 §v4: Proposed record
+  test "two edges that differ in their kind, their record, their sections or the section they are held from are two edges" do
+    cites = [
+      %{"to" => "UC-1", "sections" => ["4"], "from" => "2"},
+      %{"to" => "UC-1", "sections" => ["4"], "from" => "3"},
+      %{"to" => "UC-1", "sections" => ["4"]},
+      %{"to" => "UC-1", "sections" => ["3", "4"], "from" => "2"},
+      %{"to" => "UC-1", "from" => "2"},
+      %{"to" => "UC-1", "rel" => "CALLS", "from" => "2"},
+      %{"to" => "UC-3", "sections" => ["4"], "from" => "2"}
+    ]
+
+    twice_named = [Map.put(draft("?a"), "cites", cites), Map.put(draft("?b"), "cites", cites)]
+    assert {:ok, %{records: [%{"cites" => held}, %{"cites" => held}]}} = Change.parse_op(%{"op" => "propose", "title" => "t", "source" => "?a", "records" => twice_named})
+    assert length(held) == length(cites), "each of two records holds every one of them"
+  end
+
   # BR-309 §7: A file or object not wholly in its form is refused whole
   # IO-230: A proposal as sent to the service
   test "a member the service does not read is refused in a record, a section, an edge, a retirement and a move" do
@@ -371,7 +438,7 @@ defmodule RecsService.ChangeTest do
 
     # BR-309 §7: A file or object not wholly in its form is refused whole
     # IO-197: The service's answer to a record change
-    assert {:malformed, problems} = Change.parse_op(op), "the service refuses the whole object"
+    assert_match {:malformed, problems} = Change.parse_op(op), "the service refuses the whole object"
 
     # BR-309 §7: A file or object not wholly in its form is refused whole
     assert Enum.sort(for p <- problems, p.problem == "no member the service reads", do: p.at) ==

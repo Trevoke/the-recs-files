@@ -1,6 +1,7 @@
 defmodule RecsService.Ordering do
   # DD-63: Identifier
-  @prefixes ~w(BC UL UC BR UI SG IO DD ADR PERF F UW MSG)
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  @prefixes ~w(BC UL UC BR UI SG IO DD ADR PERF)
   @places @prefixes |> Enum.with_index() |> Map.new()
   @whens Enum.map_join(Enum.with_index(@prefixes), " ", fn {prefix, place} -> "WHEN '#{prefix}' THEN #{place}" end)
 
@@ -10,13 +11,12 @@ defmodule RecsService.Ordering do
     prefix = "split(#{expr}, '-')[0]"
     digits = "ltrim(split(#{expr}, '-')[1], '0')"
 
-    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, " <>
-      "size(#{digits}), #{digits}, coalesce(split(#{expr}, '-')[2], '')"
+    "CASE #{prefix} #{@whens} ELSE #{length(@prefixes)} END, #{prefix}, size(#{digits}), #{digits}"
   end
 
   # DD-63: Identifier
   def key(id) do
-    [prefix, number | rest] = String.split(id, "-", parts: 3)
-    {Map.get(@places, prefix, length(@prefixes)), prefix, String.to_integer(number), List.first(rest, "")}
+    [prefix, number] = String.split(id, "-")
+    {Map.get(@places, prefix, length(@prefixes)), prefix, String.to_integer(number)}
   end
 end

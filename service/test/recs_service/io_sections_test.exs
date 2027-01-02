@@ -45,7 +45,7 @@ defmodule RecsService.IoSectionsTest do
   defp lend(step, cite) do
     draft("UC", "?lend", %{
       "title" => "Lend a book",
-      "text" => "** Level\nUser goal\n\n1. #{step}\n",
+      "text" => "** Level\nUser goal\n\n** Main success scenario\n1. #{step}\n",
       "fields" => %{"level" => "User goal"},
       "sections" => [%{"kind" => "Step", "key" => "1", "text" => step}],
       "cites" => [Map.merge(%{"to" => "?slip", "from" => "1"}, cite)]
@@ -60,7 +60,7 @@ defmodule RecsService.IoSectionsTest do
 
     # IO-181 §section: The text of an I/O record
     # IO-230: A proposal as sent to the service
-    # UI-181: The reply that shows a record
+    # UI-185: The reply that shows a record
     assert Enum.map(shown.sections, &Map.take(&1, ["kind", "key", "text"])) == @slip_sections,
            "the I/O record is shown with its sections, kind, key and text, in the record's order"
   end
@@ -75,7 +75,7 @@ defmodule RecsService.IoSectionsTest do
 
     # BR-223 §1: No citation joins a missing record or section
     # IO-181 §section: The text of an I/O record
-    assert [%{"to" => ^slip_id, "from" => "1", "sections" => ["due"]}] = shown.cites,
+    assert_match [%{"to" => ^slip_id, "from" => "1", "sections" => ["due"]}] = shown.cites,
            "the use case's step 1 is shown citing the section due of the I/O record drawn for ?slip"
   end
 end

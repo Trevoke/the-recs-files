@@ -68,7 +68,7 @@ defmodule RecsDb.AttachmentsTest do
 
   # IO-218 §sent, §shown: An attachment in a record's text
   # BR-309: A file or object not wholly in its form is refused whole
-  # UI-125: The reply recs-db gives when it refuses a file
+  # UI-188: The reply recs-db gives when it refuses a file
   test "a file whose attachment is not there, or is out of its form, is refused at its line, and nothing is sent" do
     refused(proposal(screen("[[file:renewal.png][The renewal screen]]")), 11, "renewal.png is no file recs-db can read: no such file or directory")
     refused(proposal(screen("[[file:my images][The renewal screen]]")), 11, "my images is no file recs-db can read: illegal operation on a directory")
@@ -81,7 +81,7 @@ defmodule RecsDb.AttachmentsTest do
     refused(proposal(screen(no_hash)), 11, "#{no_hash} is no attachment recs-db reads, which is [[attachment:the name it is kept under][words that say what it shows]]")
   end
 
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # IO-218 §shown: An attachment in a record's text
   test "show and context give each attachment as its address at the service, in the text and in a section, and one in a block as it is" do
     block = "#+begin_example\n#{@kept}\n#+end_example"
@@ -100,7 +100,7 @@ defmodule RecsDb.AttachmentsTest do
     assert length(String.split(out, @shown)) == 4, "the text, the section and the record it cites give it so"
   end
 
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # IO-218 §shown: An attachment in a record's text
   test "show gives an attachment in a field of a use case as its address at the service too" do
     record = %{"id" => "UC-3", "kind" => "UC", "title" => "Show the renewal", "text" => "x\n", "scope" => "The desk, #{@kept}"}

@@ -4,7 +4,8 @@ defmodule RecsService.Web do
   alias RecsService.{Attachments, CheckCopy, CypherReads, DataDescriptions, Reads, Vectors, Writer}
 
   @largest 100_000_000
-  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest)
+  # docs/knowledge-base/plug-1-21-0-refuses-as-too-large-a-json-body-that-takes-over-32-mb-to-read-whatever-length-it-is-given-unless-max-parse-heap-size-is-infinity.org: Plug 1.21.0 refuses as too large a JSON body that takes over 32 MB to read, whatever length it is given, unless max_parse_heap_size is infinity
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: JSON, pass: ["*/*"], length: @largest, max_parse_heap_size: :infinity)
 
   def init(opts) do
     %{
@@ -29,7 +30,7 @@ defmodule RecsService.Web do
     :exit, why -> failed(conn, :exit, why, 500, Exception.format_exit(why), __STACKTRACE__)
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   defp failed(conn, kind, reason, status, why, stack) do
     reply(conn, status, %{"error" => why})
     :erlang.raise(kind, reason, stack)
@@ -42,7 +43,7 @@ defmodule RecsService.Web do
     %{conn | query_params: Map.merge(conn.query_params, given)}
   end
 
-  # UI-181: The reply that shows a record
+  # UI-185: The reply that shows a record
   # UI-177: The reply that lists a record's edges
   # UI-148: The reply that lists the records with an edge to a record
   # UI-117: The reply that lists the records a record supersedes and its successors
@@ -78,7 +79,7 @@ defmodule RecsService.Web do
 
     case Reads.show(o.relate, id, read_opts(conn)) do
       {:ok, shown} ->
-        # UI-181 §6: The reply that shows a record
+        # UI-185 §6: The reply that shows a record
         shown = if conn.query_params["led_to_by"] in ~w(1 true), do: Map.put(shown, :led_to_by, Reads.led_to_by(o.relate, id, read_opts(conn))), else: shown
         reply(conn, 200, if(former, do: Map.put(shown, :renumbered_from, former), else: shown))
 
@@ -181,17 +182,11 @@ defmodule RecsService.Web do
 
   # UC-219 §3: Bring the reification up to the standing records
   defp route(conn, "GET", ["since"], o) do
-    case conn.query_params["since"] do
-      since when is_binary(since) and since != "" ->
-        as_of = if conn.query_params["as_of"] != "", do: conn.query_params["as_of"]
+    as_of = if conn.query_params["as_of"] != "", do: conn.query_params["as_of"]
 
-        case Reads.since(o.relate, since, as_of: as_of) do
-          {:ok, answer} -> reply(conn, 200, answer)
-          {:earlier, answer} -> reply(conn, 422, answer)
-        end
-
-      _ ->
-        reply(conn, 400, %{"error" => "since needs a version"})
+    case Reads.since(o.relate, conn.query_params["since"], as_of: as_of) do
+      {:ok, answer} -> reply(conn, 200, answer)
+      {:earlier, answer} -> reply(conn, 422, answer)
     end
   end
 
@@ -201,13 +196,10 @@ defmodule RecsService.Web do
     reply(conn, 200, %{edges: Reads.check_citations(o.relate, opts), not_led_to: Reads.not_led_to(o.relate, opts)})
   end
 
-  # UC-302 §8, §8b, §8c: Agree to a proposal
+  # UC-311 §8, §8b, §8c: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   defp route(conn, "GET", ["checks", "copy"], o) do
-    case conn.query_params["copy"] do
-      copy when is_binary(copy) and copy != "" -> reply(conn, 200, CheckCopy.check(o.relate, o.store, copy))
-      _ -> reply(conn, 400, %{"error" => "check copy needs copy"})
-    end
+    reply(conn, 200, CheckCopy.check(o.relate, o.store, conn.query_params["copy"]))
   end
 
   # UC-301 §4, §4b: Take the recs-db and the service of a newer release
@@ -227,9 +219,9 @@ defmodule RecsService.Web do
         read = fn alone, within -> Reads.read(alone, cypher, Map.get(asked, "params", %{}), as_of: as_of, all: asked["all"] == true, within: within) end
 
         case CypherReads.run(o.store, o.cypher, read) do
-          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          # UI-184: The reply recs-db gives when the service cannot be reached or fails
           :no_turn -> reply(conn, 503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"})
-          # UI-151: The reply recs-db gives when the service cannot be reached or fails
+          # UI-184: The reply recs-db gives when the service cannot be reached or fails
           {:failed, why} -> reply(conn, 503, %{"error" => why})
           {:ok, rows} -> reply(conn, 200, %{"rows" => rows})
           {:error, message} -> reply(conn, 400, %{"error" => message})

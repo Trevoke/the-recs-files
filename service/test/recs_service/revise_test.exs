@@ -99,7 +99,7 @@ defmodule RecsService.ReviseTest do
     assert ["referenced_record_exists"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"cites" => [%{"to" => "ADR-404"}]})]}))
 
-    # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
     assert ["identifier_form"] ==
              broken_rules(revise(w, "TRF-2", %{"records" => [replacement("ADR-2", %{"kind" => "BR"})]}))
   end
@@ -128,7 +128,7 @@ defmodule RecsService.ReviseTest do
              rows!(c, "MATCH (:Record {id: 'ADR-1'})-[:STATUS_CHANGE]->(s) RETURN count(s) AS n")
   end
 
-  # UC-302 §3a, §5: Agree to a proposal
+  # UC-311 §3a, §5: Agree to a proposal
   test "a revised proposal can be accepted", %{writer: w} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])
@@ -136,7 +136,7 @@ defmodule RecsService.ReviseTest do
     assert {:ok, _} = agree(w, "TRF-1")
   end
 
-  # UC-304 §var 2: Send a proposal
+  # UC-314 §var 2: Send a proposal
   test "a dry-run revision writes nothing", %{writer: w, conn: c} do
     adr = draft("ADR", "?adr")
     {:ok, _} = propose(w, [adr | use_case_leading_to([adr])])

@@ -3,12 +3,9 @@ defmodule RecsService.OrderingTest do
 
   alias RecsService.{Ordering, Reads, Relate, Rules}
 
-  test "key of a dated identifier is the place of its prefix, its prefix, its number and its suffix" do
-    assert Ordering.key("UC-20261205-h9yd") == {2, "UC", 20261205, "h9yd"}
-  end
-
-  test "key of an undated identifier is the place of its prefix, its prefix, its number and an empty suffix" do
-    assert Ordering.key("EX-12") == {13, "EX", 12, ""}
+  # DD-63: Identifier
+  test "key of an identifier is the place of its prefix, its prefix and its number" do
+    assert Ordering.key("EX-12") == {10, "EX", 12}
   end
 
   @ordered ~w(BC-2 UL-1 UC-10 BR-9 BR-10 UI-3 SG-4 IO-5 DD-6 ADR-7 PERF-1)
@@ -27,38 +24,43 @@ defmodule RecsService.OrderingTest do
            "a query sorts identifiers of the ten categories by prefix, BC first and PERF last, then by number"
   end
 
-  test "identifiers of any other prefix come after PERF, and dated ones by their suffix", %{conn: c} do
-    ordered = ~w(PERF-2 F-1 F-2 UW-1 MSG-1 EX-2 TRF-1 TRF-20261205-aaaa TRF-20261205-bbbb)
-    shuffled = ~w(TRF-20261205-bbbb EX-2 MSG-1 F-2 TRF-1 UW-1 TRF-20261205-aaaa PERF-2 F-1)
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  test "identifiers of any other prefix come after PERF, by their prefix, then by their number", %{conn: c} do
+    ordered = ~w(PERF-2 EX-2 F-1 F-2 MSG-1 TRF-1 TRF-20 UW-1)
+    shuffled = ~w(TRF-20 EX-2 MSG-1 F-2 TRF-1 UW-1 PERF-2 F-1)
 
     assert Enum.sort_by(shuffled, &Ordering.key/1) == ordered,
-           "the key sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
+           "the key sorts any other prefix after PERF, MSG before UW, each by its number"
 
     assert queried(c, shuffled) == ordered,
-           "a query sorts F, UW and MSG after PERF, then any other prefix, and dated identifiers by their suffix"
+           "a query sorts any other prefix after PERF, MSG before UW, each by its number"
   end
 
-  test "uses lists the citing dated identifiers in order", %{conn: c} do
-    for id <- ["UL-20261205-aaaa", "UL-20261205-cccc", "UL-20261205-bbbb"],
+  # UI-148: The reply that lists the records with an edge to a record
+  # DD-63: Identifier
+  test "uses lists the citing records in the order of their identifiers", %{conn: c} do
+    for id <- ["UL-9", "UL-11", "UL-10"],
         do: seed_chain(c, id, ["Proposed", "Accepted"])
 
-    for s <- ["UL-20261205-cccc", "UL-20261205-bbbb"],
+    for s <- ["UL-11", "UL-10"],
         do:
           rows!(
             c,
-            "MATCH (a:Record {id: $s}), (b:Record {id: 'UL-20261205-aaaa'}) CREATE (a)-[:USES]->(b)",
+            "MATCH (a:Record {id: $s}), (b:Record {id: 'UL-9'}) CREATE (a)-[:USES]->(b)",
             %{"s" => s}
           )
 
-    assert Enum.map(Reads.uses(c, "UL-20261205-aaaa", all: true), & &1["from"]) ==
-             ["UL-20261205-bbbb", "UL-20261205-cccc"]
+    assert Enum.map(Reads.uses(c, "UL-9", all: true), & &1["from"]) ==
+             ["UL-10", "UL-11"]
   end
 
-  test "a projection orders dated identifiers of one kind and date by suffix", %{conn: c} do
-    for id <- ["UL-20261205-bbbb", "UL-20261205-aaaa"], do: seed_chain(c, id, ["Proposed", "Accepted"])
+  # UI-180: The reply that lists a projection's records
+  # DD-63: Identifier
+  test "a projection lists its records in the order of their identifiers", %{conn: c} do
+    for id <- ["UL-10", "UL-9"], do: seed_chain(c, id, ["Proposed", "Accepted"])
 
     assert Enum.map(Reads.projection(c, "UL", all: true), & &1["id"]) ==
-             ["UL-20261205-aaaa", "UL-20261205-bbbb"]
+             ["UL-9", "UL-10"]
   end
 
   test "no write rule's file orders by an identifier but as Ordering does" do

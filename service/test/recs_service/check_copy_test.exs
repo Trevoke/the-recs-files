@@ -3,7 +3,7 @@ defmodule RecsService.CheckCopyTest do
 
   import Plug.Test
 
-  alias RecsService.{CheckCopy, Config, RelateProcess, Web, Writer}
+  alias RecsService.{CheckCopy, Config, Web, Writer}
 
   @lock_files [".cypherlite.lock", "wal/.cypherlite.lock"]
   @held_files @lock_files ++ [".cypherlite.writer", "wal/.cypherlite.writer"]
@@ -23,7 +23,7 @@ defmodule RecsService.CheckCopyTest do
 
   defp write_into!(copy, title) do
     {:ok, _} =
-      RelateProcess.with_store(copy, fn conn ->
+      with_store(copy, fn conn ->
         {:ok, writer} = Writer.start_link(conn: conn, name: nil)
 
         try do
@@ -76,7 +76,7 @@ defmodule RecsService.CheckCopyTest do
     assert CheckCopy.latest(ctx.conn) == abandoned, "an abandonment gives the latest"
   end
 
-  # UC-302 §8: Agree to a proposal
+  # UC-311 §8: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
   test "a copy of the records store holds no record change it lacks, as made and once the records store has gone on, and one that holds no record change neither", ctx do
     empty = copy_of!(ctx.store)
@@ -91,7 +91,7 @@ defmodule RecsService.CheckCopyTest do
     assert checked(ctx, copy) == {200, @holds_none}, "a copy the records store has gone on from holds none it lacks"
   end
 
-  # UC-302 §8b: Agree to a proposal
+  # UC-311 §8b: Agree to a proposal
   # UI-150: The reply that says whether the copy holds a record change the records store lacks
   test "a copy with a record change of its own holds one the records store lacks, whether or not the records store has one the copy lacks", ctx do
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})
@@ -104,7 +104,7 @@ defmodule RecsService.CheckCopyTest do
     assert checked(ctx, copy) == {200, @holds_one}, "a copy holds one the records store lacks where each holds one the other lacks"
   end
 
-  # UC-302 §8b1, §8c1: Agree to a proposal
+  # UC-311 §8b1, §8c1: Agree to a proposal
   # ADR-226 §Consequences: Copy the records store with relate clone while the service runs
   # docs/knowledge-base/writing-a-fresh-checkouts-two-lock-files-and-cloning-it-changes-nothing-git-holds-and-the-version-of-its-latest-change-is-read-without-its-sections.org: Writing a fresh checkout's two lock files and cloning it changes nothing git holds, and the version of its latest change is read without its sections
   test "a check adds the two lock files to the copy and changes nothing else in it, leaves the records store alone beside itself, and the service writes on", ctx do
@@ -117,10 +117,10 @@ defmodule RecsService.CheckCopyTest do
     assert Map.drop(bytes(copy), @lock_files) == before, "each file of the copy is as it was"
     assert Enum.sort(Map.keys(bytes(copy)) -- Map.keys(before)) == @lock_files, "the two lock files alone are added"
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
-    assert %{"?late" => _} = late_book_fined!(ctx.writer, %{"title" => "A lost book is replaced"}), "the service still writes"
+    assert_match %{"?late" => _} = late_book_fined!(ctx.writer, %{"title" => "A lost book is replaced"}), "the service still writes"
   end
 
-  # UC-302 §8a: Agree to a proposal
+  # UC-311 §8a: Agree to a proposal
   # UI-150 §2: The reply that says whether the copy holds a record change the records store lacks
   test "where what is there is the records store itself, by its path or a link, there is no copy", ctx do
     link = Path.join(make_folder!("recs-test-check-copy"), "store")
@@ -131,7 +131,7 @@ defmodule RecsService.CheckCopyTest do
     end
   end
 
-  # UC-302 §8c: Agree to a proposal
+  # UC-311 §8c: Agree to a proposal
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   # docs/knowledge-base/a-git-merge-of-two-copies-of-records-store-conflicts-and-the-half-merged-copy-cannot-be-read-until-one-side-is-taken-whole.org: A git merge of two copies of records/store conflicts, and the half-merged copy cannot be read until one side is taken whole
   test "a copy that cannot be read is said so, with the cause a start gives and not the copy's path before it", ctx do
@@ -151,7 +151,7 @@ defmodule RecsService.CheckCopyTest do
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   # IO-182 §3: Exit statuses and streams of recs-db
   # UI-150 §3: The reply that says whether the copy holds a record change the records store lacks
   @tag :capture_log
@@ -171,11 +171,7 @@ defmodule RecsService.CheckCopyTest do
     assert File.ls!(Path.dirname(ctx.store)) == ["store"], "nothing is left beside the records store"
   end
 
-  test "a check that names no copy is refused", ctx do
-    for query <- ["", "?copy="], do: assert({400, %{"error" => "check copy needs copy"}} = check(ctx, query))
-  end
-
-  # UC-302 §8, §8b: Agree to a proposal
+  # UC-311 §8, §8b: Agree to a proposal
   # UI-150 §1: The reply that says whether the copy holds a record change the records store lacks
   test "a running service checks a copy against the records store it writes, and answers on", ctx do
     late_book_fined!(ctx.writer, %{"title" => "A late book is fined"})

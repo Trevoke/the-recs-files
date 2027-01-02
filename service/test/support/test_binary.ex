@@ -11,7 +11,7 @@ defmodule RecsService.TestBinary do
 
   def remove, do: File.rm_rf!(tools())
 
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   def unpacked(home), do: Path.wildcard(Path.join(home, ".local/share/the-recs-files/binaries/*"), match_dot: true)
 
   # ADR-213 §Consequences: Fetch what the service's binary does not carry at its first start

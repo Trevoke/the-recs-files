@@ -126,32 +126,32 @@ defmodule RecsService.CypherReadTest do
 
   test "an index or a constraint a query would make is not there after the read", ctx do
     for {made, dropped} <- [{"CREATE INDEX probe FOR (r:Record) ON (r.title)", "DROP INDEX probe"}, {"CREATE CONSTRAINT probe FOR (r:Record) REQUIRE r.nothing IS UNIQUE", "DROP CONSTRAINT probe"}] do
-      assert {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
+      assert_match {200, _} = asked(ctx, made, %{}), "Relate runs #{made}"
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
       assert match?({:error, _}, Relate.query(ctx.conn, dropped)), "#{dropped} finds nothing to drop"
     end
   end
 
-  # BR-284 §2: No record change waits for a standing record's vector
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # BR-325 §2: No record change waits for a standing record's vector
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "beside as many slow reads with Cypher as a service is sent, a read, a search and a record change go through" do
     assert {:answering, %{http_port: port}} = service = run_service()
     slow = for _ <- 1..8, do: sent(port, "POST", "/read", JSON.encode!(%{"cypher" => @never}))
     Process.sleep(2_000)
 
     change = %{"op" => "propose", "title" => "A proposal", "source" => "?lend", "records" => [draft("UC", "?lend")], "retires" => [], "moves" => []}
-    # BR-284: No record change waits for a standing record's vector
+    # BR-325: No record change waits for a standing record's vector
     assert answered(port, "GET", "/projections/UC") =~ "HTTP/1.0 200", "another read is answered"
-    # BR-284 §2: No record change waits for a standing record's vector
+    # BR-325 §2: No record change waits for a standing record's vector
     assert answered(port, "GET", "/search?q=lend") =~ "HTTP/1.0 200", "a search is answered"
-    # BR-284 §2: No record change waits for a standing record's vector
+    # BR-325 §2: No record change waits for a standing record's vector
     assert answered(port, "POST", "/changes", JSON.encode!(change)) =~ ~s("proposal":"TRF-1"), "a record change is made"
 
     Enum.each(slow, &:gen_tcp.close/1)
     stop_service(service)
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   @tag timeout: 180_000
   test "a service with a read with Cypher that does not end tells a second why it got no turn, before the time a read is given is over" do
     assert {:answering, %{http_port: port}} = service = run_service()
@@ -160,9 +160,9 @@ defmodule RecsService.CypherReadTest do
     Process.sleep(1_000)
     second = heard(sent(port, "POST", "/read", never), 90_000)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert second =~ "HTTP/1.0 503", "the second is answered that the service failed"
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert second =~ "this one got no turn", "and why"
 
     :gen_tcp.close(first)
@@ -175,35 +175,35 @@ defmodule RecsService.CypherReadTest do
     spawn(fn -> asked(ctx, @never, %{}, turns: turns, within: 5_000) end)
     Process.sleep(1_500)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1 AS one", %{}, turns: turns, wait: 300) ==
              {503, %{"error" => "one read with Cypher runs at a time, and this one got no turn: ask again once it has ended"}}
 
-    # BR-284 §2: No record change waits for a standing record's vector
-    assert {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
+    # BR-325 §2: No record change waits for a standing record's vector
+    assert_match {:ok, _} = Relate.query(ctx.conn, "MATCH (k:Clock) RETURN k.last"), "another read is answered"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a query with Cypher that is given up runs no longer", ctx do
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, @never, %{}, within: 2_000) == {503, %{"error" => "a read with Cypher is given 2 s, and this one had not ended"}}
     {ticks, reading} = working(ctx.store)
-    # BR-284 §2: No record change waits for a standing record's vector
+    # BR-325 §2: No record change waits for a standing record's vector
     assert ticks < 30 and reading == 0, "no relate serve works on the records store after it, and #{ticks} ticks of a second were used, with #{reading} still reading"
   end
 
-  # BR-284 §2: No record change waits for a standing record's vector
+  # BR-325 §2: No record change waits for a standing record's vector
   test "a query with Cypher that needs more memory than it is given ends, and the records store's writer goes on", ctx do
     Relate.query!(ctx.conn, "UNWIND range(1, 12) AS i CREATE (:Knot {i: i})")
     Relate.query!(ctx.conn, "MATCH (a:Knot), (b:Knot) WHERE a.i < b.i CREATE (a)-[:TIED]->(b)")
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert {503, %{"error" => "relate ended as the read with Cypher ran" <> _}} = asked(ctx, "MATCH (a:Knot)-[*1..12]-(b:Knot) RETURN count(*) AS n", %{}, memory: 3_000_000)
     {ticks, reading} = working(ctx.store)
-    # BR-284 §2: No record change waits for a standing record's vector
+    # BR-325 §2: No record change waits for a standing record's vector
     assert ticks < 30 and reading == 0, "nothing is left working: #{ticks} ticks of a second, #{reading} still reading"
-    # BR-284 §2: No record change waits for a standing record's vector
-    assert {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
+    # BR-325 §2: No record change waits for a standing record's vector
+    assert_match {:ok, _} = propose(ctx.writer, draft("UC", "?lend")), "a record change is made after it"
   end
 
   defp children(os_pid) do
@@ -234,17 +234,17 @@ defmodule RecsService.CypherReadTest do
     assert wait_until(fn -> File.read("/proc/#{reader}/cmdline") in [{:error, :enoent}, {:ok, ""}] end), "the relate serve of the read has ended"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a read with Cypher whose relate does not start is told why in one line", ctx do
     none = Path.join(Path.dirname(ctx.store), "no-records-store")
     conn = conn(:post, "/read", JSON.encode!(%{"cypher" => "RETURN 1"})) |> put_req_header("content-type", "application/json")
     conn = Web.call(conn, Web.init(writer: ctx.writer, relate: ctx.conn, store: none, cypher: []))
     %{"error" => why} = JSON.decode!(conn.resp_body)
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert conn.status == 503 and why =~ ~r/\Arelate did not start for the read with Cypher: [^\n{}]+\z/, "one line, in no terms of Elixir: #{why}"
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a read with Cypher whose relate does not start and says nothing is told that", ctx do
     silent = Path.join(Path.dirname(ctx.store), "silent-relate")
     File.write!(silent, "#!/bin/sh\nexit 1\n")
@@ -253,11 +253,11 @@ defmodule RecsService.CypherReadTest do
     System.put_env("RECS_RELATE_BIN", silent)
     on_exit(fn -> if before, do: System.put_env("RECS_RELATE_BIN", before), else: System.delete_env("RECS_RELATE_BIN") end)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     assert asked(ctx, "RETURN 1", %{}) == {503, %{"error" => "relate did not start for the read with Cypher: relate said nothing"}}
   end
 
-  # UI-151: The reply recs-db gives when the service cannot be reached or fails
+  # UI-184: The reply recs-db gives when the service cannot be reached or fails
   test "a query Relate refuses writes no error in the log", ctx do
     said =
       capture_log(fn ->
@@ -267,7 +267,7 @@ defmodule RecsService.CypherReadTest do
         end
       end)
 
-    # UI-151: The reply recs-db gives when the service cannot be reached or fails
+    # UI-184: The reply recs-db gives when the service cannot be reached or fails
     refute said =~ "[error]", said
   end
 
@@ -294,7 +294,7 @@ defmodule RecsService.CypherReadTest do
     end
 
     # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-    assert {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
+    assert_match {:ok, _} = propose(ctx.writer, [draft("BR", "?later"), use_case("?uc2", "Lend", ["?later"])]), "and a proposal is made after them"
   end
 
   test "record changes made while reads go on are each made, and each read finds one version of the records", ctx do
@@ -309,9 +309,9 @@ defmodule RecsService.CypherReadTest do
     for n <- 1..5 do
       rule = draft("BR", "?rule#{n}", %{"title" => "Rule #{n}"})
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-      assert {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
+      assert_match {:ok, %{proposal: made}} = propose(ctx.writer, [rule, use_case("?uc#{n}", "Goal #{n}", ["?rule#{n}"])]), "a proposal sent beside the reads is made"
       # BR-322 §4: A read with Cypher finds only records that stand, unless asked for all
-      assert {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
+      assert_match {:ok, _} = agree(ctx.writer, made), "a proposal agreed to beside the reads is accepted"
     end
 
     for [%{"n" => n, "standing" => standing}] <- readers |> Task.await_many(60_000) |> Enum.concat() do

@@ -28,7 +28,9 @@ source of truth for the records: a record changes only at their direction.
 
 `AGENTS.md` says how an agent works with the records: how it cites them, how
 it frames a question for the record keeper, and which comments code may hold.
-Read it whole before working here.
+Read it whole before you work on this repository. It is for work here. It is not
+a set of rules for your own system: `recs-kickstart` writes your system's own
+AGENTS.md.
 
 ## The record kinds
 
@@ -102,13 +104,8 @@ the copy as it was, whatever each holds.
 
 `sh packaging/build-binary.sh FOLDER` puts in FOLDER the two binaries for x86-64
 Linux, `recs-db-linux-amd64` and `recs-service-linux-amd64`, which run with no
-Erlang installed: put them on the PATH as `recs-db` and `recs-service`. It needs
-a C++ compiler, the libraries `mix deps.get`, run in `service/`, puts in
-`service/deps`, the network the first time, for XLA (162 MB) and the tokenizers
-library from GitHub, and Relate 1.2.0,
-`relate-linux-amd64` of the v1.2.0 release at
-https://github.com/relatedb/relate, at `.relate/bin/relate`, or where
-`RECS_RELATE_BIN` names it. The first run of each unpacks it into a folder under
+Erlang installed. [Building the programs yourself](#building-the-programs-yourself) says what the build needs. The first
+run of each unpacks it into a folder under
 `~/.local/share/the-recs-files/binaries/`.
 
 Built so, they carry the Erlang of your machine, and need its libraries. For
@@ -154,13 +151,18 @@ the model F2LLM-v2-1.7B, on the machine's processor:
   With Lean it takes 7.0 GB on disk.
 - A start needs 7,000 MB of memory free, and is refused, before it downloads
   anything, where less is. The service holds some 4 GB while it runs.
-- Each start takes some seconds more, to load it.
+- Each start takes some seconds more, to load it, and says so first.
 - The first start on a records store with no vectors makes one for each standing
   record while it answers: a quarter of an hour for 278 records on 8 threads. Until
   then a search says how many cannot be compared yet. They are kept in the records
   store, and so in its copy.
 - The model takes as many threads as the machine gives it: `nice -n 19 taskset -c
   0-7 recs-service` holds the service to eight, and behind other programs.
+
+Running the service with `mix` from this repository is for working on the recs
+files themselves. It reads this clone's `docs/records-store.name`, so it serves
+the recs files' own records. For your own system, run `recs-service` in your own
+repository.
 
 To run the service from this repository, run `mix deps.get` in `service/` first, and
 again where `service/mix.lock` has changed. The first start after that compiles
@@ -169,14 +171,13 @@ the libraries, which takes a minute or two and a C++ compiler, and downloads XLA
 
 Start the service from `service/` with the command in `AGENTS.md`, which writes
 what the service says, a refused start's line included, to `recs-service.log`
-in `$TMPDIR`, or in `/tmp` where that is not set. Check that it answers at the
-usual place with `curl -s http://127.0.0.1:4790/projections/ADR`; at another,
-put that place in the command.
+in `$TMPDIR`, or in `/tmp` where that is not set. Once it answers, it says
+so there, and where: "the service answers at http://127.0.0.1:4790".
 
 `recs-db` reads with `show`, `search`, `uses`, `cites`, `cited-by`,
 `lineage`, `projection`, `context`, `since`, `proposals`, `proposal`, and `read`,
 which takes a query in Cypher and finds the standing records alone. It writes
-with `propose`, `supersede`, `revise`, `accept`, `abandon` and `retire`. It
+with `propose`, `revise`, `accept`, `abandon` and `retire`. It
 checks with `check form FILE`, `check citations`, `check compile` and
 `check copy`.
 
@@ -194,7 +195,7 @@ A record change is a proposal, numbered `TRF-n`. In outline:
 
 The records that govern this are the use cases, starting from
 `UC-188: Change the standing records`, with `UC-283: Create a proposal`,
-`UC-304: Send a proposal` and `UC-302: Agree to a proposal`. Read them with
+`UC-314: Send a proposal` and `UC-311: Agree to a proposal`. Read them with
 `./recs-db show`; a use case whose steps rest on business rules names them.
 
 ## The skills
@@ -219,22 +220,100 @@ this system's own skill text; its README says how to set it up.
 
 ## Installing
 
-The skills need two programs, `recs-db` and `recs-service`, which run on x86-64
-Linux only. Install the skills first: your agent then shows you the command that
-downloads the programs, and runs it once you agree.
+The recs files come in two parts. The skills are a package for your agent. Two
+programs, `recs-db` and `recs-service`, store your records and read them. Install
+the skills first. Your agent then shows you the command that downloads the
+programs, and runs it once you agree.
+
+You need:
+
+- x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04, with
+  `libgcc_s.so.1` and `libstdc++.so.6` of GCC 13.2 or later. There are no
+  programs for other machines.
+- 7,000 MB of memory free each time the service starts.
+- 8 GB of disk, and the network for the first start.
 
 | Your agent | Install |
 |---|---|
-| Claude Code | `claude plugin marketplace add Trevoke/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
-| Codex | `codex plugin marketplace add Trevoke/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
-| pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v1.0.0-beta.2` |
-| Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
+| Claude Code | `claude plugin marketplace add the-recs-files/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
+| Codex | `codex plugin marketplace add the-recs-files/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
+| pi | `pi install git:github.com/the-recs-files/the-recs-files-pi@v1.0.0-beta.2` |
+| Antigravity | `agy plugin install https://github.com/the-recs-files/the-recs-files-agy` |
 
-Elsewhere, copy (or link) `skills/recs-*` into a directory the harness reads
-skills from. Then open your system's repository and ask for `recs-kickstart`.
+With another agent that reads skills, copy (or link) each folder `skills/recs-*`
+into the directory it reads skills from.
+
+Then open your system's repository and ask for `recs-kickstart`. The service's
+first start downloads two more things it needs: see
+[The records store](#the-records-store). With Codex, first read the note on its
+network setting in the [changelog](CHANGELOG.md).
 
 `packaging/build.mjs` builds the packages, and pushing a `v*` tag publishes them,
 once the release of that tag is made.
+
+### Downloading the programs yourself
+
+Your agent normally does this. To do it by hand:
+
+1. Download `recs-db-linux-amd64`, `recs-service-linux-amd64` and `SHA256SUMS`
+   from the
+   [v1.0.0-beta.2 release](https://github.com/the-recs-files/the-recs-files/releases/tag/v1.0.0-beta.2)
+   into one new folder.
+2. In that folder, run `sha256sum --check SHA256SUMS`. It says `OK` for each
+   program that arrived whole. If it does not say so for both, use neither, and
+   download them again.
+3. Put both in a folder on your `PATH`, such as `~/.local/bin`:
+
+   ```sh
+   mkdir -p ~/.local/bin
+   install -m 755 recs-db-linux-amd64 ~/.local/bin/recs-db
+   install -m 755 recs-service-linux-amd64 ~/.local/bin/recs-service
+   ```
+
+### Building the programs yourself
+
+You only need this if you want the programs built from your own copy of the code.
+Clone this repository into a folder outside your system's repository. Run these
+steps from the root of the clone.
+
+1. Get what the build needs, in this order:
+   - x86-64 Linux.
+   - Elixir 1.19 with Erlang/OTP 28.
+   - A C++ compiler and `make`.
+   - The service's libraries: run `mix deps.get` in `service/`. Where Mix has no
+     Hex or rebar yet, run `mix local.hex --force` and `mix local.rebar --force`
+     first.
+   - Relate 1.2.0, at `.relate/bin/relate`. This fetches it and checks it against
+     `packaging/relate/SHA256SUMS`:
+
+     ```sh
+     version=$(sed -n 's/^# relate-release-version: //p' packaging/relate/SHA256SUMS) &&
+     mkdir -p .relate/bin &&
+     curl -fsSL -o .relate/bin/relate-linux-amd64 "https://github.com/relatedb/relate/releases/download/$version/relate-linux-amd64" &&
+     (cd .relate/bin && sha256sum --check --ignore-missing ../../packaging/relate/SHA256SUMS) &&
+     mv .relate/bin/relate-linux-amd64 .relate/bin/relate &&
+     chmod 755 .relate/bin/relate
+     ```
+
+     If you have Relate 1.2.0 already, set `RECS_RELATE_BIN` to its path instead.
+2. Build the two programs, into a folder you choose:
+   `sh packaging/build-binary.sh FOLDER`. The first build needs the network: it
+   downloads XLA (162 MB) and the tokenizers library from GitHub.
+3. Put them on your PATH as `recs-db` and `recs-service`, for example:
+
+   ```sh
+   mkdir -p ~/.local/bin &&
+   install -m 755 FOLDER/recs-db-linux-amd64 ~/.local/bin/recs-db &&
+   install -m 755 FOLDER/recs-service-linux-amd64 ~/.local/bin/recs-service
+   ```
+
+`recs-kickstart` uses the programs it finds on your `PATH`. It offers to download
+them only where `recs-db` is missing.
+
+### Tell us how it went
+
+What worked, what did not, and which agent were you using? Please
+[open an issue on GitHub](https://github.com/the-recs-files/the-recs-files/issues).
 
 ## Other directories
 
@@ -248,8 +327,17 @@ once the release of that tag is made.
 
 ```sh
 (cd recs_db && mix test)
-(cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_LEAN_BIN=/path/to/lean mix test)
+(cd service && RECS_RELATE_BIN=$PWD/../.relate/bin/relate RECS_LEAN_BIN=/path/to/lean ./test.sh)
 ```
+
+`service/test.sh` runs the whole suite of `service/` in four parts side by side,
+each with a network, processes and a folder for temporary files of its own, by
+`unshare`, so it runs on Linux alone, where a user may make namespaces; where
+namespaces are not allowed, plain `mix test` in `service/` still runs the whole
+suite, only slower. It ends with each part's count of tests, and where a part
+fails, ends 1 and prints all that part wrote; `mix test --failed` then runs what
+failed in any part. Each argument given to it goes to every part's `mix test`, so
+to run some of the tests, run `mix test` in `service/` with their files.
 
 `RECS_LEAN_BIN` names the `lean` program of Lean 4.37.1. Without it, the tests look
 for the one the service downloads; they download none, and those that compile a

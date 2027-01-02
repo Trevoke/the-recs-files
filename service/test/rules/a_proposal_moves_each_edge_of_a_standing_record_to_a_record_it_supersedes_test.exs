@@ -1,4 +1,4 @@
-# BR-321: A proposal moves each standing record's edge to what it supersedes
+# BR-323: A proposal moves each standing record's edge to what it supersedes
 defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSupersedesTest do
   use RecsService.RelateCase, async: false
 
@@ -11,14 +11,14 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     :ok
   end
 
-  # BR-321 §1: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §1: A proposal moves each standing record's edge to what it supersedes
   test "the one where the move is held", %{writer: w, conn: c} do
     {:ok, %{proposal: ola}} = propose(w, renew_successor(), moves: [return_move()])
     assert {:ok, _} = agree(w, ola)
     assert [%{"to" => "UC-3", "sections" => ["5"], "from" => "2"}] = Reads.cites(c, "UC-2")
   end
 
-  # BR-321 §2: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §2: A proposal moves each standing record's edge to what it supersedes
   test "the one where the move is missing", %{writer: w, conn: c} do
     {:ok, %{proposal: ola}} = propose(w, renew_successor())
 
@@ -30,7 +30,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2")
   end
 
-  # BR-321 §3: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §3: A proposal moves each standing record's edge to what it supersedes
   test "the one where Mara's use case is accepted after Ola proposed", %{writer: w} do
     {:ok, %{proposal: ola}} = propose(w, renew_successor(), moves: [return_move()])
 
@@ -43,7 +43,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
              agree(w, ola)
   end
 
-  # BR-321 §4: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §4: A proposal moves each standing record's edge to what it supersedes
   test "the one where the record takes a successor in the proposal", %{writer: w, conn: c} do
     {:ok, %{proposal: ola}} =
       propose(w, [renew_successor(), draft("UC", "?return2", %{"title" => "Return a book", "supersedes" => ["UC-2"]})])
@@ -53,16 +53,16 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     assert {:ok, %{status: "Superseded"}} = Reads.show(c, "UC-2")
   end
 
-  # BR-321 §11: A proposal moves each standing record's edge to what it supersedes
+  # BR-323 §11: A proposal moves each standing record's edge to what it supersedes
   test "the one where the proposal retires the record that holds the edge", %{writer: w, conn: c} do
     {:ok, %{proposal: ola}} = propose(w, renew_successor(), retires: [%{"id" => "UC-2", "reason" => "The library has no returns."}])
 
     assert match?({:ok, _}, agree(w, ola)), "the proposal is accepted, holding no move"
     assert {:ok, %{status: "Retired"}} = Reads.show(c, "UC-2")
-    assert [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2"), "step 2 still cites step 4"
+    assert_match [%{"to" => "UC-1", "sections" => ["4"], "from" => "2"}] = Reads.cites(c, "UC-2"), "step 2 still cites step 4"
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   # DD-58: Edge move
   test "a record of the proposal that cites the record it supersedes needs no move", %{writer: w} do
     {:ok, %{proposal: ola}} =
@@ -71,7 +71,7 @@ defmodule RecsService.Rules.AProposalMovesEachEdgeOfAStandingRecordToARecordItSu
     assert {:ok, _} = agree(w, ola)
   end
 
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   test "a proposal being made holds no move and is not refused by this rule", %{writer: w} do
     assert {:ok, _} = propose(w, renew_successor())
   end

@@ -6,7 +6,7 @@ defmodule RecsService.ProposalsTest do
   alias RecsService.Reads
 
   # ADR-192 §Decision: Hold each proposal as a node, agreed to or abandoned whole
-  # BR-211: A proposal has a title
+  # DD-64 §v1: Proposal
   test "a proposal is a node with its title, made at the change's version, linked to what it proposes", %{writer: w, conn: c} do
     # IO-197: The service's answer to a record change
     assert {:ok, %{version: v, proposal: "TRF-1", title: "Define a quote", ids: %{"?q" => "UL-1"}}} =
@@ -25,7 +25,7 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{status: "Proposed"}} = Reads.show(c, "UL-1")
   end
 
-  # ADR-186 §Decision: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Decision: Number each category of record, and proposals, in its own sequence
   test "each record takes the next number of its kind's sequence", %{writer: w} do
     assert {:ok, %{proposal: "TRF-1", ids: %{"?a" => "UL-1", "?b" => "BR-1", "?c" => "UL-2"}}} =
              propose(w, [term("?a"), draft("BR", "?b"), term("?c") | use_case_leading_to([term("?a"), draft("BR", "?b"), term("?c")])])
@@ -33,8 +33,8 @@ defmodule RecsService.ProposalsTest do
     assert {:ok, %{proposal: "TRF-2", ids: %{"?d" => "UL-3"}}} = propose(w, [term("?d") | use_case_leading_to([term("?d")])])
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
-  # IO-229: A record in a file
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
+  # IO-232: A record in a file
   test "handles are replaced in text, sections and edges", %{writer: w, conn: c} do
     {:ok, _} =
       propose(w, [
@@ -55,7 +55,7 @@ defmodule RecsService.ProposalsTest do
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a handle in an edge whose section holds a tab is replaced by the identifier drawn", %{writer: w, conn: c} do
     step = "A reserved book is refused, as [[?lend §4\t]] says."
 
@@ -65,14 +65,14 @@ defmodule RecsService.ProposalsTest do
                              "cites" => [%{"to" => "?lend", "sections" => ["4\t"], "from" => "2"}]})
     ]
 
-    # UC-304 §2: Send a proposal
-    assert {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
+    # UC-314 §2: Send a proposal
+    assert_match {:ok, %{ids: %{"?lend" => lend, "?hold" => hold}}} = propose(w, drafts ++ use_case_leading_to(drafts)), "the service makes the proposal"
     {:ok, shown} = Reads.show(c, hold)
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-225: An edge in a record's text
     assert shown.record["text"] == "2. A reserved book is refused, as [[#{lend} §4\t]] says.\n",
            "the record's text names #{lend} in place of ?lend, keeping the tab in the edge's section"
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     # IO-225: An edge in a record's text
     assert ["A reserved book is refused, as [[#{lend} §4\t]] says."] == Enum.map(shown.sections, & &1["text"]),
            "the step names #{lend} in place of ?lend, keeping the tab in the edge's section"
@@ -83,15 +83,15 @@ defmodule RecsService.ProposalsTest do
     standing_adr!(c)
 
     assert {:ok, %{proposal: "TRF-1"}} =
-             propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop serving over HTTP")
+             propose(w, [], retires: [%{"id" => "ADR-11", "reason" => "No longer holds."}], title: "Stop serving over HTTP")
 
     assert [%{"reason" => "No longer holds."}] =
-             rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->(:Record {id: 'ADR-20261015-aaaa'}) RETURN e.reason AS reason")
+             rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->(:Record {id: 'ADR-11'}) RETURN e.reason AS reason")
 
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "a refused proposal draws no number", %{writer: w} do
     # BR-223 §3: No citation joins a missing record or section
     assert {:refused, [%{rule: "referenced_record_exists"}]} =
@@ -104,13 +104,13 @@ defmodule RecsService.ProposalsTest do
     do: rows!(c, "MATCH (n {id: $id})-[:STATUS_CHANGE]->(s) RETURN s.status AS status, toString(s.at) AS at ORDER BY s.at", %{"id" => id})
 
   defp standing_adr!(c) do
-    seed_record(c, "ADR-20261015-aaaa", "ADR", 1)
-    seed_status(c, "ADR-20261015-aaaa", "Accepted", 2)
+    seed_record(c, "ADR-11", "ADR", 1)
+    seed_status(c, "ADR-11", "Accepted", 2)
   end
 
   # BR-202 §1: A proposal is accepted or abandoned once
   # BR-152 §1: Only a proposed or an accepted record changes status
-  # UC-302 §5: Agree to a proposal
+  # UC-311 §5: Agree to a proposal
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing accepts the proposal and every record it proposes, at one version", %{writer: w, conn: c} do
     {:ok, _} = propose(w, [term("?a"), draft("BR", "?b") | use_case_leading_to([term("?a"), draft("BR", "?b")])], title: "Define a quote")
@@ -126,9 +126,9 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing supersedes what the proposal's records supersede", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-20261015-aaaa"]}) | use_case_leading_to([draft("ADR", "?n")])])
+    {:ok, _} = propose(w, [draft("ADR", "?n", %{"supersedes" => ["ADR-11"]}) | use_case_leading_to([draft("ADR", "?n")])])
     {:ok, %{version: v}} = agree(w, "TRF-1")
-    assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-20261015-aaaa"))
+    assert %{"status" => "Superseded", "at" => at} = List.last(statuses(c, "ADR-11"))
     assert RecsService.Stamp.nine(at) == v
   end
 
@@ -136,10 +136,10 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "agreeing retires what the proposal retires, with the reason", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "No longer holds."}], title: "Stop it")
+    {:ok, _} = propose(w, [], retires: [%{"id" => "ADR-11", "reason" => "No longer holds."}], title: "Stop it")
     {:ok, _} = agree(w, "TRF-1")
-    assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-20261015-aaaa")
-    # UI-181 §2: The reply that shows a record
+    assert {:ok, %{status: "Retired", history: history}} = Reads.show(c, "ADR-11")
+    # UI-185 §2: The reply that shows a record
     assert %{"status" => "Retired", "reason" => "No longer holds."} = List.last(history)
   end
 
@@ -155,15 +155,15 @@ defmodule RecsService.ProposalsTest do
   # ADR-192 §Consequences: Hold each proposal as a node, agreed to or abandoned whole
   test "abandoning marks the proposal and every record it proposes Abandoned, and a retired record still stands", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
+    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-11", "reason" => "Gone."}])
     assert {:ok, %{proposal: "TRF-1", abandoned: [%{"id" => "UL-1", "title" => "Title of ?a"}, %{"id" => "UC-1", "title" => "Title of ?use-case"}]}} = abandon(w, "TRF-1")
     assert %{"status" => "Abandoned"} = List.last(statuses(c, "TRF-1"))
     assert {:ok, %{status: "Abandoned"}} = Reads.show(c, "UL-1")
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
   # BR-213: An abandoned record keeps its text and its identifier
-  # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+  # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
   test "an abandoned record keeps its number", %{writer: w} do
     {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
     {:ok, _} = abandon(w, "TRF-1")
@@ -194,7 +194,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"id" => "UC-1"}, %{"id" => "UL-1"}, %{"id" => "UL-2"}] =
              rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[:PROPOSES]->(r) RETURN r.id AS id ORDER BY id")
 
-    # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+    # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
     assert {:ok, %{record: %{"text" => "See [[UL-2]]."}}} = Reads.show(c, "UL-1")
   end
 
@@ -216,20 +216,20 @@ defmodule RecsService.ProposalsTest do
   test "a revision adds or rewords a retirement, on one edge", %{writer: w, conn: c} do
     standing_adr!(c)
     {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
-    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "First."}]})
-    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-20261015-aaaa", "reason" => "Second."}]})
+    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-11", "reason" => "First."}]})
+    {:ok, _} = revise(w, "TRF-1", %{"retires" => [%{"id" => "ADR-11", "reason" => "Second."}]})
     assert [%{"reason" => "Second."}] = rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e.reason AS reason")
   end
 
   # IO-203: A revision file
   test "a retirement a revision removes leaves the record standing, with no edge", %{writer: w, conn: c} do
     standing_adr!(c)
-    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-20261015-aaaa", "reason" => "Gone."}])
-    {:ok, _} = revise(w, "TRF-1", %{"remove" => ["ADR-20261015-aaaa"]})
+    {:ok, _} = propose(w, [term("?a") | use_case_leading_to([term("?a")])], retires: [%{"id" => "ADR-11", "reason" => "Gone."}])
+    {:ok, _} = revise(w, "TRF-1", %{"remove" => ["ADR-11"]})
     assert [] == rows!(c, "MATCH (:Proposal {id: 'TRF-1'})-[e:RETIRES]->() RETURN e")
     {:ok, _} = agree(w, "TRF-1")
     # BR-303 §3: A record a revision removes from its proposal is abandoned
-    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-20261015-aaaa")
+    assert {:ok, %{status: "Accepted"}} = Reads.show(c, "ADR-11")
   end
 
   # IO-203: A revision file
@@ -239,7 +239,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"t" => "Define a price"}] = rows!(c, "MATCH (p:Proposal {id: 'TRF-1'}) RETURN p.title AS t")
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers each standing record and open proposal that rests on what it superseded", %{writer: w} do
     _ = standing!(w, [draft("BR", "?old") | use_case_leading_to([draft("BR", "?old")])])
     {:ok, %{proposal: other}} = propose(w, draft("UC", "?other", %{"cites" => [%{"to" => "BR-1"}]}), title: "Other")
@@ -252,7 +252,7 @@ defmodule RecsService.ProposalsTest do
     assert [%{"id" => "UC-3", "section" => "3", "rel" => "CITES"}] == Enum.map(records, &Map.take(&1, ["id", "section", "rel"]))
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers each use case that calls what it superseded", %{writer: w} do
     _ = standing!(w, draft("UC", "?old"))
     {:ok, %{proposal: p}} = propose(w, [draft("UC", "?caller", %{"text" => "2. Ola [[UC-1][agrees]].\n", "sections" => [%{"kind" => "Step", "key" => "2", "text" => "Ola [[UC-1][agrees]]."}], "cites" => [%{"to" => "UC-1", "from" => "2", "rel" => "CALLS"}]}), draft("UC", "?new", %{"supersedes" => ["UC-1"]})])
@@ -261,7 +261,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers each I/O format that imports what it superseded", %{writer: w} do
     _ = standing!(w, [draft("IO", "?old") | use_case_leading_to([draft("IO", "?old")])])
 
@@ -273,7 +273,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers each UL term that belongs to a bounded context it superseded", %{writer: w} do
     _ = standing!(w, [draft("BC", "?old") | use_case_leading_to([draft("BC", "?old")])])
 
@@ -285,20 +285,20 @@ defmodule RecsService.ProposalsTest do
              agree(w, p)
   end
 
-  # UC-302 §6a: Agree to a proposal
+  # UC-311 §6a: Agree to a proposal
   test "an agreement that supersedes and retires nothing answers nothing to attend to", %{writer: w} do
     {:ok, %{proposal: p}} = propose(w, [term("?a") | use_case_leading_to([term("?a")])])
     assert {:ok, %{attention: []}} = agree(w, p)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers what rests on a record it retired", %{writer: w} do
     _ = standing!(w, [draft("BR", "?old"), draft("UC", "?uc", %{"cites" => [%{"to" => "?old"}]})])
     {:ok, %{proposal: p}} = propose(w, [], retires: [%{"id" => "BR-1", "reason" => "Gone."}], title: "Retire")
     assert {:ok, %{attention: [%{"id" => "BR-1", "status" => "Retired", "records" => [%{"id" => "UC-1"}]}]}} = agree(w, p)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   test "an agreement answers each open proposal that would retire what it retired", %{writer: w} do
     old = draft("BR", "?old")
     _ = standing!(w, [old | use_case_leading_to([old])])
@@ -319,7 +319,7 @@ defmodule RecsService.ProposalsTest do
              agree(w, first)
   end
 
-  # UC-302 §6: Agree to a proposal
+  # UC-311 §6: Agree to a proposal
   # DD-63: Identifier
   test "an agreement answers its withdrawn records in identifier order", %{writer: w} do
     _ = standing!(w, [draft("BR", "?a") | use_case_leading_to([draft("BR", "?a")])])

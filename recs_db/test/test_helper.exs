@@ -9,6 +9,24 @@ defmodule RecsDb.TestTmp do
   def path(name), do: Path.join(dir(), name)
 end
 
+defmodule RecsDb.TestMatch do
+  # docs/knowledge-base/exunits-assert-of-a-match-with-a-message-fails-with-the-value-and-no-message.org: ExUnit's assert of a match with a message fails with the value and no message
+  defmacro assert_match({:=, _, [pattern, expression]}, message) do
+    wanted = Macro.to_string(pattern)
+    binding_nothing = Macro.prewalk(pattern, &Macro.update_meta(&1, fn meta -> Keyword.put(meta, :generated, true) end))
+
+    quote do
+      value = unquote(expression)
+
+      if not match?(unquote(binding_nothing), value) do
+        ExUnit.Assertions.flunk(unquote(message) <> "\n\nwanted: " <> unquote(wanted) <> "\n\ngiven: " <> inspect(value, pretty: true))
+      end
+
+      unquote(pattern) = value
+    end
+  end
+end
+
 defmodule RecsDb.TestBinary do
   def path, do: System.get_env("RECS_DB_BINARY")
 

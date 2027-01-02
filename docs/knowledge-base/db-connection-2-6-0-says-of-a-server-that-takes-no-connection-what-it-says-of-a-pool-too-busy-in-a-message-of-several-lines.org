@@ -10,8 +10,13 @@ is given up by the same function, with the same words, so neither the reason nor
 the message tells the two apart; what tells them apart is that, as the service
 starts, nothing else uses the pool.
 
+db_connection 2.10.3 does as 2.6.0 does, and writes before the message, in
+brackets, the name of the first named process the pool was started under, or
+nothing: =[RecsService.Supervisor] connection not available and …=.
+
 *On the sources.* =drop/2= of =lib/db_connection/connection_pool.ex= in
-db_connection 2.6.0, the version =service/mix.lock= names, makes the message;
+db_connection 2.6.0 makes the message, and =ancestor/0= beside it in 2.10.3 the
+name (seen in the service's own line on 2026-12-31);
 =lib/db_connection/ownership/proxy.ex= makes one that begins the same, for a
 pool of =DBConnection.Ownership=, which the service does not use. A run on 2026-12-26, with boltx 0.0.6, Elixir 1.19.5
 on Erlang/OTP 28.3, from =service/= by =mix run --no-start silent.exs=:

@@ -30,17 +30,17 @@ defmodule RecsService.BinaryTest do
     held
   end
 
-  # UC-308 §4: Start the records service
+  # UC-313 §4: Start the records service
   test "with nothing but a shell and what unpacks it, the service answers, on the Relate it carries" do
     home = make_folder!("recs-test-home")
     store = Path.join(make_folder!("recs-test-store-parent"), "store")
     {:answering, %{service: {{os_pid, _}, _}}} = service = run_service(%{"HOME" => home, "RECS_STORE" => store})
 
-    # ADR-208 §Decision: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Decision: Build each binary with mix release, started by a program of our own
     assert File.read!("/proc/#{os_pid}/comm") == "beam.smp\n", "the process started has become the VM's"
-    # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+    # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
     refute File.read!("/proc/#{os_pid}/cmdline") =~ ~r/\0-s?name\0/, "the VM is given no node name"
-    assert [unpacked] = TestBinary.unpacked(home), "one folder is left, and no part of one"
+    assert_match [unpacked] = TestBinary.unpacked(home), "one folder is left, and no part of one"
     assert Path.basename(unpacked) =~ ~r/\Arecs-service-[0-9a-f]{64}\z/, "it is named for the program and what it holds"
 
     # ADR-214 §Decision, §Consequences: Carry Relate inside the service's binary
@@ -90,7 +90,7 @@ defmodule RecsService.BinaryTest do
       stop_service(service)
     end
 
-    assert [_] = TestBinary.unpacked(home), "one folder is left, and no part of one"
+    assert_match [_] = TestBinary.unpacked(home), "one folder is left, and no part of one"
     assert File.ls!(Path.dirname(TestBinary.relate(home))) == ["relate"], "bin/ holds relate alone"
   end
 
@@ -103,14 +103,14 @@ defmodule RecsService.BinaryTest do
     bin = Path.dirname(TestBinary.relate(home))
 
     assert {1, "", why} = ended!(begin_service(%{"HOME" => home, "LC_ALL" => "C"}))
-    assert [line, ""] = String.split(why, "\n"), "one line is said, not #{inspect(why)}"
+    assert_match [line, ""] = String.split(why, "\n"), "one line is said, not #{inspect(why)}"
     assert String.starts_with?(line, @did_not_start <> "Relate could not be put at #{bin}/relate: mv: "), "it says why: #{line}"
     assert File.ls!(bin) == ["relate"], "nothing else is left in bin/"
 
     assert ended!(begin_service(%{"HOME" => nil})) == {1, "", @did_not_start <> "HOME names no folder to unpack into\n"}
   end
 
-  # UC-308 §1a, §1a1: Start the records service
+  # UC-313 §1a, §1a1: Start the records service
   # UI-158 §4: The reply the service gives when a start fails
   # IO-212 §1: Exit status and stream of a start that fails
   test "a start stopped as it unpacks, or as it puts Relate in its place, ends 1, says that it was stopped first and leaves no part of what it wrote" do
@@ -135,18 +135,20 @@ defmodule RecsService.BinaryTest do
   end
 
   # BR-256 §1: However the service ends, nothing it started still holds its records store
-  # ADR-208 §Consequences: Build each binary with mix release, started by a program of our own
+  # ADR-230 §Consequences: Build each binary with mix release, started by a program of our own
   test "a SIGTERM, or a Ctrl-C, stops the service that runs, and Relate with it, and leaves no process" do
     home = make_folder!("recs-test-home")
     env = %{"HOME" => home, "RECS_STORE" => Path.join(make_folder!("recs-test-store-parent"), "store")}
 
     for {name, status} <- [{"TERM", 0}, {"INT", 130}] do
       begun = begin_service(env)
-      assert {:answering, _} = await_started(begun), "the service answers before the SIG#{name}"
-      assert [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
+      assert_match {:answering, %{place: place}} = await_started(begun), "the service answers before the SIG#{name}"
+      assert_match [_] = relate_serves(env["RECS_STORE"]), "one relate serve runs on its records store"
       signal(name, begun.os_pid)
 
-      assert {^status, _, ""} = ended!(begun)
+      assert {^status, _, said} = ended!(begun)
+      # UI-186 §3: The reply the service gives as it starts
+      assert said == "the service is loading F2LLM-v2-1.7B before it starts\nthe service answers at #{place}\n", "SIG#{name} has it say nothing but what its start says"
       assert wait_until(fn -> processes_of(home) == [] end), "SIG#{name} leaves no process, and not #{inspect(processes_of(home))}"
     end
   end

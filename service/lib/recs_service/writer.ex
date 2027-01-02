@@ -51,7 +51,7 @@ defmodule RecsService.Writer do
 
         handles = Map.new(done.answer.ids, fn {handle, id} -> {id, handle} end)
 
-        # ADR-186 §Consequences: Number each category of record, and proposals, in its own sequence
+        # ADR-229 §Consequences: Number each category of record, and proposals, in its own sequence
         # IO-197 §proposal, §refused: The service's answer to a record change
         handles = if change.op == :propose, do: Map.put(handles, done.answer.proposal, nil), else: handles
 
@@ -67,7 +67,7 @@ defmodule RecsService.Writer do
           end
 
         cond do
-          # UC-304 §2a, §2a1: Send a proposal
+          # UC-314 §2a, §2a1: Send a proposal
           # UC-199 §4a: Revise a proposal
           malformed != [] and not Enum.any?(refusals, &(&1.rule in @before_a_move)) -> Relate.rollback(tx, {:malformed, malformed})
           refusals != [] -> Relate.rollback(tx, {:refused, refusals})
@@ -83,7 +83,7 @@ defmodule RecsService.Writer do
         end
       end)
 
-    # BR-284 §1: No record change waits for a standing record's vector
+    # BR-325 §1: No record change waits for a standing record's vector
     with {:ok, _} <- result, do: Vectors.look(state.vectors)
 
     reply =

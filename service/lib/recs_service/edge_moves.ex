@@ -1,12 +1,12 @@
 defmodule RecsService.EdgeMoves do
-  # BR-321: A proposal moves each standing record's edge to what it supersedes
+  # BR-323: A proposal moves each standing record's edge to what it supersedes
   # ADR-225 §Decision: Move an edge to a superseded record's successor, in place
   # ADR-176 §Consequences: Every change to what an accepted record says supersedes it
   # ADR-191 §Consequences: Keep a node for each move of an edge
 
   # IO-225: An edge in a record's text
   # IO-107: A block in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   @edge_name "[^ \\[\\]§\\r\\n]+"
   @sections "(?: §[^ ,\\]\\r\\n]+(?:, §[^ ,\\]\\r\\n]+)*)?"
   @description "[^\\[\\]\\r\\n]+"
@@ -15,11 +15,11 @@ defmodule RecsService.EdgeMoves do
   # ADR-169 §Consequences: Hold the write rules in the records service
   @bracket Regex.compile!("\\[\\[(?:(#{@edge_name})(#{@sections})|(#{@edge_name})(#{@sections})\\]\\[(#{@description}))\\]\\]", "u")
   @begin ~r/^#\+begin_(src|example|export|quote|verse|center|comment)/i
-  @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-(\d+|\d{8}-[a-z0-9]{4}))$/
+  @name ~r/^(\?[a-z0-9-]+|[A-Z]{1,4}-\d+)$/
   @described Regex.compile!("^\\[\\[#{@edge_name}\\]\\[(#{@description})\\]\\]$", "u")
 
   # IO-225: An edge in a record's text
-  # IO-201: A handle or an identifier in a file
+  # IO-231: A handle or an identifier in a file
   def edge_pattern(name_start \\ ""),
     do: "\\[\\[(?:(#{name_start}#{@edge_name})(#{@sections})|(#{name_start}#{@edge_name})\\]\\[(#{@description}))\\]\\]"
 
@@ -76,11 +76,21 @@ defmodule RecsService.EdgeMoves do
     if shared && key in entry_keys(text, elem(shared, 0)) do
       shared
     else
-      case :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
+      case on_its_line(text, s, key, cursor) || :binary.match(text, s, scope: {cursor, byte_size(text) - cursor}) do
         {a, len} -> {a, a + len}
         :nomatch -> shared
       end
     end
+  end
+
+  # IO-181 §section: The text of an I/O record
+  defp on_its_line(text, s, key, cursor) do
+    ~r/^- .+?:\s+/mu
+    |> Regex.scan(text, return: :index, offset: cursor)
+    |> Enum.find_value(fn [{at, len}] ->
+      from = at + len
+      if key in entry_keys(text, from) and String.starts_with?(binary_part(text, from, byte_size(text) - from), s), do: {from, byte_size(s)}
+    end)
   end
 
   # IO-181 §section: The text of an I/O record
@@ -114,7 +124,8 @@ defmodule RecsService.EdgeMoves do
     spans = section_spans(record)
     held = held_spans(spans, move, holders, whole_edge?)
     text_blocks = blocks(record.text)
-    normal = normalized(record.text)
+    bodies = field_bodies(record.text, text_blocks)
+    read = fields(record.text)
     claimed = claimed_spans(spans, move, holders, others)
     left = left_to_whole(spans, move, others)
     found_in = fn s -> Enum.sort(citations(s, move, described?(move)) ++ other_form(s, move, others)) end
@@ -134,7 +145,7 @@ defmodule RecsService.EdgeMoves do
       record.sections
       |> Enum.zip(spans)
       |> Enum.map(fn {%{"key" => k, "text" => s} = section, {_, start, _}} ->
-        {s2, places} = apply_places(s, "section:" <> k, decided(found_in.(s), [fn a -> start + a end], moved), move)
+        {s2, places} = apply_places(s, "section:" <> k, Enum.filter(found_in.(s), fn {at, _} -> MapSet.member?(moved, start + at) end), move)
         {Map.put(section, "text", s2), places}
       end)
       |> Enum.unzip()
@@ -143,8 +154,14 @@ defmodule RecsService.EdgeMoves do
       record.fields
       |> Enum.sort()
       |> Enum.map(fn {name, s} ->
-        cites = found_in.(s)
-        found = if cites == [], do: [], else: decided(cites, placements(record.text, normal, s), moved)
+        {from, to} = Map.get(bodies, name, {0, 0})
+        in_text = record.text |> binary_part(from, to - from) |> found_in.()
+        in_field = found_in.(s)
+
+        if in_field ++ in_text != [] and read[name] != s,
+          do: raise(ArgumentError, "a field is the body of its section in the record's text, as its form gives it")
+
+        found = for {cite, {at, _}} <- Enum.zip(in_field, in_text), MapSet.member?(moved, from + at), do: cite
         {s2, places} = apply_places(s, "field:" <> name, found, move)
         {{name, s2}, places}
       end)
@@ -160,13 +177,18 @@ defmodule RecsService.EdgeMoves do
     moves
     |> Enum.filter(&(RecsService.Stamp.nine(&1["at"]) > since))
     |> Enum.sort_by(&{RecsService.Stamp.nine(&1["at"]), &1["order"]}, :desc)
-    |> Enum.reduce({edges, record}, fn move, {edges, record} -> {turn_edge(edges, move), turn_text(record, move)} end)
+    |> Enum.chunk_by(& &1["at"])
+    |> Enum.reduce({edges, record}, fn made, {edges, record} ->
+      {Enum.flat_map(edges, &turn_edge(&1, made)), Enum.reduce(made, record, fn move, record -> turn_text(record, move) end)}
+    end)
   end
 
-  defp turn_edge(edges, move) do
-    case Enum.find_index(edges, &moved_edge?(&1, move)) do
-      nil -> edges
-      i -> List.update_at(edges, i, &(&1 |> Map.put("to", move["to"]) |> Map.put("sections", move["edge_sections"])))
+  # BR-323 §12: A proposal moves each standing record's edge to what it supersedes
+  # ADR-191 §Consequences: Keep a node for each move of an edge
+  defp turn_edge(edge, made) do
+    case Enum.filter(made, &moved_edge?(edge, &1)) do
+      [] -> [edge]
+      moves -> for move <- moves, do: edge |> Map.put("to", move["to"]) |> Map.put("sections", move["edge_sections"])
     end
   end
 
@@ -204,49 +226,37 @@ defmodule RecsService.EdgeMoves do
   end
 
   # IO-216: The text of a use case
-  defp normalized(text) do
-    {chars, _} =
-      for(<<c::utf8 <- text>>, do: <<c::utf8>>)
-      |> Enum.map_reduce(0, fn ch, at -> {{ch, at}, at + byte_size(ch)} end)
+  @headings %{
+    "actor" => "Primary actor",
+    "scope" => "Scope",
+    "level" => "Level",
+    "precondition" => "Precondition",
+    "trigger" => "Trigger",
+    "minimal_guarantee" => "Minimal guarantee",
+    "success_guarantee" => "Success guarantee"
+  }
 
-    {kept, _} =
-      chars
-      |> Enum.flat_map(fn
-        {"\n", at} -> [{" ", at}]
-        {"`", _} -> []
-        other -> [other]
-      end)
-      |> Enum.map_reduce(0, fn {ch, at}, n -> {{ch, at, n}, n + byte_size(ch)} end)
-
-    string = Enum.map_join(kept, fn {ch, _, _} -> ch end)
-
-    map =
-      Map.new(Enum.flat_map(kept, fn {ch, at, n} -> for j <- 0..(byte_size(ch) - 1), do: {n + j, at + j} end))
-
-    {string, map}
-  end
-
-  defp placements(text, {string, map}, s) do
-    verbatim = for {at, _} <- :binary.matches(text, s), do: fn a -> at + a end
-    read = for {at, _} <- :binary.matches(string, s), do: fn a -> Map.fetch!(map, at + a) end
-
-    case verbatim ++ read do
-      [] -> raise ArgumentError, "a field that cites the edge is a span of the record's text, as its form gives it"
-      found -> found
+  # IO-216: The text of a use case
+  def fields(text) do
+    for {name, {from, to}} <- field_bodies(text, blocks(text)), into: %{} do
+      lines = text |> binary_part(from, to - from) |> String.split("\n") |> Enum.map(&String.trim/1)
+      {name, lines |> Enum.reject(&(&1 == "")) |> Enum.join(" ") |> String.replace("`", "")}
     end
   end
 
-  defp decided(cites, placements, moved) do
-    case placements |> Enum.map(fn place -> Enum.filter(cites, fn {at, _} -> MapSet.member?(moved, place.(at)) end) end) |> Enum.uniq() do
-      [found] -> found
-      _ -> raise ArgumentError, "a span of the record's text that occurs twice is decided differently"
-    end
+  # IO-216: The text of a use case
+  # IO-107: A block in a record's text
+  defp field_bodies(text, text_blocks) do
+    headings = for [{at, len}] <- Regex.scan(~r/^\*\* .*$/mu, text, return: :index), not in_ranges?(text_blocks, at), do: {at, at + len}
+    ends = headings |> Enum.drop(1) |> Enum.map(&elem(&1, 0)) |> Enum.concat([byte_size(text)])
+    bodies = for {{at, from}, to} <- Enum.zip(headings, ends), into: %{}, do: {text |> binary_part(at + 3, from - at - 3) |> String.trim(), {from, to}}
+
+    for {name, heading} <- @headings, body = bodies[heading], into: %{}, do: {name, body}
   end
 
   defp section_spans(%{text: text, sections: sections}) do
     Enum.zip_with(sections, places(text, sections), fn
       %{"key" => k}, {a, b} -> {k, a, b}
-      _, nil -> raise ArgumentError, "a section is a verbatim span of the record's text"
     end)
   end
 
@@ -300,7 +310,7 @@ defmodule RecsService.EdgeMoves do
   defp sections(""), do: []
   defp sections(" §" <> rest), do: String.split(rest, ", §")
 
-  def blocks(s) do
+  defp blocks(s) do
     {ranges, open, _} =
       s
       |> String.split("\n")

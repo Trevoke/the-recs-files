@@ -1,0 +1,390 @@
+#+TITLE: Five records give what the tests check and no record gave
+#+SOURCE_RECORD: ?identifier
+#+PROPOSAL: TRF-291
+
+* ?identifier Number each category of record, and proposals, in its own sequence
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-186
+:CITES: ADR-175 §Decision from Context; ADR-192 §Decision from Context
+:USES: UL-76; UL-142; UL-73 from Context; UL-103 from Context; UL-107 from Context; UL-126 from Context; UL-127 from Context; UL-141 from Context; UL-144 from Context; UL-73 from Decision; UL-107 from Decision; UL-126 from Decision; UL-127 from Decision; UL-141 from Decision; UL-50 from Consequences; UL-71 from Consequences; UL-73 from Consequences; UL-100 from Consequences; UL-103 from Consequences; UL-107 from Consequences; UL-121 from Consequences; UL-126 from Consequences; UL-127 from Consequences; UL-130 from Consequences; UL-139 from Consequences; UL-141 from Consequences; UL-134 from Consequences
+:IDENTIFIER: ADR-229
+:END:
+** Context
+The [[UL-126][identifier]] of the [[UL-141][record]] this one replaces, a [[UL-107][category's]] prefix, the
+date a record was drafted and four random characters, answered records
+drafted apart: two branches drafting at once took the same next number,
+which only someone who sees every record of a category can know. Records are
+now written only through the service, the one writer, which applies each
+[[UL-103][record change]] in turn, as [[ADR-175 §Decision]] gives. A [[UL-73][proposal]] is now a node of its own, as [[ADR-192 §Decision]] gives, and needs an
+[[UL-127][identifier]]. [[UL-144][Record keepers]] talk about records and proposals, and type their
+identifiers, as people talk about a pull request by its number; a dated
+identifier runs to sixteen characters or more.
+
+An identifier could stay dated and random, a proposal taking the same form;
+one sequence could number every record and proposal together; or each
+category, and the proposals, could have a sequence of its own, from which
+the service draws the next number.
+** Decision
+We will [[UL-126][identify]] each [[UL-141][record]] by its [[UL-107][category's]] prefix and the next number of
+that category's own sequence, and [[UL-127][identify]] each [[UL-73][proposal]] by the prefix TRF and the
+next number of the proposals' sequence, the service drawing each number when
+it writes the record or the proposal, and never drawing it again.
+** Consequences
+An [[UL-126][identifier]] or a proposal's [[UL-127][identifier]] is short to say and to type: UC-1, BR-12, TRF-13. Only the
+service knows the next number, so a [[UL-73][proposal]] cannot know its [[UL-141][records']] numbers:
+it names each new record by a [[UL-76][handle]] of its own, which the service replaces,
+in the records' text and [[UL-142][edges]], with the number it draws. A [[UL-50][successor]] of
+another [[UL-107][category]] takes its own category's next number. A [[UL-100][projection]] in
+identifier order lists its records in the order they were [[UL-130][proposed]].
+
+A refused [[UL-103][change]] draws no number, and an [[UL-139][abandoned]] record keeps its number,
+so a sequence has a gap for each abandoned record. The identifier no longer
+says when a record was drafted; its [[UL-71][version]] does. A copy of the [[UL-121][records store]] carries
+its sequences on, so two copies written apart draw the same numbers, as they
+already carry one clock on, which we accept. The identifier keeps Nygard's
+sequential numbering, and his rule that an identity is never reused.
+
+A [[UL-141][record]] that had a dated [[UL-126][identifier]] keeps it beside its number, and is found by it too,
+by each command that reads a record by its identifier and by a search. A
+[[UL-134][withdrawn]] record whose prefix no [[UL-107][category]] has any more keeps that prefix, and
+comes after every other where records are listed in the order of their
+identifiers, by its prefix, then its number.
+
+* ?binary Build each binary with mix release, started by a program of our own
+:PROPERTIES:
+:KIND: ADR
+:SUPERSEDES: ADR-208
+:CITES: ADR-170 §Context from Context
+:USES: UL-122 from Context; UL-144 from Context; UL-122 from Consequences
+:IDENTIFIER: ADR-230
+:END:
+** Context
+recs-db and the service each ship as a binary with nothing else installed to run it, as [[ADR-170 §Context]] gives, so each carries the Erlang VM, unpacks it and starts it. The [[UL-144][record keeper]] stops the service with a signal to the process they started, at any moment, its start included.
+
+An escript is one file, and needs Erlang installed. Burrito makes one file that carries the VM; its version 1.6.0 runs the VM as a second process and passes no signal on to it, so a stop ends the first process and the service runs on, as the [[UL-122][knowledge base]] gives under "Burrito 1.6.0 runs the Erlang VM as a second process and passes no signal on to it, where 1.5.0 becomes the VM". Elixir's =mix release= makes a folder that holds the VM, and leaves packing it into one file to us; the command it gives to start an application, which starts it the way Burrito does, loses a stop sent early in the start, as the knowledge base gives under "The start command of a mix release loses a SIGTERM for longer than an expression that starts the application".
+** Decision
+We will build the binary of recs-db and the binary of the service each with =mix release=, packed into one file that opens with a small program of our own, which unpacks the rest and becomes the process of the VM it starts.
+** Consequences
+A signal sent to a running binary reaches the VM, and the binary's exit status and streams are the VM's own. Our program starts the VM first and has it start the service from an expression, so a stop is lost only in the first moments of the VM's own boot, as the [[UL-122][knowledge base]] gives under "A SIGTERM that reaches an Erlang VM as it boots is dropped with no trace until kernel has added its handler, and a second one ends the VM".
+
+It gives the VM no node name, so no epmd outlives the service, as the knowledge base gives under "A mix release names its node unless told not to, and the epmd it starts outlives it". It has the VM write no crash dump into the folder it is run in, and read file names as UTF-8 whatever the locale, so a path that holds a letter outside ASCII is found.
+
+The first run of a binary unpacks it into a folder under =~/.local/share/the-recs-files/=, written whole and then renamed, so no run finds half of one. A binary that cannot be unpacked starts neither recs-db nor the service: it says in one line on standard error what could not be unpacked, where, and why, and ends with exit status 1. A running service reads that folder, so it cannot be cleared away as a cache can.
+
+=mix release= builds for the platform it runs on, so each platform's binaries are built on that platform. The program that starts them is one more thing we keep up. Whoever changes the service still runs it from its source, with no binary built.
+
+* ?refused-file The reply recs-db gives when it refuses a file
+:PROPERTIES:
+:KIND: UI
+:SUPERSEDES: UI-125
+:CITES: IO-181; IO-182; IO-215
+:IDENTIFIER: UI-188
+:END:
+The reply recs-db gives when it refuses a file, and sends nothing, points at the line it refuses by the file's path, as recs-db was given it, and the line's number, counted from 1, and says in one sentence what the line holds that its form does not allow. Where it finds several such lines before it asks the service anything, it points at the first of them, alone. Say '[path of the file, as given]:[number of the line]: [what is wrong there]'.
+
+1. Where the line is an entry of an I/O record's text whose entry-keys hold more than one thing their form, as [[IO-181]] gives it, does not allow, say a line of that form for each thing, one under the other, each once.
+
+The reply's exit status and stream are as [[IO-182]] gives.
+
+Under --json, the reply is as [[IO-215]] gives.
+
+Example:
+
+    proposals/loan.org:14: USE is no edge name recs-db reads
+
+Example, where an entry's key holds more than one thing its form does not allow:
+
+    proposals/loan.org:22: this entry's key holds a cites edge, where a key holds only a uses edge
+    proposals/loan.org:22: this entry's key ends with a space
+
+* ?record-in-a-file A record in a file
+:PROPERTIES:
+:KIND: IO
+:SUPERSEDES: IO-229
+:CITES: IO-107; IO-181; IO-200; IO-204; IO-216; IO-218; IO-225; IO-226; IO-228; IO-231; ?identifier §Consequences; ADR-222 §Decision
+:USES: UL-50; UL-76; UL-102; UL-107; UL-114; UL-126; UL-129; UL-136; UL-141; UL-142; UL-143; UL-155
+:IDENTIFIER: IO-232
+:END:
+A [[UL-141][record]] in a file is a heading of its [[UL-76][handle]] or [[UL-126][identifier]] and its [[UL-102][title]], its [[UL-107][category]] and [[UL-142][edges]], and its text.
+
+Format: ABNF (RFC 5234), for a record in a file written in org mode. name, [[UL-126][identifier]] and prefix are as [[IO-231]] gives them, block as [[IO-107]] gives it, and [[UL-129][cited]] as [[IO-225]] gives it.
+
+    record       = heading edges text
+    heading      = h1 name SP title LF
+    title        = 1*(VCHAR / SP)
+    edge         = edge-name ":" SP value
+    edge-name    = "KIND" / "SUPERSEDES" / "BELONGS_TO" / "CITES" / "USES"
+                   / "CALLS" / "IMPORTS" / "IDENTIFIER"
+    citation     = name [SP section *(", " section)] [SP "from" SP section-key]
+    section      = "§" 1*(VCHAR except ",")
+    section-key  = 1*VCHAR
+    text         = 1*(line / block)  ; up to the next h1 line outside a block, or the end of the file
+    h1           = "* "
+    edges        = ":PROPERTIES:" LF 1*(":" edge-name ":" SP value LF) ":END:" LF
+
+VCHAR is as [[IO-107]] gives it.
+
+The value each [[UL-142][edge]] takes:
+
+    KIND         = prefix
+    SUPERSEDES   = identifier *(", " identifier)
+    BELONGS_TO   = name
+    CITES, USES, CALLS, IMPORTS = citation *("; " citation)
+    IDENTIFIER   = identifier
+
+Each rule:
+- name: the record's [[UL-76][handle]] or identifier, as [[IO-231]] gives them. It has no default.
+- [[UL-102][title]]: the record's title, the rest of the heading line. It has no default.
+- KIND: the prefix of the record's [[UL-107][category]]. It has no default.
+- [[UL-136][SUPERSEDES]]: each record the record supersedes. Absent, it supersedes none.
+- BELONGS_TO: the bounded context a [[UL-155][UL term]] belongs to, as [[ADR-222 §Decision]] gives. Absent, the record belongs to none.
+- CITES, USES, CALLS, IMPORTS: the record's edges of that kind, each a citation. Absent, the record has none of that kind.
+- citation: the record cited, then each [[UL-143][section]] of it the edge means, then, where one section of the citing record holds the edge, "from" and that section's key. Without sections it means the whole record; without "from" the whole citing record holds it.
+- IDENTIFIER: the identifier the service drew for the record's handle, as [[?identifier §Consequences]] gives. Absent, the service has not yet answered.
+- text: the record in its category's form, each citation in it one of its edges, written as [[IO-225]] gives it. A use case's fields and sections are read from it as [[IO-216]] gives, a business rule's sections as [[IO-228]] gives, an architectural decision's as [[IO-204]] gives, a data description's as [[IO-226]] gives, an I/O record's as [[IO-181]] gives, a UI record's as [[IO-200]] gives; a record of any other category has no fields and no sections. Empty lines before and after it, and before and after what a heading in it opens, are read as no part of its form. It has no default.
+
+The writer:
+- writes each heading and each edge on one line, however long it runs;
+- writes each edge name once in a record, and KIND in every record;
+- names each record as [[IO-231]] gives it;
+- writes a text artifact of the record in a block, as [[IO-107]] gives it;
+- writes each [[UL-114][attachment]] of the record, such as an image, as [[IO-218]] gives it.
+
+Example, a new UL term:
+
+#+begin_example
+    * ?due-date Due date
+    :PROPERTIES:
+    :KIND: UL
+    :BELONGS_TO: EX-2
+    :USES: ?loan
+    :END:
+    The day a book on [[?loan][loan]] is due back.
+#+end_example
+
+A new UL term, Due date, in the bounded context EX-2. Its text cites the UL term its file heads ?loan where its sentence uses it, with the word loan, and its USES names it; the service replaces the handle in both with the identifier it draws for ?loan, and leaves the word as it is.
+
+Example, a [[UL-50][successor]] whose step cites two sections:
+
+    * ?renew Renew a loan
+    :PROPERTIES:
+    :KIND: UC
+    :SUPERSEDES: EX-3
+    :CITES: EX-12 §1, §3 from 3a1
+    :USES: EX-7
+    :END:
+
+EX-3 is superseded by the use case drafted as ?renew; its step 3a1 cites examples 1 and 3 of EX-12, and the use case as a whole uses EX-7. Its text is left out here.
+
+Example, refused:
+
+    * ?due-date Due date
+    :PROPERTIES:
+    :KIND: UL
+    :USE: ?loan
+    :END:
+
+USE is no edge name recs-db reads, so it refuses the file, pointing at the line of :USE:, rather than send a UL term with no edge to ?loan.
+
+Example, a UI record whose text holds HTML in a block:
+
+    * ?review-screen The review screen
+    :PROPERTIES:
+    :Kind: UI
+    :END:
+    The screen the system shows a reviewer lists the proposal's records, one to a line.
+
+    Example:
+
+    #+begin_src html
+    <ol>
+    2. not a step
+    </ol>
+    #+end_src
+
+:Kind: is read as KIND. The line "2. not a step" is inside a block, as [[IO-107]] gives it, so it is no condition of the UI record; the record is sent with the block in its text.
+
+* ?vector No record change waits for a standing record's vector
+:PROPERTIES:
+:KIND: BR
+:SUPERSEDES: BR-284
+:CITES: ADR-216 §Decision; ADR-218 §Decision
+:USES: UL-71; UL-102; UL-103; UL-133; UL-141; UL-73 from 1; UL-121 from 2; UL-110 from 3; UL-129 from 4
+:IDENTIFIER: BR-325
+:END:
+Rule: The service makes a vector, as [[ADR-216 §Decision]] and [[ADR-218 §Decision]] give, for each [[UL-133][standing record]] that has none made from its [[UL-102][title]] and text as they stand, once it has started and once each [[UL-103][record change]] is written, and removes the vector of each [[UL-141][record]] that no longer stands. A vector it cannot make it passes over, writing in its log which and why, and goes on with the others. No start, record change or read waits for it, but that a search waits until the one piece then being read is done, and a vector made or removed is no record change and has no [[UL-71][version]].
+
+1. The one where a proposal is accepted
+Given Ola's open [[UL-73][proposal]] proposes `EX-13: Renew a loan`, superseding `EX-3: Renew a loan`
+When Ola agrees to it
+Then the system answers that the proposal is accepted without waiting for a vector
+  And it then makes the vector of `EX-13: Renew a loan`, and removes that of `EX-3: Renew a loan`
+
+2. The one where the records store has no vectors
+Given the lending library's [[UL-121][records store]] was written by a release that made no vectors, and holds 272 standing records
+When Ola starts the service
+Then the service starts, and answers what it is asked
+  And it makes the vector of each of the 272 records
+
+3. The one where a copy was made before the last vector
+Given Ola's [[UL-110][agent]] copied the records store after `EX-13: Renew a loan` was accepted and before its vector was made
+When Mara starts a service from that copy
+Then the service makes the vector of `EX-13: Renew a loan` alone
+
+4. The one where the move of an edge rewrites a text
+Given the standing `EX-5: Return a book` has a vector, and [[UL-129][cites]] `EX-3: Renew a loan`
+When Ola accepts a proposal that supersedes `EX-3: Renew a loan` and moves that edge to its successor
+Then the service makes the vector of `EX-5: Return a book` again, from the text as the move left it
+
+5. The one where a record is only proposed
+Given Ola's proposal proposes `EX-13: Renew a loan`
+When the service has written the proposal
+Then the service makes no vector of `EX-13: Renew a loan`
+
+6. The one where a search is asked for while a long record's vector is made
+Given the service is making the vector of `EX-13: Renew a loan`, whose text is read in twelve pieces, and is reading the third
+When Ola searches for "prolong"
+Then the search waits until the third piece is read, and is answered before the fourth is
+
+7. The one where a vector cannot be made
+Given `EX-13: Renew a loan` and `EX-5: Return a book` stand and have no vector
+  And the model fails as it reads the text of `EX-13: Renew a loan`
+When the service makes the vectors of both
+Then the service writes in its log that the vector of `EX-13: Renew a loan` was not made, and why
+  And it makes the vector of `EX-5: Return a book`
+
+* Move ADR-183 Ship the recs files as skills
+:PROPERTIES:
+:CITES: ADR-186 §Decision from Consequences to ?identifier §Decision
+:END:
+
+* Move ADR-212 Have GitHub build and make each release when its tag is pushed
+:PROPERTIES:
+:CITES: ADR-208 §Consequences from Consequences to ?binary §Consequences
+:END:
+
+* Move ADR-226 Copy the records store with relate clone while the service runs
+:PROPERTIES:
+:CITES: ADR-186 §Consequences from Consequences to ?identifier §Consequences
+:END:
+
+* Move ADR-228 Read what recs-db is called with by OptionParser's rules
+:PROPERTIES:
+:CITES: ADR-208 §Decision from Context to ?binary §Decision
+:END:
+
+* Move BR-201 recs-db reads no line of a block as a heading, edge or section
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-213 An abandoned record keeps its text and its identifier
+:PROPERTIES:
+:CITES: ADR-186 §Decision, §Consequences to ?identifier §Decision, §Consequences
+:END:
+
+* Move BR-302 recs-db sends a file's records as the file holds them
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-306 recs-db writes the identifiers the service drew into the file
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-309 A file or object not wholly in its form is refused whole
+:PROPERTIES:
+:CITES: UI-125 to ?refused-file; IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-310 recs-db does not send a file twice
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-316 A file or object is read in any case or order only where this rule says
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move BR-318 An identifier takes the place of a handle only inside an edge
+:PROPERTIES:
+:CITES: ADR-186 §Consequences to ?identifier §Consequences
+:END:
+
+* Move DD-55 Handle
+:PROPERTIES:
+:CITES: ADR-186 §Consequences to ?identifier §Consequences
+:END:
+
+* Move DD-63 Identifier
+:PROPERTIES:
+:CITES: ADR-186 §Decision to ?identifier §Decision
+:END:
+
+* Move IO-155 The text of a style guide record
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-197 The service's answer to a record change
+:PROPERTIES:
+:CITES: ADR-186 §Decision to ?identifier §Decision
+:END:
+
+* Move IO-198 The files of a release of the recs files
+:PROPERTIES:
+:CITES: ADR-208 from program to ?binary
+:END:
+
+* Move IO-203 A revision file
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-220 A review file
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-222 The title and text of a bounded context
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-223 The text of a ubiquitous language record
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-224 A proposal file
+:PROPERTIES:
+:CITES: ADR-186 §Decision, §Consequences to ?identifier §Decision, §Consequences; IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-230 A proposal as sent to the service
+:PROPERTIES:
+:CITES: IO-229 to ?record-in-a-file
+:END:
+
+* Move IO-231 A handle or an identifier in a file
+:PROPERTIES:
+:CITES: ADR-186 §Decision to ?identifier §Decision
+:END:
+
+* Move UC-311 Agree to a proposal
+:PROPERTIES:
+:CITES: BR-284 from 5 to ?vector
+:END:
+
+* Move UC-312 Send a proposal
+:PROPERTIES:
+:CITES: UI-125 from 1a1 to ?refused-file; UI-125 from 1a1a to ?refused-file; UI-125 from 1b1 to ?refused-file
+:END:
+
+* Move UC-313 Start the records service
+:PROPERTIES:
+:CITES: BR-284 from 4 to ?vector
+:END:

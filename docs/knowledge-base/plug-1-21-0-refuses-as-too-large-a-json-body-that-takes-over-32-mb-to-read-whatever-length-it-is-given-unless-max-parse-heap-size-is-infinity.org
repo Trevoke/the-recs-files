@@ -1,0 +1,22 @@
+#+TITLE: Plug 1.21.0 refuses as too large a JSON body that takes over 32 MB to read, whatever length it is given, unless max_parse_heap_size is infinity
+
+*What it establishes.* =Plug.Parsers= takes a JSON body up to its =:length=, and,
+since 1.20.5, reads one of more than 250 kB in a process of its own that may hold
+4,000,000 words, 32 MB. A body that takes more is refused with the same
+=Plug.Parsers.RequestTooLargeError= as one over the length. What it takes goes by
+its parts and not its size: a long string, such as an attachment's, takes
+next to nothing, and 6 MB of ={"a":1}= too much. =max_parse_heap_size: :infinity=
+reads each body where the request is answered, as Plug 1.20.4 does. The default
+=:length=, 1 MB since 1.21.0 and 8 MB before, says nothing where one is given.
+
+*On the sources.* The documentation and =decode_body/3= of
+=lib/plug/parsers/json.ex= in plug 1.21.0; its CHANGELOG.md, 1.20.5 and 1.21.0.
+Runs of 2026-12-31 on Linux: the service asked =POST /changes= over HTTP, with
+=length: 100_000_000=.
+
+| Body                                        | Plug 1.20.4 | 1.21.0 | 1.21.0, =:infinity= |
+|---------------------------------------------+-------------+--------+---------------------|
+| 100,000,000 bytes, nearly all spaces        | read        | read   | read                |
+| 100,000,001 bytes                           | refused     | refused | refused            |
+| 12 MB, 1,500,000 times ={"a":1}=            | read        | refused | read               |
+| a proposal with an image of 20 MB           | read        | read   | read                |
