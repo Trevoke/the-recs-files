@@ -53,8 +53,8 @@ jobs:
         run: sh packaging/build-erlang.sh .erlang
       - name: Download Elixir
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/elixir.zip" https://github.com/elixir-lang/elixir/releases/download/v1.19.5/elixir-otp-28.zip
-          echo "ca481510feb6dabc875bba43e44b25c7abafa53bd7a103639851b7aeace8a022  $RUNNER_TEMP/elixir.zip" | sha256sum --check
+          curl -fsSL -o "$RUNNER_TEMP/elixir.zip" https://github.com/elixir-lang/elixir/releases/download/v1.19.7/elixir-otp-28.zip
+          echo "3e76be45d819bc65f238c308ad29bcc91e06effeb6508a92f57dd65f48371e5c  $RUNNER_TEMP/elixir.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/elixir.zip" -d "$RUNNER_TEMP/elixir"
           echo "$PWD/.erlang/bin" >>"$GITHUB_PATH"
           echo "$RUNNER_TEMP/elixir/bin" >>"$GITHUB_PATH"

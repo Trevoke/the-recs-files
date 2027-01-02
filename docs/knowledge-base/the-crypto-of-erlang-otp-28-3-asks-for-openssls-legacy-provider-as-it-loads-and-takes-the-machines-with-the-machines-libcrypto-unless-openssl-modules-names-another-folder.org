@@ -23,3 +23,7 @@ libcrypto.so.3 [0];  needed by legacy.so [0]
 #+end_example
 
 *When and where.* Run on 2026-12-26 in the image ubuntu:24.04 that =packaging/ubuntu-24.04.image= names, with OpenSSL 3.0.13 linked in.
+Run again on 2027-01-01 with Erlang/OTP 28.5.0.11, in the same image with the
+same OpenSSL and no network, =U= being what =recs-db= unpacked, whose folder of
+programs is =erts-16.4.0.10/bin=: the output of each run is the same, so what
+this entry establishes holds for 28.3 and for 28.5.0.11.
