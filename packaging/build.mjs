@@ -109,14 +109,20 @@ of disk. Install the package:
 ${install[harness].join('\n')}
 \`\`\`
 ${harness === 'codex' ? `
-Codex keeps the commands your agent runs from reaching the service, even on
-\`127.0.0.1\`, unless you let them each time it asks, or put this in
-\`~/.codex/config.toml\`, which lets them reach the whole network:
+Before you ask for \`recs-kickstart\`, put this in \`~/.codex/config.toml\`, then
+start a new session: one already begun, even one you resume, does not pick it up.
+It lets the commands your agent runs reach the whole network.
 
 \`\`\`toml
 [sandbox_workspace_write]
 network_access = true
 \`\`\`
+
+Without it, \`recs-db\` says "cannot reach the service at
+http://127.0.0.1:4790: not owner". With or without it, approve two things when
+Codex asks. The first run of each program unpacks it under \`~/.local/share\`,
+which Codex keeps read-only ("could not be unpacked … Read-only file system"). So
+is \`.git\`, which each commit writes to.
 ` : ''}
 Then open your system's repository and ask for \`recs-kickstart\`. The two
 programs, \`recs-db\` and \`recs-service\`, are not in this package: your agent

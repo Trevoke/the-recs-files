@@ -247,8 +247,8 @@ into the directory it reads skills from.
 
 Then open your system's repository and ask for `recs-kickstart`. The service's
 first start downloads two more things it needs: see
-[The records store](#the-records-store). With Codex, first read the note on its
-network setting in the [changelog](CHANGELOG.md).
+[The records store](#the-records-store). With Codex, first put the network
+setting of the [changelog](CHANGELOG.md) in place, and start a new session.
 
 `packaging/build.mjs` builds the packages, and pushing a `v*` tag publishes them,
 once the release of that tag is made.

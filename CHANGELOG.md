@@ -18,13 +18,17 @@ anything.
    `claude plugin install recs-files@the-recs-files`. For Codex, pi or
    Antigravity, see
    [Installing](https://github.com/the-recs-files/the-recs-files#installing).
+   With Codex, do "With Codex" below before step 3.
 3. Open your system's repository and ask for `recs-kickstart`. Your agent shows
    you the command that downloads the two programs, and runs it once you agree.
    It puts them in `~/.local/bin`. Where that folder is not on your `PATH`, it
    stops there: log in again, restart your agent, and ask again.
 4. Your agent then reads your repository and asks you a question or two. After
    that it gives you the command that starts the service. Run it in a terminal of
-   your own, and leave it running.
+   your own, and leave it running. The first start is silent for minutes at a
+   time while it downloads, and does not say how far it is: some ten minutes in
+   all at 50 megabits a second. A download that is stopped starts from the
+   beginning.
 
 ### What you need
 
@@ -39,19 +43,24 @@ anything.
 - Claude Code, Codex, pi or Antigravity, or another agent that reads skills.
 
 The service runs until you press Ctrl-C, and you start it again after the machine
-restarts. It says what it downloads before it does, then nothing until that is
-done: some ten minutes at 50 megabits a second. A download that is stopped starts
-from the beginning. It then says that it is loading the model. It is ready when it
-says "the service answers at http://127.0.0.1:4790".
+restarts. It is ready when it says "the service answers at
+http://127.0.0.1:4790".
 
-**With Codex,** the commands your agent runs cannot reach the service, even on
-`127.0.0.1`, unless you let them each time it asks, or put this in
-`~/.codex/config.toml`, which lets them reach the whole network:
+**With Codex,** do this before you ask for `recs-kickstart`. Put this in
+`~/.codex/config.toml`, then start a new session: one already begun, even one you
+resume, does not pick it up.
 
 ```toml
 [sandbox_workspace_write]
 network_access = true
 ```
+
+It lets the commands your agent runs reach the whole network. Without it,
+`recs-db` says "cannot reach the service at http://127.0.0.1:4790: not owner".
+With or without it, approve two things when Codex asks. The first run of each
+program unpacks it under `~/.local/share`, which Codex keeps read-only ("could
+not be unpacked … Read-only file system"). So is `.git`, which each commit writes
+to.
 
 ### What does not work yet, or has not been tried
 
@@ -72,13 +81,17 @@ network_access = true
 - **Search by meaning** cannot be turned off, so every machine that runs the
   service needs the memory and the download. Records it has not prepared for
   search are worked through while it runs: a quarter of an hour for 280 records.
+- **Antigravity** has been tried only as far as installing. By its documentation,
+  its sandbox runs commands without the network, so `recs-db` may say that it
+  cannot reach the service. To update the package, run the install command again.
 - **Images are never removed** from your repository's copy of the records, even
   when you drop the change that brought them.
 
 ### If you used 1.0.0-beta
 
 Your records are of the older kind: org files in your repository. This release
-does not convert them, and its skills do not treat them as records.
+does not convert them. Until you bring an old record over, your agent does not
+know its rule: the skills search the new records alone.
 
 - **To stay on 1.0.0-beta,** do not update. If you copied the skills, or
   installed the Claude Code or pi package, nothing changes until you do. If you
@@ -97,26 +110,45 @@ does not convert them, and its skills do not treat them as records.
   - Antigravity: nothing to remove, as installing the new package replaces the
     old one.
   - Copied or linked: delete the `recs-*` folders and `recs-code-reviewer.md`.
-- **In your `AGENTS.md`,** take out the recs files' old text, and keep the rules
-  you added: kickstart keeps what the file holds and adds the new text. To see
-  which text is ours, compare your file with
-  [the one we started it from](https://github.com/the-recs-files/the-recs-files/blob/v1.0.0-beta/skills/recs-kickstart/agents-seed.md).
+- **In your `AGENTS.md`,** take out the recs files' old text, as kickstart keeps
+  what the file holds and adds the new text. Keep the rules you added, and what
+  was filled in about your system, such as what is built from the records and how
+  tests run in a worktree. This shows how your file differs from
+  [the one we started it from](https://github.com/the-recs-files/the-recs-files/blob/v1.0.0-beta/skills/recs-kickstart/agents-seed.md);
+  the lines marked `>` are only in yours:
+
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/the-recs-files/the-recs-files/v1.0.0-beta/skills/recs-kickstart/agents-seed.md | diff - AGENTS.md
+  ```
+
+  Commit the result before you ask for `recs-kickstart`.
+- **List your old numbers** before you start, and keep the list:
+
+  ```sh
+  git grep -nwE '(UL|ADR|UW|F|MSG)-[0-9]+' -- ':!docs'
+  ```
+
+  The new records are numbered from 1, so an `ADR-1` in your code may now name
+  another record. Where the number and the title do not both match a new record,
+  the comment is an old one. Kickstart changes no code.
 
 What kickstart does with your old files:
 
-- It offers your old `docs/vision.org` as the draft of the new vision.
+- It offers your old `docs/vision.org` as the draft of the new vision. The vision
+  now has three parts: what the system is for, whom it serves, and which needs it
+  meets. Compare what your agent shows with your old file before you agree, as a
+  sentence can be left out.
 - It reads your other old files as it reads any document, and drafts new records
   from them for you to agree to. It starts with the heart of your system and what
   you are working on. It does not bring over every old record.
 - It writes the new vision over `docs/vision.org`, and adds its text to
   `AGENTS.md`, once you agree to each. It leaves your other old files alone.
-  Delete or move them once the new records hold what you need, so that your agent
-  does not read both.
 
-The new records are numbered from 1. So an `ADR-1` or `UL-1` that your code cites
-may now name another record. Kickstart changes no code. It lists the comments that
-disagree with a record or point at none, for you to decide about, but check old
-numbers yourself.
+Once the new records hold what you need, delete these, so that your agent does
+not read both: the folders `docs/features`, `docs/user-workflows`,
+`docs/ubiquitous-language` and `docs/architectural-decisions`, each with its
+`.org` file, and `docs/message-catalog.org`. Keep `docs/knowledge-base/` and
+`docs/vision.org`.
 
 ### What changed since 1.0.0-beta
 
