@@ -1485,7 +1485,7 @@ The release waits. Before it, one at a time, then the list is looked at again: (
   - Ruled (record keeper, 2027-01-01): the repositories move to the organization github.com/the-recs-files. The packages' and the evals' are there; this one is transferred by the record keeper, its home page staying https://therecsfiles.dev.
     - [X] The transfer, by the record keeper (2027-01-01): its secrets, github-pages environment, tag v1.0.0-beta (of which this repository has no release), home page and custom domain came with it; the old addresses on github.com lead to the new; therecsfiles.dev and www serve the page. origin here is the new address. Nothing new is made at Trevoke/the-recs-files, which would end the redirect.
     - [X] The CNAME of www is the-recs-files.github.io (record keeper, 2027-01-01). The home page of the four packages' repositories is therecsfiles.dev.
-    - [ ] The record keeper's: the domain verified for the organization (Settings, Pages).
+    - [X] The record keeper's: the domain verified for the organization (Settings, Pages).
     - [X] The record keeper's, before the tag: deploy keys turned on in the organization (Settings, Member privileges, Deploy keys). They are off there, as in every new organization, and each package's key is enabled=false: the release would be made and no package published.
     - [X] The addresses in README.md, CONTRIBUTING.md, packaging/, recs-kickstart and the site are the organization's (merged 2027-01-01).
   - Ruled (record keeper, 2027-01-01), asked whether 1.0.0-beta.2 publishes the two programs alone, its packages waiting for feedback, or the packages too: (b) the packages too, as ADR-211 and ADR-212 have it.
