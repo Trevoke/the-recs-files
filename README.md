@@ -267,10 +267,10 @@ tag publishes them, once the release of that tag is made:
 
 | Harness | Install |
 |---|---|
-| Claude Code | `claude plugin marketplace add Trevoke/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
-| Codex | `codex plugin marketplace add Trevoke/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
-| pi | `pi install git:github.com/Trevoke/the-recs-files-pi@v<version>` |
-| Antigravity | `agy plugin install https://github.com/Trevoke/the-recs-files-agy` |
+| Claude Code | `claude plugin marketplace add the-recs-files/the-recs-files-claude`, then `claude plugin install recs-files@the-recs-files` |
+| Codex | `codex plugin marketplace add the-recs-files/the-recs-files-codex`, then `codex plugin add recs-files@the-recs-files` |
+| pi | `pi install git:github.com/the-recs-files/the-recs-files-pi@v<version>` |
+| Antigravity | `agy plugin install https://github.com/the-recs-files/the-recs-files-agy` |
 
 ## Other directories
 

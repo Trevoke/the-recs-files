@@ -17,7 +17,7 @@ const repo = `the-recs-files-${harness}`;
 const plugin = 'recs-files';
 const description = 'Skills for working on a system whose records are the source of truth.';
 const author = { name: 'Aldric Giacomoni' };
-const source = 'https://github.com/Trevoke/the-recs-files';
+const source = 'https://github.com/the-recs-files/the-recs-files';
 
 function write(file, content) {
   const full = path.join(out, file);
@@ -31,15 +31,15 @@ function copy(from, to = from) {
 
 const install = {
   claude: [
-    `claude plugin marketplace add Trevoke/${repo}`,
+    `claude plugin marketplace add the-recs-files/${repo}`,
     `claude plugin install ${plugin}@the-recs-files`,
   ],
   codex: [
-    `codex plugin marketplace add Trevoke/${repo}`,
+    `codex plugin marketplace add the-recs-files/${repo}`,
     `codex plugin add ${plugin}@the-recs-files`,
   ],
-  pi: [`pi install git:github.com/Trevoke/${repo}@v${version}`],
-  agy: [`agy plugin install https://github.com/Trevoke/${repo}`],
+  pi: [`pi install git:github.com/the-recs-files/${repo}@v${version}`],
+  agy: [`agy plugin install https://github.com/the-recs-files/${repo}`],
 };
 
 const contents = {
