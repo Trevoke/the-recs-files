@@ -1428,7 +1428,7 @@ Not matters of records: improvements to how the work is done.
   - [X] Its last user story: a person with no agent downloads and validates the binaries from README.md. Publishing waits for the record keeper's word. Done with 1.0.0-beta.2.
   - Ruled (record keeper, 2026-12-26, (a)): the agent downloads the binaries of the release its skills are of, not the newest, and does not ask which. Its cost, accepted: the skills name their own release, so each release's tag is written into them, and checked.
     - [X] The record that says so: TRF-241 accepted (2026-12-26): a business rule, cited from the successor of UC-248.
-    - [ ] Open: where the skills are updated, the older binaries stay on the machine, as the download is offered only where one is missing.
+    - [ ] Improvement, later (record keeper, 2027-01-01: not now): someone is told where their skills are of a newer release than their recs-db and service. Today the older binaries stay on the machine, as the download is offered only where one is missing, and nothing says so; Codex updates the skills by itself, so its users meet it at the next release. UC-301 takes the newer ones where the record keeper asks for them.
       - For the record keeper: question 6 of group 4 in rework-material/triage-2026-12-27.md (2026-12-27).
       - Waits until after the first release (the foreman's, 2026-12-27): it matters only once a second one is out.
       - State (2026-12-27, evening): the text for taking a newer release is merged and installed (UC-301). Left: whether the agent offers it unasked.
