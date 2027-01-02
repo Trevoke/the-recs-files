@@ -108,7 +108,16 @@ of disk. Install the package:
 \`\`\`sh
 ${install[harness].join('\n')}
 \`\`\`
+${harness === 'codex' ? `
+Codex keeps the commands your agent runs from reaching the service, even on
+\`127.0.0.1\`, unless you let them each time it asks, or put this in
+\`~/.codex/config.toml\`, which lets them reach the whole network:
 
+\`\`\`toml
+[sandbox_workspace_write]
+network_access = true
+\`\`\`
+` : ''}
 Then open your system's repository and ask for \`recs-kickstart\`. The two
 programs, \`recs-db\` and \`recs-service\`, are not in this package: your agent
 shows you the command that downloads them, and runs it once you agree.

@@ -12,7 +12,8 @@ of memory free, and 8 GB of disk. It does not run on macOS, Windows or arm64.
 
 [Install](#installing) · [What is new, and what does not work yet](CHANGELOG.md)
 
-The rest of this page is for those who work on the recs files themselves.
+To install, go to [Installing](#installing). Most of the rest is for people who
+work on the recs files themselves.
 
 `docs/vision.org` says what the system is for and whom it serves: the record
 keeper, the person or team whose job is to manage a system's records.

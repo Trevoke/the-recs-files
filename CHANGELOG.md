@@ -20,14 +20,16 @@ anything.
    [Installing](https://github.com/the-recs-files/the-recs-files#installing).
 3. Open your system's repository and ask for `recs-kickstart`. Your agent shows
    you the command that downloads the two programs, and runs it once you agree.
-4. Your agent then gives you the command that starts the service. Run it in a
-   terminal of your own, and leave it running.
+   It puts them in `~/.local/bin`. Where that folder is not on your `PATH`, it
+   stops there: log in again, restart your agent, and ask again.
+4. Your agent then reads your repository and asks you a question or two. After
+   that it gives you the command that starts the service. Run it in a terminal of
+   your own, and leave it running.
 
 ### What you need
 
 - x86-64 Linux with glibc 2.39 or later, such as Ubuntu 24.04, with
-  `libgcc_s.so.1` and `libstdc++.so.6` of GCC 13.2 or later. Debian and Ubuntu
-  have the first with glibc, and the second in the package `libstdc++6`.
+  `libgcc_s.so.1`, and `libstdc++.so.6` of GCC 13.2 or later.
 - 7,000 MB of memory free each time the service starts: `free -m` shows it, under
   "available". The service holds some 4 GB while it runs.
 - 8 GB of disk, and the network. The two programs are 141 MB to download. The
@@ -68,27 +70,37 @@ network_access = true
   `https_proxy`, and stops where it cannot reach GitHub and huggingface.co
   directly.
 - **Search by meaning** cannot be turned off, so every machine that runs the
-  service needs the memory and the download. It uses the processor alone. The first
-  time the service meets records it has not prepared for search, it works through
-  them while it runs, a quarter of an hour for 280 records on 8 threads, and a
-  search says how many are left. New records are done first.
-- **Images are never removed,** not even when you abandon the change that brought
-  them, and each stays in your repository with the copy of your records. A search
-  does not read what they show. One change may bring some 70 MB of them at most.
+  service needs the memory and the download. Records it has not prepared for
+  search are worked through while it runs: a quarter of an hour for 280 records.
+- **Images are never removed** from your repository's copy of the records, even
+  when you drop the change that brought them.
 
 ### If you used 1.0.0-beta
 
 Your records are of the older kind: org files in your repository. This release
 does not convert them, and its skills do not treat them as records.
 
-- **To stay on 1.0.0-beta,** run `git checkout v1.0.0-beta` in your clone of the
-  recs files, and do not pull. It needs no program, and runs wherever your agent
-  does. The new skills do not work with its `AGENTS.md`.
-- **To move,** first delete the old `recs-*` folders and `recs-code-reviewer.md`
-  from where your agent reads them, or the links to them. Take the recs files' old
-  text out of your `AGENTS.md`, and keep the rules you added: kickstart keeps what
-  the file holds and adds the new text. Then install the new package, and ask for
-  `recs-kickstart`.
+- **To stay on 1.0.0-beta,** do not update. If you copied the skills, or
+  installed the Claude Code or pi package, nothing changes until you do. If you
+  linked them to a clone, run `git checkout v1.0.0-beta` there. Do not mix the new
+  skills with your old `AGENTS.md`.
+- **Codex updates its package by itself** when it starts, so you may have the new
+  skills already. To stay, remove the package as below, then run
+  `codex plugin marketplace add the-recs-files/the-recs-files-codex --ref v1.0.0-beta`
+  and `codex plugin add recs-files@the-recs-files`.
+- **To move,** first remove the old skills, then install the new ones.
+  - Claude Code: `claude plugin marketplace remove the-recs-files`, which also
+    uninstalls the plugin.
+  - Codex: `codex plugin remove recs-files@the-recs-files`, then
+    `codex plugin marketplace remove the-recs-files`.
+  - pi: `pi remove git:github.com/Trevoke/the-recs-files-pi`.
+  - Antigravity: nothing to remove, as installing the new package replaces the
+    old one.
+  - Copied or linked: delete the `recs-*` folders and `recs-code-reviewer.md`.
+- **In your `AGENTS.md`,** take out the recs files' old text, and keep the rules
+  you added: kickstart keeps what the file holds and adds the new text. To see
+  which text is ours, compare your file with
+  [the one we started it from](https://github.com/the-recs-files/the-recs-files/blob/v1.0.0-beta/skills/recs-kickstart/agents-seed.md).
 
 What kickstart does with your old files:
 
@@ -96,8 +108,10 @@ What kickstart does with your old files:
 - It reads your other old files as it reads any document, and drafts new records
   from them for you to agree to. It starts with the heart of your system and what
   you are working on. It does not bring over every old record.
-- It leaves the old files where they are. Delete or move them once the new records
-  hold what you need, so that your agent does not read both.
+- It writes the new vision over `docs/vision.org`, and adds its text to
+  `AGENTS.md`, once you agree to each. It leaves your other old files alone.
+  Delete or move them once the new records hold what you need, so that your agent
+  does not read both.
 
 The new records are numbered from 1. So an `ADR-1` or `UL-1` that your code cites
 may now name another record. Kickstart changes no code. It lists the comments that
@@ -111,37 +125,25 @@ numbers yourself.
   Switching branches does not change them, and everyone who works on a system uses
   the same service. A copy is committed at `records/store`, as a backup: a service
   that finds no records starts from it.
-- **What a record is about.** User workflows, features and the message catalog are
-  gone. A use case now says what someone does to reach a goal, and leads to the
-  rest: business rules, screens and replies, style guides, file formats, what data
-  is made of, speed targets, words and the parts of the business they belong to,
-  and decisions. Every record is reached from a use case. 1.0.0-beta said its
-  record forms and categories would stay for 1.0. They did not.
+- **The kinds of record.** User workflows, features and the message catalog are
+  gone. There are now these, and every record is reached from a use case:
+  - use cases: what someone does to reach a goal
+  - business rules
+  - screens, replies and style guides
+  - file formats and data descriptions, which are written in Lean and checked
+  - speed targets
+  - words, and the parts of the business they belong to
+  - decisions
 - **How records change.** Every change is now a proposal, which may hold several
-  records. You read it whole, with each sentence it makes false in a record you
-  agreed to, then agree, revise, put it off or drop it. A record's wording is no
-  longer fixed in place: any change makes a new record that takes its place, and
-  the old one is kept. A renamed or redefined word is such a change.
-- **Refusals say why.** The service refuses a change that breaks a rule, such as
-  one that cites a record since replaced, and says which rule and where. `recs-db`
-  refuses a file that is not written as it should be, and points at the line.
-- **Finding records.** A search gives the records that hold your words, then up to
-  ten that are close in meaning. The model runs on the service's machine, and a
-  search sends nothing off it. You can also ask which use cases lead to a record,
-  what changed between two days, and how things stood on an earlier day.
-- **New kinds of content.** A data description says what parts a thing has and what
-  each may hold. It is written in Lean, a language a program can check, and one
-  that does not compile is refused. A record can also hold a screenshot or other
-  file.
-- **The skills.** Your records now start with their vision, your `AGENTS.md` and
-  first use cases, one proposal at a time. `recs-finding-the-change` is new: it
-  finds what still cites a replaced record. `recs-reification-checks` is new: it
-  writes checks from the records alone and runs them on the finished work.
-  `recs-reviewing-code` replaces `recs-requesting-code-review` and the reviewer
-  agent. `recs-verification-before-completion` is now part of
-  `recs-finishing-a-development-branch`. Plans are kept under `docs/trf/`.
-- **Words.** A realization is now called a reification: what is built from the
-  records, such as code. A project is now a system.
+  records. You read it whole, and it shows which sentences in your existing records
+  would no longer be true. Then you agree, revise, put it off or drop it. A record
+  is no longer edited in place: any change, a renamed word included, makes a new
+  record that takes its place, and the old one is kept.
+- **The skills.** `recs-finding-the-change` and `recs-reification-checks` are new
+  ("reification" is what was called realization: what is built from the records,
+  such as code). `recs-reviewing-code` replaces `recs-requesting-code-review` and
+  the reviewer agent. `recs-verification-before-completion` is now part of
+  `recs-finishing-a-development-branch`. A project is now called a system.
 
 ### Tell us how it went
 
